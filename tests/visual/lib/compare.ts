@@ -150,6 +150,20 @@ const sameSize = (png: PNG, width: number, height: number): PNG => {
   PNG.bitblt(png, out, 0, 0, Math.min(width, png.width), Math.min(height, png.height), 0, 0);
   return out;
 };
+const CELL = 24;
+const MOST_PLACES = 4;
+/** Where most of the difference is, in words, for whoever can't open the picture. pixelmatch paints what differs pure red. */
+const placesOf = (diff: PNG): string => {
+  const cells = new Map<string, number>();
+  for (let i = 0; i < diff.data.length; i += 4) {
+    if (diff.data[i] !== 255 || diff.data[i + 1] !== 0) continue;
+    const at = i / 4;
+    const cell = `${Math.floor((at % diff.width) / CELL) * CELL},${Math.floor(at / diff.width / CELL) * CELL}`;
+    cells.set(cell, (cells.get(cell) ?? 0) + 1);
+  }
+  const most = [...cells].sort(([, a], [, b]) => b - a).slice(0, MOST_PLACES);
+  return most.map(([cell, count]) => `${count} near ${cell}`).join(', ');
+};
 /** In a very small box a few pixels of a letter's edge are already more than the share. */
 const FEW = 24;
 export const pixelFaults = (want: Buffer, got: Buffer, { px, pixels }: Limits): { faults: string[]; diff?: Buffer } => {
@@ -164,7 +178,9 @@ export const pixelFaults = (want: Buffer, got: Buffer, { px, pixels }: Limits): 
   return count <= FEW || share <= pixels
     ? { faults: [] }
     : {
-        faults: [`${(share * 100).toFixed(1)}% of its pixels differ, ${pixels * 100}% may`],
+        faults: [
+          `${(share * 100).toFixed(1)}% of its pixels differ, ${pixels * 100}% may. Most of it: ${placesOf(diff)}`,
+        ],
         diff: PNG.sync.write(diff),
       };
 };

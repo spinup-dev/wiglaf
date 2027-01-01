@@ -5,7 +5,8 @@ import { changedFiles, isCommitted, type Job } from './job.ts';
 
 const inside = (path: string, folder: string): boolean => path === folder || path.startsWith(`${folder}/`);
 /** Whole files that pnpm gen, pnpm install or the merge bot writes. build/hooks/pre-commit keeps the same ones out of a commit. */
-const MADE = new RegExp(readText('build/rules/made.txt').trim().split('\n').join('|'));
+const isMade = (path: string): boolean =>
+  new RegExp(readText('build/rules/made.txt').trim().split('\n').join('|')).test(path);
 /** Files with a part that pnpm gen writes, and a part written by hand. */
 const PARTLY = new Set(['Cargo.toml', 'tests/package.json', 'deploy/.env.example']);
 const FROZEN = /^(design|contracts|spec|build)\/|^(SPEC|AGENTS|START|CLAUDE)\.md$|^\.claude\//;
@@ -46,7 +47,7 @@ const mayChange = (path: string, job: Job): boolean => {
 
 /** Why this file may not change in this job, or nothing when it may. */
 const faultOf = (path: string, job: Job): string | undefined => {
-  if (MADE.test(path)) return `${path} is made by pnpm gen or the merge bot. Leave it out of your commits`;
+  if (isMade(path)) return `${path} is made by pnpm gen or the merge bot. Leave it out of your commits`;
   const isPlan = FROZEN.test(path) && !job.packet.owns.some((own) => inside(path, own));
   if (isPlan)
     return `${path} is part of the plan. Nobody changes it in a job: node build/next.mjs ask ${job.packet.id} "..."`;
@@ -63,7 +64,7 @@ const linkFaults = (job: Job): string[] =>
 export const scopeFaults = (job: Job): string[] => {
   const inCommit = isCommitted(job.base);
   const faults = changedFiles(job.base)
-    .filter(({ path }) => inCommit(path) || !(MADE.test(path) || PARTLY.has(path)))
+    .filter(({ path }) => inCommit(path) || !(isMade(path) || PARTLY.has(path)))
     .flatMap(({ path }) => faultOf(path, job) ?? []);
   return [...faults, ...linkFaults(job)];
 };

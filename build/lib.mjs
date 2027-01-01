@@ -8,6 +8,8 @@ import { fileURLToPath } from 'node:url';
 export const ROOT = process.env.REPO_ROOT ?? join(dirname(fileURLToPath(import.meta.url)), '..');
 export const text = (path) => readFileSync(join(ROOT, path), 'utf8');
 export const json = (path, fallback) => (existsSync(join(ROOT, path)) ? JSON.parse(text(path)) : fallback);
+/** The merge bot. Its name is its own: no person's, and no AI's. */
+export const BOT = { name: 'wiglaf-merge[bot]', mail: 'merge@wiglaf.invalid' };
 export const git = (...args) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1e9 }).trim();
 
 // ---------------------------------------------------------------- the rules of SPEC.md

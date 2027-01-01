@@ -1,9 +1,8 @@
 // What the gate's helpers in CI share: git, the names of branches, and the merge of one job. It runs no code of any branch.
 import { spawnSync } from 'node:child_process';
+import { BOT } from '../../build/lib.mjs';
 import { ROOT, run } from '../repo/run.ts';
 
-/** The merge bot. Its name is its own: no person's, and no AI's. */
-export const BOT = { name: 'wiglaf-merge[bot]', mail: 'merge@wiglaf.invalid' };
 const AS_BOT = {
   GIT_AUTHOR_NAME: BOT.name,
   GIT_AUTHOR_EMAIL: BOT.mail,

@@ -129,12 +129,14 @@ export const iconFaults = (all: Files): string[] => {
 // ---- STK-4
 const NAME_MAY_STAND =
   /^(packages\/(brand|tokens)\/|design\/|apps\/landing\/|deploy\/\.env\.example$)|\.md$|(^|\/)generated/;
+/** Read, not imported: a check uses no package of ours. */
+const ourName = (): string => /name: '(\w+)'/.exec(read('packages/brand/domain/name.ts'))?.[1] ?? 'no name';
 export const brandFaults = (all: Files): string[] =>
   look(
     all,
     (path) => !NAME_MAY_STAND.test(path),
     () => [
-      [/wiglaf/i, 'the name of the product. Use brand of @app/brand'],
+      [new RegExp(ourName(), 'i'), 'the name of the product. Use brand of @app/brand'],
       [/#(?:[0-9a-f]{8}|[0-9a-f]{6})\b/i, 'a color. Use @app/tokens'],
     ],
   );

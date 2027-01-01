@@ -2,7 +2,7 @@
 import { type Browser, expect, type Page, test } from '@playwright/test';
 import { PART, SCREEN, shotFaults } from '../../visual/lib/compare.ts';
 import { parts, THEMES, type Theme } from '../../visual/lib/drawings.ts';
-import { aloneInMockup, frameOf, openMockup, openStage, shootPage, shootPart } from '../../visual/lib/pages.ts';
+import { aloneInMockup, frameOf, keep, openMockup, openStage, shootPage, shootPart } from '../../visual/lib/pages.ts';
 import { sizeOf, webScreens, withTwoPages } from './mockups.ts';
 import { PART_PLANTS, type PartPlant, PLANTS, type Plant, UNNAMED_PLANTS } from './plants.ts';
 
@@ -139,7 +139,10 @@ const stagedFaults = (browser: Browser, id: string, theme: Theme): Promise<strin
       [page, frame] as const,
     );
     expect(isThere).toBe(true);
-    return shotFaults(want, await shootPage(ours), SCREEN).faults;
+    const got = await shootPage(ours);
+    const { faults, diff } = shotFaults(want, got, SCREEN);
+    if (faults.length) keep(`VIS-1-${id}-${theme}`, { drawn: want.png, ours: got.png, differ: diff });
+    return faults;
   });
 test.describe('VIS-1, an honest page on the stage passes', () => {
   for (const id of ['Main', 'Tasks', 'Records', 'Computer'])
