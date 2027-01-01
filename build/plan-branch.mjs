@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { rangeFaults } from './commits.mjs';
 import { git, ROOT } from './lib.mjs';
 
-const MAY_CHANGE = /^(build\/(packets\.json|make-packets\.mjs|stack\.json|ledger\.json|tests\.json|SCREENS\.md|REPORT\.md)|SPEC\.md|spec\/.+|contracts\/.+|packages\/billing\/plans\.json)$/;
+const MAY_CHANGE = /^(build\/(packets\.json|make-packets\.mjs|stack\.json|ledger\.json|tests\.json|SCREENS\.md|REPORT\.md)|SPEC\.md|README\.md|spec\/.+|contracts\/.+|packages\/billing\/plans\.json)$/;
 const base = git('merge-base', process.argv[2] ?? 'origin/main', 'HEAD');
 const changed = git('diff', '--name-only', base, 'HEAD').split('\n').filter(Boolean);
 const faults = changed.filter((f) => !MAY_CHANGE.test(f)).map((f) => `${f} isn't part of the plan. A packet changes it.`);

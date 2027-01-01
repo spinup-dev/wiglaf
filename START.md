@@ -1,6 +1,6 @@
 # Start here
 
-This package builds Wiglaf with a swarm of agents, by itself, and shows how far it is. You do part 1 once. Then paste part 2 into the agent that runs the swarm.
+This repo builds Wiglaf with a swarm of agents, by itself, and shows how far it is. You do part 1 once. Then paste part 2 into the agent that runs the swarm.
 
 ## 1. What you do, once
 
@@ -73,7 +73,7 @@ node build/ledger.mjs merged F01-tests && git add build/ledger.json && git commi
 
 ### Changing the plan
 
-The plan is `spec/`, `SPEC.md`, `contracts/`, `packages/billing/plans.json`, `build/make-packets.mjs`, `build/packets.json`, `build/stack.json`, `build/ledger.json` and `build/REPORT.md`. Change it on a branch named `plan/<words>`:
+The plan is `spec/`, `SPEC.md`, `contracts/`, `packages/billing/plans.json`, `build/make-packets.mjs`, `build/packets.json`, `build/stack.json`, `build/ledger.json`, `build/REPORT.md` and `README.md`, which says where the project stands. Keep it true after each gate. Change it on a branch named `plan/<words>`:
 
 ```
 git fetch origin && git checkout -b plan/split-k01 origin/main
