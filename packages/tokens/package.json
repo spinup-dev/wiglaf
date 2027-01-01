@@ -1,0 +1,26 @@
+{
+  "name": "@app/tokens",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./index.ts",
+    "./web": "./web/index.ts",
+    "./phone": "./phone/index.ts",
+    "./web.css": "./web.css",
+    "./phone.css": "./phone.css",
+    "./fonts.css": "./fonts.css"
+  },
+  "dependencies": {
+    "@fontsource-variable/geist": "catalog:web",
+    "@fontsource-variable/noto-sans-devanagari": "catalog:web",
+    "@fontsource/geist-mono": "catalog:web",
+    "@mingcute/react": "catalog:web",
+    "@mingcute/react-native": "catalog:phone",
+    "react": "catalog:web"
+  },
+  "devDependencies": {
+    "@types/react": "catalog:tools",
+    "tailwindcss": "catalog:web"
+  }
+}

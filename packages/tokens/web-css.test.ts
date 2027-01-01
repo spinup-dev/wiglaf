@@ -1,0 +1,52 @@
+import { readFileSync } from 'node:fs';
+import { compile } from 'tailwindcss';
+import { expect, test } from 'vitest';
+
+const here = (name: string) => readFileSync(new URL(name, import.meta.url), 'utf8');
+const tailwind = readFileSync(new URL('./node_modules/tailwindcss/index.css', import.meta.url), 'utf8');
+/** What Tailwind itself makes of these classes, with our file on top of its own. */
+const styles = async (...classes: string[]): Promise<string> => {
+  const made = await compile(`${tailwind}\n${here('./web.css')}`);
+  const all = made.build(classes);
+  return all.slice(all.indexOf('@layer utilities'));
+};
+
+test('a number in a class is a pixel', async () => {
+  const css = await styles('h-36', 'gap-7', 'px-14');
+  expect(css).toContain('height: calc(var(--spacing) * 36)');
+  expect(here('./web.css')).toContain('--spacing: 1px;');
+});
+test('colors, corners and text are ours', async () => {
+  const css = await styles(
+    'bg-fill-strong',
+    'text-ink-quiet',
+    'border-sky-edge',
+    'rounded-button',
+    'text-ui',
+    'shadow-lift',
+  );
+  for (const part of [
+    'var(--fill-strong)',
+    'var(--ink-quiet)',
+    'var(--sky-edge)',
+    'border-radius: 8px',
+    'font-size: var(--text-ui)',
+    'var(--lift)',
+  ])
+    expect(css).toContain(part);
+});
+test("Tailwind's own colors, corners and sizes do nothing", async () => {
+  const css = await styles('bg-red-500', 'text-slate-400', 'rounded-3xl', 'text-2xl', 'shadow-xl', 'ease-in-out');
+  for (const part of ['.bg-red', '.text-slate', '.rounded-3xl', '.text-2xl', '.shadow-xl'])
+    expect(css).not.toContain(part);
+});
+test('movement has classes too', async () => {
+  const css = await styles('time-page', 'ease-arrive', 'animate-turn', 'focus-ring');
+  for (const part of [
+    'transition-duration: var(--time-page)',
+    'var(--ease-arrive)',
+    'var(--animate-turn)',
+    'outline: 2px solid var(--ink)',
+  ])
+    expect(css).toContain(part);
+});
