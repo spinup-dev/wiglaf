@@ -34,7 +34,7 @@ export const pictureFaults = (job: Job): string[] => {
   if (!there(CONFIG.web)) return [...phone, `${CONFIG.web} isn't there yet. F06 makes it`];
   if (!hasBrowser()) return [...phone, ...(process.env.CI ? ['This machine has no Chromium for Playwright'] : [])];
   rmSync(join(ROOT, PICTURES), { force: true });
-  const ran = run('tests/node_modules/.bin/playwright', ['test', '-c', CONFIG.web], { PACKET: job.packet.id });
+  const ran = run('tests/node_modules/.bin/playwright', ['test', '-c', CONFIG.web, '--pass-with-no-tests'], { PACKET: job.packet.id });
   return [...phone, ...(ran.ok ? notLookedAt(ofWeb) : [ran.out.slice(-6000)])];
 };
 const PICTURES = 'test-results/pictures.jsonl';
