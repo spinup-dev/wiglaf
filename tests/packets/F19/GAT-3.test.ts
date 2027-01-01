@@ -229,13 +229,17 @@ describe('GAT-3, the workflows', () => {
       ).toBe(true);
     }
   });
+  it('lets both halves of the bot ask GitHub what is green', () => {
+    const halves = JOBS.flatMap(({ steps }) => steps).filter((step) => /tools\/ci\/(group|land)\.ts/.test(step.text));
+    expect(halves.map((step) => step.text.includes('GH_TOKEN:'))).toEqual([true, true]);
+  });
   it('starts only for work that was handed in, and never for a stranger', () => {
     for (const { text } of WORKFLOWS) {
       const on = /^on:\n((?: .*\n|\n)+)/m.exec(text)?.[1] ?? '';
       const events = [...on.matchAll(/^ {2}(\w+):/gm)].map((m) => m[1] ?? '');
       expect(events.length).toBeGreaterThan(0);
       expect(events.filter((one) => !/^(push|workflow_run|workflow_dispatch|schedule)$/.test(one))).toEqual([]);
-      if (events.includes('push')) expect(on).toContain('branches: ["ready/**", "plan/**"]');
+      if (events.includes('push')) expect(on).toMatch(/branches: \[("ready\/\*\*", "plan\/\*\*"|main)\]/);
     }
   });
   it('pins every action to a full commit, and pastes nothing into a script', () => {

@@ -56,7 +56,9 @@ export const mergeOne = (branch: Ready, title: string): string | undefined => {
 export const isGreen = (branch: Ready): boolean => {
   const where = `repos/${process.env.GITHUB_REPOSITORY}/actions/workflows/gate.yml/runs?head_sha=${branch.sha}&per_page=10`;
   const asked = run('gh', ['api', where, '--jq', '.workflow_runs[0].conclusion']);
-  return asked.ok && asked.data.trim() === 'success';
+  // No answer isn't a no: taken for one, the same work would go round and round.
+  if (!asked.ok) throw new Error(`GitHub didn't say whether ${branch.name} is green: ${asked.out.slice(-300)}`);
+  return asked.data.trim() === 'success';
 };
 /** Takes a branch away, unless someone has handed in something newer under the same name. */
 export const deleteBranch = ({ name, sha }: Ready): void =>

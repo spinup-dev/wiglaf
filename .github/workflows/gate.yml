@@ -36,6 +36,12 @@ jobs:
             plan/*) node build/plan-branch.mjs && node tools/gate/main.ts ;;
             *) node tools/gate/main.ts "${GITHUB_REF_NAME#ready/}" ;;
           esac 2>&1 | tee "$RUNNER_TEMP/gate.txt"
+      # So that nobody hunts for a fault that isn't theirs.
+      - name: Is it main
+        if: failure()
+        run: |
+          git checkout -q --detach origin/main 2>/dev/null || exit 0
+          node tools/gate/main.ts > "$RUNNER_TEMP/main.txt" 2>&1 || echo "MAIN ITSELF IS RED, so this may not be your work. When main is mended, hand it in again." >> "$RUNNER_TEMP/gate.txt"
       - name: Why not
         if: failure()
         run: |

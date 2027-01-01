@@ -116,15 +116,21 @@ const main = async (): Promise<void> => {
   const all = readyBranches().filter(isGreen);
   const green = all.slice(0, MOST);
   const bad: Bad[] = [];
-  const say = (branch: Ready, why: string) => void bad.push({ ...branch, why });
+  // When main itself is broken, nobody's work is at fault. So nobody goes back, and the run says so.
+  let isMainRed: boolean | undefined;
+  const say = (branch: Ready, why: string): void => {
+    isMainRed ??= passes(head, []) !== undefined;
+    if (!isMainRed) bad.push({ ...branch, why });
+  };
   const good = await largestGood(green, async (some) => passes(head, some), say);
   // The folder holds the last try. Put the good ones together once more, and ask each packet.
   if (good.length) passes(head, good);
+  if (isMainRed) process.stdout.write('::error::main itself is red. Nobody goes back for it. Mend main first\n');
   const jobs = good.filter((b) => !isPlan(b)).map((b) => findJob(jobOf(b)));
   const { lines, reopen } = resultsOf(jobs);
   keep({ main: head, good, bad, reopen }, lines);
   const out = process.env.GITHUB_OUTPUT;
-  if (out) appendFileSync(out, `any=${green.length > 0}\nmore=${all.length > MOST}\n`);
+  if (out) appendFileSync(out, `any=${good.length + bad.length > 0}\nmore=${all.length > MOST}\n`);
   process.stdout.write(`${good.length} go in: ${good.map((b) => b.name).join(', ') || 'none'}\n`);
   for (const { name, why } of bad) process.stdout.write(`\n${name} goes back: ${why}\n`);
 };

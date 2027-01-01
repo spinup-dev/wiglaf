@@ -4,6 +4,9 @@ on:
   workflow_run:
     workflows: [gate]
     types: [completed]
+  # Whoever waited while main was red goes in as soon as it's mended.
+  push:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -14,7 +17,7 @@ concurrency:
 jobs:
   # It runs the branches' code, so it may only read.
   together:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ${{ vars.RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 120
     outputs:
@@ -77,6 +80,7 @@ jobs:
         run: node tools/ci/land.ts "$RUNNER_TEMP/group"
         env:
           RESULTS_KEY: ${{ secrets.RESULTS_KEY }}
+          GH_TOKEN: ${{ github.token }}
           GIT_COMMITTER_NAME: wiglaf-merge[bot]
           GIT_COMMITTER_EMAIL: merge@wiglaf.invalid
           GIT_AUTHOR_NAME: wiglaf-merge[bot]

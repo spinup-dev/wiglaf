@@ -76,6 +76,20 @@ const someAreBad = (): void => {
     expect(JSON.parse(repo.onRemote('show', 'main:build/ledger.json'))).toEqual({ merged: rest });
     expect(repo.branches().sort()).toEqual(['main', 'notes']);
   });
+  it.concurrent('sends nobody back while main itself is broken, and lets them in once it is mended', async () => {
+    const repo = quickRepo(planted('main', 'main'));
+    repo.branch('ready/E04-tests', planted('E04-tests'));
+    repo.branch('ready/K12-tests', planted('K12-tests'));
+    const first = await together(repo);
+    expect({ good: first.group.good, bad: first.group.bad }).toEqual({ good: [], bad: [] });
+    expect(first.output).toBe('any=false\nmore=false\n');
+    repo.backToMain().onMain(planted('main'));
+    const second = await together(repo);
+    expect({ good: names(second.group.good), bad: second.group.bad }).toEqual({
+      good: ['E04-tests', 'K12-tests'],
+      bad: [],
+    });
+  });
   it.concurrent('takes the first of two that clash on a line', async () => {
     const repo = quickRepo();
     repo.branch('ready/E04-tests', { 'packages/tokens/README.md': '# tokens\n\nSizes.\n' });
