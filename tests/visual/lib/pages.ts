@@ -13,14 +13,18 @@ type Corner = {
   isRound: boolean;
   outer: { corners: number[]; isRound: boolean } | null;
 };
+/** What doesn't fit. The key says which box it is, and stays the same when its words change. */
+type Long = { key: string; says: string };
 type Measure = {
   look(root?: Element): Look;
   lookAt(el: Element): Look;
   moving(attribute?: string): Seen;
   corners(): Corner[];
   stretch(): void;
-  cutWords(): string[];
-  wordsOnWords(): string[];
+  /** How many buttons have this color. */
+  painted(color: string): number;
+  cutWords(): Long[];
+  wordsOnWords(): Long[];
 };
 declare global {
   interface Window {

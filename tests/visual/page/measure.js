@@ -46,13 +46,44 @@
     const { width, height } = range.getBoundingClientRect();
     return width > 1.5 && height > 1.5;
   };
-  const wordsOf = (root) => {
+  const textsOf = (root) => {
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     const texts = [];
-    while (walker.nextNode()) if (isSeen(walker.currentNode)) texts.push(walker.currentNode.textContent);
-    const fields = [...root.querySelectorAll('input, textarea')].map((field) => field.value || field.placeholder);
-    return [...texts, ...fields].flatMap(split);
+    while (walker.nextNode()) if (isSeen(walker.currentNode)) texts.push(walker.currentNode);
+    return texts;
   };
+  const wordsOf = (root) => {
+    const fields = [...root.querySelectorAll('input, textarea')].map((field) => field.value || field.placeholder);
+    return [...textsOf(root).map((text) => text.textContent), ...fields].flatMap(split);
+  };
+  const placeOf = ({ left, top, width, height }) => ({ left, top, width, height });
+  /** Each word by itself, wherever it stands: its place, its color and its letters. */
+  const eachWord = (text) => {
+    const style = getComputedStyle(text.parentElement);
+    const ink = over(colorOf(style.color), groundOf(text.parentElement));
+    const range = document.createRange();
+    return [...text.textContent.matchAll(/\S+/g)].map((found) => {
+      range.setStart(text, found.index);
+      range.setEnd(text, found.index + found[0].length);
+      const place = placeOf(range.getBoundingClientRect());
+      return { name: found[0], ...place, ink, size: px(style.fontSize), weight: Number(style.fontWeight) };
+    });
+  };
+  /** An icon of ours takes the color of the words around it. One of a mockup is a picture with its color written inside. */
+  const inkOfIcon = (el) => {
+    if (!(el instanceof HTMLImageElement)) return colorOf(getComputedStyle(el).color);
+    const [head, body = ''] = el.src.split(',');
+    const drawing = head.includes('base64') ? atob(body) : decodeURIComponent(body);
+    return colorOf(/(?:fill|stroke)="(#[0-9a-f]{6})"/i.exec(drawing)?.[1] ?? '#000');
+  };
+  const iconsOf = (root) =>
+    [...root.querySelectorAll('[data-icon]')]
+      .filter((el) => !el.closest(ABSENT) && isShown(el))
+      .map((el) => ({
+        name: `the icon ${el.dataset.icon}`,
+        ...placeOf(el.getBoundingClientRect()),
+        ink: inkOfIcon(el),
+      }));
   const px = (text) => Math.round(Number.parseFloat(text) * 10) / 10 || 0;
   const SIDES = ['Top', 'Right', 'Bottom', 'Left'];
   const CORNERS = ['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'];
@@ -97,13 +128,15 @@
       .filter((el) => el.dataset.part !== 'system' && !el.parentElement?.closest(ABSENT) && isShown(el))
       .map(boxOf),
     words: wordsOf(root),
+    things: [...textsOf(root).flatMap(eachWord), ...iconsOf(root)],
   });
   /** One part by itself: the box, and the boxes in it, counted from its own corner. */
   const lookAt = (el) => {
-    const { boxes, words } = look(el);
+    const { boxes, words, things } = look(el);
     const own = { ...boxOf(el), name: 'the part itself' };
     const from = ({ left, top }) => ({ left: left - own.left, top: top - own.top });
-    return { boxes: [own, ...boxes].map((box) => ({ ...box, ...from(box) })), words };
+    const moved = (list) => list.map((one) => ({ ...one, ...from(one) }));
+    return { boxes: moved([own, ...boxes]), words, things: moved(things) };
   };
 
   const numbers = (style) => {

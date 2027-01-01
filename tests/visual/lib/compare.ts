@@ -16,7 +16,18 @@ export type Box = {
   ink: Color | null;
   type: { size: number; weight: number; family: string } | null;
 };
-export type Look = { boxes: Box[]; words: string[] };
+/** A word or an icon, wherever it stands. An icon has no letters. */
+export type Thing = {
+  name: string;
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  ink: Color;
+  size?: number;
+  weight?: number;
+};
+export type Look = { boxes: Box[]; words: string[]; things: Thing[] };
 export type Shot = Look & { png: Buffer };
 export type Limits = { px: number; pixels: number };
 /** SPEC.md 16.3. Nobody changes these to pass. */
@@ -89,11 +100,46 @@ const boxFaults = (want: Box[], got: Box[], limits: Limits): string[] =>
       return faults.map((fault) => `${name}${drawn.length > 1 ? ` ${i + 1}` : ''}: ${fault}`);
     });
   });
+const middle = (t: Thing): [number, number] => [t.left + t.width / 2, t.top + t.height / 2];
+const apart = (a: Thing, b: Thing): number => {
+  const [[x1, y1], [x2, y2]] = [middle(a), middle(b)];
+  return Math.hypot(x1 - x2, y1 - y2);
+};
+const thingFaults = (want: Thing, got: Thing, most: number): string[] => {
+  const [[x1, y1], [x2, y2]] = [middle(want), middle(got)];
+  return [
+    ...(Math.abs(x1 - x2) > most || Math.abs(y1 - y2) > most
+      ? [`stands ${round(x2 - x1)} px to the side and ${round(y2 - y1)} px below its place`]
+      : []),
+    ...(want.size === got.size ? [] : [`is ${got.size} px, drawn ${want.size}`]),
+    ...(want.weight === got.weight ? [] : [`weighs ${got.weight}, drawn ${want.weight}`]),
+    ...(far(want.ink, got.ink, COLOR) ? [`is ${hex(got.ink)}, drawn ${hex(want.ink)}`] : []),
+  ];
+};
+/** Each word and icon of the drawing beside the nearest one of ours that says the same. */
+const allThings = (want: Thing[], got: Thing[], most: number): string[] => {
+  const free = new Set(got);
+  return want.flatMap((thing) => {
+    const same = [...free].filter((g) => g.name === thing.name).sort((a, b) => apart(a, thing) - apart(b, thing));
+    const [mine] = same;
+    if (!mine) return thing.size === undefined ? [`${thing.name} is missing`] : [];
+    free.delete(mine);
+    const name = thing.size === undefined ? thing.name : `"${thing.name}"`;
+    return thingFaults(thing, mine, most).map((fault) => `${name} ${fault}`);
+  });
+};
+const MOST_SAID = 12;
+const cut = (faults: string[]): string[] =>
+  faults.length > MOST_SAID
+    ? [...faults.slice(0, MOST_SAID), `and ${faults.length - MOST_SAID} more words and icons like that`]
+    : faults;
+
 export const lookFaults = (want: Look, got: Look, limits: Limits): string[] => {
   const gone = missingFrom(want.words, got.words);
   const extra = missingFrom(got.words, want.words);
   return [
     ...boxFaults(want.boxes, got.boxes, limits),
+    ...cut(allThings(want.things, got.things, limits.px)),
     ...(gone.length ? [`these words are missing: ${gone.slice(0, 30).join(' ')}`] : []),
     ...(extra.length ? [`these words aren't drawn: ${extra.slice(0, 30).join(' ')}`] : []),
   ];

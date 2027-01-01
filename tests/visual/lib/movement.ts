@@ -37,7 +37,8 @@ const colorOff = (prop: string, drawn: number[], mine: number[]): string | undef
     ? `${prop} is ${mine.slice(0, 3)}, should be ${drawn}`
     : undefined;
 const numberOff = (prop: string, wanted: number, mine: number): string | undefined => {
-  const apart = prop === 'turn' ? Math.abs(((mine - wanted + 540) % 360) - 180) : Math.abs(mine - wanted);
+  const apart =
+    prop === 'turn' ? Math.abs(((((mine - wanted + 180) % 360) + 360) % 360) - 180) : Math.abs(mine - wanted);
   const most = PX.has(prop) ? LIMITS.px : prop === 'turn' ? LIMITS.turn : LIMITS.share;
   return apart > most ? `${prop} is ${round(mine)}, should be ${round(wanted)}` : undefined;
 };

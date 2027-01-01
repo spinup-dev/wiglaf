@@ -6,6 +6,7 @@
       "!**/dist",
       "!**/generated*",
       "!design",
+      "!test-results",
       "!contracts",
       "!packages/billing/plans.json",
       "!build",

@@ -57,7 +57,8 @@
   /** Each animation begins at the moment we first see it, and stands where the held clock says. */
   const begin = (animation) => {
     if (started.has(animation)) return;
-    started.set(animation, now - (Number(animation.currentTime) || 0));
+    // Not its own clock: that one went on while the machine was busy.
+    started.set(animation, now);
     animation.pause();
   };
   const place = (animation) => {

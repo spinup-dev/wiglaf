@@ -1,0 +1,39 @@
+name: The machine of a check
+description: Node, pnpm, our packages, and the programs the gate needs
+inputs:
+  browser:
+    description: Also Chromium for the picture check
+    default: "false"
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version-file: .node-version
+    - name: pnpm
+      shell: bash
+      run: |
+        npm install --global --silent "pnpm@$(node -p "require('./build/stack.json').runtimes.pnpm")"
+        echo "STORE=$(pnpm store path --silent)" >> "$GITHUB_ENV"
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          ${{ env.STORE }}
+          ~/.cache/ms-playwright
+          ~/.wiglaf-programs
+        key: packages-${{ hashFiles('build/stack.json', 'tools/ci/programs.sh') }}-${{ hashFiles('pnpm-lock.yaml') }}
+        restore-keys: packages-${{ hashFiles('build/stack.json', 'tools/ci/programs.sh') }}-
+    - name: Programs
+      shell: bash
+      run: |
+        test -x ~/.wiglaf-programs/cargo-shear || tools/ci/programs.sh ~/.wiglaf-programs
+        echo "$HOME/.wiglaf-programs" >> "$GITHUB_PATH"
+    - name: Packages
+      shell: bash
+      # A job may have added a line from stack.json. The merge bot writes the lock file, so here it may be old.
+      run: pnpm install --no-frozen-lockfile
+    - name: Chromium
+      if: inputs.browser == 'true'
+      shell: bash
+      run: npx playwright install --with-deps --only-shell chromium
+      working-directory: tests

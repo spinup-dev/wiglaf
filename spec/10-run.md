@@ -124,14 +124,15 @@ The shared suites have their cases in `contracts/suites.md`: blocks, computers, 
 | | Web | Phone |
 | --- | --- | --- |
 | Different pixels | At most 1.5% | At most 5%, because phones draw text themselves |
-| Each named box | Same place and size within 4 px | Within 8 px |
+| Each named box | Same place and size within 4 px, same color, corner, line and letters | Within 8 px |
+| Each word and icon | Same place within 4 px, same color, size and weight | Within 8 px |
 | Text | The same words | The same words |
 
 Boxes with the same name are matched in reading order. Words drawn inside pictures don't count. A screen that fails goes back with the picture of the difference. Nobody may change a mockup or a limit to pass.
 
 **Parts.** Each part of the kit is compared with its drawing, state by state: `PART-<name>-<web or phone>` opens the part's own page with every state beside its name, and measures each box marked `data-state` as above, within 2 px. So a page that's made from the parts is right before anyone looks at it.
 
-**Movements.** Each movement of `design/motion.json` is checked at its `shots`, with the clock held still there. `MOVE-<id>-<packet>` passes when each part with a `data-move` is where `design/motion/play.mjs` says it should be at that moment, in both themes: within 2 px on the web and 3 points on the phone, and within 5% of see-through. The last moment must also pass as a still picture. The hand and the finger in the demos aren't part of the app.
+**Movements.** Each movement of `design/motion.json` is checked at its `shots`, with the clock held still there. `MOVE-<id>-<packet>` passes when each part with a `data-move` is where `design/motion/play.mjs` says it should be at that moment, in both themes: within 2 px on the web and 3 points on the phone, and within 5% of see-through. Where the last moment is a whole screen, its picture check looks at that. The hand and the finger in the demos aren't part of the app.
 
 ## 16.4 The second look
 

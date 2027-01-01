@@ -3,10 +3,13 @@
   const { ABSENT, SIDES, boxOf, colorOf, hasOwnWords, isShown, px } = window.read;
   const isSurface = (el) => {
     const style = getComputedStyle(el);
-    return (
-      colorOf(style.backgroundColor)[3] > 0 ||
-      SIDES.some((side) => style[`border${side}Style`] !== 'none' && px(style[`border${side}Width`]))
+    const hasLine = SIDES.some(
+      (side) =>
+        style[`border${side}Style`] !== 'none' &&
+        px(style[`border${side}Width`]) &&
+        colorOf(style[`border${side}Color`])[3],
     );
+    return colorOf(style.backgroundColor)[3] > 0 || style.backgroundImage.includes('gradient') || hasLine;
   };
   const nameOf = (el) => el.dataset.part || el.textContent.trim().slice(0, 30) || el.tagName.toLowerCase();
   function* ancestors(el) {
@@ -31,7 +34,10 @@
     return new Set([...range.getClientRects()].filter((r) => r.width > 1).map((r) => Math.round(r.top / 6))).size;
   };
   const textBoxes = () =>
-    [...document.body.querySelectorAll('*')].filter((el) => hasOwnWords(el) && !el.closest(ABSENT) && isShown(el));
+    [...document.body.querySelectorAll('*')].filter((el) => {
+      const { width, height } = el.getBoundingClientRect();
+      return hasOwnWords(el) && !el.closest(ABSENT) && isShown(el) && width > 1.5 && height > 1.5;
+    });
   const wasOneLine = new Set();
   /** Every word 40% longer, with tall and deep letters, as in a language that needs more room. */
   const longer = (text) => text.replace(/\S+/g, (word) => word + 'Åĝ'.repeat(Math.ceil(word.length / 5)));
@@ -47,7 +53,11 @@
     range.selectNodeContents(el);
     return range.getBoundingClientRect();
   };
-  const isCut = (el) => getComputedStyle(el).overflowX !== 'visible' && el.scrollWidth > el.clientWidth + 1;
+  const isCut = (el) => {
+    const { overflowX, overflowY } = getComputedStyle(el);
+    const wide = overflowX !== 'visible' && el.scrollWidth > el.clientWidth + 1;
+    return wide || (overflowY === 'hidden' && el.scrollHeight > el.clientHeight + 2);
+  };
   const sticksOut = (el) => {
     const box = el.closest(`${PRESSED}, [data-part]`)?.getBoundingClientRect();
     const text = textRect(el);
@@ -62,7 +72,16 @@
     return sticksOut(el) ? `"${name}" sticks out of its box` : undefined;
   };
   /** Words that are cut, that stick out of their box, or that make a button two lines high. */
-  const cutWords = () => textBoxes().map(cutFault).filter(Boolean);
+  const cutWords = () =>
+    textBoxes().flatMap((el) => {
+      const says = cutFault(el);
+      return says ? [{ key: keyOf(el), says }] : [];
+    });
+  const keys = new Map();
+  const keyOf = (el) => {
+    if (!keys.has(el)) keys.set(el, String(keys.size));
+    return keys.get(el);
+  };
   /** Words that lie on other words. */
   const LAYER = '[role="dialog"], [role="menu"], [data-layer]';
   const isOn = (a, b) => {
@@ -77,8 +96,17 @@
       boxes
         .slice(i + 1)
         .filter((b) => isOn(a, b))
-        .map((b) => `"${nameOf(a.el)}" lies on "${nameOf(b.el)}"`),
+        .map((b) => ({ key: `${keyOf(a.el)} ${keyOf(b.el)}`, says: `"${nameOf(a.el)}" lies on "${nameOf(b.el)}"` })),
     );
   };
-  Object.assign(window.measure, { corners, stretch, cutWords, wordsOnWords });
+  const painted = (color) => {
+    const wanted = String(colorOf(color));
+    const buttons = document.querySelectorAll(
+      `${PRESSED}, [data-part="button"], [data-part="primary"], [data-part="yes"]`,
+    );
+    const isPainted = (el) =>
+      el.dataset.part === 'yes' || String(colorOf(getComputedStyle(el).backgroundColor)) === wanted;
+    return [...buttons].filter((el) => isShown(el) && !el.closest(ABSENT) && isPainted(el)).length;
+  };
+  Object.assign(window.measure, { corners, painted, stretch, cutWords, wordsOnWords });
 })();

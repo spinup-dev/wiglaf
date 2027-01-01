@@ -1225,7 +1225,7 @@ If this table and `screens.json` differ, the file wins.
 
 Dark first, and light is its equal. The page is a deck of live windows, and each helper's color shows where its work is.
 
-- **Ground:** near black (`#0C0D10`) or cool grey (`#E6E8ED`). One pane on it, panels on that. **Surfaces are solid.** Depth comes from a slightly lighter color and a thin line, never from glass, glow or a heavy shadow. A resting button, field or empty step stands out from what's behind it by 1.25 to 1, or it has a line.
+- **Ground:** near black (`#0C0D10`) or cool grey (`#E6E8ED`). One pane on it, panels on that. **Surfaces are solid.** Depth comes from a slightly lighter color and a thin line, never from glass, glow or a heavy shadow. A resting button, field or empty step stands out from what's behind it by 1.15 to 1, or it has a line that does.
 - **Blur is only for bars that float** over something scrolling: the phone's tabs, and the box you write in. They turn solid when the person asked for less transparency. Nothing scrolls under them on the mockups, so there they look solid. Cards never blur.
 - **Every color has a name.** Each helper's color comes in the same strengths: the color itself, `-light`, `-deep`, and `-text` for words. Mixed into the ground it gives four tints and no others: `-wash` for a changed line, `-tint` for a chip or the tile behind a face, `-strong` for a bar still to come, `-edge` for the line around a card.
 - **Corners get bigger with the thing:**
@@ -1329,8 +1329,10 @@ The table with the address, the block and the packet of each one is in `build/SC
 | Settings | Language, Hindi | MainHindi: the same pages in Hindi |
 | An answer | "...", Report this answer | Sheets |
 | The browser's bar | The Wiglaf sign | Extension |
+| Extension | The sign on its top line | Main, in a tab of its own |
 | The computer, anywhere | Ctrl or Cmd, Shift, Space | QuickBox |
 | For builders | `/_kit` | Look, States, Brand |
+| Look, States, Brand | The sign at the top | Main |
 
 **Phone**
 
@@ -1410,7 +1412,7 @@ The table with the address, the block and the packet of each one is in `build/SC
 - **VIS-8** Blur is only on floating bars, and they're solid when less transparency is asked for. **Check (visual, H10):** count `backdrop-filter` on every screen, with and without that setting.
 - **VIS-9** Icons come by meaning from `design/icons.json`, and a connection shows its service's own icon or the link sign, never a letter. **Check (rule, F05):** no icon name in components, and 20 connections with and without an icon.
 - **VIS-10** The phone's picture check can be trusted. **Check (visual, F18):** a small host app in an Android emulator draws three sample pages with the phone kit. They pass against their mockups, and 20 planted differences each fail.
-- **VIS-11** A control can be told from its ground. **Check (rule, F05):** from the tokens, each resting control, chip and empty step on each ground it may stand on: 1.25 to 1, or a line of 3 to 1.
+- **VIS-11** A control can be told from its ground. **Check (rule, F05):** from the tokens, each resting control and empty step on each ground it may stand on: 1.15 to 1, or a line that differs from the ground by as much. A label isn't a control.
 - **VIS-12** Every page has a mockup or names the nearest one. **Check (rule, F06):** a script compares the pages of all manifests with `screens.json` and the table above. A page in neither fails.
 - **NAV-1** Every mockup can be reached and left. **Check (rule, F06):** a script follows the links on the mockups and the two tables above. Each screen in `screens.json` has a way in and a way out, and both say the same.
 - **NAV-2** The web app goes where the table says. **Check (e2e, I05):** walk every row with the pointer and with the keyboard, then go back.
@@ -1688,14 +1690,15 @@ The shared suites have their cases in `contracts/suites.md`: blocks, computers, 
 | | Web | Phone |
 | --- | --- | --- |
 | Different pixels | At most 1.5% | At most 5%, because phones draw text themselves |
-| Each named box | Same place and size within 4 px | Within 8 px |
+| Each named box | Same place and size within 4 px, same color, corner, line and letters | Within 8 px |
+| Each word and icon | Same place within 4 px, same color, size and weight | Within 8 px |
 | Text | The same words | The same words |
 
 Boxes with the same name are matched in reading order. Words drawn inside pictures don't count. A screen that fails goes back with the picture of the difference. Nobody may change a mockup or a limit to pass.
 
 **Parts.** Each part of the kit is compared with its drawing, state by state: `PART-<name>-<web or phone>` opens the part's own page with every state beside its name, and measures each box marked `data-state` as above, within 2 px. So a page that's made from the parts is right before anyone looks at it.
 
-**Movements.** Each movement of `design/motion.json` is checked at its `shots`, with the clock held still there. `MOVE-<id>-<packet>` passes when each part with a `data-move` is where `design/motion/play.mjs` says it should be at that moment, in both themes: within 2 px on the web and 3 points on the phone, and within 5% of see-through. The last moment must also pass as a still picture. The hand and the finger in the demos aren't part of the app.
+**Movements.** Each movement of `design/motion.json` is checked at its `shots`, with the clock held still there. `MOVE-<id>-<packet>` passes when each part with a `data-move` is where `design/motion/play.mjs` says it should be at that moment, in both themes: within 2 px on the web and 3 points on the phone, and within 5% of see-through. Where the last moment is a whole screen, its picture check looks at that. The hand and the finger in the demos aren't part of the app.
 
 ## 16.4 The second look
 

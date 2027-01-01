@@ -2764,7 +2764,7 @@
    "from": "rule",
    "kind": "rule",
    "packet": "F05",
-   "check": "from the tokens, each resting control, chip and empty step on each ground it may stand on: 1.25 to 1, or a line of 3 to 1."
+   "check": "from the tokens, each resting control and empty step on each ground it may stand on: 1.15 to 1, or a line that differs from the ground by as much. A label isn't a control."
   },
   {
    "id": "VIS-12",

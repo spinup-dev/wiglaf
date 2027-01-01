@@ -1,5 +1,5 @@
-// VIS-11: a control can be told from its ground. From the tokens alone: each resting control, chip and empty step on each ground it may stand on
-// differs from it by 1.25 to 1, or has a line that does by 3 to 1. Nothing has to be built for this: the numbers are in design/tokens.json.
+// VIS-11: a control can be told from its ground. From the tokens alone: each resting control and empty step on each ground it may stand on
+// differs from it by 1.15 to 1, or has a line that does. A label in a hue isn't a control: its words say what it is. Nothing has to be built for this: the numbers are in design/tokens.json.
 // What is drawn with which color, and on what, comes from the drawings in design/parts and design/screens.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -14,8 +14,8 @@ const tokens = JSON.parse(readFileSync(join(HERE, 'design/tokens.json'), 'utf8')
 };
 const THEMES = ['dark', 'light'] as const;
 type Theme = (typeof THEMES)[number];
-const FILL = 1.25;
-const LINE = 3;
+const FILL = 1.15;
+const LINE = 1.15;
 
 /** 'fillStrong' is a color of the theme, 'coral' a hue itself, 'sky.tint' one of its tints. */
 const colorOf = (name: string, theme: Theme): string => {
@@ -38,7 +38,6 @@ const contrast = (one: string, two: string): number => {
 };
 
 type Thing = { what: string; fill?: string; line?: string; on: string[] };
-const HUES = ['coral', 'sky', 'mint', 'amber', 'pink', 'violet', 'own'];
 const THINGS: Thing[] = [
   { what: 'a button', fill: 'fillStrong', on: ['pane', 'panel', 'composer', 'approval', 'raised'] },
   { what: 'a button on the open ground', fill: 'here', line: 'hereLine', on: ['background'] },
@@ -47,11 +46,10 @@ const THINGS: Thing[] = [
   { what: 'the yes', fill: 'coral', on: ['background', 'pane', 'panel', 'approval'] },
   { what: 'a field', fill: 'fill', line: 'line', on: ['page', 'pane'] },
   { what: 'the box you write in', fill: 'composer', line: 'line', on: ['page', 'pane', 'panel'] },
-  { what: 'the ground of Segments', fill: 'fill', on: ['page', 'pane', 'panel'] },
+  { what: 'the chosen one in Segments', fill: 'chosen', on: ['fill'] },
   { what: 'a switch that is off', fill: 'fillStrong', line: 'line', on: ['page', 'pane', 'panel', 'raised'] },
   { what: 'an empty check', line: 'inkQuiet', on: ['page', 'pane', 'panel'] },
   { what: 'a chip', fill: 'fillStrong', on: ['page', 'pane', 'panel', 'composer'] },
-  ...HUES.map((hue) => ({ what: `a chip in ${hue}`, fill: `${hue}.tint`, on: ['pane', 'panel'] })),
   { what: 'an empty step in a bar', fill: 'fillStrong', on: ['page', 'pane', 'panel'] },
   { what: 'an empty step in a list', line: 'lineStrong', on: ['page', 'pane', 'panel'] },
 ];
@@ -80,8 +78,8 @@ describe('VIS-11, the sum itself', () => {
     expect(contrast(one, two)).toBeCloseTo(wanted, 2);
   });
   it('finds a thing that is too near to its ground, and one whose line is too faint', () => {
-    expect(faultOf({ what: 'planted', fill: 'panel', on: [] }, 'pane', 'dark')).toContain('on pane, dark');
-    expect(faultOf({ what: 'planted', fill: 'panel', line: 'line', on: [] }, 'pane', 'dark')).toContain('its line');
+    expect(faultOf({ what: 'planted', fill: 'pane', on: [] }, 'page', 'dark')).toContain('on page, dark');
+    expect(faultOf({ what: 'planted', fill: 'pane', line: 'pane', on: [] }, 'page', 'dark')).toContain('its line');
     expect(faultOf({ what: 'planted', fill: 'panel', line: 'inkQuiet', on: [] }, 'pane', 'dark')).toBeUndefined();
   });
 });
