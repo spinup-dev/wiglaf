@@ -1,8 +1,8 @@
 // Faults: tests that nobody runs, or that fail, and the gate is green all the same and says nothing.
-//   tools/gate/tests.ts:20   a rule has its test when ACT-1.sql, .spec.ts, .flow.yaml or .rs is there. Only .test.ts is run in a -tests job, so a
+//   tools/gate/tests.ts:18   a rule has its test when ACT-1.sql, .spec.ts, .flow.yaml or .rs is there. Only .test.ts is run in a -tests job, so a
 //                            .sql with no .test.ts beside it (16.2) is never run at all, and a .spec.ts may pass too early
-//   tools/gate/main.ts:33    Rust gets clippy, fmt and shear. No job and no bot ever starts `cargo test`, so F13 is green with a failing test
-//   tools/gate/tests.ts:77   runVitest looks at each test, not at the file. An afterAll that throws, or an error that nobody waited for, makes
+//   tools/gate/main.ts:29    Rust gets clippy, fmt and shear. No job and no bot ever starts `cargo test`, so F13 is green with a failing test
+//   tools/gate/tests.ts:62   runVitest looks at each test, not at the file. An afterAll that throws, or an error that nobody waited for, makes
 //                            Vitest red and the gate green. The bot then sends the same commit back
 import { describe, expect, it } from 'vitest';
 import { Repo } from '../help.ts';

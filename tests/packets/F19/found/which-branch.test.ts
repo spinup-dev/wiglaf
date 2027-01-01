@@ -1,9 +1,9 @@
 // Faults: what the gate said, and what it's taken for.
-//   tools/ci/git.ts:58      isGreen asks for the commit only. The gate asks for the job in the branch's name, so the same commit can be green as
+//   tools/ci/git.ts:57      isGreen asks for the commit only. The gate asks for the job in the branch's name, so the same commit can be green as
 //                           K12-tests and red, or still running, as K12-build. It goes in as both
-//   tools/gate/job.ts:33    ready/K12-build-2 is looked at as K12-build. Then the ledger says that "K12-build-2" is merged, which is no job, and
+//   tools/gate/job.ts:36    ready/K12-build-2 is looked at as K12-build. Then the ledger says that "K12-build-2" is merged, which is no job, and
 //                           K12-build is still open. It also gets past the lock
-//   tools/ci/land.ts:190    job/<job> is taken away whatever is on it. What was pushed there after handing in is gone from the remote
+//   tools/ci/land.ts:141    job/<job> is taken away whatever is on it. What was pushed there after handing in is gone from the remote
 import { describe, expect, it } from 'vitest';
 import { land, planted, quickRepo, together } from '../bot.ts';
 import { Repo } from '../help.ts';

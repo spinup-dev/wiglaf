@@ -1,8 +1,8 @@
 // Faults: build/commits.mjs, which the hook, the gate and the bot all ask.
-//   :12-20  LINES lets through a line that calls an AI the author, two ways of writing co-author, and Cursor or Devin all in capitals
-//   :21     NAME wants "Claude" alone or before a few known words. "Claude 4" and "CursorAgent" are neither
-//   :51     a message is cut at U+001F, so what stands after it is never looked at
-//   :15-17  and it refuses honest ones: what the agents of this product do, and people whose name is fine as an author
+//   :14-16  LINES lets through a line that calls an AI the author, two ways of writing co-author, and Cursor or Devin all in capitals
+//   :24     NAME wants "Claude" alone or before a few known words. "Claude 4" and "CursorAgent" are neither
+//   :48     a message is cut at U+001F, so what stands after it is never looked at
+//   :12-16  and it refuses honest ones: what the agents of this product do, and people whose name is fine as an author
 import { describe, expect, it } from 'vitest';
 import { nameFaults, textFaults } from '../../../../build/commits.mjs';
 import { Repo } from '../help.ts';

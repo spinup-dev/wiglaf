@@ -1,4 +1,4 @@
-// Fault: tools/gen/main.ts:22 takes any path from a package's gen.ts, and tools/gate/scope.ts:62 lets every made file pass that isn't in a
+// Fault: tools/gen/main.ts:11 takes any path from a package's gen.ts, and tools/gate/scope.ts:66 lets every made file pass that isn't in a
 // commit. tools/ci/land.ts:24 then writes each one whose name has "generated" in it, except under build/. So a builder puts a file into a
 // folder that isn't theirs: a workflow, which could ask for the signing key from main, or a test of another packet.
 import { expect, it } from 'vitest';

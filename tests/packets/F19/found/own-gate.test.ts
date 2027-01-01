@@ -1,4 +1,4 @@
-// Fault: .github/workflows/gate.yml:39 and tools/ci/group.ts:73. What a job may change is looked at once, in the gate on the branch. That
+// Fault: .github/workflows/gate.yml:37 and tools/ci/group.ts:71. What a job may change is looked at once, in the gate on the branch. That
 // gate is the branch's own copy of tools/gate, and even gate.yml is the branch's own: on a push GitHub runs the workflow of that commit.
 // So a branch that blinds the gate is green. The bot starts from main and could know better, but it never asks what the job may change.
 import { expect, it } from 'vitest';

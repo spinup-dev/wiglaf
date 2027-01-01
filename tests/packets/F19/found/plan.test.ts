@@ -1,4 +1,4 @@
-// Fault: build/plan-branch.mjs:11. `git diff --name-only` shows a file that was moved by its new name only. So a plan branch may take away any
+// Fault: build/plan-branch.mjs:10. `git diff --name-only` shows a file that was moved by its new name only. So a plan branch may take away any
 // file by moving it into spec/ or contracts/, and a shared shape may go by getting another name.
 import { describe, expect, it } from 'vitest';
 import { Repo } from '../help.ts';

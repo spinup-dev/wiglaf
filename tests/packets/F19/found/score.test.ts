@@ -1,9 +1,9 @@
 // Faults: results that CI signs and that aren't so.
-//   tools/ci/group.ts:92      whatever lies in test-results/pictures.jsonl is taken for a result of this packet. For one without pictures nobody
-//                             takes the old file away (tools/gate/later.ts:42). So a packet's own code can write "LOOK-K12 passes" into it
-//   tools/ci/group.ts:95      LOOK-<id> is among the known names, so a builder's run may say it too, before anyone has had a second look
-//   tools/ci/group.ts:98      isBroken looks at every line, also those that another packet left there. So K12 is opened again for a picture of B09
-//   build/lib.mjs:132         a file whose name only begins with "generated" doesn't make a result old, though it's written by hand
+//   tools/ci/group.ts:88      whatever lies in test-results/pictures.jsonl is taken for a result of this packet. For one without pictures nobody
+//                             takes the old file away (tools/gate/later.ts:38). So a packet's own code can write "LOOK-K12 passes" into it
+//   tools/ci/group.ts:86      LOOK-<id> is among the known names, so a builder's run may say it too, before anyone has had a second look
+//   tools/ci/group.ts:92      isBroken looks at every line, also those that another packet left there. So K12 is opened again for a picture of B09
+//   build/lib.mjs:114         a file whose name only begins with "generated" doesn't make a result old, though it's written by hand
 import { chmodSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';

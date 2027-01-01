@@ -1,7 +1,7 @@
 // Faults: the gate of a checker.
-//   tools/gate/main.ts:130   "what a checker finds stops no checker" holds for .test.ts only. A found .spec.ts that fails makes the picture check
+//   tools/gate/main.ts:120   "what a checker finds stops no checker" holds for .test.ts only. A found .spec.ts that fails makes the picture check
 //                            red, so the checker of a screen can't hand in a fault in the browser
-//   tools/gate/main.ts:146   LOOK.md is counted by lines. One line, eight times, is eight things tried
+//   tools/gate/main.ts:137   LOOK.md is counted by lines. One line, eight times, is eight things tried
 import { chmodSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
@@ -21,7 +21,12 @@ process.exitCode = 1;
 `;
 
 it.concurrent('a fault that a checker found in the browser can be handed in', async () => {
-  const repo = new Repo().onMain({ 'tests/visual/playwright.config.ts': '// the real one starts a browser\n' });
+  const good = "import { expect, it } from 'vitest';\n\nit('holds', () => {\n  expect(1).toBe(1);\n});\n";
+  const rules = ['USG-1.test.ts', 'USG-2.spec.ts', 'SUITE-block-usage.test.ts'];
+  const repo = new Repo().onMain({
+    'tests/visual/playwright.config.ts': '// the real one starts a browser\n',
+    ...Object.fromEntries(rules.map((file) => [`tests/packets/B09/${file}`, good])),
+  });
   const program = 'tests/node_modules/.bin/playwright';
   repo.branch('ready/B09-check', {
     'tests/packets/B09/found/LOOK.md': looked((i) => `Made it ${i} px wider`),

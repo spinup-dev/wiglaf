@@ -1,4 +1,4 @@
-// Fault: tools/ci/group.ts:77. The bot runs the tests of the built packets with --changed, and Vitest only follows imports. A test that reads
+// Fault: tools/ci/group.ts:75. The bot runs the tests of the built packets with --changed, and Vitest only follows imports. A test that reads
 // a file, or starts a program, isn't reached. Most tests of F01, F05 and F19 are like that: they start tools/repo and tools/ci as programs.
 // So a green branch breaks another packet's test, and main is red until the night.
 import { expect, it } from 'vitest';

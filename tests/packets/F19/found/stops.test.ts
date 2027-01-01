@@ -1,7 +1,7 @@
 // Faults: two ways to bring the whole bot to a halt. Nobody's work gets on main until a person steps in.
-//   tools/ci/group.ts:36   titleOf asks findJob, which throws when a plan in the same group has taken the packet away. The run breaks off,
+//   tools/ci/group.ts:37   titleOf asks findJob, which throws when a plan in the same group has taken the packet away. The run breaks off,
 //                          and so does each one after it, since both branches are still there
-//   tools/ci/group.ts:118  only the first 8 names are tried. While main is red nobody goes back, so these 8 stay the first ones, and the
+//   tools/ci/group.ts:117  only the first 8 names are tried. While main is red nobody goes back, so these 8 stay the first ones, and the
 //                          one that mends main is never looked at. `any` is false, so merge.yml doesn't start another run either
 import { describe, expect, it } from 'vitest';
 import { planted, quickRepo, together } from '../bot.ts';
