@@ -1,0 +1,3985 @@
+{
+ "note": "Gates are an order of merit, not a wall: a packet may start as soon as everything it needs is merged. Made by make-packets.mjs.",
+ "packets": [
+  {
+   "id": "F01",
+   "gate": "G0",
+   "title": "The repo: workspaces, exact versions, every check with its planted fault, pnpm gate, gen and find",
+   "weight": 4,
+   "needs": [],
+   "owns": [
+    "/*",
+    "tools",
+    "build/rules",
+    "crates/Cargo.toml"
+   ],
+   "tests": "tests/packets/F01",
+   "screens": [],
+   "read": [
+    2,
+    3,
+    15,
+    16,
+    17
+   ]
+  },
+  {
+   "id": "F19",
+   "gate": "G0",
+   "title": "CI: the gate for each job, the merge bot, signing results in a job of its own, the nightly run",
+   "weight": 4,
+   "needs": [
+    "F01"
+   ],
+   "owns": [
+    ".github",
+    "tools/ci"
+   ],
+   "tests": "tests/packets/F19",
+   "screens": [],
+   "read": [
+    16,
+    17
+   ]
+  },
+  {
+   "id": "F02",
+   "gate": "G0",
+   "title": "The shared shapes: contracts copied in, Zod schemas, the hash, JSON Schema, Rust types, and the first index.ts of every package",
+   "weight": 5,
+   "needs": [
+    "F01"
+   ],
+   "owns": [
+    "packages/protocol"
+   ],
+   "tests": "tests/packets/F02",
+   "screens": [],
+   "read": [
+    3,
+    4,
+    5,
+    10,
+    16,
+    17
+   ],
+   "once": [
+    "packages/*/src/index.ts",
+    "crates/core/src/generated.rs"
+   ]
+  },
+  {
+   "id": "F03",
+   "gate": "G0",
+   "title": "Postgres: migrations, withWorkspace, the sign-in door, Drizzle types, the SQL tests",
+   "weight": 5,
+   "needs": [
+    "F01",
+    "F02"
+   ],
+   "owns": [
+    "packages/db"
+   ],
+   "tests": "tests/packets/F03",
+   "screens": [],
+   "read": [
+    3,
+    4,
+    7
+   ]
+  },
+  {
+   "id": "F04",
+   "gate": "G0",
+   "title": "The test kit: a fake of every port and every door, a clock that stands still",
+   "weight": 3,
+   "needs": [
+    "F02"
+   ],
+   "owns": [
+    "packages/testkit"
+   ],
+   "tests": "tests/packets/F04",
+   "screens": [],
+   "read": [
+    3,
+    15,
+    16
+   ]
+  },
+  {
+   "id": "F16",
+   "gate": "G0",
+   "title": "Lantern Events as data, from design/story.json, and the nine recorded answers of the live screens",
+   "weight": 4,
+   "needs": [
+    "F02"
+   ],
+   "owns": [
+    "packages/testkit/world",
+    "tests/fixtures"
+   ],
+   "tests": "tests/packets/F16",
+   "screens": [],
+   "read": [
+    14,
+    15,
+    16
+   ]
+  },
+  {
+   "id": "F17",
+   "gate": "G0",
+   "title": "The shared suites: computers, browsers, channels, connectors, blocks. Their cases are in contracts/suites.md",
+   "weight": 3,
+   "needs": [
+    "F02",
+    "F04"
+   ],
+   "owns": [
+    "packages/testkit/suites"
+   ],
+   "tests": "tests/packets/F17",
+   "screens": [],
+   "read": [
+    8,
+    10,
+    11,
+    12,
+    15,
+    16
+   ]
+  },
+  {
+   "id": "F05",
+   "gate": "G0",
+   "title": "Tokens and brand: web, phone and email copies from one file, fonts with Hindi, icons by meaning",
+   "weight": 3,
+   "needs": [
+    "F01"
+   ],
+   "owns": [
+    "packages/tokens",
+    "packages/brand"
+   ],
+   "tests": "tests/packets/F05",
+   "screens": [],
+   "read": [
+    2,
+    14
+   ]
+  },
+  {
+   "id": "F06",
+   "gate": "G0",
+   "title": "The picture check for the web: person, time and state set from screens.json",
+   "weight": 4,
+   "needs": [
+    "F05"
+   ],
+   "owns": [
+    "tests/visual"
+   ],
+   "tests": "tests/packets/F06",
+   "screens": [],
+   "read": [
+    10,
+    14,
+    16
+   ]
+  },
+  {
+   "id": "F18",
+   "gate": "G0",
+   "title": "The picture check for the phone: an Android emulator and a small host app",
+   "weight": 4,
+   "needs": [
+    "F06",
+    "F08"
+   ],
+   "owns": [
+    "tests/visual/phone"
+   ],
+   "tests": "tests/packets/F18",
+   "screens": [],
+   "read": [
+    14,
+    16
+   ]
+  },
+  {
+   "id": "F07",
+   "gate": "G0",
+   "title": "Web parts: every button, panel, chip, field, sheet, the characters",
+   "weight": 6,
+   "needs": [
+    "F05",
+    "F10"
+   ],
+   "owns": [
+    "packages/ui-web"
+   ],
+   "tests": "tests/packets/F07",
+   "screens": [],
+   "read": [
+    14
+   ]
+  },
+  {
+   "id": "F21",
+   "gate": "G0",
+   "title": "The kit beside its mockups: the look, every state, the brand sheet",
+   "weight": 2,
+   "needs": [
+    "F06",
+    "F07"
+   ],
+   "owns": [
+    "packages/ui-web/boards"
+   ],
+   "tests": "tests/packets/F21",
+   "screens": [
+    "Look",
+    "States",
+    "Brand"
+   ],
+   "read": [
+    14,
+    16
+   ]
+  },
+  {
+   "id": "F08",
+   "gate": "G0",
+   "title": "Phone parts: the same set in React Native",
+   "weight": 6,
+   "needs": [
+    "F05",
+    "F10"
+   ],
+   "owns": [
+    "packages/ui-mobile"
+   ],
+   "tests": "tests/packets/F08",
+   "screens": [],
+   "read": [
+    14
+   ]
+  },
+  {
+   "id": "F09",
+   "gate": "G0",
+   "title": "The block kit: frames for the five sizes, slots, the settings frame, running commands, CardModel with its ready phone card",
+   "weight": 5,
+   "needs": [
+    "F02",
+    "F04",
+    "F05",
+    "F07",
+    "F08",
+    "F10",
+    "F14",
+    "F16"
+   ],
+   "owns": [
+    "packages/block-kit"
+   ],
+   "tests": "tests/packets/F09",
+   "screens": [],
+   "read": [
+    3,
+    10,
+    14
+   ]
+  },
+  {
+   "id": "F20",
+   "gate": "G0",
+   "title": "The small windows every block uses: share, versions, edit a mail, add a key, link a chat app, invite someone, report, and what Wiglaf asks about",
+   "weight": 3,
+   "needs": [
+    "F02",
+    "F04",
+    "F06",
+    "F07"
+   ],
+   "owns": [
+    "packages/block-kit/windows"
+   ],
+   "tests": "tests/packets/F20",
+   "screens": [
+    "Sheets"
+   ],
+   "read": [
+    10,
+    14
+   ]
+  },
+  {
+   "id": "F10",
+   "gate": "G0",
+   "title": "Words in English and Hindi, dates, money, and choosing the language",
+   "weight": 3,
+   "needs": [
+    "F01"
+   ],
+   "owns": [
+    "packages/i18n"
+   ],
+   "tests": "tests/packets/F10",
+   "screens": [],
+   "read": [
+    4,
+    14
+   ]
+  },
+  {
+   "id": "F11",
+   "gate": "G0",
+   "title": "Traces, numbers and alarms, with no message text",
+   "weight": 3,
+   "needs": [
+    "F02"
+   ],
+   "owns": [
+    "packages/telemetry"
+   ],
+   "tests": "tests/packets/F11",
+   "screens": [],
+   "read": [
+    15
+   ]
+  },
+  {
+   "id": "F12",
+   "gate": "G0",
+   "title": "One server: compose, health checks, the headers of the web app, pnpm dev with fakes",
+   "weight": 4,
+   "needs": [
+    "F01",
+    "F15"
+   ],
+   "owns": [
+    "deploy/single",
+    "deploy/.env.example"
+   ],
+   "tests": "tests/packets/F12",
+   "screens": [],
+   "read": [
+    5,
+    15
+   ]
+  },
+  {
+   "id": "F13",
+   "gate": "G0",
+   "title": "The shared Rust crate: lines, keys, the hash, errors, test kit",
+   "weight": 4,
+   "needs": [
+    "F01",
+    "F02"
+   ],
+   "owns": [
+    "crates/core"
+   ],
+   "tests": "tests/packets/F13",
+   "screens": [],
+   "read": [
+    8,
+    15,
+    17
+   ]
+  },
+  {
+   "id": "F14",
+   "gate": "G0",
+   "title": "Product lists and the registries that pnpm gen writes",
+   "weight": 2,
+   "needs": [
+    "F02"
+   ],
+   "owns": [
+    "products",
+    "packages/registry"
+   ],
+   "tests": "tests/packets/F14",
+   "screens": [],
+   "read": [
+    3,
+    10
+   ]
+  },
+  {
+   "id": "F15",
+   "gate": "G0",
+   "title": "The two programs themselves: start, stop, health, images, migrations, and compose.ts that reads the folder compose/",
+   "weight": 5,
+   "needs": [
+    "F02",
+    "F03",
+    "F04"
+   ],
+   "owns": [
+    "services/gateway",
+    "services/actors"
+   ],
+   "tests": "tests/packets/F15",
+   "screens": [],
+   "read": [
+    3,
+    15
+   ]
+  },
+  {
+   "id": "K01",
+   "gate": "G1",
+   "title": "The agent engine: a turn from message to answer, steps, stopping, limits",
+   "weight": 6,
+   "needs": [
+    "F03",
+    "F04"
+   ],
+   "owns": [
+    "services/actors/src/agent"
+   ],
+   "tests": "tests/packets/K01",
+   "screens": [],
+   "read": [
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  {
+   "id": "K34",
+   "gate": "G1",
+   "title": "After a crash: nothing twice, unclear acts, several tools at once",
+   "weight": 4,
+   "needs": [
+    "K01"
+   ],
+   "owns": [
+    "services/actors/src/agent/recovery"
+   ],
+   "tests": "tests/packets/K34",
+   "screens": [],
+   "read": [
+    3,
+    4,
+    6
+   ]
+  },
+  {
+   "id": "K02",
+   "gate": "G1",
+   "title": "The live connection: replay, snapshots, closing on time",
+   "weight": 5,
+   "needs": [
+    "F04"
+   ],
+   "owns": [
+    "packages/socket"
+   ],
+   "tests": "tests/packets/K02",
+   "screens": [],
+   "read": [
+    3,
+    5
+   ]
+  },
+  {
+   "id": "K03",
+   "gate": "G1",
+   "title": "Signing up and in: Google, Apple, passkeys, email links, sessions, the first workspace, agreeing to the terms",
+   "weight": 5,
+   "needs": [
+    "F03",
+    "F04"
+   ],
+   "owns": [
+    "services/gateway/src/auth"
+   ],
+   "tests": "tests/packets/K03",
+   "screens": [],
+   "read": [
+    3,
+    4,
+    5,
+    13
+   ]
+  },
+  {
+   "id": "K04",
+   "gate": "G1",
+   "title": "The API: commands, uploads, the way back from another app's sign-in, limits, and its OpenAPI file",
+   "weight": 5,
+   "needs": [
+    "F03",
+    "F04"
+   ],
+   "owns": [
+    "services/gateway/src/routes",
+    "services/gateway/src/middleware"
+   ],
+   "tests": "tests/packets/K04",
+   "screens": [],
+   "read": [
+    3,
+    5,
+    11,
+    15
+   ]
+  },
+  {
+   "id": "K05",
+   "gate": "G1",
+   "title": "Which model, by privacy, ability and price",
+   "weight": 5,
+   "needs": [
+    "F04"
+   ],
+   "owns": [
+    "packages/model-router"
+   ],
+   "tests": "tests/packets/K05",
+   "screens": [],
+   "read": [
+    3,
+    7
+   ]
+  },
+  {
+   "id": "K06",
+   "gate": "G1",
+   "title": "Bifrost settings, the hourly model list, OpenRouter in one press",
+   "weight": 3,
+   "needs": [
+    "F12",
+    "F04"
+   ],
+   "owns": [
+    "packages/model-catalog",
+    "deploy/single/bifrost.json"
+   ],
+   "tests": "tests/packets/K06",
+   "screens": [],
+   "read": [
+    3,
+    7
+   ]
+  },
+  {
+   "id": "K07",
+   "gate": "G1",
+   "title": "Safe calls to outside addresses",
+   "weight": 3,
+   "needs": [
+    "F04"
+   ],
+   "owns": [
+    "packages/net-guard"
+   ],
+   "tests": "tests/packets/K07",
+   "screens": [],
+   "read": [
+    3,
+    7
+   ]
+  },
+  {
+   "id": "K08",
+   "gate": "G1",
+   "title": "Sign-ins to other apps: locked away, refreshed once, never returned",
+   "weight": 5,
+   "needs": [
+    "F03",
+    "F04"
+   ],
+   "owns": [
+    "packages/vault"
+   ],
+   "tests": "tests/packets/K08",
+   "screens": [],
+   "read": [
+    3,
+    6,
+    11
+   ]
+  },
+  {
+   "id": "K09",
+   "gate": "G1",
+   "title": "The gate: never, private, risk, intent, addresses that could carry data out",
+   "weight": 5,
+   "needs": [
+    "F04"
+   ],
+   "owns": [
+    "packages/policy"
+   ],
+   "tests": "tests/packets/K09",
+   "screens": [],
+   "read": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": "K10",
+   "gate": "G1",
+   "title": "Finds and removes secrets",
+   "weight": 3,
+   "needs": [
+    "F04"
+   ],
+   "owns": [
+    "packages/redact"
+   ],
+   "tests": "tests/packets/K10",
+   "screens": [],
+   "read": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": "K11",
+   "gate": "G1",
+   "title": "Hold, settle, limits for a day, a month, a task and a person, counting messages",
+   "weight": 4,
+   "needs": [
+    "F03",
+    "F04"
+   ],
+   "owns": [
+    "packages/budget"
+   ],
+   "tests": "tests/packets/K11",
+   "screens": [],
+   "read": [
+    3,
+    5,
+    6,
+    7
+   ]
+  },
+  {
+   "id": "K12",
+   "gate": "G1",
+   "title": "The log that can't be changed",
+   "weight": 2,
+   "needs": [
+    "F03",
+    "F04"
+   ],
+   "owns": [
+    "packages/audit"
+   ],
+   "tests": "tests/packets/K12",
+   "screens": [],
+   "read": [
+    3,
+    5,
+    10
+   ]
+  },
+  {
+   "id": "K13",
+   "gate": "G1",
+   "title": "Files and versions, each customer apart, by hash",
+   "weight": 4,
+   "needs": [
+    "F03",
+    "F04"
+   ],
+   "owns": [
+    "packages/files"
+   ],
+   "tests": "tests/packets/K13",
+   "screens": [],
+   "read": [
+    3,
+    4,
+    9
+   ]
+  },
+  {
+   "id": "K14",
+   "gate": "G1",
+   "title": "Memory: write, find, fix, forget",
+   "weight": 4,
+   "needs": [
+    "F04"
+   ],
+   "owns": [
+    "packages/memory"
+   ],
+   "tests": "tests/packets/K14",
+   "screens": [],
+   "read": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": "K15",
+   "gate": "G1",
+   "title": "The ten fixed tools, MCP, and the layers around every outside tool",
+   "weight": 5,
+   "needs": [
+    "F04"
+   ],
+   "owns": [
+    "packages/tools"
+   ],
+   "tests": "tests/packets/K15",
+   "screens": [],
+   "read": [
+    3,
+    6,
+    11
+   ]
+  },
+  {
+   "id": "K16",
+   "gate": "G1",
+   "title": "Shared limits of providers",
+   "weight": 2,
+   "needs": [
+    "F04"
+   ],
+   "owns": [
+    "services/actors/src/quota"
+   ],
+   "tests": "tests/packets/K16",
+   "screens": [],
+   "read": [
+    3,
+    7,
+    15
+   ]
+  },
+  {
+   "id": "K17",
+   "gate": "G1",
+   "title": "The prompt, its versions, shortening long chats, model profiles",
+   "weight": 4,
+   "needs": [
+    "F04"
+   ],
+   "owns": [
+    "packages/prompt"
+   ],
+   "tests": "tests/packets/K17",
+   "screens": [],
+   "read": [
+    3,
+    6,
+    14
+   ]
+  },
+  {
+   "id": "K18",
+   "gate": "G1",
+   "title": "50 real tasks with the real model. First job once a model key exists",
+   "weight": 4,
+   "needs": [
+    "K01",
+    "K34",
+    "K05",
+    "K15",
+    "K17"
+   ],
+   "owns": [
+    "tests/evals"
+   ],
+   "tests": "tests/packets/K18",
+   "screens": [],
+   "read": [
+    6,
+    7,
+    15,
+    16
+   ]
+  },
+  {
+   "id": "K21",
+   "gate": "G1",
+   "title": "Who may do what",
+   "weight": 4,
+   "needs": [
+    "F03",
+    "F04"
+   ],
+   "owns": [
+    "packages/access"
+   ],
+   "tests": "tests/packets/K21",
+   "screens": [],
+   "read": [
+    3,
+    4,
+    5
+   ]
+  },
+  {
+   "id": "K22",
+   "gate": "G1",
+   "title": "Helpers at work: runs, live frames, pause and stop",
+   "weight": 5,
+   "needs": [
+    "F04"
+   ],
+   "owns": [
+    "packages/runs"
+   ],
+   "tests": "tests/packets/K22",
+   "screens": [],
+   "read": [
+    3,
+    5,
+    6
+   ]
+  },
+  {
+   "id": "W02",
+   "gate": "G1",
+   "title": "What the web and phone share: socket, data, the four hooks, the offline queue",
+   "weight": 5,
+   "needs": [
+    "F04",
+    "F10"
+   ],
+   "owns": [
+    "packages/client"
+   ],
+   "tests": "tests/packets/W02",
+   "screens": [],
+   "read": [
+    5,
+    14
+   ]
+  },
+  {
+   "id": "W01",
+   "gate": "G1",
+   "title": "The web app's shell: left bar, routes, themes, language, switching workspace, install",
+   "weight": 5,
+   "needs": [
+    "F07",
+    "F10",
+    "F14",
+    "W02"
+   ],
+   "owns": [
+    "apps/web"
+   ],
+   "tests": "tests/packets/W01",
+   "screens": [],
+   "read": [
+    5,
+    14
+   ]
+  },
+  {
+   "id": "B01",
+   "gate": "G1",
+   "title": "Chat: the whole lasting chat, the panel beside a live screen, the box you write in",
+   "weight": 6,
+   "needs": [
+    "F20",
+    "F21",
+    "F09",
+    "F16"
+   ],
+   "owns": [
+    "packages/blocks/chat"
+   ],
+   "tests": "tests/packets/B01",
+   "screens": [
+    "Chat"
+   ],
+   "read": [
+    5,
+    6,
+    10,
+    14
+   ]
+  },
+  {
+   "id": "B02",
+   "gate": "G1",
+   "title": "Today: the live deck, with the live windows and the day's line",
+   "weight": 6,
+   "needs": [
+    "B01",
+    "B03",
+    "F21",
+    "F09",
+    "F16"
+   ],
+   "owns": [
+    "packages/blocks/today"
+   ],
+   "tests": "tests/packets/B02",
+   "screens": [
+    "Main",
+    "MainHindi"
+   ],
+   "read": [
+    10,
+    14
+   ]
+  },
+  {
+   "id": "B03",
+   "gate": "G1",
+   "title": "The card that asks for your yes, and what Wiglaf does alone",
+   "weight": 4,
+   "needs": [
+    "F20",
+    "F21",
+    "F09",
+    "F16"
+   ],
+   "owns": [
+    "packages/blocks/approvals"
+   ],
+   "tests": "tests/packets/B03",
+   "screens": [],
+   "read": [
+    6,
+    10,
+    14
+   ]
+  },
+  {
+   "id": "B13",
+   "gate": "G1",
+   "title": "Signing in, signing up, opening an invitation",
+   "weight": 3,
+   "needs": [
+    "F21",
+    "F09",
+    "F16"
+   ],
+   "owns": [
+    "packages/blocks/sign-in"
+   ],
+   "tests": "tests/packets/B13",
+   "screens": [
+    "SignIn",
+    "SignUp",
+    "Invited"
+   ],
+   "read": [
+    5,
+    10,
+    14
+   ]
+  },
+  {
+   "id": "I01",
+   "gate": "G1",
+   "title": "Gate 1 wired: the real pieces in place of the fakes",
+   "weight": 3,
+   "needs": [
+    "F01",
+    "F19",
+    "F02",
+    "F03",
+    "F04",
+    "F16",
+    "F17",
+    "F05",
+    "F06",
+    "F07",
+    "F21",
+    "F08",
+    "F09",
+    "F20",
+    "F10",
+    "F11",
+    "F12",
+    "F13",
+    "F14",
+    "F15",
+    "K01",
+    "K34",
+    "K02",
+    "K03",
+    "K04",
+    "K05",
+    "K06",
+    "K07",
+    "K08",
+    "K09",
+    "K10",
+    "K11",
+    "K12",
+    "K13",
+    "K14",
+    "K15",
+    "K16",
+    "K17",
+    "K21",
+    "K22",
+    "W02",
+    "W01",
+    "B01",
+    "B02",
+    "B03",
+    "B13"
+   ],
+   "owns": [
+    "services/gateway/src/compose/g1.ts",
+    "services/actors/src/compose/g1.ts",
+    "apps/web/src/compose/g1.tsx"
+   ],
+   "tests": "tests/packets/I01",
+   "screens": [],
+   "read": [
+    3,
+    5,
+    6,
+    15
+   ]
+  },
+  {
+   "id": "Q01",
+   "gate": "G1",
+   "title": "Gate 1: a person signs up, asks, watches and comes back",
+   "weight": 4,
+   "needs": [
+    "I01"
+   ],
+   "owns": [
+    "tests/e2e/g1"
+   ],
+   "tests": "tests/packets/Q01",
+   "screens": [],
+   "read": [
+    5,
+    6,
+    10,
+    16
+   ]
+  },
+  {
+   "id": "B04",
+   "gate": "G2",
+   "title": "Tasks: the list, one task as its own conversation, and what comes next",
+   "weight": 7,
+   "needs": [
+    "F20",
+    "F21",
+    "B01",
+    "F09",
+    "F16"
+   ],
+   "owns": [
+    "packages/blocks/tasks"
+   ],
+   "tests": "tests/packets/B04",
+   "screens": [
+    "Tasks",
+    "Task",
+    "TasksNext"
+   ],
+   "read": [
+    6,
+    8,
+    10,
+    14
+   ]
+  },
+  {
+   "id": "B05",
+   "gate": "G2",
+   "title": "Schedule",
+   "weight": 4,
+   "needs": [
+    "F21",
+    "F09",
+    "F16"
+   ],
+   "owns": [
+    "packages/blocks/schedule"
+   ],
+   "tests": "tests/packets/B05",
+   "screens": [
+    "Schedule"
+   ],
+   "read": [
+    10,
+    14
+   ]
+  },
+  {
+   "id": "B06",
+   "gate": "G2",
+   "title": "Connections, and the chat apps you talk to Wiglaf from",
+   "weight": 4,
+   "needs": [
+    "F20",
+    "F21",
+    "F09",
+    "F16"
+   ],
+   "owns": [
+    "packages/blocks/connections"
+   ],
+   "tests": "tests/packets/B06",
+   "screens": [
+    "Connections"
+   ],
+   "read": [
+    10,
+    11,
+    12,
+    14
+   ]
+  },
+  {
+   "id": "B07",
+   "gate": "G2",
+   "title": "Settings: your day, the look, the language, models and keys",
+   "weight": 4,
+   "needs": [
+    "F20",
+    "F21",
+    "F09",
+    "F16"
+   ],
+   "owns": [
+    "packages/blocks/settings"
+   ],
+   "tests": "tests/packets/B07",
+   "screens": [
+    "Settings",
+    "Models"
+   ],
+   "read": [
+    7,
+    10,
+    14
+   ]
+  },
+  {
+   "id": "B36",
+   "gate": "G2",
+   "title": "What it knows about you, who may read what, your devices, taking your data out, deleting your account",
+   "weight": 5,
+   "needs": [
+    "F21",
+    "F09",
+    "F16"
+   ],
+   "owns": [
+    "packages/blocks/memory",
+    "packages/blocks/privacy",
+    "packages/blocks/devices"
+   ],
+   "tests": "tests/packets/B36",
+   "screens": [
+    "Memory",
+    "Privacy",
+    "Devices"
+   ],
+   "read": [
+    4,
+    5,
+    6,
+    10,
+    13,
+    14
+   ]
+  },
+  {
+   "id": "B08",
+   "gate": "G2",
+   "title": "Helpers: the crew, one helper, making one",
+   "weight": 4,
+   "needs": [
+    "F21",
+    "F09",
+    "F16"
+   ],
+   "owns": [
+    "packages/blocks/helpers"
+   ],
+   "tests": "tests/packets/B08",
+   "screens": [
+    "Helpers",
+    "Helper"
+   ],
+   "read": [
+    6,
+    10,
+    14
+   ]
+  },
+  {
+   "id": "B09",
+   "gate": "G2",
+   "title": "Limits and use",
+   "weight": 2,
+   "needs": [
+    "F21",
+    "F09",
+    "F16"
+   ],
+   "owns": [
+    "packages/blocks/usage"
+   ],
+   "tests": "tests/packets/B09",
+   "screens": [
+    "Usage"
+   ],
+   "read": [
+    7,
+    10,
+    14
+   ]
+  },
+  {
+   "id": "B10",
+   "gate": "G2",
+   "title": "The activity log",
+   "weight": 2,
+   "needs": [
+    "F21",
+    "F09",
+    "F16"
+   ],
+   "owns": [
+    "packages/blocks/activity"
+   ],
+   "tests": "tests/packets/B10",
+   "screens": [
+    "Activity"
+   ],
+   "read": [
+    5,
+    10,
+    14
+   ]
+  },
+  {
+   "id": "B11",
+   "gate": "G2",
+   "title": "Search everything",
+   "weight": 3,
+   "needs": [
+    "F21",
+    "F09",
+    "F16"
+   ],
+   "owns": [
+    "packages/blocks/search"
+   ],
+   "tests": "tests/packets/B11",
+   "screens": [
+    "Search"
+   ],
+   "read": [
+    10,
+    14
+   ]
+  },
+  {
+   "id": "B12",
+   "gate": "G2",
+   "title": "The first visit",
+   "weight": 3,
+   "needs": [
+    "F21",
+    "F09",
+    "F16"
+   ],
+   "owns": [
+    "packages/blocks/welcome"
+   ],
+   "tests": "tests/packets/B12",
+   "screens": [
+    "Welcome"
+   ],
+   "read": [
+    10,
+    14
+   ]
+  },
+  {
+   "id": "B24",
+   "gate": "G2",
+   "title": "The Tools page",
+   "weight": 3,
+   "needs": [
+    "F21",
+    "F09",
+    "F16"
+   ],
+   "owns": [
+    "packages/blocks/tools"
+   ],
+   "tests": "tests/packets/B24",
+   "screens": [
+    "Tools"
+   ],
+   "read": [
+    10,
+    14
+   ]
+  },
+  {
+   "id": "B25",
+   "gate": "G2",
+   "title": "Channels: one for yourself first, with files, instructions and memory. Other people join in G4",
+   "weight": 5,
+   "needs": [
+    "F20",
+    "F21",
+    "F09",
+    "F16"
+   ],
+   "owns": [
+    "packages/blocks/rooms"
+   ],
+   "tests": "tests/packets/B25",
+   "screens": [
+    "Channel",
+    "NewChannel"
+   ],
+   "read": [
+    5,
+    6,
+    10,
+    14
+   ]
+  },
+  {
+   "id": "B38",
+   "gate": "G2",
+   "title": "The morning brief as a page",
+   "weight": 3,
+   "needs": [
+    "F21",
+    "F09",
+    "F16"
+   ],
+   "owns": [
+    "packages/blocks/brief"
+   ],
+   "tests": "tests/packets/B38",
+   "screens": [
+    "Brief"
+   ],
+   "read": [
+    10,
+    14
+   ]
+  },
+  {
+   "id": "B32",
+   "gate": "G2",
+   "title": "Live screens: Today that forms, asking, changing, keeping, why",
+   "weight": 5,
+   "needs": [
+    "B03",
+    "B08",
+    "K31",
+    "K32",
+    "F21",
+    "F09",
+    "F16"
+   ],
+   "owns": [
+    "packages/blocks/live-screens"
+   ],
+   "tests": "tests/packets/B32",
+   "screens": [
+    "LiveCall",
+    "LiveDev",
+    "LiveAsk",
+    "LiveWhy"
+   ],
+   "read": [
+    10,
+    14
+   ]
+  },
+  {
+   "id": "K19",
+   "gate": "G2",
+   "title": "The brief, check-ins, schedules and watching for changes",
+   "weight": 5,
+   "needs": [
+    "F04"
+   ],
+   "owns": [
+    "packages/watches"
+   ],
+   "tests": "tests/packets/K19",
+   "screens": [],
+   "read": [
+    3,
+    6,
+    10
+   ]
+  },
+  {
+   "id": "K20",
+   "gate": "G2",
+   "title": "Notices, quiet hours",
+   "weight": 3,
+   "needs": [
+    "F03",
+    "F04"
+   ],
+   "owns": [
+    "packages/notify"
+   ],
+   "tests": "tests/packets/K20",
+   "screens": [],
+   "read": [
+    3,
+    12
+   ]
+  },
+  {
+   "id": "K23",
+   "gate": "G2",
+   "title": "Search: titles, then text, only what you may see",
+   "weight": 4,
+   "needs": [
+    "F03",
+    "F04"
+   ],
+   "owns": [
+    "packages/search"
+   ],
+   "tests": "tests/packets/K23",
+   "screens": [],
+   "read": [
+    3,
+    4,
+    10
+   ]
+  },
+  {
+   "id": "K31",
+   "gate": "G2",
+   "title": "Screens that form: the moment, recipes, the model's language, the checker",
+   "weight": 6,
+   "needs": [
+    "F04",
+    "F16"
+   ],
+   "owns": [
+    "packages/screen-maker"
+   ],
+   "tests": "tests/packets/K31",
+   "screens": [],
+   "read": [
+    3,
+    6,
+    10,
+    14
+   ]
+  },
+  {
+   "id": "K32",
+   "gate": "G2",
+   "title": "The parts of a live screen: the catalogue, and the web drawings",
+   "weight": 5,
+   "needs": [
+    "F04",
+    "F07",
+    "F16"
+   ],
+   "owns": [
+    "packages/parts"
+   ],
+   "tests": "tests/packets/K32",
+   "screens": [],
+   "read": [
+    10,
+    14
+   ]
+  },
+  {
+   "id": "K24",
+   "gate": "G2",
+   "title": "Gmail, Calendar and Drive",
+   "weight": 5,
+   "needs": [
+    "F04",
+    "F17"
+   ],
+   "owns": [
+    "packages/connectors/google"
+   ],
+   "tests": "tests/packets/K24",
+   "screens": [],
+   "read": [
+    3,
+    11
+   ]
+  },
+  {
+   "id": "K25",
+   "gate": "G2",
+   "title": "Slack as a connection",
+   "weight": 3,
+   "needs": [
+    "F04",
+    "F17"
+   ],
+   "owns": [
+    "packages/connectors/slack"
+   ],
+   "tests": "tests/packets/K25",
+   "screens": [],
+   "read": [
+    3,
+    11
+   ]
+  },
+  {
+   "id": "K26",
+   "gate": "G2",
+   "title": "GitHub",
+   "weight": 3,
+   "needs": [
+    "F04",
+    "F17"
+   ],
+   "owns": [
+    "packages/connectors/github"
+   ],
+   "tests": "tests/packets/K26",
+   "screens": [],
+   "read": [
+    3,
+    11
+   ]
+  },
+  {
+   "id": "K27",
+   "gate": "G2",
+   "title": "The door for messages from outside: house bots, linking, blocking",
+   "weight": 4,
+   "needs": [
+    "F03",
+    "F04",
+    "F17"
+   ],
+   "owns": [
+    "services/gateway/src/channels/core"
+   ],
+   "tests": "tests/packets/K27",
+   "screens": [],
+   "read": [
+    3,
+    5,
+    12
+   ]
+  },
+  {
+   "id": "C01",
+   "gate": "G2",
+   "title": "Telegram",
+   "weight": 3,
+   "needs": [
+    "F04",
+    "F17"
+   ],
+   "owns": [
+    "services/gateway/src/channels/telegram"
+   ],
+   "tests": "tests/packets/C01",
+   "screens": [],
+   "read": [
+    12
+   ]
+  },
+  {
+   "id": "C02",
+   "gate": "G2",
+   "title": "Slack as a channel",
+   "weight": 3,
+   "needs": [
+    "F04",
+    "F17"
+   ],
+   "owns": [
+    "services/gateway/src/channels/slack"
+   ],
+   "tests": "tests/packets/C02",
+   "screens": [],
+   "read": [
+    12
+   ]
+  },
+  {
+   "id": "C08",
+   "gate": "G2",
+   "title": "Speaking into the box: what you say becomes text, and you press send",
+   "weight": 3,
+   "needs": [
+    "B01",
+    "F04"
+   ],
+   "owns": [
+    "packages/speech",
+    "services/gateway/src/routes/speech.ts"
+   ],
+   "tests": "tests/packets/C08",
+   "screens": [],
+   "read": [
+    5,
+    7,
+    10,
+    12,
+    14
+   ]
+  },
+  {
+   "id": "L03",
+   "gate": "G2",
+   "title": "The privacy page, the terms, the security page, and who gets data",
+   "weight": 2,
+   "needs": [
+    "F05",
+    "F10"
+   ],
+   "owns": [
+    "apps/legal"
+   ],
+   "tests": "tests/packets/L03",
+   "screens": [],
+   "read": [
+    7,
+    13,
+    14
+   ]
+  },
+  {
+   "id": "I02",
+   "gate": "G2",
+   "title": "Gate 2 wired",
+   "weight": 3,
+   "needs": [
+    "I01",
+    "B04",
+    "B05",
+    "B06",
+    "B07",
+    "B36",
+    "B08",
+    "B09",
+    "B10",
+    "B11",
+    "B12",
+    "B24",
+    "B25",
+    "B38",
+    "B32",
+    "K19",
+    "K20",
+    "K23",
+    "K31",
+    "K32",
+    "K24",
+    "K25",
+    "K26",
+    "K27",
+    "C01",
+    "C02",
+    "C08",
+    "L03"
+   ],
+   "owns": [
+    "services/gateway/src/compose/g2.ts",
+    "services/actors/src/compose/g2.ts",
+    "apps/web/src/compose/g2.tsx"
+   ],
+   "tests": "tests/packets/I02",
+   "screens": [],
+   "read": [
+    3,
+    10,
+    14,
+    15
+   ]
+  },
+  {
+   "id": "Q02",
+   "gate": "G2",
+   "title": "Gate 2: a week with the assistant, on a fake clock",
+   "weight": 4,
+   "needs": [
+    "I01",
+    "I02"
+   ],
+   "owns": [
+    "tests/e2e/g2"
+   ],
+   "tests": "tests/packets/Q02",
+   "screens": [],
+   "read": [
+    6,
+    7,
+    16
+   ]
+  },
+  {
+   "id": "S01",
+   "gate": "G3",
+   "title": "Computers: levels, leases, a computer for each coding task, the kept one",
+   "weight": 6,
+   "needs": [
+    "F03",
+    "F04",
+    "F17"
+   ],
+   "owns": [
+    "packages/sandbox"
+   ],
+   "tests": "tests/packets/S01",
+   "screens": [],
+   "read": [
+    3,
+    6,
+    8
+   ]
+  },
+  {
+   "id": "S02",
+   "gate": "G3",
+   "title": "The Zeish driver",
+   "weight": 5,
+   "needs": [
+    "F04",
+    "F17"
+   ],
+   "owns": [
+    "packages/sandbox-zeish"
+   ],
+   "tests": "tests/packets/S02",
+   "screens": [],
+   "read": [
+    3,
+    8
+   ]
+  },
+  {
+   "id": "S03",
+   "gate": "G3",
+   "title": "Quick tools, and the locked service they run in",
+   "weight": 4,
+   "needs": [
+    "F04",
+    "F17"
+   ],
+   "owns": [
+    "packages/sandbox-quick",
+    "services/quick"
+   ],
+   "tests": "tests/packets/S03",
+   "screens": [],
+   "read": [
+    3,
+    8,
+    15
+   ]
+  },
+  {
+   "id": "S04",
+   "gate": "G3",
+   "title": "The hand worker, the one door to a machine: idle stop, handing over, the sweep, the kept computer, copies, and a person in control",
+   "weight": 6,
+   "needs": [
+    "S01"
+   ],
+   "owns": [
+    "services/actors/src/hand"
+   ],
+   "tests": "tests/packets/S04",
+   "screens": [],
+   "read": [
+    3,
+    8
+   ]
+  },
+  {
+   "id": "S05",
+   "gate": "G3",
+   "title": "Browsers: levels, taking control, masking",
+   "weight": 5,
+   "needs": [
+    "F04",
+    "F17"
+   ],
+   "owns": [
+    "packages/browser"
+   ],
+   "tests": "tests/packets/S05",
+   "screens": [],
+   "read": [
+    3,
+    8
+   ]
+  },
+  {
+   "id": "S06",
+   "gate": "G3",
+   "title": "Browser Use and Kernel",
+   "weight": 3,
+   "needs": [
+    "F04",
+    "F17"
+   ],
+   "owns": [
+    "packages/browser-cloud"
+   ],
+   "tests": "tests/packets/S06",
+   "screens": [],
+   "read": [
+    3,
+    8
+   ]
+  },
+  {
+   "id": "S07",
+   "gate": "G3",
+   "title": "Plain fetch and Cloudflare Browser Run",
+   "weight": 3,
+   "needs": [
+    "F04",
+    "F17"
+   ],
+   "owns": [
+    "packages/browser-fetch"
+   ],
+   "tests": "tests/packets/S07",
+   "screens": [],
+   "read": [
+    3,
+    8
+   ]
+  },
+  {
+   "id": "S08",
+   "gate": "G3",
+   "title": "Our own browser machines: Steel on Zeish",
+   "weight": 4,
+   "needs": [
+    "F17",
+    "S02"
+   ],
+   "owns": [
+    "packages/browser-vm"
+   ],
+   "tests": "tests/packets/S08",
+   "screens": [],
+   "read": [
+    3,
+    8
+   ]
+  },
+  {
+   "id": "S09",
+   "gate": "G3",
+   "title": "The live picture of a computer and its time line: screend in the machine, its image, the gateway's end with WebRTC, the picture on the web and the phone",
+   "weight": 6,
+   "needs": [
+    "F04",
+    "F13"
+   ],
+   "owns": [
+    "packages/hand-view",
+    "services/gateway/src/hand-view",
+    "crates/screend",
+    "deploy/machine"
+   ],
+   "tests": "tests/packets/S09",
+   "screens": [],
+   "read": [
+    5,
+    8,
+    10
+   ]
+  },
+  {
+   "id": "A01",
+   "gate": "G3",
+   "title": "Writing together",
+   "weight": 5,
+   "needs": [
+    "F04"
+   ],
+   "owns": [
+    "services/actors/src/doc"
+   ],
+   "tests": "tests/packets/A01",
+   "screens": [],
+   "read": [
+    3,
+    4,
+    9
+   ]
+  },
+  {
+   "id": "A02",
+   "gate": "G3",
+   "title": "An app's own data",
+   "weight": 3,
+   "needs": [
+    "F04"
+   ],
+   "owns": [
+    "services/actors/src/appdb"
+   ],
+   "tests": "tests/packets/A02",
+   "screens": [],
+   "read": [
+    3,
+    4,
+    9
+   ]
+  },
+  {
+   "id": "A03",
+   "gate": "G3",
+   "title": "What a made app may call",
+   "weight": 3,
+   "needs": [
+    "F04"
+   ],
+   "owns": [
+    "packages/app-sdk"
+   ],
+   "tests": "tests/packets/A03",
+   "screens": [],
+   "read": [
+    3,
+    9
+   ]
+  },
+  {
+   "id": "A04",
+   "gate": "G3",
+   "title": "The worker that serves made apps, and takes bad ones down",
+   "weight": 4,
+   "needs": [
+    "F04"
+   ],
+   "owns": [
+    "apps/sites"
+   ],
+   "tests": "tests/packets/A04",
+   "screens": [],
+   "read": [
+    3,
+    9,
+    15
+   ]
+  },
+  {
+   "id": "A05",
+   "gate": "G3",
+   "title": "Word, Excel, PowerPoint, PDF, in and out",
+   "weight": 5,
+   "needs": [
+    "F04"
+   ],
+   "owns": [
+    "packages/exporters"
+   ],
+   "tests": "tests/packets/A05",
+   "screens": [],
+   "read": [
+    3,
+    9
+   ]
+  },
+  {
+   "id": "A06",
+   "gate": "G3",
+   "title": "The Chrome extension",
+   "weight": 5,
+   "needs": [
+    "F04",
+    "F06",
+    "F07",
+    "F17"
+   ],
+   "owns": [
+    "apps/extension"
+   ],
+   "tests": "tests/packets/A06",
+   "screens": [
+    "Extension"
+   ],
+   "read": [
+    8,
+    14
+   ]
+  },
+  {
+   "id": "B14",
+   "gate": "G3",
+   "title": "Library",
+   "weight": 4,
+   "needs": [
+    "F20",
+    "F21",
+    "F09",
+    "F16"
+   ],
+   "owns": [
+    "packages/blocks/library"
+   ],
+   "tests": "tests/packets/B14",
+   "screens": [
+    "Library"
+   ],
+   "read": [
+    4,
+    5,
+    9,
+    10,
+    14
+   ]
+  },
+  {
+   "id": "B15",
+   "gate": "G3",
+   "title": "Documents",
+   "weight": 5,
+   "needs": [
+    "F20",
+    "F21",
+    "F09",
+    "F16"
+   ],
+   "owns": [
+    "packages/blocks/docs"
+   ],
+   "tests": "tests/packets/B15",
+   "screens": [
+    "Doc"
+   ],
+   "read": [
+    9,
+    10,
+    14
+   ]
+  },
+  {
+   "id": "B16",
+   "gate": "G3",
+   "title": "Sheets",
+   "weight": 6,
+   "needs": [
+    "F20",
+    "F21",
+    "F09",
+    "F16"
+   ],
+   "owns": [
+    "packages/blocks/sheets"
+   ],
+   "tests": "tests/packets/B16",
+   "screens": [
+    "Sheet"
+   ],
+   "read": [
+    9,
+    10,
+    14
+   ]
+  },
+  {
+   "id": "B17",
+   "gate": "G3",
+   "title": "Slides",
+   "weight": 6,
+   "needs": [
+    "F20",
+    "F21",
+    "F09",
+    "F16"
+   ],
+   "owns": [
+    "packages/blocks/slides"
+   ],
+   "tests": "tests/packets/B17",
+   "screens": [
+    "Slides"
+   ],
+   "read": [
+    9,
+    10,
+    14
+   ]
+  },
+  {
+   "id": "B18",
+   "gate": "G3",
+   "title": "Making apps",
+   "weight": 6,
+   "needs": [
+    "F20",
+    "F21",
+    "F09",
+    "F16"
+   ],
+   "owns": [
+    "packages/blocks/apps"
+   ],
+   "tests": "tests/packets/B18",
+   "screens": [
+    "AppBuilder"
+   ],
+   "read": [
+    9,
+    10,
+    14
+   ]
+  },
+  {
+   "id": "B19",
+   "gate": "G3",
+   "title": "Whiteboards",
+   "weight": 3,
+   "needs": [
+    "F20",
+    "F21",
+    "F09",
+    "F16"
+   ],
+   "owns": [
+    "packages/blocks/whiteboards"
+   ],
+   "tests": "tests/packets/B19",
+   "screens": [
+    "Whiteboard"
+   ],
+   "read": [
+    9,
+    10,
+    14
+   ]
+  },
+  {
+   "id": "B20",
+   "gate": "G3",
+   "title": "Dashboards",
+   "weight": 4,
+   "needs": [
+    "F20",
+    "F21",
+    "F09",
+    "F16"
+   ],
+   "owns": [
+    "packages/blocks/dashboards"
+   ],
+   "tests": "tests/packets/B20",
+   "screens": [
+    "Dashboard"
+   ],
+   "read": [
+    9,
+    10,
+    14
+   ]
+  },
+  {
+   "id": "B21",
+   "gate": "G3",
+   "title": "Code: pick a repo, set it up, change it, the pull request and what comes back",
+   "weight": 5,
+   "needs": [
+    "F21",
+    "F09",
+    "F16"
+   ],
+   "owns": [
+    "packages/blocks/code"
+   ],
+   "tests": "tests/packets/B21",
+   "screens": [
+    "Code"
+   ],
+   "read": [
+    8,
+    10,
+    11,
+    14
+   ]
+  },
+  {
+   "id": "B22",
+   "gate": "G3",
+   "title": "Watching a browser and taking control",
+   "weight": 4,
+   "needs": [
+    "F21",
+    "F09",
+    "F16"
+   ],
+   "owns": [
+    "packages/blocks/browser"
+   ],
+   "tests": "tests/packets/B22",
+   "screens": [
+    "Takeover"
+   ],
+   "read": [
+    8,
+    10,
+    14
+   ]
+  },
+  {
+   "id": "B37",
+   "gate": "G3",
+   "title": "Computers: the live screen in a task and on its own page, looking back, terminal and files, taking control, and the list under Tools",
+   "weight": 6,
+   "needs": [
+    "F21",
+    "F09",
+    "F16"
+   ],
+   "owns": [
+    "packages/blocks/computers"
+   ],
+   "tests": "tests/packets/B37",
+   "screens": [
+    "Computers",
+    "Computer",
+    "ComputerTerminal",
+    "ComputerControl"
+   ],
+   "read": [
+    8,
+    10,
+    14
+   ]
+  },
+  {
+   "id": "B23",
+   "gate": "G3",
+   "title": "Designs and design systems",
+   "weight": 4,
+   "needs": [
+    "F20",
+    "F21",
+    "F09",
+    "F16"
+   ],
+   "owns": [
+    "packages/blocks/designs"
+   ],
+   "tests": "tests/packets/B23",
+   "screens": [
+    "Design"
+   ],
+   "read": [
+    9,
+    10,
+    14
+   ]
+  },
+  {
+   "id": "I03",
+   "gate": "G3",
+   "title": "Gate 3 wired",
+   "weight": 3,
+   "needs": [
+    "I01",
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S07",
+    "S08",
+    "S09",
+    "A01",
+    "A02",
+    "A03",
+    "A04",
+    "A05",
+    "A06",
+    "B14",
+    "B15",
+    "B16",
+    "B17",
+    "B18",
+    "B19",
+    "B20",
+    "B21",
+    "B22",
+    "B37",
+    "B23"
+   ],
+   "owns": [
+    "services/gateway/src/compose/g3.ts",
+    "services/actors/src/compose/g3.ts",
+    "apps/web/src/compose/g3.tsx"
+   ],
+   "tests": "tests/packets/I03",
+   "screens": [],
+   "read": [
+    3,
+    8,
+    9,
+    10,
+    15
+   ]
+  },
+  {
+   "id": "Q03",
+   "gate": "G3",
+   "title": "Gate 3: make a document, a sheet, an app and a code change, and take over a computer",
+   "weight": 4,
+   "needs": [
+    "I01",
+    "I02",
+    "I03"
+   ],
+   "owns": [
+    "tests/e2e/g3"
+   ],
+   "tests": "tests/packets/Q03",
+   "screens": [],
+   "read": [
+    3,
+    6,
+    8,
+    16
+   ]
+  },
+  {
+   "id": "K28",
+   "gate": "G4",
+   "title": "Big jobs: planner, helpers side by side, checker",
+   "weight": 6,
+   "needs": [
+    "F04"
+   ],
+   "owns": [
+    "packages/swarm"
+   ],
+   "tests": "tests/packets/K28",
+   "screens": [],
+   "read": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": "R01",
+   "gate": "G4",
+   "title": "Shared channels, and guests in them",
+   "weight": 5,
+   "needs": [
+    "F04"
+   ],
+   "owns": [
+    "services/actors/src/room"
+   ],
+   "tests": "tests/packets/R01",
+   "screens": [],
+   "read": [
+    3,
+    4,
+    5,
+    6,
+    10
+   ]
+  },
+  {
+   "id": "R02",
+   "gate": "G4",
+   "title": "The base worker behind Records",
+   "weight": 5,
+   "needs": [
+    "F04"
+   ],
+   "owns": [
+    "services/actors/src/base"
+   ],
+   "tests": "tests/packets/R02",
+   "screens": [],
+   "read": [
+    3,
+    4,
+    10
+   ]
+  },
+  {
+   "id": "B26",
+   "gate": "G4",
+   "title": "People, roles and invitations",
+   "weight": 4,
+   "needs": [
+    "F21",
+    "F09",
+    "F16"
+   ],
+   "owns": [
+    "packages/blocks/people"
+   ],
+   "tests": "tests/packets/B26",
+   "screens": [
+    "People"
+   ],
+   "read": [
+    5,
+    7,
+    10,
+    14
+   ]
+  },
+  {
+   "id": "B27",
+   "gate": "G4",
+   "title": "Records, with sales, hiring, stock and guest templates",
+   "weight": 6,
+   "needs": [
+    "F21",
+    "F09",
+    "F16"
+   ],
+   "owns": [
+    "packages/blocks/records"
+   ],
+   "tests": "tests/packets/B27",
+   "screens": [
+    "Records",
+    "RecordsBoard"
+   ],
+   "read": [
+    10,
+    14
+   ]
+  },
+  {
+   "id": "K35",
+   "gate": "G4",
+   "title": "The parts of a live screen, drawn for the phone",
+   "weight": 4,
+   "needs": [
+    "F08",
+    "F18",
+    "K32"
+   ],
+   "owns": [
+    "packages/parts/phone"
+   ],
+   "tests": "tests/packets/K35",
+   "screens": [],
+   "read": [
+    10,
+    14
+   ]
+  },
+  {
+   "id": "M01",
+   "gate": "G4",
+   "title": "The phone app's shell: tabs, sheets, themes, every state, one route for each page a block has",
+   "weight": 5,
+   "needs": [
+    "F08",
+    "F10",
+    "F14",
+    "F18",
+    "W02"
+   ],
+   "owns": [
+    "apps/mobile"
+   ],
+   "tests": "tests/packets/M01",
+   "screens": [
+    "PhoneStates"
+   ],
+   "read": [
+    10,
+    14
+   ]
+  },
+  {
+   "id": "M02",
+   "gate": "G4",
+   "title": "Notices, live activities, sharing into the app, safe keys, what the app stores ask for",
+   "weight": 4,
+   "needs": [
+    "M01"
+   ],
+   "owns": [
+    "packages/mobile-native"
+   ],
+   "tests": "tests/packets/M02",
+   "screens": [
+    "PhoneLock"
+   ],
+   "read": [
+    12,
+    14
+   ]
+  },
+  {
+   "id": "P01",
+   "gate": "G4",
+   "title": "Phone: Today, watching a helper, Android",
+   "weight": 3,
+   "needs": [
+    "B02",
+    "F08",
+    "F09",
+    "F18",
+    "M01"
+   ],
+   "owns": [
+    "packages/blocks/today/mobile/pages"
+   ],
+   "tests": "tests/packets/P01",
+   "screens": [
+    "PhoneToday",
+    "PhoneHindi",
+    "PhoneLive",
+    "PhoneAndroid"
+   ],
+   "read": [
+    10,
+    14
+   ]
+  },
+  {
+   "id": "P15",
+   "gate": "G4",
+   "title": "Phone: the chat, adding a file",
+   "weight": 3,
+   "needs": [
+    "B01",
+    "F08",
+    "F09",
+    "F18",
+    "M01"
+   ],
+   "owns": [
+    "packages/blocks/chat/mobile/pages"
+   ],
+   "tests": "tests/packets/P15",
+   "screens": [
+    "PhoneChat",
+    "PhoneAttach"
+   ],
+   "read": [
+    10,
+    14
+   ]
+  },
+  {
+   "id": "P02",
+   "gate": "G4",
+   "title": "Phone: your yes and what follows it, tasks, no connection",
+   "weight": 5,
+   "needs": [
+    "B03",
+    "B04",
+    "F08",
+    "F09",
+    "F18",
+    "M01"
+   ],
+   "owns": [
+    "packages/blocks/approvals/mobile/pages",
+    "packages/blocks/tasks/mobile/pages"
+   ],
+   "tests": "tests/packets/P02",
+   "screens": [
+    "PhoneApproval",
+    "PhoneYes",
+    "PhoneTasks",
+    "PhoneTask",
+    "PhoneTasksNext",
+    "PhoneTasksHindi",
+    "PhoneOffline"
+   ],
+   "read": [
+    10,
+    14
+   ]
+  },
+  {
+   "id": "P03",
+   "gate": "G4",
+   "title": "Phone: Library, documents, sheets",
+   "weight": 3,
+   "needs": [
+    "B14",
+    "B15",
+    "B16",
+    "F08",
+    "F09",
+    "F18",
+    "M01"
+   ],
+   "owns": [
+    "packages/blocks/library/mobile/pages",
+    "packages/blocks/docs/mobile/pages",
+    "packages/blocks/sheets/mobile/pages"
+   ],
+   "tests": "tests/packets/P03",
+   "screens": [
+    "PhoneLibrary",
+    "PhoneDoc",
+    "PhoneSheet"
+   ],
+   "read": [
+    10,
+    14
+   ]
+  },
+  {
+   "id": "P04",
+   "gate": "G4",
+   "title": "Phone: slides, apps, code",
+   "weight": 3,
+   "needs": [
+    "B17",
+    "B18",
+    "B21",
+    "F08",
+    "F09",
+    "F18",
+    "M01"
+   ],
+   "owns": [
+    "packages/blocks/slides/mobile/pages",
+    "packages/blocks/apps/mobile/pages",
+    "packages/blocks/code/mobile/pages"
+   ],
+   "tests": "tests/packets/P04",
+   "screens": [
+    "PhoneSlides",
+    "PhoneApp",
+    "PhoneCode"
+   ],
+   "read": [
+    10,
+    14
+   ]
+  },
+  {
+   "id": "P05",
+   "gate": "G4",
+   "title": "Phone: channels, customers",
+   "weight": 3,
+   "needs": [
+    "B25",
+    "B27",
+    "F08",
+    "F09",
+    "F18",
+    "M01"
+   ],
+   "owns": [
+    "packages/blocks/rooms/mobile/pages",
+    "packages/blocks/records/mobile/pages"
+   ],
+   "tests": "tests/packets/P05",
+   "screens": [
+    "PhoneChannel",
+    "PhoneRecords"
+   ],
+   "read": [
+    10,
+    14
+   ]
+  },
+  {
+   "id": "P06",
+   "gate": "G4",
+   "title": "Phone: helpers, one helper, schedule",
+   "weight": 3,
+   "needs": [
+    "B05",
+    "B08",
+    "F08",
+    "F09",
+    "F18",
+    "M01"
+   ],
+   "owns": [
+    "packages/blocks/helpers/mobile/pages",
+    "packages/blocks/schedule/mobile/pages"
+   ],
+   "tests": "tests/packets/P06",
+   "screens": [
+    "PhoneHelpers",
+    "PhoneHelper",
+    "PhoneSchedule"
+   ],
+   "read": [
+    10,
+    14
+   ]
+  },
+  {
+   "id": "P07",
+   "gate": "G4",
+   "title": "Phone: connections, settings, tools, memory, privacy, devices",
+   "weight": 4,
+   "needs": [
+    "B06",
+    "B07",
+    "B24",
+    "B36",
+    "F08",
+    "F09",
+    "F18",
+    "M01"
+   ],
+   "owns": [
+    "packages/blocks/connections/mobile/pages",
+    "packages/blocks/settings/mobile/pages",
+    "packages/blocks/tools/mobile/pages",
+    "packages/blocks/memory/mobile/pages",
+    "packages/blocks/privacy/mobile/pages",
+    "packages/blocks/devices/mobile/pages"
+   ],
+   "tests": "tests/packets/P07",
+   "screens": [
+    "PhoneConnections",
+    "PhoneSettings",
+    "PhoneTools",
+    "PhoneMemory"
+   ],
+   "read": [
+    10,
+    14
+   ]
+  },
+  {
+   "id": "P14",
+   "gate": "G4",
+   "title": "Phone: first visit, signing in",
+   "weight": 2,
+   "needs": [
+    "B12",
+    "B13",
+    "F08",
+    "F09",
+    "F18",
+    "M01"
+   ],
+   "owns": [
+    "packages/blocks/welcome/mobile/pages",
+    "packages/blocks/sign-in/mobile/pages"
+   ],
+   "tests": "tests/packets/P14",
+   "screens": [
+    "PhoneWelcome",
+    "PhoneSignIn"
+   ],
+   "read": [
+    10,
+    14
+   ]
+  },
+  {
+   "id": "P08",
+   "gate": "G4",
+   "title": "Phone: taking control of a browser",
+   "weight": 2,
+   "needs": [
+    "B22",
+    "F08",
+    "F09",
+    "F18",
+    "M01"
+   ],
+   "owns": [
+    "packages/blocks/browser/mobile/pages"
+   ],
+   "tests": "tests/packets/P08",
+   "screens": [
+    "PhoneTakeover"
+   ],
+   "read": [
+    8,
+    10,
+    14
+   ]
+  },
+  {
+   "id": "P09",
+   "gate": "G4",
+   "title": "Phone: live screens",
+   "weight": 4,
+   "needs": [
+    "B32",
+    "K35",
+    "F08",
+    "F09",
+    "F18",
+    "M01"
+   ],
+   "owns": [
+    "packages/blocks/live-screens/mobile/pages"
+   ],
+   "tests": "tests/packets/P09",
+   "screens": [
+    "PhoneLiveCab",
+    "PhoneLiveAlarm",
+    "PhoneLiveAsk",
+    "PhoneLiveNight",
+    "PhoneLiveWhy"
+   ],
+   "read": [
+    10,
+    14
+   ]
+  },
+  {
+   "id": "P10",
+   "gate": "G4",
+   "title": "Phone: search, limits, activity, people",
+   "weight": 4,
+   "needs": [
+    "B09",
+    "B10",
+    "B11",
+    "B26",
+    "F08",
+    "F09",
+    "F18",
+    "M01"
+   ],
+   "owns": [
+    "packages/blocks/search/mobile/pages",
+    "packages/blocks/usage/mobile/pages",
+    "packages/blocks/activity/mobile/pages",
+    "packages/blocks/people/mobile/pages"
+   ],
+   "tests": "tests/packets/P10",
+   "screens": [
+    "PhoneSearch",
+    "PhoneUsage",
+    "PhoneActivity",
+    "PhonePeople"
+   ],
+   "read": [
+    10,
+    14
+   ]
+  },
+  {
+   "id": "P12",
+   "gate": "G4",
+   "title": "Phone: computers, watching one, taking control",
+   "weight": 4,
+   "needs": [
+    "B37",
+    "F08",
+    "F09",
+    "F18",
+    "M01"
+   ],
+   "owns": [
+    "packages/blocks/computers/mobile/pages"
+   ],
+   "tests": "tests/packets/P12",
+   "screens": [
+    "PhoneComputers",
+    "PhoneComputer",
+    "PhoneComputerControl"
+   ],
+   "read": [
+    8,
+    10,
+    14
+   ]
+  },
+  {
+   "id": "P13",
+   "gate": "G4",
+   "title": "Phone: the menu, the brief, talking to it",
+   "weight": 3,
+   "needs": [
+    "B38",
+    "C08",
+    "F08",
+    "F09",
+    "F18",
+    "M01"
+   ],
+   "owns": [
+    "apps/mobile/src/menu",
+    "packages/blocks/brief/mobile/pages",
+    "packages/speech/phone"
+   ],
+   "tests": "tests/packets/P13",
+   "screens": [
+    "PhoneMenu",
+    "PhoneBrief",
+    "PhoneTalk"
+   ],
+   "read": [
+    10,
+    14
+   ]
+  },
+  {
+   "id": "D01",
+   "gate": "G4",
+   "title": "Folders the person allowed",
+   "weight": 3,
+   "needs": [
+    "F13"
+   ],
+   "owns": [
+    "crates/folders"
+   ],
+   "tests": "tests/packets/D01",
+   "screens": [],
+   "read": [
+    3,
+    8
+   ]
+  },
+  {
+   "id": "D02",
+   "gate": "G4",
+   "title": "The companion and the gateway's end of its line: pairing, commands",
+   "weight": 5,
+   "needs": [
+    "D01"
+   ],
+   "owns": [
+    "crates/companion",
+    "services/gateway/src/companion"
+   ],
+   "tests": "tests/packets/D02",
+   "screens": [],
+   "read": [
+    3,
+    5,
+    8
+   ]
+  },
+  {
+   "id": "D07",
+   "gate": "G4",
+   "title": "The companion on Mac, Windows and Linux: small, started by itself, updated only from a signed file",
+   "weight": 4,
+   "needs": [
+    "D02"
+   ],
+   "owns": [
+    "crates/companion-setup"
+   ],
+   "tests": "tests/packets/D07",
+   "screens": [],
+   "read": [
+    3,
+    8
+   ]
+  },
+  {
+   "id": "D03",
+   "gate": "G4",
+   "title": "Models on the person's own computer",
+   "weight": 3,
+   "needs": [
+    "F13"
+   ],
+   "owns": [
+    "crates/local-models"
+   ],
+   "tests": "tests/packets/D03",
+   "screens": [],
+   "read": [
+    3,
+    7,
+    8
+   ]
+  },
+  {
+   "id": "D04",
+   "gate": "G4",
+   "title": "Seeing and using the screen",
+   "weight": 5,
+   "needs": [
+    "F13"
+   ],
+   "owns": [
+    "crates/screen"
+   ],
+   "tests": "tests/packets/D04",
+   "screens": [],
+   "read": [
+    3,
+    8
+   ]
+  },
+  {
+   "id": "D05",
+   "gate": "G4",
+   "title": "The desktop app, and its quick box",
+   "weight": 5,
+   "needs": [
+    "D07",
+    "W01",
+    "F06"
+   ],
+   "owns": [
+    "apps/desktop"
+   ],
+   "tests": "tests/packets/D05",
+   "screens": [
+    "QuickBox"
+   ],
+   "read": [
+    8,
+    14
+   ]
+  },
+  {
+   "id": "D06",
+   "gate": "G4",
+   "title": "The companion as a computer driver",
+   "weight": 3,
+   "needs": [
+    "D02",
+    "F17"
+   ],
+   "owns": [
+    "packages/sandbox-companion"
+   ],
+   "tests": "tests/packets/D06",
+   "screens": [],
+   "read": [
+    3,
+    8
+   ]
+  },
+  {
+   "id": "X01",
+   "gate": "G4",
+   "title": "Skills",
+   "weight": 3,
+   "needs": [
+    "F04"
+   ],
+   "owns": [
+    "packages/skills"
+   ],
+   "tests": "tests/packets/X01",
+   "screens": [],
+   "read": [
+    3,
+    11
+   ]
+  },
+  {
+   "id": "X02",
+   "gate": "G4",
+   "title": "Plugins: installing, permissions, updates",
+   "weight": 4,
+   "needs": [
+    "F04"
+   ],
+   "owns": [
+    "packages/plugins"
+   ],
+   "tests": "tests/packets/X02",
+   "screens": [],
+   "read": [
+    3,
+    11
+   ]
+  },
+  {
+   "id": "X03",
+   "gate": "G4",
+   "title": "The scanner, and taking things back",
+   "weight": 4,
+   "needs": [
+    "F04"
+   ],
+   "owns": [
+    "packages/scanner"
+   ],
+   "tests": "tests/packets/X03",
+   "screens": [],
+   "read": [
+    3,
+    11
+   ]
+  },
+  {
+   "id": "I04",
+   "gate": "G4",
+   "title": "Gate 4 wired, the phone and the desktop with it",
+   "weight": 3,
+   "needs": [
+    "I01",
+    "K28",
+    "R01",
+    "R02",
+    "B26",
+    "B27",
+    "K35",
+    "M01",
+    "M02",
+    "P01",
+    "P15",
+    "P02",
+    "P03",
+    "P04",
+    "P05",
+    "P06",
+    "P07",
+    "P14",
+    "P08",
+    "P09",
+    "P10",
+    "P12",
+    "P13",
+    "D01",
+    "D02",
+    "D07",
+    "D03",
+    "D04",
+    "D05",
+    "D06",
+    "X01",
+    "X02",
+    "X03"
+   ],
+   "owns": [
+    "services/gateway/src/compose/g4.ts",
+    "services/actors/src/compose/g4.ts",
+    "apps/web/src/compose/g4.tsx",
+    "apps/mobile/src/compose/g4.tsx"
+   ],
+   "tests": "tests/packets/I04",
+   "screens": [],
+   "read": [
+    3,
+    8,
+    10,
+    14,
+    15
+   ]
+  },
+  {
+   "id": "Q04",
+   "gate": "G4",
+   "title": "Gate 4: a team, two phones and an 8-hour job",
+   "weight": 4,
+   "needs": [
+    "I01",
+    "I02",
+    "I03",
+    "I04"
+   ],
+   "owns": [
+    "tests/e2e/g4"
+   ],
+   "tests": "tests/packets/Q04",
+   "screens": [],
+   "read": [
+    3,
+    6,
+    8,
+    10,
+    14,
+    16
+   ]
+  },
+  {
+   "id": "E01",
+   "gate": "G5",
+   "title": "Company sign-in",
+   "weight": 4,
+   "needs": [
+    "F04"
+   ],
+   "owns": [
+    "packages/sso"
+   ],
+   "tests": "tests/packets/E01",
+   "screens": [],
+   "read": [
+    13
+   ]
+  },
+  {
+   "id": "E02",
+   "gate": "G5",
+   "title": "The company's directory",
+   "weight": 3,
+   "needs": [
+    "F04"
+   ],
+   "owns": [
+    "services/gateway/src/scim"
+   ],
+   "tests": "tests/packets/E02",
+   "screens": [],
+   "read": [
+    13
+   ]
+  },
+  {
+   "id": "E03",
+   "gate": "G5",
+   "title": "Keeping, holding and deleting: a person, a workspace, everywhere",
+   "weight": 5,
+   "needs": [
+    "F04"
+   ],
+   "owns": [
+    "packages/retention"
+   ],
+   "tests": "tests/packets/E03",
+   "screens": [],
+   "read": [
+    3,
+    4,
+    13
+   ]
+  },
+  {
+   "id": "E04",
+   "gate": "G5",
+   "title": "Sending the log out",
+   "weight": 2,
+   "needs": [
+    "F04"
+   ],
+   "owns": [
+    "packages/siem"
+   ],
+   "tests": "tests/packets/E04",
+   "screens": [],
+   "read": [
+    13
+   ]
+  },
+  {
+   "id": "E05",
+   "gate": "G5",
+   "title": "API keys, and Wiglaf as an MCP server",
+   "weight": 4,
+   "needs": [
+    "F04"
+   ],
+   "owns": [
+    "services/gateway/src/public-api"
+   ],
+   "tests": "tests/packets/E05",
+   "screens": [],
+   "read": [
+    5,
+    13
+   ]
+  },
+  {
+   "id": "E06",
+   "gate": "G5",
+   "title": "Plans, seats, and what happens at a limit",
+   "weight": 4,
+   "needs": [
+    "F04"
+   ],
+   "owns": [
+    "packages/billing"
+   ],
+   "tests": "tests/packets/E06",
+   "screens": [],
+   "read": [
+    7,
+    13
+   ]
+  },
+  {
+   "id": "E07",
+   "gate": "G5",
+   "title": "Bringing chats in, taking everything out",
+   "weight": 3,
+   "needs": [
+    "F04"
+   ],
+   "owns": [
+    "packages/portability"
+   ],
+   "tests": "tests/packets/E07",
+   "screens": [],
+   "read": [
+    13
+   ]
+  },
+  {
+   "id": "K30",
+   "gate": "G5",
+   "title": "The workflow engine",
+   "weight": 5,
+   "needs": [
+    "F04"
+   ],
+   "owns": [
+    "packages/workflow"
+   ],
+   "tests": "tests/packets/K30",
+   "screens": [],
+   "read": [
+    3,
+    4,
+    10
+   ]
+  },
+  {
+   "id": "K33",
+   "gate": "G5",
+   "title": "The door for AG-UI, and A2UI screens that come in",
+   "weight": 4,
+   "needs": [
+    "F04"
+   ],
+   "owns": [
+    "services/gateway/src/agui"
+   ],
+   "tests": "tests/packets/K33",
+   "screens": [],
+   "read": [
+    5,
+    11,
+    14
+   ]
+  },
+  {
+   "id": "B29",
+   "gate": "G5",
+   "title": "The marketplace: finding a tool, and offering one",
+   "weight": 4,
+   "needs": [
+    "F21",
+    "F09",
+    "F16"
+   ],
+   "owns": [
+    "packages/blocks/marketplace"
+   ],
+   "tests": "tests/packets/B29",
+   "screens": [
+    "Marketplace"
+   ],
+   "read": [
+    10,
+    11,
+    14
+   ]
+  },
+  {
+   "id": "B30",
+   "gate": "G5",
+   "title": "The email page",
+   "weight": 5,
+   "needs": [
+    "B03",
+    "F20",
+    "F21",
+    "F09",
+    "F16"
+   ],
+   "owns": [
+    "packages/blocks/email"
+   ],
+   "tests": "tests/packets/B30",
+   "screens": [
+    "Inbox"
+   ],
+   "read": [
+    10,
+    11,
+    14
+   ]
+  },
+  {
+   "id": "B31",
+   "gate": "G5",
+   "title": "Workflows",
+   "weight": 5,
+   "needs": [
+    "F21",
+    "F09",
+    "F16"
+   ],
+   "owns": [
+    "packages/blocks/workflows"
+   ],
+   "tests": "tests/packets/B31",
+   "screens": [
+    "Workflow"
+   ],
+   "read": [
+    10,
+    14
+   ]
+  },
+  {
+   "id": "B33",
+   "gate": "G5",
+   "title": "Short films made of scenes",
+   "weight": 4,
+   "needs": [
+    "F20",
+    "F21",
+    "F09",
+    "F16"
+   ],
+   "owns": [
+    "packages/blocks/motion"
+   ],
+   "tests": "tests/packets/B33",
+   "screens": [
+    "Film"
+   ],
+   "read": [
+    9,
+    10,
+    14
+   ]
+  },
+  {
+   "id": "B34",
+   "gate": "G5",
+   "title": "The company's page: sign-in, directory, keeping, the log, rules for everyone, API keys",
+   "weight": 5,
+   "needs": [
+    "F20",
+    "F21",
+    "F09",
+    "F16"
+   ],
+   "owns": [
+    "packages/blocks/company"
+   ],
+   "tests": "tests/packets/B34",
+   "screens": [
+    "Company"
+   ],
+   "read": [
+    5,
+    10,
+    13,
+    14
+   ]
+  },
+  {
+   "id": "B35",
+   "gate": "G5",
+   "title": "Plan, seats and bills",
+   "weight": 3,
+   "needs": [
+    "F21",
+    "F09",
+    "F16"
+   ],
+   "owns": [
+    "packages/blocks/billing"
+   ],
+   "tests": "tests/packets/B35",
+   "screens": [
+    "Billing"
+   ],
+   "read": [
+    7,
+    10,
+    13,
+    14
+   ]
+  },
+  {
+   "id": "P11",
+   "gate": "G5",
+   "title": "Phone: mail, and everything else to look at",
+   "weight": 4,
+   "needs": [
+    "B19",
+    "B20",
+    "B23",
+    "B29",
+    "B30",
+    "B31",
+    "B33",
+    "B34",
+    "B35",
+    "F08",
+    "F09",
+    "F18",
+    "M01"
+   ],
+   "owns": [
+    "packages/blocks/email/mobile/pages",
+    "packages/blocks/whiteboards/mobile/pages",
+    "packages/blocks/dashboards/mobile/pages",
+    "packages/blocks/designs/mobile/pages",
+    "packages/blocks/motion/mobile/pages",
+    "packages/blocks/workflows/mobile/pages",
+    "packages/blocks/marketplace/mobile/pages",
+    "packages/blocks/company/mobile/pages",
+    "packages/blocks/billing/mobile/pages"
+   ],
+   "tests": "tests/packets/P11",
+   "screens": [
+    "PhoneMail",
+    "PhoneViewer"
+   ],
+   "read": [
+    10,
+    14
+   ]
+  },
+  {
+   "id": "C04",
+   "gate": "G5",
+   "title": "Discord",
+   "weight": 2,
+   "needs": [
+    "F04",
+    "F17"
+   ],
+   "owns": [
+    "services/gateway/src/channels/discord"
+   ],
+   "tests": "tests/packets/C04",
+   "screens": [],
+   "read": [
+    12
+   ]
+  },
+  {
+   "id": "C05",
+   "gate": "G5",
+   "title": "Email as a channel",
+   "weight": 3,
+   "needs": [
+    "F04",
+    "F17"
+   ],
+   "owns": [
+    "services/gateway/src/channels/email"
+   ],
+   "tests": "tests/packets/C05",
+   "screens": [],
+   "read": [
+    12
+   ]
+  },
+  {
+   "id": "C06",
+   "gate": "G5",
+   "title": "iMessage through the person's Mac",
+   "weight": 3,
+   "needs": [
+    "D02",
+    "F04",
+    "F17"
+   ],
+   "owns": [
+    "crates/imessage",
+    "services/gateway/src/channels/imessage"
+   ],
+   "tests": "tests/packets/C06",
+   "screens": [],
+   "read": [
+    8,
+    12
+   ]
+  },
+  {
+   "id": "C07",
+   "gate": "G5",
+   "title": "Talking back and forth",
+   "weight": 5,
+   "needs": [
+    "F04",
+    "F17"
+   ],
+   "owns": [
+    "packages/voice"
+   ],
+   "tests": "tests/packets/C07",
+   "screens": [],
+   "read": [
+    7,
+    12
+   ]
+  },
+  {
+   "id": "C03",
+   "gate": "G5",
+   "title": "WhatsApp, only for numbers in the countries where Meta allows assistants",
+   "weight": 3,
+   "needs": [
+    "F04",
+    "F17"
+   ],
+   "owns": [
+    "services/gateway/src/channels/whatsapp"
+   ],
+   "tests": "tests/packets/C03",
+   "screens": [],
+   "read": [
+    12
+   ]
+  },
+  {
+   "id": "L01",
+   "gate": "G5",
+   "title": "The website",
+   "weight": 4,
+   "needs": [
+    "F06",
+    "F07",
+    "F10"
+   ],
+   "owns": [
+    "apps/landing"
+   ],
+   "tests": "tests/packets/L01",
+   "screens": [
+    "Landing",
+    "LandingMore",
+    "LandingPrices"
+   ],
+   "read": [
+    7,
+    14
+   ]
+  },
+  {
+   "id": "L02",
+   "gate": "G5",
+   "title": "Help pages, and writing to us",
+   "weight": 2,
+   "needs": [
+    "F07"
+   ],
+   "owns": [
+    "apps/docs"
+   ],
+   "tests": "tests/packets/L02",
+   "screens": [],
+   "read": [
+    14
+   ]
+  },
+  {
+   "id": "I05",
+   "gate": "G5",
+   "title": "Gate 5 wired, and nothing left that isn't",
+   "weight": 3,
+   "needs": [
+    "I02",
+    "I03",
+    "I04",
+    "E01",
+    "E02",
+    "E03",
+    "E04",
+    "E05",
+    "E06",
+    "E07",
+    "K30",
+    "K33",
+    "B29",
+    "B30",
+    "B31",
+    "B33",
+    "B34",
+    "B35",
+    "P11",
+    "C04",
+    "C05",
+    "C06",
+    "C07",
+    "C03",
+    "L01",
+    "L02"
+   ],
+   "owns": [
+    "services/gateway/src/compose/g5.ts",
+    "services/actors/src/compose/g5.ts",
+    "apps/web/src/compose/g5.tsx",
+    "apps/mobile/src/compose/g5.tsx"
+   ],
+   "tests": "tests/packets/I05",
+   "screens": [],
+   "read": [
+    3,
+    13,
+    14,
+    15
+   ]
+  },
+  {
+   "id": "Q05",
+   "gate": "G5",
+   "title": "Gate 5: a company joins, and one person leaves",
+   "weight": 4,
+   "needs": [
+    "I01",
+    "I02",
+    "I03",
+    "I04",
+    "I05"
+   ],
+   "owns": [
+    "tests/e2e/g5"
+   ],
+   "tests": "tests/packets/Q05",
+   "screens": [],
+   "read": [
+    5,
+    10,
+    11,
+    13,
+    16
+   ]
+  },
+  {
+   "id": "O01",
+   "gate": "G6",
+   "title": "The staff desk: stop and restart a workspace, take a page or a plugin down, answer reports. Never content",
+   "weight": 5,
+   "needs": [
+    "F04",
+    "F07",
+    "F10"
+   ],
+   "owns": [
+    "apps/desk"
+   ],
+   "tests": "tests/packets/O01",
+   "screens": [],
+   "read": [
+    5,
+    11,
+    13,
+    15
+   ]
+  },
+  {
+   "id": "H01",
+   "gate": "G6",
+   "title": "Attacking it",
+   "weight": 6,
+   "needs": [
+    "I05"
+   ],
+   "owns": [
+    "tests/security"
+   ],
+   "tests": "tests/packets/H01",
+   "screens": [],
+   "read": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    11,
+    15,
+    16
+   ]
+  },
+  {
+   "id": "H02",
+   "gate": "G6",
+   "title": "Many people at once",
+   "weight": 4,
+   "needs": [
+    "I03"
+   ],
+   "owns": [
+    "tests/load"
+   ],
+   "tests": "tests/packets/H02",
+   "screens": [],
+   "read": [
+    15,
+    16
+   ]
+  },
+  {
+   "id": "H05",
+   "gate": "G6",
+   "title": "Three machines, new versions without a break",
+   "weight": 4,
+   "needs": [
+    "I02"
+   ],
+   "owns": [
+    "deploy/cluster"
+   ],
+   "tests": "tests/packets/H05",
+   "screens": [],
+   "read": [
+    15
+   ]
+  },
+  {
+   "id": "H06",
+   "gate": "G6",
+   "title": "Backups that come back. Tried on the real images as soon as I02 is in",
+   "weight": 3,
+   "needs": [
+    "I02"
+   ],
+   "owns": [
+    "deploy/backup"
+   ],
+   "tests": "tests/packets/H06",
+   "screens": [],
+   "read": [
+    4,
+    15
+   ]
+  },
+  {
+   "id": "H07",
+   "gate": "G6",
+   "title": "What it costs, and what a stranger can cost us",
+   "weight": 2,
+   "needs": [
+    "I03"
+   ],
+   "owns": [
+    "tests/cost"
+   ],
+   "tests": "tests/packets/H07",
+   "screens": [],
+   "read": [
+    7,
+    15,
+    16
+   ]
+  },
+  {
+   "id": "H08",
+   "gate": "G6",
+   "title": "The main path with real accounts. Waits for keys",
+   "weight": 3,
+   "needs": [
+    "I03"
+   ],
+   "owns": [
+    "tests/live"
+   ],
+   "tests": "tests/packets/H08",
+   "screens": [],
+   "read": [
+    15,
+    16
+   ]
+  },
+  {
+   "id": "H09",
+   "gate": "G6",
+   "title": "The nightly check of how well the AI does",
+   "weight": 3,
+   "needs": [
+    "K18"
+   ],
+   "owns": [
+    "services/evals"
+   ],
+   "tests": "tests/packets/H09",
+   "screens": [],
+   "read": [
+    6,
+    14,
+    15,
+    17
+   ]
+  },
+  {
+   "id": "H10",
+   "gate": "G6",
+   "title": "The whole app: keyboard, screen readers, both themes, Hindi, right to left",
+   "weight": 5,
+   "needs": [
+    "I05"
+   ],
+   "owns": [
+    "tests/a11y"
+   ],
+   "tests": "tests/packets/H10",
+   "screens": [],
+   "read": [
+    14,
+    16
+   ]
+  },
+  {
+   "id": "N01",
+   "gate": "G6",
+   "title": "Live control",
+   "weight": 5,
+   "needs": [
+    "F04",
+    "F21",
+    "F09",
+    "F16"
+   ],
+   "owns": [
+    "services/actors/src/live",
+    "packages/blocks/live",
+    "services/actors/src/compose/live.ts"
+   ],
+   "tests": "tests/packets/N01",
+   "screens": [],
+   "read": [
+    8,
+    10,
+    14,
+    18
+   ]
+  },
+  {
+   "id": "N02",
+   "gate": "G6",
+   "title": "Agents for other developers",
+   "weight": 4,
+   "needs": [
+    "F04"
+   ],
+   "owns": [
+    "services/gateway/src/agents-api",
+    "services/gateway/src/compose/agents-api.ts"
+   ],
+   "tests": "tests/packets/N02",
+   "screens": [],
+   "read": [
+    5,
+    18
+   ]
+  }
+ ]
+}

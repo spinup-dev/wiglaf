@@ -1,0 +1,1159 @@
+{
+ "note": "The parts of packages/ui-web and packages/ui-mobile, with the same names. sizes are [web, phone] in px, 0 where it is not there. corner is a name in tokens.json. drawnAs is data-part on the mockups. Every part also has a loading form where it shows data: Skeleton.",
+ "parts": [
+  {
+   "name": "Button",
+   "on": [
+    "web",
+    "phone"
+   ],
+   "drawnAs": [
+    "button",
+    "primary",
+    "yes"
+   ],
+   "what": "Anything you press. One primary on a page. Yes is coral, and only for your yes.",
+   "sizes": {
+    "height": [
+     36,
+     44
+    ],
+    "main": [
+     42,
+     50
+    ],
+    "corner": "button"
+   },
+   "states": [
+    "rest",
+    "hover",
+    "pressed",
+    "focus",
+    "disabled",
+    "working"
+   ],
+   "props": {
+    "kind": "plain | primary | yes | bare",
+    "size": "normal | main",
+    "icon": "icon?",
+    "label": "words, also when only the icon shows",
+    "onPress": "action"
+   }
+  },
+  {
+   "name": "Chip",
+   "on": [
+    "web",
+    "phone"
+   ],
+   "drawnAs": [
+    "chip"
+   ],
+   "what": "A short label, or a thing to say next.",
+   "sizes": {
+    "height": [
+     26,
+     28
+    ],
+    "press": [
+     36,
+     44
+    ],
+    "corner": "chip"
+   },
+   "states": [
+    "rest",
+    "hover",
+    "pressed",
+    "focus",
+    "disabled",
+    "chosen"
+   ],
+   "props": {
+    "hue": "hue?",
+    "dot": "boolean",
+    "label": "words",
+    "onPress": "action?"
+   }
+  },
+  {
+   "name": "Segments",
+   "on": [
+    "web",
+    "phone"
+   ],
+   "drawnAs": [
+    "segments"
+   ],
+   "what": "One of a few views of the same thing.",
+   "sizes": {
+    "height": [
+     36,
+     44
+    ],
+    "corner": "tile"
+   },
+   "states": [
+    "rest",
+    "hover",
+    "pressed",
+    "focus",
+    "disabled"
+   ],
+   "props": {
+    "items": "{ id, label }[]",
+    "value": "id",
+    "onChange": "action"
+   }
+  },
+  {
+   "name": "Panel",
+   "on": [
+    "web",
+    "phone"
+   ],
+   "drawnAs": [
+    "panel"
+   ],
+   "what": "A solid card with a line around it.",
+   "sizes": {
+    "corner": "panel"
+   },
+   "states": [
+    "rest",
+    "hover",
+    "pressed",
+    "focus",
+    "disabled",
+    "chosen"
+   ],
+   "props": {
+    "href": "address?",
+    "children": "parts"
+   }
+  },
+  {
+   "name": "Pane",
+   "on": [
+    "web"
+   ],
+   "drawnAs": [
+    "pane"
+   ],
+   "what": "A large surface of the page: the middle, or the side.",
+   "sizes": {
+    "margin": [
+     12,
+     0
+    ],
+    "side": [
+     320,
+     0
+    ],
+    "corner": "pane"
+   },
+   "states": [
+    "rest"
+   ],
+   "props": {
+    "side": "boolean",
+    "label": "words for a screen reader",
+    "children": "parts"
+   },
+   "instead": "On the phone the page itself is the pane."
+  },
+  {
+   "name": "Header",
+   "on": [
+    "web"
+   ],
+   "drawnAs": [
+    "header"
+   ],
+   "what": "The title of a page, and what you can do there.",
+   "sizes": {
+    "height": [
+     68,
+     0
+    ]
+   },
+   "states": [
+    "rest"
+   ],
+   "props": {
+    "title": "words",
+    "sub": "words?",
+    "actions": "parts?"
+   },
+   "instead": "Bar"
+  },
+  {
+   "name": "Bar",
+   "on": [
+    "phone"
+   ],
+   "drawnAs": [
+    "bar"
+   ],
+   "what": "The phone’s title line: back, a title, one or two signs.",
+   "sizes": {
+    "height": [
+     0,
+     52
+    ]
+   },
+   "states": [
+    "rest"
+   ],
+   "props": {
+    "title": "words",
+    "sub": "words?",
+    "back": "address?",
+    "actions": "parts?"
+   },
+   "instead": "Header"
+  },
+  {
+   "name": "Sidebar",
+   "on": [
+    "web"
+   ],
+   "drawnAs": [
+    "sidebar",
+    "account"
+   ],
+   "what": "The left bar, with your account and today’s spend at its foot.",
+   "sizes": {
+    "width": [
+     232,
+     0
+    ],
+    "row": [
+     34,
+     0
+    ]
+   },
+   "states": [
+    "rest",
+    "hover",
+    "here",
+    "focus",
+    "unread"
+   ],
+   "props": {
+    "here": "address",
+    "count": "number?"
+   },
+   "instead": "Tabs, and PhoneMenu"
+  },
+  {
+   "name": "Rail",
+   "on": [
+    "web"
+   ],
+   "drawnAs": [
+    "rail"
+   ],
+   "what": "The left bar, folded. Each sign stays at the same height.",
+   "sizes": {
+    "width": [
+     64,
+     0
+    ],
+    "row": [
+     34,
+     0
+    ]
+   },
+   "states": [
+    "rest",
+    "hover",
+    "here",
+    "focus",
+    "unread"
+   ],
+   "props": {
+    "here": "address",
+    "count": "number?"
+   },
+   "instead": "Tabs"
+  },
+  {
+   "name": "Tabs",
+   "on": [
+    "phone"
+   ],
+   "drawnAs": [
+    "tabs"
+   ],
+   "what": "Today, Tasks, Library.",
+   "sizes": {
+    "height": [
+     0,
+     50
+    ],
+    "bottom": [
+     0,
+     34
+    ]
+   },
+   "states": [
+    "rest",
+    "here",
+    "focus",
+    "unread"
+   ],
+   "props": {
+    "here": "address",
+    "unread": "boolean"
+   },
+   "instead": "Sidebar"
+  },
+  {
+   "name": "Composer",
+   "on": [
+    "web",
+    "phone"
+   ],
+   "drawnAs": [
+    "composer"
+   ],
+   "what": "The box you write in. It is in one place on every page.",
+   "sizes": {
+    "height": [
+     48,
+     54
+    ],
+    "corner": "composer"
+   },
+   "states": [
+    "empty",
+    "typing",
+    "listening",
+    "answering",
+    "offline",
+    "limit"
+   ],
+   "props": {
+    "placeholder": "words",
+    "chips": "{ say }[]",
+    "asksFirst": "boolean",
+    "onSend": "action",
+    "onStop": "action"
+   }
+  },
+  {
+   "name": "Said",
+   "on": [
+    "web",
+    "phone"
+   ],
+   "drawnAs": [
+    "said",
+    "bubble"
+   ],
+   "what": "What a person or Wiglaf said. Your own words stand in a soft box, the answers on the page.",
+   "sizes": {
+    "corner": "composer"
+   },
+   "states": [
+    "sending",
+    "sent",
+    "streaming",
+    "stopped",
+    "failed"
+   ],
+   "props": {
+    "by": "you | helper id | person id",
+    "children": "parts"
+   }
+  },
+  {
+   "name": "SettingsList",
+   "on": [
+    "web"
+   ],
+   "drawnAs": [
+    "settings-list"
+   ],
+   "what": "The list of settings pages.",
+   "sizes": {
+    "width": [
+     210,
+     0
+    ],
+    "row": [
+     36,
+     0
+    ]
+   },
+   "states": [
+    "rest",
+    "hover",
+    "here",
+    "focus"
+   ],
+   "props": {
+    "here": "address"
+   },
+   "instead": "Row, in PhoneSettings"
+  },
+  {
+   "name": "Field",
+   "on": [
+    "web",
+    "phone"
+   ],
+   "drawnAs": [
+    "field"
+   ],
+   "what": "One line, or a few, that you fill in.",
+   "sizes": {
+    "height": [
+     36,
+     48
+    ],
+    "main": [
+     48,
+     48
+    ],
+    "corner": "input"
+   },
+   "states": [
+    "empty",
+    "filled",
+    "focus",
+    "wrong",
+    "disabled"
+   ],
+   "props": {
+    "label": "words",
+    "hint": "words?",
+    "error": "words?",
+    "lines": "number",
+    "kind": "text | number | date | secret"
+   }
+  },
+  {
+   "name": "Picker",
+   "on": [
+    "web",
+    "phone"
+   ],
+   "drawnAs": [],
+   "what": "A field where you pick from a short list.",
+   "sizes": {
+    "height": [
+     36,
+     48
+    ],
+    "corner": "input"
+   },
+   "states": [
+    "closed",
+    "open",
+    "focus",
+    "disabled"
+   ],
+   "props": {
+    "label": "words",
+    "items": "{ id, label }[]",
+    "value": "id"
+   }
+  },
+  {
+   "name": "Switch",
+   "on": [
+    "web",
+    "phone"
+   ],
+   "drawnAs": [
+    "switch"
+   ],
+   "what": "On or off, at once.",
+   "sizes": {
+    "width": [
+     40,
+     48
+    ],
+    "height": [
+     24,
+     28
+    ]
+   },
+   "states": [
+    "on",
+    "off",
+    "focus",
+    "disabled"
+   ],
+   "props": {
+    "label": "words",
+    "value": "boolean",
+    "onChange": "action"
+   }
+  },
+  {
+   "name": "Check",
+   "on": [
+    "web",
+    "phone"
+   ],
+   "drawnAs": [],
+   "what": "A thing to tick.",
+   "sizes": {
+    "size": [
+     20,
+     28
+    ]
+   },
+   "states": [
+    "on",
+    "off",
+    "focus",
+    "disabled"
+   ],
+   "props": {
+    "label": "words",
+    "value": "boolean",
+    "onChange": "action"
+   }
+  },
+  {
+   "name": "Row",
+   "on": [
+    "web",
+    "phone"
+   ],
+   "drawnAs": [
+    "row"
+   ],
+   "what": "A line in a list: a sign, a name, a line under it, something at the end.",
+   "sizes": {
+    "height": [
+     58,
+     58
+    ],
+    "small": [
+     34,
+     44
+    ],
+    "corner": "row"
+   },
+   "states": [
+    "rest",
+    "hover",
+    "pressed",
+    "focus",
+    "disabled",
+    "chosen",
+    "unread"
+   ],
+   "props": {
+    "lead": "part?",
+    "title": "words",
+    "sub": "words?",
+    "end": "part?",
+    "href": "address?"
+   }
+  },
+  {
+   "name": "Table",
+   "on": [
+    "web",
+    "phone"
+   ],
+   "drawnAs": [],
+   "what": "Rows and columns. On a narrow page the last columns go first.",
+   "sizes": {
+    "row": [
+     44,
+     52
+    ],
+    "head": [
+     40,
+     40
+    ]
+   },
+   "states": [
+    "rest",
+    "sorted",
+    "chosen",
+    "empty",
+    "loading"
+   ],
+   "props": {
+    "columns": "{ id, label, kind }[]",
+    "rows": "rows",
+    "onRow": "action?"
+   }
+  },
+  {
+   "name": "Sheet",
+   "on": [
+    "web",
+    "phone"
+   ],
+   "drawnAs": [
+    "sheet"
+   ],
+   "what": "Comes over the page from below on the phone, and from the side on the web.",
+   "sizes": {
+    "width": [
+     420,
+     390
+    ],
+    "corner": "sheet"
+   },
+   "states": [
+    "open",
+    "closed",
+    "dragging"
+   ],
+   "props": {
+    "title": "words",
+    "children": "parts",
+    "onClose": "action"
+   }
+  },
+  {
+   "name": "Dialog",
+   "on": [
+    "web",
+    "phone"
+   ],
+   "drawnAs": [],
+   "what": "A small window for one thing. Never for your yes to an act.",
+   "sizes": {
+    "width": [
+     440,
+     358
+    ],
+    "corner": "sheet"
+   },
+   "states": [
+    "open",
+    "closed"
+   ],
+   "props": {
+    "title": "words",
+    "children": "parts",
+    "actions": "parts",
+    "onClose": "action"
+   }
+  },
+  {
+   "name": "Menu",
+   "on": [
+    "web",
+    "phone"
+   ],
+   "drawnAs": [],
+   "what": "What \"...\" opens.",
+   "sizes": {
+    "row": [
+     36,
+     48
+    ],
+    "corner": "panel"
+   },
+   "states": [
+    "open",
+    "closed"
+   ],
+   "props": {
+    "items": "{ label, icon, bad?, onPress }[]"
+   }
+  },
+  {
+   "name": "Toast",
+   "on": [
+    "web",
+    "phone"
+   ],
+   "drawnAs": [],
+   "what": "One line that says what just happened, with Undo where there is one.",
+   "sizes": {
+    "height": [
+     44,
+     48
+    ],
+    "seconds": [
+     6,
+     6
+    ],
+    "corner": "panel"
+   },
+   "states": [
+    "in",
+    "out"
+   ],
+   "props": {
+    "text": "words",
+    "undo": "action?"
+   }
+  },
+  {
+   "name": "Tip",
+   "on": [
+    "web"
+   ],
+   "drawnAs": [],
+   "what": "The name of a sign, after half a second.",
+   "sizes": {
+    "corner": "chip"
+   },
+   "states": [
+    "in",
+    "out"
+   ],
+   "props": {
+    "text": "words"
+   },
+   "instead": "On the phone, press and hold."
+  },
+  {
+   "name": "Step",
+   "on": [
+    "web",
+    "phone"
+   ],
+   "drawnAs": [],
+   "what": "One step of a piece of work.",
+   "sizes": {
+    "dot": [
+     20,
+     20
+    ]
+   },
+   "states": [
+    "done",
+    "now",
+    "next",
+    "stopped"
+   ],
+   "props": {
+    "title": "words",
+    "sub": "words?",
+    "hue": "hue"
+   }
+  },
+  {
+   "name": "StepBar",
+   "on": [
+    "web",
+    "phone"
+   ],
+   "drawnAs": [],
+   "what": "How many steps of how many.",
+   "sizes": {
+    "height": [
+     4,
+     4
+    ]
+   },
+   "states": [
+    "working",
+    "asOf",
+    "done"
+   ],
+   "props": {
+    "done": "number",
+    "of": "number",
+    "hue": "hue",
+    "label": "words for a screen reader"
+   }
+  },
+  {
+   "name": "Progress",
+   "on": [
+    "web",
+    "phone"
+   ],
+   "drawnAs": [],
+   "what": "A share of a whole.",
+   "sizes": {
+    "height": [
+     5,
+     5
+    ]
+   },
+   "states": [
+    "rest",
+    "near",
+    "full"
+   ],
+   "props": {
+    "value": "number",
+    "of": "number",
+    "hue": "hue?",
+    "label": "words"
+   }
+  },
+  {
+   "name": "Spent",
+   "on": [
+    "web",
+    "phone"
+   ],
+   "drawnAs": [],
+   "what": "What a piece of work has cost, and where it stops.",
+   "sizes": {
+    "corner": "panel"
+   },
+   "states": [
+    "rest",
+    "near",
+    "stopped"
+   ],
+   "props": {
+    "spent": "money",
+    "limit": "money"
+   }
+  },
+  {
+   "name": "Face",
+   "on": [
+    "web",
+    "phone"
+   ],
+   "drawnAs": [],
+   "what": "Wiglaf or a helper.",
+   "sizes": {
+    "size": [
+     28,
+     36
+    ],
+    "big": [
+     40,
+     46
+    ]
+   },
+   "states": [
+    "here",
+    "working",
+    "needsYou",
+    "notSure",
+    "notLooking",
+    "resting"
+   ],
+   "props": {
+    "helper": "helper id",
+    "size": "px",
+    "tile": "boolean"
+   }
+  },
+  {
+   "name": "Person",
+   "on": [
+    "web",
+    "phone"
+   ],
+   "drawnAs": [],
+   "what": "Someone, in a circle.",
+   "sizes": {
+    "size": [
+     28,
+     36
+    ]
+   },
+   "states": [
+    "rest",
+    "away",
+    "typing"
+   ],
+   "props": {
+    "name": "words",
+    "picture": "address?",
+    "color": "from the id"
+   }
+  },
+  {
+   "name": "Company",
+   "on": [
+    "web",
+    "phone"
+   ],
+   "drawnAs": [],
+   "what": "A company, in a square.",
+   "sizes": {
+    "size": [
+     28,
+     36
+    ],
+    "corner": "tile"
+   },
+   "states": [
+    "rest"
+   ],
+   "props": {
+    "name": "words",
+    "picture": "address?"
+   }
+  },
+  {
+   "name": "FileTile",
+   "on": [
+    "web",
+    "phone"
+   ],
+   "drawnAs": [],
+   "what": "The sign of a file, in the color of its kind.",
+   "sizes": {
+    "size": [
+     36,
+     40
+    ],
+    "corner": "tile"
+   },
+   "states": [
+    "rest"
+   ],
+   "props": {
+    "kind": "item kind"
+   }
+  },
+  {
+   "name": "AppIcon",
+   "on": [
+    "web",
+    "phone"
+   ],
+   "drawnAs": [
+    "app"
+   ],
+   "what": "Another company’s app. It shows the icon that service gives out, or the link sign. Never a letter.",
+   "sizes": {
+    "size": [
+     40,
+     40
+    ],
+    "corner": "tile"
+   },
+   "states": [
+    "known",
+    "unknown"
+   ],
+   "props": {
+    "service": "provider id"
+   }
+  },
+  {
+   "name": "Icon",
+   "on": [
+    "web",
+    "phone"
+   ],
+   "drawnAs": [],
+   "what": "A sign from icons.json, by its meaning.",
+   "sizes": {
+    "size": [
+     18,
+     20
+    ]
+   },
+   "states": [
+    "rest"
+   ],
+   "props": {
+    "means": "a key of icons.json",
+    "label": "words?"
+   }
+  },
+  {
+   "name": "Picture",
+   "on": [
+    "web",
+    "phone"
+   ],
+   "drawnAs": [],
+   "what": "A photo or a page, small.",
+   "sizes": {
+    "corner": "tile"
+   },
+   "states": [
+    "loading",
+    "shown",
+    "failed"
+   ],
+   "props": {
+    "source": "address",
+    "alt": "words"
+   }
+  },
+  {
+   "name": "Cursor",
+   "on": [
+    "web",
+    "phone"
+   ],
+   "drawnAs": [],
+   "what": "Where a helper or a person is pointing.",
+   "sizes": {
+    "size": [
+     24,
+     24
+    ]
+   },
+   "states": [
+    "moving",
+    "resting"
+   ],
+   "props": {
+    "name": "words",
+    "hue": "hue"
+   }
+  },
+  {
+   "name": "ApprovalFrame",
+   "on": [
+    "web",
+    "phone"
+   ],
+   "drawnAs": [
+    "approval"
+   ],
+   "what": "The card that asks for your yes. The approvals block fills it. Nothing else draws one.",
+   "sizes": {
+    "button": [
+     42,
+     50
+    ],
+    "row": [
+     36,
+     50
+    ],
+    "corner": "panel"
+   },
+   "states": [
+    "waiting",
+    "sending",
+    "sent",
+    "already",
+    "ranOut",
+    "changed",
+    "notSure",
+    "offline"
+   ],
+   "props": {
+    "size": "full | row",
+    "who": "helper id",
+    "title": "words",
+    "why": "words",
+    "rows": "{ label, values }[]",
+    "note": "words?",
+    "yes": "words",
+    "edit": "words?",
+    "no": "words"
+   }
+  },
+  {
+   "name": "LiveHead",
+   "on": [
+    "web",
+    "phone"
+   ],
+   "drawnAs": [
+    "live-head"
+   ],
+   "what": "The head of a screen that formed by itself: a title, a line, Why this?, Keep it.",
+   "sizes": {},
+   "states": [
+    "rest"
+   ],
+   "props": {
+    "title": "words",
+    "sub": "words?",
+    "at": "time"
+   }
+  },
+  {
+   "name": "LivePart",
+   "on": [
+    "web",
+    "phone"
+   ],
+   "drawnAs": [
+    "live-part"
+   ],
+   "what": "The frame of a part on such a screen.",
+   "sizes": {
+    "padding": [
+     18,
+     14
+    ],
+    "corner": "part"
+   },
+   "states": [
+    "loading",
+    "rest",
+    "failed",
+    "changed"
+   ],
+   "props": {
+    "title": "words?",
+    "children": "parts"
+   }
+  },
+  {
+   "name": "Empty",
+   "on": [
+    "web",
+    "phone"
+   ],
+   "drawnAs": [],
+   "what": "Nothing here yet, and the one thing to do about it.",
+   "sizes": {},
+   "states": [
+    "rest"
+   ],
+   "props": {
+    "face": "helper id",
+    "title": "words",
+    "text": "words",
+    "action": "part?"
+   }
+  },
+  {
+   "name": "Skeleton",
+   "on": [
+    "web",
+    "phone"
+   ],
+   "drawnAs": [],
+   "what": "The shape of what is coming. After 300 ms, never before.",
+   "sizes": {},
+   "states": [
+    "in"
+   ],
+   "props": {
+    "shape": "rows | cards | text"
+   }
+  },
+  {
+   "name": "Notice",
+   "on": [
+    "web",
+    "phone"
+   ],
+   "drawnAs": [],
+   "what": "A line over a page: offline, paused, a new version.",
+   "sizes": {
+    "height": [
+     44,
+     44
+    ],
+    "corner": "panel"
+   },
+   "states": [
+    "info",
+    "waiting",
+    "bad"
+   ],
+   "props": {
+    "text": "words",
+    "action": "part?"
+   }
+  }
+ ]
+}

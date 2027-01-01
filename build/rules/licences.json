@@ -1,0 +1,14 @@
+{
+  "compare": "Without regard to capitals. 'A OR B' passes when one of them is allowed, 'A AND B' when both are. The old forms { type } and [{ type }] are read too.",
+  "allowed": ["MIT", "MIT-0", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "0BSD", "MPL-2.0", "OFL-1.1", "Unicode-3.0", "Zlib", "CC0-1.0", "Unlicense", "BlueOak-1.0.0", "Python-2.0", "CC-BY-4.0"],
+  "onlyAsIs": { "MPL-2.0": "Use the package as it is. A change to its files must be shared." },
+  "named": {
+    "@hyperframes/*": { "licence": "Apache-2.0", "proof": "No licence field. The LICENSE file of github.com/heygen-com/hyperframes" },
+    "vbare": { "licence": "MIT", "proof": "No licence field in the npm copy. It comes with rivetkit, and typescript/package.json in github.com/rivet-dev/vbare says MIT" },
+    "khroma": { "licence": "MIT", "proof": "No licence field. Comes with Excalidraw. The licence file inside the package" },
+    "@img/sharp-libvips-*": { "licence": "LGPL-3.0-or-later", "proof": "Build and render tools only (wrangler, HyperFrames). Used as it is, never changed, never in an image that people download" }
+  },
+  "leftOut": { "@rivet-dev/services": "UNLICENSED, and nothing here uses it", "node-liblzma": "LGPL-3.0, and just-bash works without it" },
+  "refused": ["AGPL-3.0", "GPL-3.0", "GPL-2.0", "LGPL-3.0", "SSPL-1.0", "Elastic-2.0", "BUSL-1.1", "PolyForm-Noncommercial-1.0.0", "UNLICENSED"],
+  "refusedFolders": ["genspark-ai/genoffice/ee", "@blocknote/xl-*", "CopilotKit/OpenBot: everything that calls CopilotKit Intelligence or @copilotkit/*"]
+}

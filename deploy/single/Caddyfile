@@ -1,0 +1,51 @@
+# The web app, the website, and the one door to the gateway. Packet F12 tests these headers (API-13).
+(headers) {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "microphone=(self), camera=(), geolocation=(), payment=(), usb=()"
+		-Server
+		# Pictures and files come only from here and from our own file store, so a picture in an answer can't carry anything out.
+		# Scripts only ours. 'wasm-unsafe-eval' is for DuckDB and esbuild. Made apps only inside a frame, and nobody may frame us.
+		Content-Security-Policy "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: {$R2_ENDPOINT}; media-src 'self' blob: {$R2_ENDPOINT}; connect-src 'self' wss://{$APP_DOMAIN} {$R2_ENDPOINT}; frame-src https://*.{$SITES_DOMAIN}; manifest-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'"
+	}
+}
+
+# The privacy page, the terms, the security page and who gets data (L03). Public, and online before anything else is.
+(legal) {
+	@legal path /privacy /privacy/* /terms /terms/* /security /security/* /companies /companies/*
+	handle @legal {
+		root * /srv/legal
+		try_files {path} {path}.html {path}/index.html
+		file_server
+	}
+}
+
+{$APP_DOMAIN} {
+	import headers
+	import legal
+
+	@api path /api/* /oauth/* /hooks/* /socket/* /companion /health
+	handle @api {
+		reverse_proxy gateway:8787            # the gateway adds its own, stricter ones (API-6). A browser keeps to both
+	}
+
+	handle {
+		root * /srv/web
+		try_files {path} /index.html
+		file_server
+	}
+}
+
+www.{$APP_DOMAIN} {
+	import headers
+	import legal
+
+	handle {
+		root * /srv/landing
+		try_files {path} {path}.html /index.html
+		file_server
+	}
+}

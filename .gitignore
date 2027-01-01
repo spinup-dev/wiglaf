@@ -1,0 +1,17 @@
+# Secrets never come in
+.env
+.env.*
+!.env.example
+*.pem
+
+# Made on each machine
+node_modules/
+target/
+dist/
+.turbo/
+.expo/
+coverage/
+test-results/
+__pycache__/
+.claude/settings.local.json
+.DS_Store

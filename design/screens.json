@@ -1,0 +1,2218 @@
+{
+ "note": "Every screen exists in both themes: screens/<on>/<theme>/<id>.html and .png. The HTML is what the picture check opens. at: the time on the clock. as: who is signed in, null for nobody. state: ok, offline, first_visit or signed_out. recorded: the recorded answer a live screen is drawn from. parts: the named boxes that are measured too. data-part=\"system\" belongs to the phone itself and is left out.",
+ "screens": [
+  {
+   "id": "Main",
+   "on": "web",
+   "title": "Today",
+   "route": "/",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "sidebar": 1,
+    "account": 1,
+    "pane": 1,
+    "button": 5,
+    "approval": 1,
+    "yes": 1,
+    "composer": 1,
+    "chip": 1,
+    "panel": 5
+   }
+  },
+  {
+   "id": "Tasks",
+   "on": "web",
+   "title": "Tasks",
+   "route": "/tasks",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "sidebar": 1,
+    "account": 1,
+    "pane": 2,
+    "header": 1,
+    "segments": 1,
+    "primary": 1,
+    "panel": 9,
+    "button": 10,
+    "yes": 1,
+    "app": 1,
+    "composer": 1
+   }
+  },
+  {
+   "id": "Channel",
+   "on": "web",
+   "title": "Channel, people and helpers",
+   "route": "/c/march-launch",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "sidebar": 1,
+    "account": 1,
+    "pane": 2,
+    "header": 1,
+    "button": 4,
+    "panel": 1,
+    "primary": 1,
+    "chip": 4,
+    "composer": 1,
+    "row": 3
+   }
+  },
+  {
+   "id": "Library",
+   "on": "web",
+   "title": "Library",
+   "route": "/library",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "sidebar": 1,
+    "account": 1,
+    "pane": 1,
+    "header": 1,
+    "primary": 2,
+    "segments": 1,
+    "panel": 11,
+    "chip": 1,
+    "button": 1
+   }
+  },
+  {
+   "id": "Doc",
+   "on": "web",
+   "title": "Document, change one part",
+   "route": "/f/venue-comparison",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "sidebar": 1,
+    "account": 1,
+    "pane": 2,
+    "header": 1,
+    "button": 4,
+    "primary": 2,
+    "row": 3,
+    "composer": 1
+   }
+  },
+  {
+   "id": "Sheet",
+   "on": "web",
+   "title": "Sheet, a helper filling it in",
+   "route": "/f/march-launch-budget",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T08:20:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "sidebar": 1,
+    "account": 1,
+    "pane": 2,
+    "header": 1,
+    "button": 1,
+    "primary": 1,
+    "composer": 1
+   }
+  },
+  {
+   "id": "Records",
+   "on": "web",
+   "title": "Customers, on the Records block",
+   "route": "/tools/records/customers",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T10:20:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "sidebar": 1,
+    "account": 1,
+    "pane": 2,
+    "header": 1,
+    "segments": 1,
+    "primary": 1,
+    "approval": 1,
+    "yes": 1,
+    "button": 4,
+    "panel": 4,
+    "chip": 7,
+    "row": 3,
+    "composer": 1
+   }
+  },
+  {
+   "id": "Code",
+   "on": "web",
+   "title": "Coding",
+   "route": "/tasks/fix-sign-up-form/code",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T09:35:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "sidebar": 1,
+    "account": 1,
+    "pane": 2,
+    "approval": 1,
+    "yes": 1,
+    "button": 3,
+    "composer": 1,
+    "chip": 1,
+    "segments": 1
+   }
+  },
+  {
+   "id": "Takeover",
+   "on": "web",
+   "title": "Browser, you have control",
+   "route": "/tasks/badge-proofs/browser",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T08:20:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "sidebar": 1,
+    "account": 1,
+    "pane": 2,
+    "primary": 1,
+    "button": 1
+   }
+  },
+  {
+   "id": "Helpers",
+   "on": "web",
+   "title": "Helpers",
+   "route": "/helpers",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "sidebar": 1,
+    "account": 1,
+    "pane": 1,
+    "header": 1,
+    "primary": 1,
+    "panel": 7,
+    "chip": 5,
+    "composer": 1
+   }
+  },
+  {
+   "id": "Schedule",
+   "on": "web",
+   "title": "Schedule",
+   "route": "/schedule",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "sidebar": 1,
+    "account": 1,
+    "pane": 2,
+    "header": 1,
+    "segments": 1,
+    "primary": 1,
+    "row": 4,
+    "button": 1
+   }
+  },
+  {
+   "id": "Connections",
+   "on": "web",
+   "title": "Connections",
+   "route": "/connections",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "sidebar": 1,
+    "account": 1,
+    "pane": 2,
+    "header": 1,
+    "button": 8,
+    "primary": 1,
+    "panel": 4,
+    "app": 10,
+    "row": 8,
+    "chip": 7
+   }
+  },
+  {
+   "id": "Tools",
+   "on": "web",
+   "title": "Tools, every building block",
+   "route": "/tools",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "sidebar": 1,
+    "account": 1,
+    "pane": 1,
+    "header": 1,
+    "primary": 1,
+    "panel": 17,
+    "button": 3
+   }
+  },
+  {
+   "id": "Welcome",
+   "on": "web",
+   "title": "First visit",
+   "route": "/welcome",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "a new person",
+   "state": "first_visit",
+   "parts": {
+    "panel": 3,
+    "app": 3,
+    "primary": 1,
+    "button": 2
+   }
+  },
+  {
+   "id": "Look",
+   "on": "web",
+   "title": "The look",
+   "route": "/_kit/look",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "panel": 7,
+    "yes": 1,
+    "primary": 1,
+    "button": 3,
+    "segments": 1,
+    "chip": 5,
+    "composer": 1
+   }
+  },
+  {
+   "id": "States",
+   "on": "web",
+   "title": "Every state",
+   "route": "/_kit/states",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "panel": 16,
+    "primary": 7,
+    "button": 10
+   }
+  },
+  {
+   "id": "Task",
+   "on": "web",
+   "title": "One task, as a conversation",
+   "route": "/tasks/find-5-photographers",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "sidebar": 1,
+    "account": 1,
+    "pane": 2,
+    "primary": 2,
+    "app": 1,
+    "button": 7,
+    "said": 2,
+    "panel": 1,
+    "chip": 1,
+    "composer": 1
+   }
+  },
+  {
+   "id": "TasksNext",
+   "on": "web",
+   "title": "What comes next",
+   "route": "/tasks?show=up_next",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "sidebar": 1,
+    "account": 1,
+    "pane": 2,
+    "header": 1,
+    "segments": 1,
+    "primary": 3,
+    "composer": 2,
+    "panel": 3,
+    "app": 4,
+    "button": 6
+   }
+  },
+  {
+   "id": "Settings",
+   "on": "web",
+   "title": "Settings, your day and your look",
+   "route": "/settings/day",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "sidebar": 1,
+    "account": 1,
+    "pane": 1,
+    "settings-list": 1,
+    "header": 1,
+    "field": 6,
+    "switch": 3,
+    "button": 1
+   }
+  },
+  {
+   "id": "Models",
+   "on": "web",
+   "title": "Settings, models and keys",
+   "route": "/settings/models",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "sidebar": 1,
+    "account": 1,
+    "pane": 1,
+    "settings-list": 1,
+    "header": 1,
+    "panel": 4,
+    "switch": 3,
+    "primary": 1,
+    "row": 2,
+    "app": 2,
+    "chip": 2,
+    "button": 2
+   }
+  },
+  {
+   "id": "Usage",
+   "on": "web",
+   "title": "Settings, limits and use",
+   "route": "/settings/limits",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "sidebar": 1,
+    "account": 1,
+    "pane": 1,
+    "settings-list": 1,
+    "header": 1,
+    "panel": 4,
+    "field": 3
+   }
+  },
+  {
+   "id": "People",
+   "on": "web",
+   "title": "Settings, people",
+   "route": "/settings/people",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "sidebar": 1,
+    "account": 1,
+    "pane": 1,
+    "settings-list": 1,
+    "header": 1,
+    "segments": 1,
+    "primary": 1,
+    "row": 4,
+    "button": 1,
+    "switch": 1,
+    "panel": 1
+   }
+  },
+  {
+   "id": "Activity",
+   "on": "web",
+   "title": "Settings, activity log",
+   "route": "/settings/activity",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "sidebar": 1,
+    "account": 1,
+    "pane": 1,
+    "settings-list": 1,
+    "header": 1,
+    "button": 1,
+    "segments": 1,
+    "field": 1,
+    "row": 10
+   }
+  },
+  {
+   "id": "SignIn",
+   "on": "web",
+   "title": "Sign in",
+   "route": "/sign-in",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": null,
+   "state": "signed_out",
+   "parts": {
+    "primary": 1,
+    "button": 3,
+    "field": 1
+   }
+  },
+  {
+   "id": "Landing",
+   "on": "web",
+   "title": "The website",
+   "route": "https://www (apps/landing)",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": null,
+   "state": "signed_out",
+   "parts": {
+    "primary": 1,
+    "yes": 1,
+    "button": 1
+   }
+  },
+  {
+   "id": "Brand",
+   "on": "web",
+   "title": "Brand sheet",
+   "route": "/_kit/brand",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {}
+  },
+  {
+   "id": "Search",
+   "on": "web",
+   "title": "Search everything",
+   "route": "/?search=glasshouse",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "sidebar": 1,
+    "account": 1,
+    "pane": 1,
+    "button": 5,
+    "approval": 1,
+    "yes": 1,
+    "composer": 1,
+    "chip": 2,
+    "panel": 6,
+    "segments": 1
+   }
+  },
+  {
+   "id": "Marketplace",
+   "on": "web",
+   "title": "Add more tools",
+   "route": "/tools/add/hubspot",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "sidebar": 1,
+    "account": 1,
+    "pane": 2,
+    "header": 1,
+    "field": 1,
+    "segments": 2,
+    "panel": 10,
+    "primary": 1,
+    "app": 4,
+    "row": 3,
+    "approval": 1,
+    "yes": 1,
+    "button": 1
+   }
+  },
+  {
+   "id": "AppBuilder",
+   "on": "web",
+   "title": "Make an app",
+   "route": "/f/guest-sign-up",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "sidebar": 1,
+    "account": 1,
+    "pane": 2,
+    "said": 2,
+    "row": 2,
+    "button": 2,
+    "composer": 1,
+    "chip": 1,
+    "segments": 2,
+    "primary": 1
+   }
+  },
+  {
+   "id": "Slides",
+   "on": "web",
+   "title": "Slides",
+   "route": "/f/launch-story",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "sidebar": 1,
+    "account": 1,
+    "pane": 1,
+    "header": 1,
+    "button": 4,
+    "primary": 1,
+    "panel": 1,
+    "composer": 1
+   }
+  },
+  {
+   "id": "Inbox",
+   "on": "web",
+   "title": "Email page",
+   "route": "/tools/email",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T09:35:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "sidebar": 1,
+    "account": 1,
+    "pane": 2,
+    "header": 2,
+    "button": 8,
+    "approval": 1,
+    "yes": 1,
+    "composer": 1
+   }
+  },
+  {
+   "id": "Workflow",
+   "on": "web",
+   "title": "Workflows",
+   "route": "/tools/workflows/late-invoice",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "sidebar": 1,
+    "account": 1,
+    "pane": 2,
+    "header": 1,
+    "segments": 1,
+    "button": 1,
+    "switch": 1,
+    "panel": 7,
+    "field": 1,
+    "chip": 2,
+    "composer": 1
+   }
+  },
+  {
+   "id": "LiveCall",
+   "on": "web",
+   "title": "Live: Meera, before a call",
+   "route": "/",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T11:40:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "live": true,
+   "recorded": "tests/fixtures/screens/LiveCall.json",
+   "parts": {
+    "rail": 1,
+    "pane": 1,
+    "live-head": 1,
+    "button": 6,
+    "live-part": 3,
+    "approval": 1,
+    "yes": 1,
+    "primary": 1,
+    "row": 2,
+    "chip": 3
+   }
+  },
+  {
+   "id": "LiveDev",
+   "on": "web",
+   "title": "Live: Dev, at the same minute",
+   "route": "/",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T11:40:00+05:30",
+   "as": "Dev",
+   "state": "ok",
+   "live": true,
+   "recorded": "tests/fixtures/screens/LiveDev.json",
+   "parts": {
+    "rail": 1,
+    "pane": 1,
+    "live-head": 1,
+    "button": 5,
+    "live-part": 3,
+    "approval": 1,
+    "yes": 1,
+    "row": 3,
+    "app": 2,
+    "chip": 3
+   }
+  },
+  {
+   "id": "LiveAsk",
+   "on": "web",
+   "title": "Live: you asked, and it became a screen",
+   "route": "/l/unanswered-vendors",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T14:15:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "live": true,
+   "recorded": "tests/fixtures/screens/LiveAsk.json",
+   "parts": {
+    "rail": 1,
+    "pane": 1,
+    "live-head": 1,
+    "button": 6,
+    "live-part": 5,
+    "chip": 4,
+    "panel": 3,
+    "row": 3,
+    "app": 2
+   }
+  },
+  {
+   "id": "LiveWhy",
+   "on": "web",
+   "title": "Live: how it forms, and why",
+   "route": "/?why",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T11:40:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "live": true,
+   "recorded": "tests/fixtures/screens/LiveWhy.json",
+   "parts": {
+    "rail": 1,
+    "pane": 1,
+    "live-head": 1,
+    "primary": 1,
+    "button": 8,
+    "live-part": 3,
+    "approval": 1,
+    "yes": 1,
+    "chip": 1
+   }
+  },
+  {
+   "id": "Computer",
+   "on": "web",
+   "title": "A computer at work",
+   "route": "/computers/:hand",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "sidebar": 1,
+    "account": 1,
+    "pane": 2,
+    "button": 7,
+    "segments": 1,
+    "primary": 1,
+    "chip": 1,
+    "row": 3
+   }
+  },
+  {
+   "id": "ComputerTerminal",
+   "on": "web",
+   "title": "Its terminal and files",
+   "route": "/computers/:hand/terminal",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "sidebar": 1,
+    "account": 1,
+    "pane": 2,
+    "button": 6,
+    "segments": 1,
+    "primary": 1,
+    "row": 3
+   }
+  },
+  {
+   "id": "ComputerControl",
+   "on": "web",
+   "title": "You have the computer",
+   "route": "/computers/:hand?control",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T09:38:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "sidebar": 1,
+    "account": 1,
+    "pane": 2,
+    "primary": 1,
+    "approval": 1,
+    "yes": 1,
+    "button": 1
+   }
+  },
+  {
+   "id": "Computers",
+   "on": "web",
+   "title": "Computers",
+   "route": "/computers",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "sidebar": 1,
+    "account": 1,
+    "pane": 2,
+    "header": 1,
+    "button": 7,
+    "primary": 1,
+    "panel": 4,
+    "chip": 2
+   }
+  },
+  {
+   "id": "Chat",
+   "on": "web",
+   "title": "The whole chat",
+   "route": "/chat",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "sidebar": 1,
+    "account": 1,
+    "pane": 2,
+    "header": 1,
+    "button": 6,
+    "approval": 1,
+    "yes": 1,
+    "composer": 1
+   }
+  },
+  {
+   "id": "Brief",
+   "on": "web",
+   "title": "The morning brief",
+   "route": "/brief/2027-01-05",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T07:30:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "sidebar": 1,
+    "account": 1,
+    "pane": 2,
+    "header": 1,
+    "button": 7,
+    "panel": 5,
+    "app": 5,
+    "yes": 1,
+    "composer": 1
+   }
+  },
+  {
+   "id": "SignUp",
+   "on": "web",
+   "title": "Start with Wiglaf",
+   "route": "/sign-up",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": null,
+   "state": "signed_out",
+   "parts": {
+    "primary": 1,
+    "button": 3
+   }
+  },
+  {
+   "id": "Invited",
+   "on": "web",
+   "title": "An invitation",
+   "route": "/join/:token",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": null,
+   "state": "signed_out",
+   "parts": {
+    "panel": 1,
+    "primary": 1,
+    "button": 3
+   }
+  },
+  {
+   "id": "Helper",
+   "on": "web",
+   "title": "One helper, Scout",
+   "route": "/helpers/scout",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "sidebar": 1,
+    "account": 1,
+    "pane": 2,
+    "button": 11,
+    "primary": 1,
+    "panel": 3,
+    "row": 4,
+    "chip": 1
+   }
+  },
+  {
+   "id": "NewChannel",
+   "on": "web",
+   "title": "A new channel",
+   "route": "/c/new",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "sidebar": 1,
+    "account": 1,
+    "pane": 2,
+    "header": 1,
+    "button": 3,
+    "primary": 1,
+    "panel": 1
+   }
+  },
+  {
+   "id": "Memory",
+   "on": "web",
+   "title": "Settings, memory",
+   "route": "/settings/memory",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "sidebar": 1,
+    "account": 1,
+    "pane": 1,
+    "settings-list": 1,
+    "header": 1,
+    "button": 22,
+    "segments": 1,
+    "primary": 1,
+    "chip": 2
+   }
+  },
+  {
+   "id": "Privacy",
+   "on": "web",
+   "title": "Settings, privacy",
+   "route": "/settings/privacy",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "sidebar": 1,
+    "account": 1,
+    "pane": 1,
+    "settings-list": 1,
+    "header": 1,
+    "button": 6,
+    "panel": 3,
+    "chip": 1,
+    "app": 4
+   }
+  },
+  {
+   "id": "Devices",
+   "on": "web",
+   "title": "Settings, devices",
+   "route": "/settings/devices",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "sidebar": 1,
+    "account": 1,
+    "pane": 1,
+    "settings-list": 1,
+    "header": 1,
+    "button": 11,
+    "panel": 4,
+    "chip": 4,
+    "app": 3
+   }
+  },
+  {
+   "id": "Billing",
+   "on": "web",
+   "title": "Settings, billing",
+   "route": "/settings/billing",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "sidebar": 1,
+    "account": 1,
+    "pane": 1,
+    "settings-list": 1,
+    "header": 1,
+    "button": 6,
+    "panel": 3
+   }
+  },
+  {
+   "id": "Company",
+   "on": "web",
+   "title": "Settings, company",
+   "route": "/settings/company",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "sidebar": 1,
+    "account": 1,
+    "pane": 1,
+    "settings-list": 1,
+    "header": 1,
+    "button": 10,
+    "panel": 7,
+    "chip": 3
+   }
+  },
+  {
+   "id": "MainHindi",
+   "on": "web",
+   "title": "Today, in Hindi",
+   "route": "/",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "sidebar": 1,
+    "account": 1,
+    "pane": 1,
+    "button": 5,
+    "approval": 1,
+    "yes": 1,
+    "composer": 1,
+    "chip": 1,
+    "panel": 5
+   }
+  },
+  {
+   "id": "Whiteboard",
+   "on": "web",
+   "title": "Whiteboard, two ideas for the seats",
+   "route": "/f/seating-ideas",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T10:40:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "sidebar": 1,
+    "account": 1,
+    "pane": 2,
+    "header": 1,
+    "button": 3,
+    "primary": 1,
+    "row": 2,
+    "composer": 1
+   }
+  },
+  {
+   "id": "Dashboard",
+   "on": "web",
+   "title": "The weekly sales page",
+   "route": "/f/weekly-sales",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "sidebar": 1,
+    "account": 1,
+    "pane": 2,
+    "header": 1,
+    "button": 2,
+    "primary": 1,
+    "panel": 4,
+    "row": 3,
+    "composer": 1
+   }
+  },
+  {
+   "id": "Design",
+   "on": "web",
+   "title": "A design, the invitation",
+   "route": "/f/launch-invitation",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T10:52:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "sidebar": 1,
+    "account": 1,
+    "pane": 2,
+    "header": 1,
+    "button": 5,
+    "primary": 2,
+    "composer": 1
+   }
+  },
+  {
+   "id": "Film",
+   "on": "web",
+   "title": "A short film made of scenes",
+   "route": "/f/launch-film",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T11:04:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "sidebar": 1,
+    "account": 1,
+    "pane": 2,
+    "header": 1,
+    "button": 7,
+    "primary": 1,
+    "row": 2,
+    "composer": 1
+   }
+  },
+  {
+   "id": "RecordsBoard",
+   "on": "web",
+   "title": "Customers as a board",
+   "route": "/records/customers?view=board",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T10:20:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "sidebar": 1,
+    "account": 1,
+    "pane": 2,
+    "header": 1,
+    "segments": 1,
+    "primary": 1,
+    "row": 4,
+    "button": 1,
+    "composer": 1
+   }
+  },
+  {
+   "id": "Sheets",
+   "on": "web",
+   "title": "Small windows",
+   "route": "/_kit/sheets",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "panel": 8,
+    "button": 8,
+    "primary": 7,
+    "app": 1
+   }
+  },
+  {
+   "id": "Extension",
+   "on": "web",
+   "title": "The browser extension, one tab lent",
+   "route": "extension:/panel",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T11:12:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "primary": 1,
+    "button": 2,
+    "approval": 1,
+    "yes": 1
+   }
+  },
+  {
+   "id": "QuickBox",
+   "on": "web",
+   "title": "The quick box, over any app",
+   "route": "desktop:/quick",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T10:55:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "panel": 2,
+    "button": 3
+   }
+  },
+  {
+   "id": "LandingMore",
+   "on": "web",
+   "title": "The website, helpers and safety",
+   "route": "site:/#helpers",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": null,
+   "state": "ok",
+   "parts": {
+    "panel": 5,
+    "approval": 1,
+    "yes": 1,
+    "button": 2
+   }
+  },
+  {
+   "id": "LandingPrices",
+   "on": "web",
+   "title": "The website, prices and questions",
+   "route": "site:/#prices",
+   "width": 1440,
+   "height": 900,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": null,
+   "state": "ok",
+   "parts": {
+    "yes": 1,
+    "button": 3
+   }
+  },
+  {
+   "id": "PhoneToday",
+   "on": "phone",
+   "title": "Today",
+   "route": "(tabs)/today",
+   "width": 390,
+   "height": 844,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "system": 2,
+    "approval": 1,
+    "yes": 1,
+    "panel": 2,
+    "button": 2,
+    "composer": 1,
+    "tabs": 1
+   }
+  },
+  {
+   "id": "PhoneApproval",
+   "on": "phone",
+   "title": "Say yes or no",
+   "route": "approval/badges",
+   "width": 390,
+   "height": 844,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "system": 2,
+    "approval": 2,
+    "yes": 2,
+    "panel": 2,
+    "button": 4,
+    "tabs": 1
+   }
+  },
+  {
+   "id": "PhoneTasks",
+   "on": "phone",
+   "title": "Tasks",
+   "route": "(tabs)/tasks",
+   "width": 390,
+   "height": 844,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "system": 2,
+    "primary": 1,
+    "segments": 1,
+    "panel": 1,
+    "button": 3,
+    "approval": 1,
+    "yes": 1,
+    "tabs": 1
+   }
+  },
+  {
+   "id": "PhoneOffline",
+   "on": "phone",
+   "title": "No connection",
+   "route": "(tabs)/tasks, offline",
+   "width": 390,
+   "height": 844,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "offline",
+   "parts": {
+    "system": 2,
+    "button": 2,
+    "tabs": 1
+   }
+  },
+  {
+   "id": "PhoneTask",
+   "on": "phone",
+   "title": "One task",
+   "route": "task/weekly-sales",
+   "width": 390,
+   "height": 844,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "system": 2,
+    "bar": 1,
+    "button": 1,
+    "panel": 1,
+    "chip": 1,
+    "composer": 1
+   }
+  },
+  {
+   "id": "PhoneLive",
+   "on": "phone",
+   "title": "Watch a helper",
+   "route": "run/photographers",
+   "width": 390,
+   "height": 844,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "system": 2,
+    "bar": 1,
+    "button": 2,
+    "panel": 1,
+    "primary": 1,
+    "composer": 1
+   }
+  },
+  {
+   "id": "PhoneChannel",
+   "on": "phone",
+   "title": "Channel",
+   "route": "channel/march-launch",
+   "width": 390,
+   "height": 844,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "system": 2,
+    "bar": 1,
+    "button": 2,
+    "composer": 1
+   }
+  },
+  {
+   "id": "PhoneLibrary",
+   "on": "phone",
+   "title": "Library",
+   "route": "(tabs)/library",
+   "width": 390,
+   "height": 844,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "system": 2,
+    "button": 2,
+    "panel": 1,
+    "chip": 1,
+    "tabs": 1
+   }
+  },
+  {
+   "id": "PhoneDoc",
+   "on": "phone",
+   "title": "Document",
+   "route": "file/venue-comparison",
+   "width": 390,
+   "height": 844,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "system": 3,
+    "bar": 1,
+    "button": 1,
+    "composer": 1
+   }
+  },
+  {
+   "id": "PhoneSheet",
+   "on": "phone",
+   "title": "Sheet",
+   "route": "file/march-launch-budget",
+   "width": 390,
+   "height": 844,
+   "at": "2027-01-05T08:20:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "system": 2,
+    "bar": 1,
+    "button": 1,
+    "panel": 2,
+    "composer": 1
+   }
+  },
+  {
+   "id": "PhoneApp",
+   "on": "phone",
+   "title": "An app you made",
+   "route": "file/guest-sign-up",
+   "width": 390,
+   "height": 844,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "system": 2,
+    "bar": 1,
+    "chip": 1,
+    "primary": 1,
+    "button": 1,
+    "composer": 1
+   }
+  },
+  {
+   "id": "PhoneSlides",
+   "on": "phone",
+   "title": "Slides",
+   "route": "file/launch-story",
+   "width": 390,
+   "height": 844,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "system": 2,
+    "bar": 1,
+    "button": 4,
+    "panel": 1,
+    "primary": 1,
+    "composer": 1
+   }
+  },
+  {
+   "id": "PhoneCode",
+   "on": "phone",
+   "title": "Check the code",
+   "route": "task/fix-sign-up-form/code",
+   "width": 390,
+   "height": 844,
+   "at": "2027-01-05T09:35:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "system": 2,
+    "bar": 1,
+    "button": 3,
+    "row": 2,
+    "approval": 1,
+    "yes": 1
+   }
+  },
+  {
+   "id": "PhoneRecords",
+   "on": "phone",
+   "title": "Customers",
+   "route": "records/customers",
+   "width": 390,
+   "height": 844,
+   "at": "2027-01-05T10:20:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "system": 2,
+    "bar": 1,
+    "button": 6,
+    "approval": 1,
+    "yes": 1,
+    "row": 4,
+    "composer": 1
+   }
+  },
+  {
+   "id": "PhoneHelpers",
+   "on": "phone",
+   "title": "Helpers",
+   "route": "helpers",
+   "width": 390,
+   "height": 844,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "system": 2,
+    "bar": 1,
+    "button": 1,
+    "panel": 5,
+    "chip": 5,
+    "composer": 1
+   }
+  },
+  {
+   "id": "PhoneSchedule",
+   "on": "phone",
+   "title": "Schedule",
+   "route": "schedule",
+   "width": 390,
+   "height": 844,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "system": 2,
+    "bar": 1,
+    "button": 1,
+    "row": 4,
+    "composer": 1
+   }
+  },
+  {
+   "id": "PhoneConnections",
+   "on": "phone",
+   "title": "Connections",
+   "route": "connections",
+   "width": 390,
+   "height": 844,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "system": 2,
+    "bar": 1,
+    "button": 5,
+    "panel": 1,
+    "app": 9,
+    "primary": 1,
+    "row": 8
+   }
+  },
+  {
+   "id": "PhoneTools",
+   "on": "phone",
+   "title": "Tools",
+   "route": "tools",
+   "width": 390,
+   "height": 844,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "system": 2,
+    "bar": 1,
+    "button": 1,
+    "panel": 1,
+    "row": 7,
+    "composer": 1
+   }
+  },
+  {
+   "id": "PhoneSettings",
+   "on": "phone",
+   "title": "Settings",
+   "route": "settings",
+   "width": 390,
+   "height": 844,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "system": 2,
+    "bar": 1,
+    "panel": 3,
+    "switch": 1,
+    "button": 3,
+    "segments": 1
+   }
+  },
+  {
+   "id": "PhoneTakeover",
+   "on": "phone",
+   "title": "Take control",
+   "route": "run/badge-proofs/control",
+   "width": 390,
+   "height": 844,
+   "at": "2027-01-05T08:20:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "system": 3,
+    "bar": 1,
+    "primary": 1
+   }
+  },
+  {
+   "id": "PhoneLock",
+   "on": "phone",
+   "title": "Lock screen",
+   "route": "(system) notification and live activity",
+   "width": 390,
+   "height": 844,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "system": 2
+   }
+  },
+  {
+   "id": "PhoneWelcome",
+   "on": "phone",
+   "title": "Welcome",
+   "route": "welcome",
+   "width": 390,
+   "height": 844,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "a new person",
+   "state": "first_visit",
+   "parts": {
+    "system": 2,
+    "app": 3,
+    "primary": 1,
+    "button": 2
+   }
+  },
+  {
+   "id": "PhoneSignIn",
+   "on": "phone",
+   "title": "Sign in",
+   "route": "sign-in",
+   "width": 390,
+   "height": 844,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": null,
+   "state": "signed_out",
+   "parts": {
+    "system": 2,
+    "primary": 1,
+    "button": 3
+   }
+  },
+  {
+   "id": "PhoneLiveCab",
+   "on": "phone",
+   "title": "Live: Meera, in a cab",
+   "route": "(tabs)/today",
+   "width": 390,
+   "height": 844,
+   "at": "2027-01-08T10:48:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "live": true,
+   "recorded": "tests/fixtures/screens/PhoneLiveCab.json",
+   "parts": {
+    "system": 2,
+    "panel": 2,
+    "primary": 2,
+    "button": 1,
+    "composer": 1,
+    "tabs": 1
+   }
+  },
+  {
+   "id": "PhoneLiveWhy",
+   "on": "phone",
+   "title": "Live: why this screen",
+   "route": "live/why",
+   "width": 390,
+   "height": 844,
+   "at": "2027-01-08T10:48:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "live": true,
+   "recorded": "tests/fixtures/screens/PhoneLiveWhy.json",
+   "parts": {
+    "system": 2,
+    "panel": 2,
+    "primary": 2,
+    "button": 4,
+    "composer": 1,
+    "tabs": 1
+   }
+  },
+  {
+   "id": "PhoneLiveAlarm",
+   "on": "phone",
+   "title": "Live: Dev, when something breaks",
+   "route": "(tabs)/today",
+   "width": 390,
+   "height": 844,
+   "at": "2027-01-05T17:52:00+05:30",
+   "as": "Dev",
+   "state": "ok",
+   "live": true,
+   "recorded": "tests/fixtures/screens/PhoneLiveAlarm.json",
+   "parts": {
+    "system": 2,
+    "panel": 1,
+    "approval": 1,
+    "yes": 1,
+    "button": 2,
+    "composer": 1,
+    "tabs": 1
+   }
+  },
+  {
+   "id": "PhoneLiveAsk",
+   "on": "phone",
+   "title": "Live: asked by voice",
+   "route": "live/unpaid",
+   "width": 390,
+   "height": 844,
+   "at": "2027-01-05T14:15:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "live": true,
+   "recorded": "tests/fixtures/screens/PhoneLiveAsk.json",
+   "parts": {
+    "system": 2,
+    "bar": 1,
+    "panel": 2,
+    "row": 3,
+    "primary": 1,
+    "button": 1,
+    "composer": 1
+   }
+  },
+  {
+   "id": "PhoneLiveNight",
+   "on": "phone",
+   "title": "Live: the end of the day",
+   "route": "(tabs)/today",
+   "width": 390,
+   "height": 844,
+   "at": "2027-01-05T21:40:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "live": true,
+   "recorded": "tests/fixtures/screens/PhoneLiveNight.json",
+   "parts": {
+    "system": 2,
+    "row": 4,
+    "panel": 1,
+    "composer": 1,
+    "tabs": 1
+   }
+  },
+  {
+   "id": "PhoneChat",
+   "on": "phone",
+   "title": "The chat",
+   "route": "chat",
+   "width": 390,
+   "height": 844,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "system": 3,
+    "bar": 1,
+    "button": 1,
+    "bubble": 2,
+    "approval": 1,
+    "yes": 1,
+    "composer": 1
+   }
+  },
+  {
+   "id": "PhoneMenu",
+   "on": "phone",
+   "title": "The menu behind your circle",
+   "route": "menu",
+   "width": 390,
+   "height": 844,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "system": 2,
+    "sheet": 1,
+    "button": 3
+   }
+  },
+  {
+   "id": "PhoneBrief",
+   "on": "phone",
+   "title": "The morning brief",
+   "route": "brief/[day]",
+   "width": 390,
+   "height": 844,
+   "at": "2027-01-05T07:30:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "system": 2,
+    "bar": 1,
+    "button": 1,
+    "panel": 1,
+    "composer": 1
+   }
+  },
+  {
+   "id": "PhoneSearch",
+   "on": "phone",
+   "title": "Search everything",
+   "route": "search",
+   "width": 390,
+   "height": 844,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "system": 2,
+    "panel": 1
+   }
+  },
+  {
+   "id": "PhoneHelper",
+   "on": "phone",
+   "title": "One helper",
+   "route": "helpers/[id]",
+   "width": 390,
+   "height": 844,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "system": 2,
+    "bar": 1,
+    "button": 2,
+    "chip": 1,
+    "panel": 1,
+    "row": 2,
+    "composer": 1
+   }
+  },
+  {
+   "id": "PhoneTalk",
+   "on": "phone",
+   "title": "Hold and talk",
+   "route": "chat?talk",
+   "width": 390,
+   "height": 844,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "system": 2,
+    "bar": 1,
+    "button": 1,
+    "bubble": 1,
+    "sheet": 1
+   }
+  },
+  {
+   "id": "PhoneAttach",
+   "on": "phone",
+   "title": "Add something",
+   "route": "chat?add",
+   "width": 390,
+   "height": 844,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "system": 2,
+    "bar": 1,
+    "button": 2,
+    "bubble": 2,
+    "composer": 1,
+    "sheet": 1,
+    "row": 1
+   }
+  },
+  {
+   "id": "PhoneStates",
+   "on": "phone",
+   "title": "When something is in the way",
+   "route": "_kit/states",
+   "width": 390,
+   "height": 844,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "system": 2,
+    "bar": 1,
+    "button": 6
+   }
+  },
+  {
+   "id": "PhoneYes",
+   "on": "phone",
+   "title": "After your yes",
+   "route": "yes/[id]/done",
+   "width": 390,
+   "height": 844,
+   "at": "2027-01-05T09:12:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "system": 2,
+    "bar": 1,
+    "button": 4,
+    "primary": 1
+   }
+  },
+  {
+   "id": "PhoneMail",
+   "on": "phone",
+   "title": "A letter and your answer",
+   "route": "mail/[id]",
+   "width": 390,
+   "height": 844,
+   "at": "2027-01-05T09:35:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "system": 2,
+    "bar": 1,
+    "button": 3,
+    "approval": 1,
+    "yes": 1,
+    "composer": 1
+   }
+  },
+  {
+   "id": "PhoneActivity",
+   "on": "phone",
+   "title": "Activity log",
+   "route": "settings/activity",
+   "width": 390,
+   "height": 844,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "system": 2,
+    "bar": 1,
+    "button": 1,
+    "segments": 1
+   }
+  },
+  {
+   "id": "PhonePeople",
+   "on": "phone",
+   "title": "People",
+   "route": "settings/people",
+   "width": 390,
+   "height": 844,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "system": 2,
+    "bar": 1,
+    "button": 1,
+    "segments": 2,
+    "row": 4
+   }
+  },
+  {
+   "id": "PhoneUsage",
+   "on": "phone",
+   "title": "Limits and use",
+   "route": "settings/usage",
+   "width": 390,
+   "height": 844,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "system": 2,
+    "bar": 1,
+    "panel": 3,
+    "row": 3
+   }
+  },
+  {
+   "id": "PhoneMemory",
+   "on": "phone",
+   "title": "What Wiglaf remembers",
+   "route": "settings/memory",
+   "width": 390,
+   "height": 844,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "system": 2,
+    "bar": 1,
+    "button": 14,
+    "segments": 1,
+    "composer": 1
+   }
+  },
+  {
+   "id": "PhoneViewer",
+   "on": "phone",
+   "title": "Look at a whiteboard",
+   "route": "f/[slug]",
+   "width": 390,
+   "height": 844,
+   "at": "2027-01-05T10:44:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "system": 2,
+    "bar": 1,
+    "button": 1,
+    "composer": 1
+   }
+  },
+  {
+   "id": "PhoneAndroid",
+   "on": "phone",
+   "title": "Today on Android",
+   "route": "(tabs)/today",
+   "width": 390,
+   "height": 844,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "system": 2,
+    "approval": 1,
+    "yes": 1,
+    "panel": 2,
+    "button": 2,
+    "composer": 1,
+    "tabs": 1
+   }
+  },
+  {
+   "id": "PhoneTasksNext",
+   "on": "phone",
+   "title": "What comes next",
+   "route": "(tabs)/tasks?show=up_next",
+   "width": 390,
+   "height": 844,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "system": 2,
+    "primary": 2,
+    "segments": 1,
+    "panel": 3,
+    "app": 3,
+    "button": 3,
+    "tabs": 1
+   }
+  },
+  {
+   "id": "PhoneHindi",
+   "on": "phone",
+   "title": "Today, in Hindi",
+   "route": "(tabs)/today",
+   "width": 390,
+   "height": 844,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "system": 2,
+    "approval": 1,
+    "yes": 1,
+    "panel": 2,
+    "button": 2,
+    "composer": 1,
+    "tabs": 1
+   }
+  },
+  {
+   "id": "PhoneTasksHindi",
+   "on": "phone",
+   "title": "Tasks, in Hindi",
+   "route": "(tabs)/tasks",
+   "width": 390,
+   "height": 844,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "system": 2,
+    "primary": 1,
+    "segments": 1,
+    "panel": 1,
+    "button": 3,
+    "approval": 1,
+    "yes": 1,
+    "tabs": 1
+   }
+  },
+  {
+   "id": "PhoneComputer",
+   "on": "phone",
+   "title": "A computer at work",
+   "route": "computers/[hand]",
+   "width": 390,
+   "height": 844,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "system": 2,
+    "bar": 1,
+    "button": 3,
+    "chip": 1,
+    "segments": 1,
+    "row": 2,
+    "primary": 1,
+    "composer": 1
+   }
+  },
+  {
+   "id": "PhoneComputerControl",
+   "on": "phone",
+   "title": "You have the computer",
+   "route": "computers/[hand]/control",
+   "width": 390,
+   "height": 844,
+   "at": "2027-01-05T09:38:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "system": 3,
+    "primary": 1
+   }
+  },
+  {
+   "id": "PhoneComputers",
+   "on": "phone",
+   "title": "Computers",
+   "route": "computers",
+   "width": 390,
+   "height": 844,
+   "at": "2027-01-05T09:10:00+05:30",
+   "as": "Meera",
+   "state": "ok",
+   "parts": {
+    "system": 2,
+    "bar": 1,
+    "button": 2,
+    "panel": 3,
+    "row": 2
+   }
+  }
+ ]
+}

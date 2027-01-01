@@ -1,0 +1,80 @@
+{
+ "why": "Packets F02 and F13 must both give these. The formula is in README.md.",
+ "cases": [
+  {
+   "name": "the badge email",
+   "tool": "mail.send",
+   "toolVersion": "1",
+   "args": {
+    "to": [
+     "kiran@northgate.example"
+    ],
+    "cc": [
+     "dev@lantern.example",
+     "lina@lantern.example"
+    ],
+    "bcc": [],
+    "connectionId": "0196f1d2-7c3a-7e41-9b55-2f6a1c0d8e11",
+    "subject": "Badges for March 14",
+    "body": "Hi Kiran, can you print 120 badges for March 14, on the same stock as last time? If you can hold the ₹140 price, I’ll confirm today. Meera",
+    "files": []
+   },
+   "canonical": "[\"mail.send\",\"1\",{\"bcc\":[],\"body\":\"Hi Kiran, can you print 120 badges for March 14, on the same stock as last time? If you can hold the ₹140 price, I’ll confirm today. Meera\",\"cc\":[\"dev@lantern.example\",\"lina@lantern.example\"],\"connectionId\":\"0196f1d2-7c3a-7e41-9b55-2f6a1c0d8e11\",\"files\":[],\"subject\":\"Badges for March 14\",\"to\":[\"kiran@northgate.example\"]}]",
+   "sha256": "dd30d1b1eed69a6733fa8c3bfa6bff822b00be005d8c0da363800a43bbe324ad"
+  },
+  {
+   "name": "the same, one more badge",
+   "tool": "mail.send",
+   "toolVersion": "1",
+   "args": {
+    "to": [
+     "kiran@northgate.example"
+    ],
+    "cc": [
+     "dev@lantern.example",
+     "lina@lantern.example"
+    ],
+    "bcc": [],
+    "connectionId": "0196f1d2-7c3a-7e41-9b55-2f6a1c0d8e11",
+    "subject": "Badges for March 14",
+    "body": "Hi Kiran, can you print 121 badges for March 14, on the same stock as last time? If you can hold the ₹140 price, I’ll confirm today. Meera",
+    "files": []
+   },
+   "sha256": "dcb06106a5ae23f3142a25db7fe12e9a8e4cc78c8833bb436017104c90f7487c"
+  },
+  {
+   "name": "the same as the first, by the next version of the tool",
+   "tool": "mail.send",
+   "toolVersion": "2",
+   "args": {
+    "to": [
+     "kiran@northgate.example"
+    ],
+    "cc": [
+     "dev@lantern.example",
+     "lina@lantern.example"
+    ],
+    "bcc": [],
+    "connectionId": "0196f1d2-7c3a-7e41-9b55-2f6a1c0d8e11",
+    "subject": "Badges for March 14",
+    "body": "Hi Kiran, can you print 120 badges for March 14, on the same stock as last time? If you can hold the ₹140 price, I’ll confirm today. Meera",
+    "files": []
+   },
+   "sha256": "f41a93e6d250adc0675712f01d4df901bb5d0aee6d26b5f0a32cd82a5d480ac1"
+  },
+  {
+   "name": "numbers, as RFC 8785 writes them",
+   "tool": "test.numbers",
+   "toolVersion": "1",
+   "args": {
+    "b": 1e+21,
+    "a": 0.1,
+    "z": 0,
+    "é": 1,
+    "n": null
+   },
+   "canonical": "[\"test.numbers\",\"1\",{\"a\":0.1,\"b\":1e+21,\"n\":null,\"z\":0,\"é\":1}]",
+   "sha256": "3d6258f80d88a7fef42d3024f1b40dc4d649744c269acc2e709647cfa4f3f571"
+  }
+ ]
+}

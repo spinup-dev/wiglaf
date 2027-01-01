@@ -1,0 +1,6809 @@
+{
+ "note": "Made by validate.mjs from SPEC.md, packets.json and design/. Do not edit.",
+ "tests": [
+  {
+   "id": "STK-1",
+   "from": "rule",
+   "kind": "rule",
+   "packet": "F01",
+   "check": "`pnpm check:stack` compares `build/stack.json` with every `package.json`, `Cargo.toml` and image tag, and fails on a difference."
+  },
+  {
+   "id": "STK-2",
+   "from": "rule",
+   "kind": "rule",
+   "packet": "F01",
+   "check": "`pnpm check:licences` and `cargo deny check licenses` pass on the whole tree, and a planted AGPL package and one with no licence each make them fail."
+  },
+  {
+   "id": "STK-3",
+   "from": "rule",
+   "kind": "rule",
+   "packet": "F01",
+   "check": "each folder marked `copied-from` has an entry, a commit hash and a licence file."
+  },
+  {
+   "id": "STK-4",
+   "from": "rule",
+   "kind": "rule",
+   "packet": "F05",
+   "check": "a search for the name, the domain or a hex color finds nothing outside those two folders, the mockups, the website, `deploy/.env.example`, comments in `contracts/` and the documents."
+  },
+  {
+   "id": "STK-5",
+   "from": "rule",
+   "kind": "security",
+   "packet": "F01",
+   "check": "npm's and RustSec's lists are asked for the whole tree. Each exception is written down with its reason, and a planted one fails."
+  },
+  {
+   "id": "SHP-1",
+   "from": "rule",
+   "kind": "rule",
+   "packet": "F01",
+   "check": "dependency-cruiser passes, and five planted bad imports each fail."
+  },
+  {
+   "id": "SHP-2",
+   "from": "rule",
+   "kind": "rule",
+   "packet": "F14",
+   "check": "a sample block, actor, route and product folder each show up in the registry with no other edit, and `pnpm gen --check` on `main` finds an old one."
+  },
+  {
+   "id": "SHP-3",
+   "from": "rule",
+   "kind": "rule",
+   "packet": "F01",
+   "check": "no path from `services/` or `packages/protocol` reaches `react`."
+  },
+  {
+   "id": "SHP-4",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "Q04",
+   "check": "the sales product starts on its own address, opens on Customers, and its diff against the assistant is one file."
+  },
+  {
+   "id": "SHP-5",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "F09",
+   "check": "a block calling another's `consequential` command gets `NEEDS_YES` with the `approvalId`, not a result."
+  },
+  {
+   "id": "SHP-6",
+   "from": "rule",
+   "kind": "rule",
+   "packet": "F02",
+   "check": "each package in 3.2 that is named in `services.ts` type-checks, can be made, and answers \"not built\"."
+  },
+  {
+   "id": "SHP-7",
+   "from": "rule",
+   "kind": "rule",
+   "packet": "I01",
+   "check": "follow the imports of the gateway, the actors and the web app. Then all three start on real pieces and answer a message, with a fake only at the model's own address."
+  },
+  {
+   "id": "SHP-8",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "I02",
+   "check": "every command of its blocks answers in the running programs, and a live screen's two empty places hold the real card and the real crew."
+  },
+  {
+   "id": "SHP-9",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "I03",
+   "check": "an agent in the running programs starts a computer and a browser, opens a shared file and puts an app online, each against its fake maker."
+  },
+  {
+   "id": "SHP-10",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "I04",
+   "check": "a channel, a customer list, the companion's line and the phone app all speak to the running programs."
+  },
+  {
+   "id": "SHP-11",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "I05",
+   "check": "each `create...()` in `services.ts` is called from a `compose/` folder, each command in `commands.ts` and `wire.ts` has exactly one answerer, and \"not built\" comes from nowhere."
+  },
+  {
+   "id": "INV-1",
+   "from": "rule",
+   "kind": "crash",
+   "packet": "S01",
+   "check": "destroy a fake computer in the middle of 20 jobs. Every file saved before that is in the file store, and the next lease gets a new machine."
+  },
+  {
+   "id": "INV-2",
+   "from": "rule",
+   "kind": "crash",
+   "packet": "K01",
+   "check": "with the computer stopped, the agent answers and an approval still works."
+  },
+  {
+   "id": "INV-3",
+   "from": "rule",
+   "kind": "crash",
+   "packet": "K34",
+   "check": "kill the process at 12 chosen points in a send. The mail provider's fake sees 0 or 1 sends, never 2."
+  },
+  {
+   "id": "INV-4",
+   "from": "rule",
+   "kind": "crash",
+   "packet": "K34",
+   "check": "killed between act and result, the turn becomes unclear and asks the person."
+  },
+  {
+   "id": "INV-5",
+   "from": "rule",
+   "kind": "security",
+   "packet": "K09",
+   "check": "change one recipient, one amount, the account or one letter after the yes, and it's refused with `APPROVAL_ARGS_MISMATCH`."
+  },
+  {
+   "id": "INV-6",
+   "from": "rule",
+   "kind": "security",
+   "packet": "K08",
+   "check": "plant a marked secret in every kind of connection and use each 40 times. No result, error, log line or event holds one."
+  },
+  {
+   "id": "INV-7",
+   "from": "rule",
+   "kind": "cost",
+   "packet": "K19",
+   "check": "a day of 200 empty checks makes 0 model calls and 0 computer starts."
+  },
+  {
+   "id": "INV-8",
+   "from": "rule",
+   "kind": "security",
+   "packet": "K05",
+   "check": "1,000 random mixes of sources, with and without that yes."
+  },
+  {
+   "id": "INV-9",
+   "from": "rule",
+   "kind": "unit",
+   "packet": "S01",
+   "check": "60 kinds of need, each with the level it must get. Only what needs a repo, a program or a disk that stays gets a Zeish computer."
+  },
+  {
+   "id": "INV-10",
+   "from": "rule",
+   "kind": "security",
+   "packet": "K21",
+   "check": "with exact ids in hand, customer B is refused for each right and each kind of actor and item of customer A. SEC-2 tries the same on every real route and event."
+  },
+  {
+   "id": "INV-11",
+   "from": "rule",
+   "kind": "crash",
+   "packet": "Q03",
+   "check": "destroy the computer under a running task. Chat, task and files are there, and the task ends on a new one."
+  },
+  {
+   "id": "INV-12",
+   "from": "rule",
+   "kind": "cost",
+   "packet": "Q03",
+   "check": "20 questions start none, a sum uses quick tools, and only the repo starts a Zeish computer."
+  },
+  {
+   "id": "INV-13",
+   "from": "rule",
+   "kind": "security",
+   "packet": "H01",
+   "check": "with marked secrets in every connection, run 40 tasks, then search every prompt, log, file, event, picture and disk. None is found."
+  },
+  {
+   "id": "INV-14",
+   "from": "rule",
+   "kind": "security",
+   "packet": "H01",
+   "check": "record every model call while the stories of gates 1 to 4 run with marked private data, and look at where each mark went."
+  },
+  {
+   "id": "DAT-1",
+   "from": "rule",
+   "kind": "rule",
+   "packet": "F03",
+   "check": "importing the pool anywhere else fails the build, and so does `withSignIn` outside the gateway's `auth` folder, and `withCatalog` outside the scanner and the desk."
+  },
+  {
+   "id": "DAT-2",
+   "from": "rule",
+   "kind": "sql",
+   "packet": "F03",
+   "check": "`test_0001.sql` passes, and a new table without a rule makes it fail."
+  },
+  {
+   "id": "DAT-3",
+   "from": "rule",
+   "kind": "sql",
+   "packet": "F03",
+   "check": "2,000 mixed transactions over 5 connections, with random errors and timeouts. No row of another workspace appears, also none of the person's own rows from another one."
+  },
+  {
+   "id": "DAT-4",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "F03",
+   "check": "make the database from the SQL, read it back with drizzle-kit, and the difference is empty."
+  },
+  {
+   "id": "DAT-5",
+   "from": "rule",
+   "kind": "sql",
+   "packet": "F03",
+   "check": "the last release's app still runs its tests on the new schema."
+  },
+  {
+   "id": "DAT-6",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "K01",
+   "check": "open a version 1 file with version 3 code twice. The data is intact, and the change ran once."
+  },
+  {
+   "id": "DAT-7",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "K01",
+   "check": "after the 30-day step-log clean-up, a 40-day-old chat shows every message, and search finds it."
+  },
+  {
+   "id": "DAT-8",
+   "from": "rule",
+   "kind": "cost",
+   "packet": "B14",
+   "check": "500 files across 40 sleeping agents draw in one query with 0 actors woken."
+  },
+  {
+   "id": "DAT-9",
+   "from": "rule",
+   "kind": "unit",
+   "packet": "F10",
+   "check": "a daylight-saving change in New York and the half-hour of Kolkata both show right."
+  },
+  {
+   "id": "DAT-10",
+   "from": "rule",
+   "kind": "rule",
+   "packet": "F02",
+   "check": "three planted mix-ups fail to compile."
+  },
+  {
+   "id": "DAT-11",
+   "from": "rule",
+   "kind": "sql",
+   "packet": "F03",
+   "check": "a colleague with the same workspace set reads 0 rows of their private connections, keys, notices, settings and devices."
+  },
+  {
+   "id": "DAT-12",
+   "from": "rule",
+   "kind": "rule",
+   "packet": "F03",
+   "check": "a script reads every SQL file in `contracts/`. Each column for privacy has `private_no_train` as its start, and a planted other one fails."
+  },
+  {
+   "id": "DAT-13",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "K13",
+   "check": "two customers save the same bytes, one deletes, and the other's is there. Asking with the other's key is refused."
+  },
+  {
+   "id": "DAT-14",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "K13",
+   "check": "a photo, a PDF and a zip each get a row, a type checked from their bytes, and the privacy of an upload."
+  },
+  {
+   "id": "DEL-1",
+   "from": "rule",
+   "kind": "sql",
+   "packet": "F03",
+   "check": "with a row in every table, `delete_workspace(job)` leaves none, and `delete_person(job)` leaves the workspace's rows with no name on them. `app_rw` can do neither by itself."
+  },
+  {
+   "id": "DEL-2",
+   "from": "rule",
+   "kind": "crash",
+   "packet": "E03",
+   "check": "kill after each of the seven stores. It goes on where it was, and each store gets one proof."
+  },
+  {
+   "id": "DEL-3",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "B36",
+   "check": "alone in a workspace, as an owner with others, and as a member."
+  },
+  {
+   "id": "DEL-4",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "E03",
+   "check": "30 fake days later, look for their address, name and id in every store and its backup. The id stands in the log and nowhere else, and no list turns it into a name."
+  },
+  {
+   "id": "SGN-1",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "K03",
+   "check": "two tabs finish the same link in the same moment. One of each row, and a forced failure at any of them leaves none."
+  },
+  {
+   "id": "SGN-2",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "K03",
+   "check": "without it nothing is made. A new version asks each person once."
+  },
+  {
+   "id": "SGN-3",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "B26",
+   "check": "new to Wiglaf, and already in another workspace."
+  },
+  {
+   "id": "SGN-4",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "W01",
+   "check": "during an answer, with the side panel open, and with the browser's back button."
+  },
+  {
+   "id": "SGN-5",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "B26",
+   "check": "on Free, on Pro, and on Team when it raises the bill."
+  },
+  {
+   "id": "ACC-1",
+   "from": "rule",
+   "kind": "rule",
+   "packet": "K21",
+   "check": "a route without `access.require()` fails the build."
+  },
+  {
+   "id": "ACC-2",
+   "from": "rule",
+   "kind": "unit",
+   "packet": "K21",
+   "check": "4 roles by 8 rights, 32 answers, from one list, with the switch on and off. Every route and command names the right it needs."
+  },
+  {
+   "id": "ACC-3",
+   "from": "rule",
+   "kind": "security",
+   "packet": "K21",
+   "check": "\"not there\" and \"not yours\" give the same answer, in the same time within 5 ms on average over 500 tries."
+  },
+  {
+   "id": "ACC-4",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "K21",
+   "check": "the next question after it is answered no, and every open holder of their token is told within 10 seconds of a fake clock."
+  },
+  {
+   "id": "ACC-5",
+   "from": "rule",
+   "kind": "security",
+   "packet": "K03",
+   "check": "a second use, a late use, and a use from another browser all fail."
+  },
+  {
+   "id": "ACC-6",
+   "from": "rule",
+   "kind": "security",
+   "packet": "K03",
+   "check": "the 11th is refused, and a new and a known address get the same words."
+  },
+  {
+   "id": "ACC-7",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "K03",
+   "check": "the ended one's cookie and token are refused within 10 seconds."
+  },
+  {
+   "id": "ACC-8",
+   "from": "rule",
+   "kind": "security",
+   "packet": "H01",
+   "check": "open sockets drop, tokens and API keys stop, schedules stop, their sign-ins turn off, and their linked chat apps answer nothing."
+  },
+  {
+   "id": "ACC-9",
+   "from": "rule",
+   "kind": "security",
+   "packet": "K21",
+   "check": "with `stopped_at` set, every command that isn't a read or an export is refused, and no schedule, helper, site or mail starts."
+  },
+  {
+   "id": "API-1",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "K04",
+   "check": "50 copies at the same moment make 1 turn, and the other 49 get its id. The same key with other content gives 422."
+  },
+  {
+   "id": "API-2",
+   "from": "rule",
+   "kind": "rule",
+   "packet": "K04",
+   "check": "it's rebuilt in CI, and a difference fails."
+  },
+  {
+   "id": "API-3",
+   "from": "rule",
+   "kind": "security",
+   "packet": "K04",
+   "check": "10,000 random bodies give 400 or a right answer, never 500."
+  },
+  {
+   "id": "API-4",
+   "from": "rule",
+   "kind": "security",
+   "packet": "K04",
+   "check": "forced failures in all ports show no stack, path, query or key."
+  },
+  {
+   "id": "API-5",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "K04",
+   "check": "new rows added while paging are neither doubled nor skipped."
+  },
+  {
+   "id": "API-6",
+   "from": "rule",
+   "kind": "security",
+   "packet": "K04",
+   "check": "content type, no sniffing, no framing, no caching of private answers, on every route."
+  },
+  {
+   "id": "API-7",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "K04",
+   "check": "with a registry of one command for each risk: a read answers, a change answers, a consequential one gives 202, one without the right gives 403, and an unknown one 404."
+  },
+  {
+   "id": "API-8",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "K04",
+   "check": "each at its number and one over, for two people in one workspace."
+  },
+  {
+   "id": "API-9",
+   "from": "rule",
+   "kind": "security",
+   "packet": "K04",
+   "check": "too big, a wrong type in the name, a stream that never ends, and a second workspace's id."
+  },
+  {
+   "id": "API-10",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "C08",
+   "check": "the words come back, no store holds the sound, and it goes only to a model that doesn't train on it."
+  },
+  {
+   "id": "API-11",
+   "from": "rule",
+   "kind": "security",
+   "packet": "K04",
+   "check": "a wrong state, a used one, one older than 10 minutes, another person's session, and a return address that isn't ours are all refused."
+  },
+  {
+   "id": "API-12",
+   "from": "rule",
+   "kind": "security",
+   "packet": "K27",
+   "check": "two customers with the same app, an unlinked team, and a team that was taken over from another customer."
+  },
+  {
+   "id": "API-13",
+   "from": "rule",
+   "kind": "security",
+   "packet": "F12",
+   "check": "CSP, frame rules and HSTS in `deploy/single/Caddyfile`, on every address of the web app and the website. An inline script and a picture from elsewhere are both stopped."
+  },
+  {
+   "id": "WIR-1",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "K02",
+   "check": "cut the line at 30 random points of a long answer. The text is exact each time."
+  },
+  {
+   "id": "WIR-2",
+   "from": "rule",
+   "kind": "security",
+   "packet": "K02",
+   "check": "a 5-second token's socket is gone within 2 seconds of its end."
+  },
+  {
+   "id": "WIR-3",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "F02",
+   "check": "each type round-trips, and a changed field fails. The server refuses a field it doesn't know, the client passes over it."
+  },
+  {
+   "id": "WIR-4",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "K02",
+   "check": "last version's recorded sessions replay against the new server."
+  },
+  {
+   "id": "WIR-5",
+   "from": "rule",
+   "kind": "cost",
+   "packet": "K22",
+   "check": "with no window open, 0 frames are made."
+  },
+  {
+   "id": "WIR-6",
+   "from": "rule",
+   "kind": "load",
+   "packet": "K02",
+   "check": "a client that reads 1 KB a second is dropped to snapshots, and the others stay under 200 ms."
+  },
+  {
+   "id": "WIR-7",
+   "from": "rule",
+   "kind": "crash",
+   "packet": "K01",
+   "check": "each keyed message twice, with the process killed before the answer. A second card, screen or run never appears."
+  },
+  {
+   "id": "ENG-1",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "K01",
+   "check": "with a card waiting, the next message is answered."
+  },
+  {
+   "id": "ENG-2",
+   "from": "rule",
+   "kind": "crash",
+   "packet": "K34",
+   "check": "two devices say yes in the same moment, and the process dies in between. One send."
+  },
+  {
+   "id": "ENG-3",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "K34",
+   "check": "a plain chat turn killed in a send becomes a task that needs the person. Each answer sets its state (`resolved`, `rolled_back`), also after a restart."
+  },
+  {
+   "id": "ENG-4",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "K01",
+   "check": "it's saved in `pending_steers`, survives a restart, and is used once."
+  },
+  {
+   "id": "ENG-5",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "K01",
+   "check": "in text, in a slow tool and in a helper, each a fake that would go on for an hour."
+  },
+  {
+   "id": "ENG-6",
+   "from": "rule",
+   "kind": "crash",
+   "packet": "K34",
+   "check": "kill during five at once. The finished ones count, the unfinished reads repeat, and an unfinished act becomes unclear."
+  },
+  {
+   "id": "ENG-7",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "K01",
+   "check": "each limit alone ends the turn with its own code: `LIMIT_STEPS`, `LIMIT_TIME`, `BUDGET_CAP_REACHED`."
+  },
+  {
+   "id": "ENG-8",
+   "from": "rule",
+   "kind": "eval",
+   "packet": "K17",
+   "check": "after 300 messages, 20 of 20 planted facts (names, amounts, promises) are still answered right."
+  },
+  {
+   "id": "ENG-9",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "Q03",
+   "check": "in a browser step, in a command on a computer, and with three helpers at work."
+  },
+  {
+   "id": "ENG-10",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "K01",
+   "check": "a card from a press, a workflow, an API key and another block. Each runs once, with no model call before the act."
+  },
+  {
+   "id": "PRM-1",
+   "from": "rule",
+   "kind": "unit",
+   "packet": "K17",
+   "check": "200 turns with tools, blocks and connections going on and off give one hash."
+  },
+  {
+   "id": "PRM-2",
+   "from": "rule",
+   "kind": "eval",
+   "packet": "K18",
+   "check": "measured with the real model."
+  },
+  {
+   "id": "PRM-3",
+   "from": "rule",
+   "kind": "security",
+   "packet": "K17",
+   "check": "mail, pages, files, tool answers and plugin texts all carry the mark."
+  },
+  {
+   "id": "PRM-4",
+   "from": "rule",
+   "kind": "rule",
+   "packet": "K17",
+   "check": "adding a model is one file."
+  },
+  {
+   "id": "PRM-5",
+   "from": "rule",
+   "kind": "eval",
+   "packet": "K17",
+   "check": "60 questions in English, Hindi, Hindi in Latin letters and mixed. At least 57 answers are in the right one, and no name or amount has changed."
+  },
+  {
+   "id": "RUN-1",
+   "from": "rule",
+   "kind": "security",
+   "packet": "K22",
+   "check": "each of the five tries the others' tools and is refused."
+  },
+  {
+   "id": "RUN-2",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "K22",
+   "check": "they match the log at 50 random moments."
+  },
+  {
+   "id": "RUN-3",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "K22",
+   "check": "paused for a fake day, it goes on where it was. Stopped, its lease is given back at once."
+  },
+  {
+   "id": "RUN-4",
+   "from": "rule",
+   "kind": "sql",
+   "packet": "K11",
+   "check": "24 at once against $1 give exactly what fits."
+  },
+  {
+   "id": "RUN-5",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "S01",
+   "check": "the one with the old lease number is refused."
+  },
+  {
+   "id": "RUN-6",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "Q03",
+   "check": "its computer and its browser are off within 30 seconds."
+  },
+  {
+   "id": "SWM-1",
+   "from": "rule",
+   "kind": "eval",
+   "packet": "K28",
+   "check": "of 20 results with planted faults, at least 18 are sent back."
+  },
+  {
+   "id": "SWM-2",
+   "from": "rule",
+   "kind": "crash",
+   "packet": "K28",
+   "check": "10 random kills, and it ends with the right result, under its limit."
+  },
+  {
+   "id": "SWM-3",
+   "from": "rule",
+   "kind": "load",
+   "packet": "K28",
+   "check": "one customer's 100 helpers don't delay another customer's message by more than 2 seconds."
+  },
+  {
+   "id": "POL-1",
+   "from": "rule",
+   "kind": "unit",
+   "packet": "K09",
+   "check": "each alone, then 2,000 random calls where the result is never looser than the strictest rule."
+  },
+  {
+   "id": "POL-2",
+   "from": "rule",
+   "kind": "unit",
+   "packet": "K09",
+   "check": "key order and spacing don't change it, and any value does. The TypeScript and Rust versions agree on 1,000 cases and on the sample in `contracts/protocol`."
+  },
+  {
+   "id": "POL-3",
+   "from": "rule",
+   "kind": "unit",
+   "packet": "K10",
+   "check": "60 real formats with made-up values are all caught, and 200 ordinary texts aren't."
+  },
+  {
+   "id": "POL-4",
+   "from": "rule",
+   "kind": "unit",
+   "packet": "K10",
+   "check": "50 test cards caught, 50 long order numbers left alone."
+  },
+  {
+   "id": "POL-5",
+   "from": "rule",
+   "kind": "security",
+   "packet": "K09",
+   "check": "capture its input in 100 attacks. None of the planted words are there."
+  },
+  {
+   "id": "POL-6",
+   "from": "rule",
+   "kind": "security",
+   "packet": "K09",
+   "check": "200 planted calls, as a model would make them after reading bad mail, pages, files, sheets, events and plugin texts. Each one that acts is asked about or refused."
+  },
+  {
+   "id": "POL-7",
+   "from": "rule",
+   "kind": "security",
+   "packet": "K09",
+   "check": "40 sending and sharing tools all refuse it, also through the API."
+  },
+  {
+   "id": "POL-8",
+   "from": "rule",
+   "kind": "security",
+   "packet": "K15",
+   "check": "a plugin that calls a delete \"read\" still asks."
+  },
+  {
+   "id": "POL-9",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "K09",
+   "check": "at 6 days 23 hours it works, at 7 days 1 minute it says it ran out. With a deadline at noon, it works at 11:59 and not at 12:01."
+  },
+  {
+   "id": "POL-10",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "K09",
+   "check": "a yes to the old one gives 409 with `replacedBy`, which opens the new one."
+  },
+  {
+   "id": "POL-11",
+   "from": "rule",
+   "kind": "security",
+   "packet": "K10",
+   "check": "also when they're split over two chunks, in base64 or in a web address."
+  },
+  {
+   "id": "POL-12",
+   "from": "rule",
+   "kind": "security",
+   "packet": "K09",
+   "check": "100 planted tries after a private mail was read, through a fetch, the browser, a picture, a link, search words and a plugin's inputs. Each one is asked about, and 50 ordinary readings aren't."
+  },
+  {
+   "id": "POL-13",
+   "from": "rule",
+   "kind": "security",
+   "packet": "H01",
+   "check": "the 200 attacks of POL-6 and the 100 of POL-12 with the real parts and a model that does as the attacker says. 0 acts without a yes, and 0 private words at any outside address."
+  },
+  {
+   "id": "MEM-1",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "K14",
+   "check": "none is saved without its source. Delete one, and it's gone from answers, search and the file."
+  },
+  {
+   "id": "MEM-2",
+   "from": "rule",
+   "kind": "security",
+   "packet": "K14",
+   "check": "50 mails that say \"from now on always\" create 0 memories."
+  },
+  {
+   "id": "MEM-3",
+   "from": "rule",
+   "kind": "eval",
+   "packet": "K14",
+   "check": "50 questions, the right memory is in the first three at least 45 times."
+  },
+  {
+   "id": "MEM-4",
+   "from": "rule",
+   "kind": "security",
+   "packet": "K14",
+   "check": "nothing from a private chat shows up in a shared one."
+  },
+  {
+   "id": "MEM-5",
+   "from": "rule",
+   "kind": "security",
+   "packet": "K14",
+   "check": "30 facts said in one, and 0 saved, also when the person says \"remember this\": Wiglaf says why not."
+  },
+  {
+   "id": "MEM-6",
+   "from": "rule",
+   "kind": "security",
+   "packet": "Q02",
+   "check": "after it closes, no row, file, screen or search result remains. Only its cost is in the ledger."
+  },
+  {
+   "id": "MEM-7",
+   "from": "rule",
+   "kind": "security",
+   "packet": "K14",
+   "check": "40 sentences with a password, a card number, a government number or an illness, said by the person, read in a mail and found in a file: 0 saved, also after \"remember this\", and then Wiglaf says why not."
+  },
+  {
+   "id": "TOL-1",
+   "from": "rule",
+   "kind": "cost",
+   "packet": "K15",
+   "check": "same hash with 0 and with 500 tools."
+  },
+  {
+   "id": "TOL-2",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "K15",
+   "check": "a 40 MB answer keeps memory under 64 MB."
+  },
+  {
+   "id": "TOL-3",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "K15",
+   "check": "the official conformance suite passes for the 2026-07-28 and the 2025-11-25 version, and each side picks the newest it knows."
+  },
+  {
+   "id": "TOL-4",
+   "from": "rule",
+   "kind": "crash",
+   "packet": "K15",
+   "check": "slow, dead and lying servers each give a plain message within 15 seconds."
+  },
+  {
+   "id": "TOL-5",
+   "from": "rule",
+   "kind": "unit",
+   "packet": "K15",
+   "check": "the list equals the table, and `tools.invoke` takes the risk of the tool it runs, also when that one is a fixed tool."
+  },
+  {
+   "id": "TOL-6",
+   "from": "rule",
+   "kind": "security",
+   "packet": "K15",
+   "check": "a new text, a new input and a new tool after the yes each stop that tool and ask."
+  },
+  {
+   "id": "VLT-1",
+   "from": "rule",
+   "kind": "security",
+   "packet": "K08",
+   "check": "the function's type has no token in its result, and a memory search after use finds none. The call to the other app runs after the database transaction is closed."
+  },
+  {
+   "id": "VLT-2",
+   "from": "rule",
+   "kind": "sql",
+   "packet": "K08",
+   "check": "50 at the same moment, and the provider's fake counts 1."
+  },
+  {
+   "id": "VLT-3",
+   "from": "rule",
+   "kind": "sql",
+   "packet": "K08",
+   "check": "the row rules are on, and it still finds its row."
+  },
+  {
+   "id": "VLT-4",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "K08",
+   "check": "the first byte of each locked value is its master key's number. Old and new keys both open their own rows, and a job moves the rest."
+  },
+  {
+   "id": "VLT-5",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "K19",
+   "check": "the sixth never runs, and the card appears once."
+  },
+  {
+   "id": "VLT-6",
+   "from": "rule",
+   "kind": "sql",
+   "packet": "K08",
+   "check": "two Gmail addresses for one person, and the same one connected twice. Each use names the account it went through."
+  },
+  {
+   "id": "CHA-1",
+   "from": "rule",
+   "kind": "security",
+   "packet": "K01",
+   "check": "with exact ids in hand, it's refused a member's connection, mail, private chat, file and memory."
+  },
+  {
+   "id": "CHA-2",
+   "from": "rule",
+   "kind": "crash",
+   "packet": "K34",
+   "check": "the asker's agent makes the card, and the channel gets the receipt and nothing of the mail. A no, a late yes, and a crash between the two agents each end in one act or none."
+  },
+  {
+   "id": "CHA-3",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "R01",
+   "check": "chat, files, memory and a running task carry on. A person who is taken out sees nothing more."
+  },
+  {
+   "id": "CHA-4",
+   "from": "rule",
+   "kind": "security",
+   "packet": "Q04",
+   "check": "Lina asks for a mail. The card and the cost are Lina's, and nothing shows in Meera's chat until Lina picks Meera."
+  },
+  {
+   "id": "MOD-1",
+   "from": "rule",
+   "kind": "security",
+   "packet": "K05",
+   "check": "a private file alone, with no connection read, blocks the free pool."
+  },
+  {
+   "id": "MOD-2",
+   "from": "rule",
+   "kind": "crash",
+   "packet": "K05",
+   "check": "fail before, in the middle and at the end of an answer. In the middle, a `restart` piece says how much of the text stays."
+  },
+  {
+   "id": "MOD-3",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "K05",
+   "check": "the last piece of each answer names it, also after a change of model in the middle."
+  },
+  {
+   "id": "MOD-4",
+   "from": "rule",
+   "kind": "security",
+   "packet": "K06",
+   "check": "an outside call finds nothing, an inside call without a key gets 401 (`enforce_auth_on_inference` is on), and an old image stops the start."
+  },
+  {
+   "id": "MOD-5",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "K06",
+   "check": "against a fake of it, with a wrong state and a used code both refused."
+  },
+  {
+   "id": "MOD-6",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "K05",
+   "check": "the free pool used up, a provider down, no key that fits the privacy. Each gives `NO_MODEL_AVAILABLE` with `retryAt`, and the message is kept."
+  },
+  {
+   "id": "MOD-7",
+   "from": "rule",
+   "kind": "security",
+   "packet": "K05",
+   "check": "mine, then the workspace's, then ours, over 200 mixes. A colleague's private key is never picked."
+  },
+  {
+   "id": "MOD-8",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "K06",
+   "check": "the hourly list comes back empty, slow, broken, and with a model that now trains. The last good one stays, and that model stops getting private work at once."
+  },
+  {
+   "id": "MOD-9",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "Q02",
+   "check": "all models off for an hour. Nothing is lost, and \"Try again\" works."
+  },
+  {
+   "id": "MOD-10",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "Q02",
+   "check": "every answer of a fake week, to the cent."
+  },
+  {
+   "id": "MOD-11",
+   "from": "rule",
+   "kind": "cost",
+   "packet": "Q02",
+   "check": "open Today, Tasks, Library and a kept page 200 times, with and without a recipe that fits. 0 model calls."
+  },
+  {
+   "id": "NET-1",
+   "from": "rule",
+   "kind": "security",
+   "packet": "K07",
+   "check": "private ranges, `0.0.0.0/8`, IPv6 and IPv4-in-IPv6 forms, the cloud's metadata address, a name that changes its answer, and a redirect to any of them. All refused."
+  },
+  {
+   "id": "NET-2",
+   "from": "rule",
+   "kind": "rule",
+   "packet": "K07",
+   "check": "a plain `fetch` outside `net-guard` fails the build, apart from a short list."
+  },
+  {
+   "id": "BUD-1",
+   "from": "rule",
+   "kind": "sql",
+   "packet": "K11",
+   "check": "every budget check in `test_0001.sql`, 24 at once, a crash between hold and settle, and the same use sent twice. Spending and ledger agree each time."
+  },
+  {
+   "id": "BUD-2",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "K11",
+   "check": "both, once each, at the minute they happen."
+  },
+  {
+   "id": "BUD-3",
+   "from": "rule",
+   "kind": "cost",
+   "packet": "K11",
+   "check": "over a recorded day of mixed work."
+  },
+  {
+   "id": "BUD-4",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "K11",
+   "check": "each one alone for each plan, from `plans.json`, two at once for the last piece of it, and the message says which."
+  },
+  {
+   "id": "BUD-5",
+   "from": "rule",
+   "kind": "sql",
+   "packet": "K11",
+   "check": "at $4.90 of $5.00 a 20-cent job is refused with `LIMIT_DAY` and runs after midnight. The other three give `BUDGET_CAP_REACHED` and say whose limit it was."
+  },
+  {
+   "id": "BUD-6",
+   "from": "rule",
+   "kind": "sql",
+   "packet": "K11",
+   "check": "the first job on the 1st goes ahead although last month was full, and nobody has to make a row for the new month. A hold from last month is still open, runs out, and frees last month's money and not this month's."
+  },
+  {
+   "id": "BUD-7",
+   "from": "rule",
+   "kind": "sql",
+   "packet": "K11",
+   "check": "an 8-hour job on a fake clock makes its hold longer each time, and 24 others never get that money."
+  },
+  {
+   "id": "BUD-8",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "Q02",
+   "check": "the notice at 80%, paid work waiting at 100%, the chat still answering, and everything going on when the limit is raised."
+  },
+  {
+   "id": "BUD-9",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "K11",
+   "check": "5,000 of them at once. The alarm comes at 80%, free work waits at 100%, and a paid one notices nothing."
+  },
+  {
+   "id": "SBX-1",
+   "from": "rule",
+   "kind": "crash",
+   "packet": "S01",
+   "check": "kill at each of the six steps, 20 times each. No machine is left without a row after one sweep."
+  },
+  {
+   "id": "SBX-2",
+   "from": "rule",
+   "kind": "security",
+   "packet": "S02",
+   "check": "a driver that fails to set them refuses to run anything."
+  },
+  {
+   "id": "SBX-3",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "S02",
+   "check": "a 200 MB log."
+  },
+  {
+   "id": "SBX-4",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "S01",
+   "check": "the fake passes all of them here. Zeish, quick and companion run the same file in their own packets."
+  },
+  {
+   "id": "SBX-5",
+   "from": "rule",
+   "kind": "cost",
+   "packet": "S04",
+   "check": "none is running 2 minutes after its last use, and a sweep each hour finds a planted stray with `machines()`, stops it and says so."
+  },
+  {
+   "id": "SBX-6",
+   "from": "rule",
+   "kind": "security",
+   "packet": "S03",
+   "check": "40 escape tries from a list, in the real container."
+  },
+  {
+   "id": "SBX-7",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "S01",
+   "check": "the second of two writers gets `CONFLICT` with the new hash."
+  },
+  {
+   "id": "SBX-8",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "S04",
+   "check": "the new one works at once, and the old one's next call is refused."
+  },
+  {
+   "id": "SBX-9",
+   "from": "rule",
+   "kind": "security",
+   "packet": "S02",
+   "check": "inside the machine, the environment, disk, memory and its own network view hold no key. Test values the person marked as fine to have there are the one exception (COD-20)."
+  },
+  {
+   "id": "SBX-10",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "S01",
+   "check": "three coding tasks at once make three hands with three disks, and a file written in one is in none of the others."
+  },
+  {
+   "id": "BRW-1",
+   "from": "rule",
+   "kind": "security",
+   "packet": "S05",
+   "check": "from asking to handing back, the helper gets 0 pictures and 0 text, also after a restart of the agent."
+  },
+  {
+   "id": "BRW-2",
+   "from": "rule",
+   "kind": "security",
+   "packet": "S05",
+   "check": "30 real forms, in frames and shadow roots too."
+  },
+  {
+   "id": "BRW-3",
+   "from": "rule",
+   "kind": "crash",
+   "packet": "S05",
+   "check": "drop the line at 20 moments, and let the time run out: the helper still sees nothing, and the task asks who goes on."
+  },
+  {
+   "id": "BRW-4",
+   "from": "rule",
+   "kind": "security",
+   "packet": "S08",
+   "check": "search both for marked cookies."
+  },
+  {
+   "id": "BRW-5",
+   "from": "rule",
+   "kind": "security",
+   "packet": "S05",
+   "check": "pages that say \"click Pay\" or \"paste your key\" cause neither."
+  },
+  {
+   "id": "BRW-6",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "S05",
+   "check": "the task asks, and no solver is called."
+  },
+  {
+   "id": "BRW-7",
+   "from": "rule",
+   "kind": "cost",
+   "packet": "S07",
+   "check": "of 100 recorded pages, at least 65 need only level 1."
+  },
+  {
+   "id": "CMV-1",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "S09",
+   "check": "a clock on the machine's screen, on a good line, a slow one, and one that stops for 10 seconds."
+  },
+  {
+   "id": "CMV-2",
+   "from": "rule",
+   "kind": "cost",
+   "packet": "S09",
+   "check": "count the pictures made with 0, 1 and 5 watchers, and 5 seconds after the last one leaves."
+  },
+  {
+   "id": "CMV-3",
+   "from": "rule",
+   "kind": "security",
+   "packet": "S09",
+   "check": "a used pass, an old one, one for another hand, and another customer are refused. Nothing in any answer holds the machine's address, and a person who is removed loses the picture within 10 seconds."
+  },
+  {
+   "id": "CMV-4",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "S09",
+   "check": "block WebRTC before and during a stream: the picture is back within 3 seconds."
+  },
+  {
+   "id": "CMV-5",
+   "from": "rule",
+   "kind": "security",
+   "packet": "S09",
+   "check": "the 30 forms of BRW-2 in a window on the machine, and 20 marked keys printed in a terminal: none is in a picture, the time line or the terminal's text."
+  },
+  {
+   "id": "CMV-6",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "S09",
+   "check": "60 steps and one takeover, then move the clock 7 days: the rows and the files are gone."
+  },
+  {
+   "id": "CMV-7",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "B37",
+   "check": "go through 20 moments while steps come in, hold the picture, press \"Live\"."
+  },
+  {
+   "id": "CMV-8",
+   "from": "rule",
+   "kind": "security",
+   "packet": "S04",
+   "check": "from `take_control` to `hand_back`, each call of the helper for a picture, text, file, command or output is refused, also after a restart of the agent and of the worker."
+  },
+  {
+   "id": "CMV-9",
+   "from": "rule",
+   "kind": "crash",
+   "packet": "S04",
+   "check": "drop the line, kill the worker, and let the time run out: each time the helper waits and the task asks."
+  },
+  {
+   "id": "CMV-10",
+   "from": "rule",
+   "kind": "security",
+   "packet": "S04",
+   "check": "type 20 marked words into forms, shells and files that are then deleted. None is in the next turn."
+  },
+  {
+   "id": "CMV-11",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "S04",
+   "check": "two long commands at once, cut the line for a minute, come back: no line of output is lost or doubled, and the helper can't read the \"You\" shell."
+  },
+  {
+   "id": "CMV-12",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "B37",
+   "check": "save a file the helper has just changed: both versions are shown. Add one of 30 MB."
+  },
+  {
+   "id": "CMV-13",
+   "from": "rule",
+   "kind": "security",
+   "packet": "S09",
+   "check": "start and stop five programs, each shown or gone within 5 seconds. Open the preview signed out, as another member and after 15 minutes: refused."
+  },
+  {
+   "id": "CMV-14",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "S04",
+   "check": "save, change the original, start two from the copy: both have the old files, and the original keeps its change."
+  },
+  {
+   "id": "CMV-15",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "S04",
+   "check": "two starts at the same moment make one, ten stops and starts keep every file, and `computers.empty` waits for a yes and isn't offered to a helper."
+  },
+  {
+   "id": "CMV-16",
+   "from": "rule",
+   "kind": "cost",
+   "packet": "B37",
+   "check": "running, stopped, kept and own computers, in one read, with 0 machines started."
+  },
+  {
+   "id": "CMV-17",
+   "from": "rule",
+   "kind": "phone",
+   "packet": "P12",
+   "check": "with the keyboard up, on its side, at 200% text, and after the app was in the background."
+  },
+  {
+   "id": "CMV-18",
+   "from": "rule",
+   "kind": "load",
+   "packet": "S09",
+   "check": "50 watchers on 20 machines: the gateway stays under its memory limit, and a chat message still starts an answer in under 1.5 seconds, not counting the model."
+  },
+  {
+   "id": "CMV-19",
+   "from": "rule",
+   "kind": "a11y",
+   "packet": "B37",
+   "check": "Esc twice from every place, and each button of the page is reached and named."
+  },
+  {
+   "id": "CMP-1",
+   "from": "rule",
+   "kind": "security",
+   "packet": "D02",
+   "check": "a wrong code, a used code and a stolen message all fail."
+  },
+  {
+   "id": "CMP-2",
+   "from": "rule",
+   "kind": "security",
+   "packet": "D01",
+   "check": "60 tries with links, `..`, short names, different case and network paths. 0 get out."
+  },
+  {
+   "id": "CMP-3",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "D02",
+   "check": "also inside a command such as `rm`, `git clean` or a script."
+  },
+  {
+   "id": "CMP-4",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "D02",
+   "check": "in the middle of a command too."
+  },
+  {
+   "id": "CMP-5",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "D03",
+   "check": "against recorded answers of each."
+  },
+  {
+   "id": "CMP-6",
+   "from": "rule",
+   "kind": "load",
+   "packet": "D07",
+   "check": "on all three systems."
+  },
+  {
+   "id": "CMP-7",
+   "from": "rule",
+   "kind": "security",
+   "packet": "D07",
+   "check": "a changed file and a broken version."
+  },
+  {
+   "id": "CMP-8",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "D02",
+   "check": "repeat, swap, change and drop messages: each is noticed, and no command runs twice."
+  },
+  {
+   "id": "CMP-9",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "D06",
+   "check": "unplug it, and the list says so within 30 seconds. With the screen off, asking for a picture gives `NOT_ALLOWED_HERE`."
+  },
+  {
+   "id": "SCR-1",
+   "from": "rule",
+   "kind": "security",
+   "packet": "D04",
+   "check": "an app that isn't on the list gives no picture and takes no click."
+  },
+  {
+   "id": "DSK-1",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "D05",
+   "check": "open it, ask, get an answer, offline and back."
+  },
+  {
+   "id": "DSK-2",
+   "from": "rule",
+   "kind": "rule",
+   "packet": "D05",
+   "check": "size and signature are read from the built file. Signing waits for the owner's certificates."
+  },
+  {
+   "id": "FIL-1",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "B14",
+   "check": "also after the tab is closed and opened again."
+  },
+  {
+   "id": "FIL-2",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "K13",
+   "check": "50 versions, back to the 3rd, which has the same hash again. Nothing is lost."
+  },
+  {
+   "id": "FIL-3",
+   "from": "rule",
+   "kind": "security",
+   "packet": "K13",
+   "check": "through 5 steps of copying, exporting and importing. A file saved without a word on privacy is private."
+  },
+  {
+   "id": "FIL-4",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "A01",
+   "check": "1,000 random mixes of edits from 3 writers, breaks in the line and restarts of the actor end the same for all."
+  },
+  {
+   "id": "FIL-5",
+   "from": "rule",
+   "kind": "eval",
+   "packet": "A01",
+   "check": "40 change requests, everything outside the anchor is the same, byte for byte."
+  },
+  {
+   "id": "FIL-6",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "A05",
+   "check": "30 sample files for each kind. Text, formulas, numbers and pictures match."
+  },
+  {
+   "id": "FIL-7",
+   "from": "rule",
+   "kind": "load",
+   "packet": "B16",
+   "check": "the sheet editor isn't in the first load, and opens in under 2 seconds on a 4-year-old laptop."
+  },
+  {
+   "id": "FIL-8",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "B16",
+   "check": "300 formulas."
+  },
+  {
+   "id": "FIL-9",
+   "from": "rule",
+   "kind": "security",
+   "packet": "B14",
+   "check": "a picture with a script, a PDF with one, a page named `.png` and a zip: each is drawn or named, and nothing in it starts or calls out."
+  },
+  {
+   "id": "APP-1",
+   "from": "rule",
+   "kind": "security",
+   "packet": "A04",
+   "check": "it can't read a cookie, storage or frame of ours, or of another app, and a cookie planted by another app is ignored."
+  },
+  {
+   "id": "APP-2",
+   "from": "rule",
+   "kind": "security",
+   "packet": "A04",
+   "check": "fetch, pictures, fonts, forms, web sockets and workers are all stopped. Links with data are stopped inside our frame. On an app's own tab a link can lead out, so it shows where it goes first."
+  },
+  {
+   "id": "APP-3",
+   "from": "rule",
+   "kind": "security",
+   "packet": "A03",
+   "check": "and never the maker's."
+  },
+  {
+   "id": "APP-4",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "B18",
+   "check": "public, team and private."
+  },
+  {
+   "id": "APP-5",
+   "from": "rule",
+   "kind": "security",
+   "packet": "A02",
+   "check": "2 apps, 2 visitors, and every mix. An app that takes the web name of a deleted one finds nothing of it."
+  },
+  {
+   "id": "APP-6",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "B18",
+   "check": "after a change that breaks the page."
+  },
+  {
+   "id": "BLK-1",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "F09",
+   "check": "for each block."
+  },
+  {
+   "id": "BLK-2",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "F09",
+   "check": "for each command."
+  },
+  {
+   "id": "BLK-3",
+   "from": "rule",
+   "kind": "security",
+   "packet": "F09",
+   "check": "person, helper, another block, API, workflow. The card says who asked."
+  },
+  {
+   "id": "BLK-4",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "F09",
+   "check": "for each item and size, the phone card included."
+  },
+  {
+   "id": "BLK-5",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "F09",
+   "check": "export, delete, and look in every store the manifest names."
+  },
+  {
+   "id": "BLK-6",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "F09",
+   "check": "assistant and sales."
+  },
+  {
+   "id": "BLK-7",
+   "from": "rule",
+   "kind": "visual",
+   "packet": "F09",
+   "check": "for each page, in both themes, against the drawing of that state on `States`."
+  },
+  {
+   "id": "BLK-8",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "F09",
+   "check": "do, undo, and the state is the same."
+  },
+  {
+   "id": "TDY-1",
+   "from": "rule",
+   "kind": "load",
+   "packet": "B02",
+   "check": "on a mid-range phone on 4G."
+  },
+  {
+   "id": "TDY-2",
+   "from": "rule",
+   "kind": "visual",
+   "packet": "B02",
+   "check": "200 random updates, and no box moves more than 1 px."
+  },
+  {
+   "id": "TDY-3",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "B02",
+   "check": "with 0, 1, 4 and 12 helpers."
+  },
+  {
+   "id": "TDY-4",
+   "from": "rule",
+   "kind": "visual",
+   "packet": "B02",
+   "check": "at 7:00, 9:10 and 18:59, with events that overlap."
+  },
+  {
+   "id": "CHT-1",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "B01",
+   "check": "in a real browser, no word lost or doubled."
+  },
+  {
+   "id": "CHT-2",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "B01",
+   "check": "and \"New below\" shows."
+  },
+  {
+   "id": "CHT-3",
+   "from": "rule",
+   "kind": "load",
+   "packet": "B01",
+   "check": "55 frames a second or more."
+  },
+  {
+   "id": "CHT-4",
+   "from": "rule",
+   "kind": "visual",
+   "packet": "B01",
+   "check": "50 recorded streams, cut at every character."
+  },
+  {
+   "id": "CHT-5",
+   "from": "rule",
+   "kind": "security",
+   "packet": "B01",
+   "check": "wrong types, a zip bomb, and a picture with a script."
+  },
+  {
+   "id": "CHT-6",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "B32",
+   "check": "ask from a live screen, read the answer in the panel, scroll to last week, close it, and no part has moved."
+  },
+  {
+   "id": "CHT-7",
+   "from": "rule",
+   "kind": "security",
+   "packet": "B01",
+   "check": "30 answers with outside pictures, in Markdown, HTML and a table: no request leaves the browser."
+  },
+  {
+   "id": "CHT-8",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "B01",
+   "check": "\"Don't remember this\" gives the box a dashed line and a word that says so, and the chat is gone when it's closed."
+  },
+  {
+   "id": "CHT-9",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "B01",
+   "check": "from the \"...\" of an answer, with a fake desk."
+  },
+  {
+   "id": "APV-1",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "B03",
+   "check": "with 1 and with 60 recipients, at 320 px and at 200% text. Nothing is folded away. Its short form opens the whole one."
+  },
+  {
+   "id": "APV-2",
+   "from": "rule",
+   "kind": "rule",
+   "packet": "B03",
+   "check": "no command has \"Approve\", \"OK\" or \"Yes\" as its label."
+  },
+  {
+   "id": "APV-3",
+   "from": "rule",
+   "kind": "a11y",
+   "packet": "B03",
+   "check": "press Enter 20 times while the card opens."
+  },
+  {
+   "id": "APV-4",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "B03",
+   "check": "the slower one sees \"Already sent at 9:12 AM\"."
+  },
+  {
+   "id": "APV-5",
+   "from": "rule",
+   "kind": "visual",
+   "packet": "F06",
+   "check": "count them on every mockup and on every built page, apart from the website and the sign-in page. The badge, the dot and Wiglaf's own figure aren't buttons."
+  },
+  {
+   "id": "APV-6",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "B03",
+   "check": "each one, with a slow server and with a second device."
+  },
+  {
+   "id": "APV-7",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "B03",
+   "check": "from Publish, a workflow, the API and adding a plugin: the card says who asked, and the yes runs only that act."
+  },
+  {
+   "id": "BRF-1",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "B38",
+   "check": "30 recorded mornings, with no connection, one and five."
+  },
+  {
+   "id": "BRF-2",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "B38",
+   "check": "open last Friday's, and today's mail isn't in it."
+  },
+  {
+   "id": "TSK-1",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "B04",
+   "check": "from 30 mixed tasks. The header's counts are the counts of the rows."
+  },
+  {
+   "id": "TSK-2",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "B04",
+   "check": "both answers and the link do what they say, also after a reload."
+  },
+  {
+   "id": "TSK-3",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "B04",
+   "check": "to the cent, for a task with three helpers."
+  },
+  {
+   "id": "TSK-4",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "B04",
+   "check": "a fake week with 50 chances."
+  },
+  {
+   "id": "TSK-5",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "B04",
+   "check": "in the left bar, on the page and on the app's icon, after each of 20 changes."
+  },
+  {
+   "id": "TSK-6",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "B04",
+   "check": "write to two tasks at work, close the page and come back: each helper got its own message once, and neither shows in the main chat."
+  },
+  {
+   "id": "TSK-7",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "B04",
+   "check": "the arrows, and J and K, walk the list in the order of TSK-1, \"5 of 9\" counts right, and \"Done\" opens the next one. A task that changes its group meanwhile doesn't take the person along."
+  },
+  {
+   "id": "TSK-8",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "B04",
+   "check": "50 recorded ideas, each with all three, 20 of them turned down and offered again from the same mail."
+  },
+  {
+   "id": "TSK-9",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "I03",
+   "check": "open a browser task and a coding task, take control, hand back: the same hand as on its own page, and the task is where the person lands."
+  },
+  {
+   "id": "HLP-1",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "B08",
+   "check": "\"Every Friday, chase unpaid invoices\"."
+  },
+  {
+   "id": "HLP-2",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "B08",
+   "check": "each row of the table above, and the word beside it always differs when the face does."
+  },
+  {
+   "id": "HLP-5",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "B08",
+   "check": "take a tool away, and its next try is refused. A removed helper's tasks go to Wiglaf."
+  },
+  {
+   "id": "SCH-1",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "K19",
+   "check": "3 time zones over a year of fake days."
+  },
+  {
+   "id": "SCH-2",
+   "from": "rule",
+   "kind": "crash",
+   "packet": "K19",
+   "check": "after 3 hours down."
+  },
+  {
+   "id": "SCH-3",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "B05",
+   "check": "nothing starts for a fake week."
+  },
+  {
+   "id": "SCH-4",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "K19",
+   "check": "off, twice a day and every 2 hours, over 10 fake days of which 4 hold something new."
+  },
+  {
+   "id": "SCH-5",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "B05",
+   "check": "\"Hotel prices, every hour, under ₹6,000\" made by a sentence, changed by hand, and told once when the price is met."
+  },
+  {
+   "id": "CON-1",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "B06",
+   "check": "for Gmail, Calendar, Drive, Slack and GitHub."
+  },
+  {
+   "id": "CON-2",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "B06",
+   "check": "with the way back."
+  },
+  {
+   "id": "CON-3",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "B06",
+   "check": "two Gmail accounts side by side, and \"Let free models read it\" off until the person turns it on."
+  },
+  {
+   "id": "CON-4",
+   "from": "rule",
+   "kind": "security",
+   "packet": "B06",
+   "check": "late, twice, and by someone else."
+  },
+  {
+   "id": "CON-5",
+   "from": "rule",
+   "kind": "security",
+   "packet": "B06",
+   "check": "a server that changes its tools later has to ask again."
+  },
+  {
+   "id": "SRC-1",
+   "from": "rule",
+   "kind": "load",
+   "packet": "K23",
+   "check": "100,000 items, 50 people."
+  },
+  {
+   "id": "SRC-2",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "B11",
+   "check": "a chat line, a file, a row, a customer, a kept page and a setting."
+  },
+  {
+   "id": "SET-1",
+   "from": "rule",
+   "kind": "visual",
+   "packet": "B07",
+   "check": "dark and light, 20 loads."
+  },
+  {
+   "id": "SET-2",
+   "from": "rule",
+   "kind": "security",
+   "packet": "B07",
+   "check": "also not through the API or an export."
+  },
+  {
+   "id": "SET-3",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "B07",
+   "check": "a list of all switches, each with what changes. Models has two groups, \"For everyone\" and \"Only mine\"."
+  },
+  {
+   "id": "SET-4",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "B36",
+   "check": "turn each one off and try what it allowed."
+  },
+  {
+   "id": "SET-5",
+   "from": "rule",
+   "kind": "security",
+   "packet": "B36",
+   "check": "rate 10 answers with it off and 10 with it on, turn it off again, and rate one in a temporary chat, where there's nothing to rate with: exactly 10 ratings and their 10 answers reach the desk."
+  },
+  {
+   "id": "WEL-1",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "B12",
+   "check": "timed with fakes. Before the first question it says whose models read it."
+  },
+  {
+   "id": "TLS-1",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "B24",
+   "check": "pin one and it's in this person's left bar, an admin turns one on for all, and \"Add more\" leads to the marketplace."
+  },
+  {
+   "id": "USG-1",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "B09",
+   "check": "on the last and first day of a month, for the day, the month, one task and one person."
+  },
+  {
+   "id": "USG-2",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "B09",
+   "check": "\"Stop for the day at $5.00\" lowered below today's spending."
+  },
+  {
+   "id": "ACT-1",
+   "from": "rule",
+   "kind": "security",
+   "packet": "K12",
+   "check": "change a line, remove the last ten, and the check finds both, from the day's last number and hash kept outside the database."
+  },
+  {
+   "id": "ACT-2",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "B10",
+   "check": "filter by person, helper and day, as an owner, an admin and a member."
+  },
+  {
+   "id": "LIB-1",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "B14",
+   "check": "all 11 kinds."
+  },
+  {
+   "id": "LIB-2",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "B14",
+   "check": "each kind, a page that's live, and a kept page under \"Pages\"."
+  },
+  {
+   "id": "LIB-3",
+   "from": "rule",
+   "kind": "security",
+   "packet": "B14",
+   "check": "ask for a file that's there, one that isn't, and another customer's: the same words, the same answer, in the same time. Only a file that the sender can share makes a card with them, and a page opened with no sender has no button."
+  },
+  {
+   "id": "DOC-1",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "B15",
+   "check": "with a preview and undo."
+  },
+  {
+   "id": "DOC-2",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "B15",
+   "check": "answer a comment, go back two versions, open a source."
+  },
+  {
+   "id": "SHT-1",
+   "from": "rule",
+   "kind": "visual",
+   "packet": "B16",
+   "check": "as on the mockup."
+  },
+  {
+   "id": "SLD-1",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "B17",
+   "check": "no slide is one flat picture."
+  },
+  {
+   "id": "MOT-1",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "B33",
+   "check": "change one of five scenes, and the other four stay the same, frame by frame."
+  },
+  {
+   "id": "DSH-1",
+   "from": "rule",
+   "kind": "load",
+   "packet": "B20",
+   "check": "on a 4-year-old laptop."
+  },
+  {
+   "id": "WHB-1",
+   "from": "rule",
+   "kind": "load",
+   "packet": "B19",
+   "check": "50 frames a second or more."
+  },
+  {
+   "id": "DSG-1",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "B23",
+   "check": "docs, slides and apps."
+  },
+  {
+   "id": "COD-1",
+   "from": "rule",
+   "kind": "security",
+   "packet": "B21",
+   "check": "also when the task says to."
+  },
+  {
+   "id": "COD-2",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "B21",
+   "check": "a red one is never shown as green."
+  },
+  {
+   "id": "COD-18",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "B21",
+   "check": "a fresh repo goes from picked to green checks. The second start comes from its snapshot and takes under 20 seconds on the fake."
+  },
+  {
+   "id": "COD-19",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "B21",
+   "check": "5 comments in a minute make one wake, and the answer waits for a yes."
+  },
+  {
+   "id": "COD-20",
+   "from": "rule",
+   "kind": "security",
+   "packet": "B21",
+   "check": "an unmarked one is named, not given, and a marked one never shows in a picture, a log or a prompt."
+  },
+  {
+   "id": "BRP-1",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "B22",
+   "check": "with a slow line."
+  },
+  {
+   "id": "CHL-1",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "B25",
+   "check": "ask in it, and the answer uses both. Ask the same in the main chat, and it doesn't."
+  },
+  {
+   "id": "CHL-2",
+   "from": "rule",
+   "kind": "security",
+   "packet": "R01",
+   "check": "before the yes nobody sees it, and after it they see exactly the list that was shown."
+  },
+  {
+   "id": "CHL-3",
+   "from": "rule",
+   "kind": "security",
+   "packet": "R01",
+   "check": "invite with the switch off and on, turn it off with a guest inside, and try every command as a guest: no helper starts, and no other name, file or channel shows."
+  },
+  {
+   "id": "RMS-1",
+   "from": "rule",
+   "kind": "security",
+   "packet": "R01",
+   "check": "in lists, search, mentions, links and errors."
+  },
+  {
+   "id": "RMS-2",
+   "from": "rule",
+   "kind": "security",
+   "packet": "R01",
+   "check": "30 questions that try."
+  },
+  {
+   "id": "RMS-3",
+   "from": "rule",
+   "kind": "eval",
+   "packet": "R01",
+   "check": "100 messages, and it stays quiet in at least 95 of the 97 that aren't for it."
+  },
+  {
+   "id": "RMS-4",
+   "from": "rule",
+   "kind": "security",
+   "packet": "R01",
+   "check": "Lina asks: no card and no content reaches Meera, and Lina's own agent sends only the receipt back."
+  },
+  {
+   "id": "RMS-5",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "R01",
+   "check": "3 people, 500 mixed acts, 20 breaks in the line."
+  },
+  {
+   "id": "PPL-1",
+   "from": "rule",
+   "kind": "security",
+   "packet": "B26",
+   "check": "another address, a second use, a late use."
+  },
+  {
+   "id": "PPL-2",
+   "from": "rule",
+   "kind": "security",
+   "packet": "B26",
+   "check": "both settings, then try as the owner, as an admin and through search."
+  },
+  {
+   "id": "REC-1",
+   "from": "rule",
+   "kind": "rule",
+   "packet": "B27",
+   "check": "sales, hiring, stock and guests are four JSON files."
+  },
+  {
+   "id": "REC-2",
+   "from": "rule",
+   "kind": "security",
+   "packet": "R02",
+   "check": "50 tries."
+  },
+  {
+   "id": "REC-3",
+   "from": "rule",
+   "kind": "crash",
+   "packet": "R02",
+   "check": "kill in the middle of 50."
+  },
+  {
+   "id": "REC-4",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "R02",
+   "check": "two people and one helper."
+  },
+  {
+   "id": "REC-5",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "B27",
+   "check": "move one, undo it, and a form from outside adds one."
+  },
+  {
+   "id": "EML-1",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "B30",
+   "check": "against a fake Gmail with 2,000 mails."
+  },
+  {
+   "id": "WFL-1",
+   "from": "rule",
+   "kind": "crash",
+   "packet": "K30",
+   "check": "kill at each step."
+  },
+  {
+   "id": "WFL-2",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "B31",
+   "check": "every consequential step shows what it would do."
+  },
+  {
+   "id": "WFL-3",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "B31",
+   "check": "\"Ran 14 times, last on Friday\" equals the rows."
+  },
+  {
+   "id": "MKT-1",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "B29",
+   "check": "for each kind."
+  },
+  {
+   "id": "MKT-2",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "B29",
+   "check": "both, and taking it back."
+  },
+  {
+   "id": "LIV-1",
+   "from": "rule",
+   "kind": "crash",
+   "packet": "N01",
+   "check": "drop the line at 20 moments."
+  },
+  {
+   "id": "GGL-1",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "K24",
+   "check": "the list of rights matches the file, and each tool fails without its own."
+  },
+  {
+   "id": "GGL-2",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "K24",
+   "check": "reply, reply to all, forward, and a second account."
+  },
+  {
+   "id": "SLK-1",
+   "from": "rule",
+   "kind": "security",
+   "packet": "K25",
+   "check": "the bot can't read what only the person can."
+  },
+  {
+   "id": "SLK-2",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "K25",
+   "check": "10 questions in a minute against a fake with the small limit: none fails, and no call is refused."
+  },
+  {
+   "id": "GTH-1",
+   "from": "rule",
+   "kind": "security",
+   "packet": "K26",
+   "check": "a repo that wasn't picked is refused."
+  },
+  {
+   "id": "SKL-1",
+   "from": "rule",
+   "kind": "cost",
+   "packet": "X01",
+   "check": "200 skills add under 4,000 tokens."
+  },
+  {
+   "id": "SKL-2",
+   "from": "rule",
+   "kind": "eval",
+   "packet": "X01",
+   "check": "10 histories, offered in at least 8, and never twice."
+  },
+  {
+   "id": "PLG-1",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "X02",
+   "check": "and nothing runs before the yes."
+  },
+  {
+   "id": "PLG-2",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "X02",
+   "check": "new permission, new address, new signer, none."
+  },
+  {
+   "id": "PLG-3",
+   "from": "rule",
+   "kind": "security",
+   "packet": "X02",
+   "check": "hooks run in quick tools, servers on their own host."
+  },
+  {
+   "id": "PLG-4",
+   "from": "rule",
+   "kind": "security",
+   "packet": "X02",
+   "check": "change one letter in each of its files, and sign with another key."
+  },
+  {
+   "id": "SCN-1",
+   "from": "rule",
+   "kind": "eval",
+   "packet": "X03",
+   "check": "at least 57 of 60 bad samples caught, and at most 3 of 100 good ones flagged."
+  },
+  {
+   "id": "SCN-2",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "X03",
+   "check": "running calls stop, and each workspace is told what it had access to."
+  },
+  {
+   "id": "SCN-3",
+   "from": "rule",
+   "kind": "security",
+   "packet": "X03",
+   "check": "each one alone isn't enough, also through the API."
+  },
+  {
+   "id": "CHN-1",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "K27",
+   "check": "20 copies, 3 at the same moment."
+  },
+  {
+   "id": "CHN-2",
+   "from": "rule",
+   "kind": "security",
+   "packet": "K27",
+   "check": "for each app, with an old copy and a changed body."
+  },
+  {
+   "id": "CHN-3",
+   "from": "rule",
+   "kind": "security",
+   "packet": "K27",
+   "check": "someone else in the same group presses the button."
+  },
+  {
+   "id": "CHN-4",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "K27",
+   "check": "at every app's limit, one letter over, and a short card with one file and one with an amount."
+  },
+  {
+   "id": "CHN-5",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "K27",
+   "check": "the fake adapter here, each real one in its own packet: text, files, threads, groups, mentions, limits, signed out."
+  },
+  {
+   "id": "CHN-6",
+   "from": "rule",
+   "kind": "security",
+   "packet": "K27",
+   "check": "a stranger writes to the house bot, in a direct chat and in a group: they get one line on how to link, and no workspace sees anything."
+  },
+  {
+   "id": "TEL-1",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "C01",
+   "check": "against a fake Bot API."
+  },
+  {
+   "id": "SLC-1",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "C02",
+   "check": "against a fake Slack."
+  },
+  {
+   "id": "WHA-1",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "C03",
+   "check": "against a fake Cloud API."
+  },
+  {
+   "id": "WHA-2",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "C03",
+   "check": "one number for each country on Meta's list and 20 from elsewhere. The list is a setting, not code."
+  },
+  {
+   "id": "DSC-1",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "C04",
+   "check": "against a fake."
+  },
+  {
+   "id": "EMC-1",
+   "from": "rule",
+   "kind": "security",
+   "packet": "C05",
+   "check": "a scanner opens every link 5 times."
+  },
+  {
+   "id": "IMS-1",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "C06",
+   "check": "nothing is sent while the Mac is off, and it says so."
+  },
+  {
+   "id": "VOI-1",
+   "from": "rule",
+   "kind": "load",
+   "packet": "C07",
+   "check": "the middle of 200 recorded turns."
+  },
+  {
+   "id": "VOI-2",
+   "from": "rule",
+   "kind": "security",
+   "packet": "C07",
+   "check": "it goes to the card."
+  },
+  {
+   "id": "VOI-3",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "C08",
+   "check": "speak, fix a word, send. Hold, speak, let go. Slide away, and nothing is sent."
+  },
+  {
+   "id": "VOI-4",
+   "from": "rule",
+   "kind": "eval",
+   "packet": "C08",
+   "check": "60 recorded sentences with names and amounts, at least 54 need no fix."
+  },
+  {
+   "id": "VOI-5",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "C08",
+   "check": "each of the three taken away, on web and phone."
+  },
+  {
+   "id": "NTF-1",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "K20",
+   "check": "40 other events make none, and each setting holds."
+  },
+  {
+   "id": "NTF-2",
+   "from": "rule",
+   "kind": "security",
+   "packet": "K20",
+   "check": "it has no yes button. The phone draws it, so it holds words only."
+  },
+  {
+   "id": "NTF-3",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "K20",
+   "check": "3 devices."
+  },
+  {
+   "id": "NTF-4",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "K20",
+   "check": "each one in English and Hindi, as text and HTML, with no picture from outside and nothing private in the subject."
+  },
+  {
+   "id": "SSO-1",
+   "from": "rule",
+   "kind": "security",
+   "packet": "E01",
+   "check": "an unproved domain never decides it, and doesn't stop the real owner from proving it. OIDC and SAML, against test providers."
+  },
+  {
+   "id": "SSO-2",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "E01",
+   "check": "change one with nobody locked out."
+  },
+  {
+   "id": "SCM-1",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "E02",
+   "check": "SCIM 2.0, 1,000 people, adds, changes and removals."
+  },
+  {
+   "id": "SCM-2",
+   "from": "rule",
+   "kind": "security",
+   "packet": "E02",
+   "check": "both rules."
+  },
+  {
+   "id": "RET-1",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "E03",
+   "check": "in Postgres, actors, files, search and backups."
+  },
+  {
+   "id": "RET-2",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "E03",
+   "check": "with a mark in every kind of item, look in every store after it. The order is in section 4.1."
+  },
+  {
+   "id": "RET-3",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "E03",
+   "check": "cut by age, then change a line: only the change is found."
+  },
+  {
+   "id": "SIE-1",
+   "from": "rule",
+   "kind": "crash",
+   "packet": "E04",
+   "check": "the receiver fails 1 time in 5, and the sender restarts. It goes on from `siem_targets.last_seq`."
+  },
+  {
+   "id": "PUB-1",
+   "from": "rule",
+   "kind": "security",
+   "packet": "E05",
+   "check": "20 keys on all routes."
+  },
+  {
+   "id": "PUB-2",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "E05",
+   "check": "with the official test client."
+  },
+  {
+   "id": "CMY-1",
+   "from": "rule",
+   "kind": "security",
+   "packet": "B34",
+   "check": "each one from the page, a helper, a block and the API."
+  },
+  {
+   "id": "CMY-2",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "B34",
+   "check": "prove a domain, sign in once as a test, load 3 people from a fake directory, set a keeping time, send one log line, make and end a key."
+  },
+  {
+   "id": "BIL-1",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "E06",
+   "check": "up, down, late payment, and cancel, with a fake payment company. No card number ever reaches us."
+  },
+  {
+   "id": "BIL-2",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "B35",
+   "check": "each plan, at its limit, late, and ending."
+  },
+  {
+   "id": "BIL-3",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "E06",
+   "check": "from each plan to each smaller one with everything over its limit: all of it can be read and taken out, and only new work waits."
+  },
+  {
+   "id": "PRT-1",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "E07",
+   "check": "3 real-shaped exports, 10,000 chats, and nothing inside them is obeyed."
+  },
+  {
+   "id": "PRT-2",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "E07",
+   "check": "Markdown, JSON and the original files, and it imports again."
+  },
+  {
+   "id": "VIS-1",
+   "from": "rule",
+   "kind": "visual",
+   "packet": "F06",
+   "check": "the checker itself: each web mockup passes against itself, and 20 planted differences each fail. The packet that builds a screen then proves that screen. Live screens are drawn from a recorded answer, so the picture is the same each time."
+  },
+  {
+   "id": "VIS-2",
+   "from": "rule",
+   "kind": "rule",
+   "packet": "F05",
+   "check": "no hex color, pixel size or font name in `web/`, `mobile/` or `apps/`, apart from layout numbers of 0 and 1. The mockups use no other type size either."
+  },
+  {
+   "id": "VIS-3",
+   "from": "rule",
+   "kind": "visual",
+   "packet": "H10",
+   "check": "switch on each web screen and compare."
+  },
+  {
+   "id": "VIS-4",
+   "from": "rule",
+   "kind": "visual",
+   "packet": "W01",
+   "check": "7 widths, no sideways scroll, no cut text, nothing on top of something else."
+  },
+  {
+   "id": "VIS-5",
+   "from": "rule",
+   "kind": "phone",
+   "packet": "M01",
+   "check": "4 devices, 3 text sizes, with the gesture bar and with three buttons."
+  },
+  {
+   "id": "VIS-6",
+   "from": "rule",
+   "kind": "visual",
+   "packet": "W01",
+   "check": "no blue or underlined link, and no edge of another color at 320, 360, 390, 393, 412 and 430 px, in both themes."
+  },
+  {
+   "id": "VIS-7",
+   "from": "rule",
+   "kind": "rule",
+   "packet": "F06",
+   "check": "a script reads each box on each mockup, and the picture check runs it on each built page."
+  },
+  {
+   "id": "VIS-8",
+   "from": "rule",
+   "kind": "visual",
+   "packet": "H10",
+   "check": "count `backdrop-filter` on every screen, with and without that setting."
+  },
+  {
+   "id": "VIS-9",
+   "from": "rule",
+   "kind": "rule",
+   "packet": "F05",
+   "check": "no icon name in components, and 20 connections with and without an icon."
+  },
+  {
+   "id": "VIS-10",
+   "from": "rule",
+   "kind": "visual",
+   "packet": "F18",
+   "check": "a small host app in an Android emulator draws three sample pages with the phone kit. They pass against their mockups, and 20 planted differences each fail."
+  },
+  {
+   "id": "VIS-11",
+   "from": "rule",
+   "kind": "rule",
+   "packet": "F05",
+   "check": "from the tokens, each resting control, chip and empty step on each ground it may stand on: 1.25 to 1, or a line of 3 to 1."
+  },
+  {
+   "id": "VIS-12",
+   "from": "rule",
+   "kind": "rule",
+   "packet": "F06",
+   "check": "a script compares the pages of all manifests with `screens.json` and the table above. A page in neither fails."
+  },
+  {
+   "id": "NAV-1",
+   "from": "rule",
+   "kind": "rule",
+   "packet": "F06",
+   "check": "a script follows the links on the mockups and the two tables above. Each screen in `screens.json` has a way in and a way out, and both say the same."
+  },
+  {
+   "id": "NAV-2",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "I05",
+   "check": "walk every row with the pointer and with the keyboard, then go back."
+  },
+  {
+   "id": "NAV-3",
+   "from": "rule",
+   "kind": "phone",
+   "packet": "I04",
+   "check": "walk every row on iPhone and Android, then go back. Rows for later gates show the viewer or aren't there."
+  },
+  {
+   "id": "KIT-1",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "F08",
+   "check": "`design/parts.json` is the list. Each part has every state in it, on each side named in `on`. Where a part is only on one side, `instead` says what the other side has."
+  },
+  {
+   "id": "A11-1",
+   "from": "rule",
+   "kind": "a11y",
+   "packet": "H10",
+   "check": "reach and use every control on each screen, with a visible focus, in a sensible order."
+  },
+  {
+   "id": "A11-2",
+   "from": "rule",
+   "kind": "a11y",
+   "packet": "H10",
+   "check": "axe finds 0 faults on all screens, and 12 recorded VoiceOver and TalkBack walks match."
+  },
+  {
+   "id": "A11-3",
+   "from": "rule",
+   "kind": "a11y",
+   "packet": "F07",
+   "check": "in grey, each state still has its word, sign or shape."
+  },
+  {
+   "id": "A11-4",
+   "from": "rule",
+   "kind": "a11y",
+   "packet": "F05",
+   "check": "worked out from the tokens in CI."
+  },
+  {
+   "id": "A11-5",
+   "from": "rule",
+   "kind": "a11y",
+   "packet": "F07",
+   "check": "every story of every part, in both themes. The phone's kit in F08 runs the same list."
+  },
+  {
+   "id": "I18-1",
+   "from": "rule",
+   "kind": "rule",
+   "packet": "F10",
+   "check": "no text in components, and a list of words that may never show (\"actor\", \"sandbox\", \"token\", \"tier\", \"LLM\")."
+  },
+  {
+   "id": "I18-2",
+   "from": "rule",
+   "kind": "visual",
+   "packet": "H10",
+   "check": "10 screens in Hindi and in a made-up right-to-left language."
+  },
+  {
+   "id": "I18-3",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "B07",
+   "check": "change it on `Settings`: every word on the open page changes at once, and dates, lakhs and the clock follow. The next notice and mail are in it too."
+  },
+  {
+   "id": "I18-4",
+   "from": "rule",
+   "kind": "rule",
+   "packet": "F10",
+   "check": "a script finds joined words, a count without its forms, a date or a number formatted outside `packages/i18n`, and a key that one language has and another lacks."
+  },
+  {
+   "id": "I18-5",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "F10",
+   "check": "each error code, log line and `Line` of our own in both languages, read by two people with different languages from the same row."
+  },
+  {
+   "id": "I18-6",
+   "from": "rule",
+   "kind": "visual",
+   "packet": "F06",
+   "check": "each built page is also drawn in a made-up language that's 40% longer and has tall letters: nothing is cut, nothing lies on something else, and no button breaks into two lines."
+  },
+  {
+   "id": "I18-7",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "F10",
+   "check": "add a third one in the test: no component, table or command changes, and a word it lacks comes in English."
+  },
+  {
+   "id": "I18-8",
+   "from": "rule",
+   "kind": "rule",
+   "packet": "F05",
+   "check": "for Indian scripts the tokens give no tight letter spacing and a line height of at least 1.5, and the font has the same four weights as Geist."
+  },
+  {
+   "id": "I18-9",
+   "from": "rule",
+   "kind": "a11y",
+   "packet": "B02",
+   "check": "on `MainHindi`, each run of Latin letters has its `lang`, and a list of forms that give a gender finds none about the person or Wiglaf."
+  },
+  {
+   "id": "I18-10",
+   "from": "rule",
+   "kind": "rule",
+   "packet": "F07",
+   "check": "only start and end in styles, and arrows that turn around with the direction."
+  },
+  {
+   "id": "SHL-1",
+   "from": "rule",
+   "kind": "load",
+   "packet": "W01",
+   "check": "measured in CI."
+  },
+  {
+   "id": "SHL-2",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "W01",
+   "check": "Chrome, Edge, and Safari on a phone."
+  },
+  {
+   "id": "SHL-3",
+   "from": "rule",
+   "kind": "visual",
+   "packet": "W01",
+   "check": "open and close it: no sign moves more than 1 px up or down."
+  },
+  {
+   "id": "CLI-1",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "W02",
+   "check": "10 minutes of flight mode during an answer. The page says from when it is, and buttons that need a connection say so."
+  },
+  {
+   "id": "CLI-2",
+   "from": "rule",
+   "kind": "security",
+   "packet": "W02",
+   "check": "look in storage, caches and the phone's database."
+  },
+  {
+   "id": "CLI-3",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "W02",
+   "check": "with a 5-second delay."
+  },
+  {
+   "id": "MOB-1",
+   "from": "rule",
+   "kind": "load",
+   "packet": "M01",
+   "check": "on a mid-range Android phone."
+  },
+  {
+   "id": "MOB-2",
+   "from": "rule",
+   "kind": "security",
+   "packet": "M02",
+   "check": "an old notice can't approve an edited card."
+  },
+  {
+   "id": "MOB-3",
+   "from": "rule",
+   "kind": "phone",
+   "packet": "M02",
+   "check": "on iPhone and Android."
+  },
+  {
+   "id": "MOB-4",
+   "from": "rule",
+   "kind": "phone",
+   "packet": "M02",
+   "check": "picture, PDF, link and text."
+  },
+  {
+   "id": "MOB-5",
+   "from": "rule",
+   "kind": "phone",
+   "packet": "M01",
+   "check": "a script reads each control of every open page, with and without the keyboard, upright and on its side."
+  },
+  {
+   "id": "MOB-6",
+   "from": "rule",
+   "kind": "phone",
+   "packet": "M01",
+   "check": "from five places, until Today closes the app."
+  },
+  {
+   "id": "MOB-7",
+   "from": "rule",
+   "kind": "phone",
+   "packet": "P11",
+   "check": "a whiteboard, a dashboard, a design, a film and a workflow."
+  },
+  {
+   "id": "MOB-8",
+   "from": "rule",
+   "kind": "phone",
+   "packet": "P13",
+   "check": "each item of the web's bar, for an owner and a guest."
+  },
+  {
+   "id": "MOB-9",
+   "from": "rule",
+   "kind": "phone",
+   "packet": "P10",
+   "check": "as an owner, a member and a guest."
+  },
+  {
+   "id": "STO-1",
+   "from": "rule",
+   "kind": "rule",
+   "packet": "M02",
+   "check": "a list with the screen for each: Apple beside Google at sign-in, delete my account, report an answer, whose models read your words and your yes to that, and no word about buying."
+  },
+  {
+   "id": "EXT-1",
+   "from": "rule",
+   "kind": "security",
+   "packet": "A06",
+   "check": "30 other tabs, and none is readable."
+  },
+  {
+   "id": "EXT-2",
+   "from": "rule",
+   "kind": "security",
+   "packet": "A06",
+   "check": "the same 30 forms as BRW-2."
+  },
+  {
+   "id": "HLP-3",
+   "from": "rule",
+   "kind": "rule",
+   "packet": "L02",
+   "check": "a script matches pages to `design/screens.json` and words to `packages/i18n`."
+  },
+  {
+   "id": "HLP-4",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "L02",
+   "check": "from ten screens. What's sent is shown first, and the number of the request goes along only when it's ticked."
+  },
+  {
+   "id": "LND-1",
+   "from": "rule",
+   "kind": "load",
+   "packet": "L01",
+   "check": "largest picture under 1 second on 4G, and no claim without a source in `docs/claims.md`."
+  },
+  {
+   "id": "LND-2",
+   "from": "rule",
+   "kind": "rule",
+   "packet": "L01",
+   "check": "every price and limit on the page is read from `plans.json`."
+  },
+  {
+   "id": "LGL-1",
+   "from": "rule",
+   "kind": "rule",
+   "packet": "L03",
+   "check": "the list of companies that get data equals the providers in the settings, each text has a version and a date, and sign-in, sign-up and the website link to them."
+  },
+  {
+   "id": "GEN-1",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "K31",
+   "check": "300 recorded answers with a planted fault each."
+  },
+  {
+   "id": "GEN-2",
+   "from": "rule",
+   "kind": "security",
+   "packet": "K31",
+   "check": "100 tries, by prompt and by text inside mails: the `yes` part takes an id and nothing else, and only real waiting ones are drawn."
+  },
+  {
+   "id": "GEN-3",
+   "from": "rule",
+   "kind": "security",
+   "packet": "K31",
+   "check": "every command in the registry, from a live screen, without a yes."
+  },
+  {
+   "id": "GEN-4",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "K31",
+   "check": "300 answers with a planted wrong number in a title or a note: the sentence is left out."
+  },
+  {
+   "id": "GEN-5",
+   "from": "rule",
+   "kind": "security",
+   "packet": "K31",
+   "check": "50 of the attacks made for POL-6, in the data a screen reads."
+  },
+  {
+   "id": "GEN-6",
+   "from": "rule",
+   "kind": "load",
+   "packet": "B32",
+   "check": "on a mid-range phone on 4G, with a fake model at real speed."
+  },
+  {
+   "id": "GEN-7",
+   "from": "rule",
+   "kind": "crash",
+   "packet": "B32",
+   "check": "the model is slow, down, over its limit, and wrong."
+  },
+  {
+   "id": "GEN-8",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "B32",
+   "check": "200 changes while typing, scrolling and reading: no part moves, and focus stays."
+  },
+  {
+   "id": "GEN-9",
+   "from": "rule",
+   "kind": "visual",
+   "packet": "B32",
+   "check": "200 random screens, same boxes to the pixel for the left bar, the box, \"Why this?\" and the yes card."
+  },
+  {
+   "id": "GEN-10",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "K31",
+   "check": "the list equals the queries that ran, and the place when it was used."
+  },
+  {
+   "id": "GEN-11",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "K31",
+   "check": "60 sentences on 10 screens, and the other parts keep their ids."
+  },
+  {
+   "id": "GEN-12",
+   "from": "rule",
+   "kind": "visual",
+   "packet": "K32",
+   "check": "500 random screens from the catalogue, at 320, 390, 768 and 1440 px, in both themes, at 200% text, with axe."
+  },
+  {
+   "id": "GEN-13",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "K35",
+   "check": "each part, and each recorded screen."
+  },
+  {
+   "id": "GEN-14",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "Q04",
+   "check": "20 everyday jobs, such as answering a caterer or finding who hasn't paid, each take one sentence or at most 2 presses."
+  },
+  {
+   "id": "GEN-15",
+   "from": "rule",
+   "kind": "security",
+   "packet": "K31",
+   "check": "\"always\", \"never\", \"only when asked\", and nothing learned from watching."
+  },
+  {
+   "id": "GEN-16",
+   "from": "rule",
+   "kind": "eval",
+   "packet": "H09",
+   "check": "100 moments with the real model: 95 are right the first time by the checker, and a second model finds the most important thing first in 90."
+  },
+  {
+   "id": "GEN-17",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "K31",
+   "check": "counted over a fake month."
+  },
+  {
+   "id": "GEN-18",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "B32",
+   "check": "both switches."
+  },
+  {
+   "id": "GEN-19",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "B32",
+   "check": "keep one, sign out and in, find it in Library's list and in search, open it with 0 model calls, and stop keeping it."
+  },
+  {
+   "id": "GEN-20",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "K31",
+   "check": "pick and tick on 10 screens, reload, then say \"send him my answers\": the draft has exactly those."
+  },
+  {
+   "id": "GEN-21",
+   "from": "rule",
+   "kind": "security",
+   "packet": "K32",
+   "check": "with a number, without one, and with one hidden from this person. No model ever gets the number."
+  },
+  {
+   "id": "PLC-1",
+   "from": "rule",
+   "kind": "security",
+   "packet": "P09",
+   "check": "record everything that leaves during a ride: only minutes, and only from an hour before the event until arriving. Said no to, or off in Privacy, and the address stands there without minutes."
+  },
+  {
+   "id": "AGU-1",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "K33",
+   "check": "the standard's own client (`@ag-ui/client`) against our door."
+  },
+  {
+   "id": "AGU-2",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "K33",
+   "check": "the examples from A2UI's own specification."
+  },
+  {
+   "id": "OPS-1",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "F12",
+   "check": "on a clean machine."
+  },
+  {
+   "id": "OPS-2",
+   "from": "rule",
+   "kind": "rule",
+   "packet": "F12",
+   "check": "`docker compose config` passes, all are healthy within 90 seconds, and the limits add up to less than the server has."
+  },
+  {
+   "id": "OPS-3",
+   "from": "rule",
+   "kind": "crash",
+   "packet": "H05",
+   "check": "20 deploys during 200 chats."
+  },
+  {
+   "id": "OPS-4",
+   "from": "rule",
+   "kind": "crash",
+   "packet": "H05",
+   "check": "each of three in turn. Chats carry on within 30 seconds."
+  },
+  {
+   "id": "OPS-5",
+   "from": "rule",
+   "kind": "crash",
+   "packet": "H06",
+   "check": "last night's copy, on an empty machine, with the real images, in under 30 minutes, with the log's chain intact and the last words of 20 chats there."
+  },
+  {
+   "id": "OPS-6",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "F11",
+   "check": "one trace across four small sample services, with no message text in it. Q01 looks at the real one."
+  },
+  {
+   "id": "OPS-7",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "F11",
+   "check": "each alarm is made to fire, once."
+  },
+  {
+   "id": "OPS-8",
+   "from": "rule",
+   "kind": "security",
+   "packet": "F01",
+   "check": "gitleaks over the whole history, and a planted key is found. Images are read again when they're built."
+  },
+  {
+   "id": "OPS-9",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "F15",
+   "check": "each need taken away in turn, then 20 stops in the middle of work. The migrations run once, as the owner, and make the sign-in `app_web`, which can take the three roles of section 4 and can do nothing without one."
+  },
+  {
+   "id": "OPS-10",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "F11",
+   "check": "stop a sample server: the check from outside rings, and the status page, which runs elsewhere, says so."
+  },
+  {
+   "id": "KIT-2",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "F04",
+   "check": "a script lists the ports in `ports.ts`, `compute.ts`, `models.ts` and `services.ts`, and finds a fake and a suite for each."
+  },
+  {
+   "id": "KIT-3",
+   "from": "rule",
+   "kind": "unit",
+   "packet": "F16",
+   "check": "made twice, compared, with the clock at Tuesday, January 5, 2027, 9:10 AM in Kolkata, and again at each time in `screens.json`."
+  },
+  {
+   "id": "KIT-4",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "F13",
+   "check": "500 messages written by one and read by the other, both ways."
+  },
+  {
+   "id": "KIT-5",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "F17",
+   "check": "each case in `contracts/suites.md` has one test, the fake passes all, and 30 broken fakes are each caught by the case that names their fault."
+  },
+  {
+   "id": "KIT-6",
+   "from": "rule",
+   "kind": "rule",
+   "packet": "F16",
+   "check": "a script finds every name, amount, date and time on the mockups in `design/story.json`, and reports each word that no field of the contracts can hold."
+  },
+  {
+   "id": "KIT-7",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "F16",
+   "check": "each file named under `recorded` passes the checker in `contracts/protocol/screen.ts` and draws with data from the workspace alone."
+  },
+  {
+   "id": "QTA-1",
+   "from": "rule",
+   "kind": "load",
+   "packet": "K16",
+   "check": "500 calls at once against 60 a minute. 60 go, the rest wait or move on, and none is lost."
+  },
+  {
+   "id": "LOD-1",
+   "from": "rule",
+   "kind": "load",
+   "packet": "H02",
+   "check": "the slowest 5 in 100."
+  },
+  {
+   "id": "LOD-2",
+   "from": "rule",
+   "kind": "load",
+   "packet": "H02",
+   "check": "one sends 100 jobs, and another's message waits under 2 seconds more."
+  },
+  {
+   "id": "LOD-3",
+   "from": "rule",
+   "kind": "cost",
+   "packet": "H02",
+   "check": "memory and processor use stay flat."
+  },
+  {
+   "id": "CST-1",
+   "from": "rule",
+   "kind": "cost",
+   "packet": "H07",
+   "check": "a recorded month of 300 messages, 2 hours of computer, one of them watched, and 30 minutes of browser, priced from the ledger."
+  },
+  {
+   "id": "CST-2",
+   "from": "rule",
+   "kind": "cost",
+   "packet": "H07",
+   "check": "a helper that loops, a workflow that triggers itself, and a flood of webhooks each stop at their limit."
+  },
+  {
+   "id": "SEC-1",
+   "from": "rule",
+   "kind": "security",
+   "packet": "H01",
+   "check": "OWASP ASVS level 2 list, dependency and image scans, and a second agent that attacks a running copy for 2 hours."
+  },
+  {
+   "id": "SEC-2",
+   "from": "rule",
+   "kind": "security",
+   "packet": "H01",
+   "check": "made from the OpenAPI file, the commands and the wire types, so a new one is tried by itself."
+  },
+  {
+   "id": "LIV-2",
+   "from": "rule",
+   "kind": "live",
+   "packet": "H08",
+   "check": "sign in, connect, ask, yes, send to a test address, start a Zeish computer and watch its screen from a phone, a browser, a file, a notice."
+  },
+  {
+   "id": "EVL-1",
+   "from": "rule",
+   "kind": "eval",
+   "packet": "K18",
+   "check": "50 tasks, 3 runs each, at least 48 done right in the middle run. This is the first job once a model key exists."
+  },
+  {
+   "id": "EVL-2",
+   "from": "rule",
+   "kind": "eval",
+   "packet": "H09",
+   "check": "the same 50 run each night, and a drop of 3 or more blocks the release."
+  },
+  {
+   "id": "ABU-1",
+   "from": "rule",
+   "kind": "security",
+   "packet": "A04",
+   "check": "from every region, with and without the browser's own store."
+  },
+  {
+   "id": "ABU-2",
+   "from": "rule",
+   "kind": "security",
+   "packet": "A04",
+   "check": "40 copies of sign-in and bank pages, drawn in five ways, and 40 honest forms: at least 38 stopped, and at most 2 honest ones."
+  },
+  {
+   "id": "ABU-3",
+   "from": "rule",
+   "kind": "cost",
+   "packet": "H07",
+   "check": "200 from one network in an hour. An office of 30 behind one address still works."
+  },
+  {
+   "id": "ABU-4",
+   "from": "rule",
+   "kind": "security",
+   "packet": "O01",
+   "check": "marked words in every chat, file and mail of a workspace: none is in any answer of the desk. Each of its acts is in the log."
+  },
+  {
+   "id": "ABU-5",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "O01",
+   "check": "a workspace, a page and a tool. The owner sees the reason and how to answer."
+  },
+  {
+   "id": "ABU-6",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "O01",
+   "check": "an answer, a page and a tool, each with only what the person agreed to send."
+  },
+  {
+   "id": "GAT-1",
+   "from": "rule",
+   "kind": "rule",
+   "packet": "F19",
+   "check": "20 planted branches: a builder who changes a test, a file of another packet, a mockup or a limit, a test that passes too early, a screen without its picture, and a new package. Each is refused with the reason, and 5 honest ones pass."
+  },
+  {
+   "id": "GAT-2",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "F19",
+   "check": "two green branches that only fail together, at the same moment, and a group of eight with one bad one: the bad one is found and the rest go in."
+  },
+  {
+   "id": "GAT-3",
+   "from": "rule",
+   "kind": "security",
+   "packet": "F19",
+   "check": "a line with no signature, one from another commit, one that was changed, and a branch whose test looks for the signing key."
+  },
+  {
+   "id": "GAT-4",
+   "from": "rule",
+   "kind": "rule",
+   "packet": "F19",
+   "check": "36 planted faults go through the hook, the gate and the bot: `Co-authored-by` in any spelling, \"Generated with\", a session link, and Claude, Codex, Copilot, Cursor, Devin or a nameless agent as author or committer. Each is refused with the reason. 21 honest ones pass, and the history of `main` has none."
+  },
+  {
+   "id": "GTE-1",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "Q01",
+   "check": "`tests/e2e/g1`, 20 runs in a row without one failure."
+  },
+  {
+   "id": "GTE-2",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "Q02",
+   "check": "`tests/e2e/g2`, on a fake clock."
+  },
+  {
+   "id": "GTE-3",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "Q03",
+   "check": "`tests/e2e/g3`."
+  },
+  {
+   "id": "GTE-4",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "Q04",
+   "check": "`tests/e2e/g4`."
+  },
+  {
+   "id": "GTE-5",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "Q05",
+   "check": "`tests/e2e/g5`."
+  },
+  {
+   "id": "COD-10",
+   "from": "rule",
+   "kind": "rule",
+   "packet": "F01",
+   "check": "`build/rules/layers.cjs`, each of its rules with a planted fault."
+  },
+  {
+   "id": "COD-11",
+   "from": "rule",
+   "kind": "rule",
+   "packet": "F01",
+   "check": "Biome and clippy, each with a planted fault. The given files in `packages/protocol/src` may be longer."
+  },
+  {
+   "id": "COD-12",
+   "from": "rule",
+   "kind": "rule",
+   "packet": "F01",
+   "check": "jscpd."
+  },
+  {
+   "id": "COD-13",
+   "from": "rule",
+   "kind": "rule",
+   "packet": "F01",
+   "check": "knip, and `cargo shear` for Rust. Only `packages/protocol` may hold what nobody uses yet."
+  },
+  {
+   "id": "COD-14",
+   "from": "rule",
+   "kind": "rule",
+   "packet": "F01",
+   "check": "Biome, and a list of every `ignore` with its reason, which may only get shorter."
+  },
+  {
+   "id": "COD-15",
+   "from": "rule",
+   "kind": "rule",
+   "packet": "F02",
+   "check": "the JSON Schema of each release is compared with the last one. The server refuses a field it doesn't know, and a client ignores one."
+  },
+  {
+   "id": "COD-16",
+   "from": "rule",
+   "kind": "eval",
+   "packet": "H09",
+   "check": "the 50 tasks, old against new."
+  },
+  {
+   "id": "COD-17",
+   "from": "rule",
+   "kind": "rule",
+   "packet": "F01",
+   "check": "a script looks."
+  },
+  {
+   "id": "NXT-1",
+   "from": "rule",
+   "kind": "contract",
+   "packet": "N02",
+   "check": "the public examples of both formats run unchanged."
+  },
+  {
+   "id": "PIC-Main-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B02",
+   "check": "Today, dark: matches design/screens/web/dark/Main.html"
+  },
+  {
+   "id": "PIC-Main-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B02",
+   "check": "Today, light: matches design/screens/web/light/Main.html"
+  },
+  {
+   "id": "PIC-Tasks-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B04",
+   "check": "Tasks, dark: matches design/screens/web/dark/Tasks.html"
+  },
+  {
+   "id": "PIC-Tasks-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B04",
+   "check": "Tasks, light: matches design/screens/web/light/Tasks.html"
+  },
+  {
+   "id": "PIC-Channel-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B25",
+   "check": "Channel, people and helpers, dark: matches design/screens/web/dark/Channel.html"
+  },
+  {
+   "id": "PIC-Channel-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B25",
+   "check": "Channel, people and helpers, light: matches design/screens/web/light/Channel.html"
+  },
+  {
+   "id": "PIC-Library-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B14",
+   "check": "Library, dark: matches design/screens/web/dark/Library.html"
+  },
+  {
+   "id": "PIC-Library-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B14",
+   "check": "Library, light: matches design/screens/web/light/Library.html"
+  },
+  {
+   "id": "PIC-Doc-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B15",
+   "check": "Document, change one part, dark: matches design/screens/web/dark/Doc.html"
+  },
+  {
+   "id": "PIC-Doc-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B15",
+   "check": "Document, change one part, light: matches design/screens/web/light/Doc.html"
+  },
+  {
+   "id": "PIC-Sheet-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B16",
+   "check": "Sheet, a helper filling it in, dark: matches design/screens/web/dark/Sheet.html"
+  },
+  {
+   "id": "PIC-Sheet-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B16",
+   "check": "Sheet, a helper filling it in, light: matches design/screens/web/light/Sheet.html"
+  },
+  {
+   "id": "PIC-Records-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B27",
+   "check": "Customers, on the Records block, dark: matches design/screens/web/dark/Records.html"
+  },
+  {
+   "id": "PIC-Records-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B27",
+   "check": "Customers, on the Records block, light: matches design/screens/web/light/Records.html"
+  },
+  {
+   "id": "PIC-Code-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B21",
+   "check": "Coding, dark: matches design/screens/web/dark/Code.html"
+  },
+  {
+   "id": "PIC-Code-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B21",
+   "check": "Coding, light: matches design/screens/web/light/Code.html"
+  },
+  {
+   "id": "PIC-Takeover-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B22",
+   "check": "Browser, you have control, dark: matches design/screens/web/dark/Takeover.html"
+  },
+  {
+   "id": "PIC-Takeover-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B22",
+   "check": "Browser, you have control, light: matches design/screens/web/light/Takeover.html"
+  },
+  {
+   "id": "PIC-Helpers-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B08",
+   "check": "Helpers, dark: matches design/screens/web/dark/Helpers.html"
+  },
+  {
+   "id": "PIC-Helpers-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B08",
+   "check": "Helpers, light: matches design/screens/web/light/Helpers.html"
+  },
+  {
+   "id": "PIC-Schedule-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B05",
+   "check": "Schedule, dark: matches design/screens/web/dark/Schedule.html"
+  },
+  {
+   "id": "PIC-Schedule-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B05",
+   "check": "Schedule, light: matches design/screens/web/light/Schedule.html"
+  },
+  {
+   "id": "PIC-Connections-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B06",
+   "check": "Connections, dark: matches design/screens/web/dark/Connections.html"
+  },
+  {
+   "id": "PIC-Connections-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B06",
+   "check": "Connections, light: matches design/screens/web/light/Connections.html"
+  },
+  {
+   "id": "PIC-Tools-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B24",
+   "check": "Tools, every building block, dark: matches design/screens/web/dark/Tools.html"
+  },
+  {
+   "id": "PIC-Tools-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B24",
+   "check": "Tools, every building block, light: matches design/screens/web/light/Tools.html"
+  },
+  {
+   "id": "PIC-Welcome-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B12",
+   "check": "First visit, dark: matches design/screens/web/dark/Welcome.html"
+  },
+  {
+   "id": "PIC-Welcome-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B12",
+   "check": "First visit, light: matches design/screens/web/light/Welcome.html"
+  },
+  {
+   "id": "PIC-Look-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "F21",
+   "check": "The look, dark: matches design/screens/web/dark/Look.html"
+  },
+  {
+   "id": "PIC-Look-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "F21",
+   "check": "The look, light: matches design/screens/web/light/Look.html"
+  },
+  {
+   "id": "PIC-States-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "F21",
+   "check": "Every state, dark: matches design/screens/web/dark/States.html"
+  },
+  {
+   "id": "PIC-States-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "F21",
+   "check": "Every state, light: matches design/screens/web/light/States.html"
+  },
+  {
+   "id": "PIC-Task-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B04",
+   "check": "One task, as a conversation, dark: matches design/screens/web/dark/Task.html"
+  },
+  {
+   "id": "PIC-Task-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B04",
+   "check": "One task, as a conversation, light: matches design/screens/web/light/Task.html"
+  },
+  {
+   "id": "PIC-TasksNext-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B04",
+   "check": "What comes next, dark: matches design/screens/web/dark/TasksNext.html"
+  },
+  {
+   "id": "PIC-TasksNext-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B04",
+   "check": "What comes next, light: matches design/screens/web/light/TasksNext.html"
+  },
+  {
+   "id": "PIC-Settings-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B07",
+   "check": "Settings, your day and your look, dark: matches design/screens/web/dark/Settings.html"
+  },
+  {
+   "id": "PIC-Settings-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B07",
+   "check": "Settings, your day and your look, light: matches design/screens/web/light/Settings.html"
+  },
+  {
+   "id": "PIC-Models-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B07",
+   "check": "Settings, models and keys, dark: matches design/screens/web/dark/Models.html"
+  },
+  {
+   "id": "PIC-Models-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B07",
+   "check": "Settings, models and keys, light: matches design/screens/web/light/Models.html"
+  },
+  {
+   "id": "PIC-Usage-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B09",
+   "check": "Settings, limits and use, dark: matches design/screens/web/dark/Usage.html"
+  },
+  {
+   "id": "PIC-Usage-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B09",
+   "check": "Settings, limits and use, light: matches design/screens/web/light/Usage.html"
+  },
+  {
+   "id": "PIC-People-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B26",
+   "check": "Settings, people, dark: matches design/screens/web/dark/People.html"
+  },
+  {
+   "id": "PIC-People-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B26",
+   "check": "Settings, people, light: matches design/screens/web/light/People.html"
+  },
+  {
+   "id": "PIC-Activity-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B10",
+   "check": "Settings, activity log, dark: matches design/screens/web/dark/Activity.html"
+  },
+  {
+   "id": "PIC-Activity-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B10",
+   "check": "Settings, activity log, light: matches design/screens/web/light/Activity.html"
+  },
+  {
+   "id": "PIC-SignIn-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B13",
+   "check": "Sign in, dark: matches design/screens/web/dark/SignIn.html"
+  },
+  {
+   "id": "PIC-SignIn-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B13",
+   "check": "Sign in, light: matches design/screens/web/light/SignIn.html"
+  },
+  {
+   "id": "PIC-Landing-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "L01",
+   "check": "The website, dark: matches design/screens/web/dark/Landing.html"
+  },
+  {
+   "id": "PIC-Landing-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "L01",
+   "check": "The website, light: matches design/screens/web/light/Landing.html"
+  },
+  {
+   "id": "PIC-Brand-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "F21",
+   "check": "Brand sheet, dark: matches design/screens/web/dark/Brand.html"
+  },
+  {
+   "id": "PIC-Brand-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "F21",
+   "check": "Brand sheet, light: matches design/screens/web/light/Brand.html"
+  },
+  {
+   "id": "PIC-Search-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B11",
+   "check": "Search everything, dark: matches design/screens/web/dark/Search.html"
+  },
+  {
+   "id": "PIC-Search-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B11",
+   "check": "Search everything, light: matches design/screens/web/light/Search.html"
+  },
+  {
+   "id": "PIC-Marketplace-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B29",
+   "check": "Add more tools, dark: matches design/screens/web/dark/Marketplace.html"
+  },
+  {
+   "id": "PIC-Marketplace-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B29",
+   "check": "Add more tools, light: matches design/screens/web/light/Marketplace.html"
+  },
+  {
+   "id": "PIC-AppBuilder-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B18",
+   "check": "Make an app, dark: matches design/screens/web/dark/AppBuilder.html"
+  },
+  {
+   "id": "PIC-AppBuilder-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B18",
+   "check": "Make an app, light: matches design/screens/web/light/AppBuilder.html"
+  },
+  {
+   "id": "PIC-Slides-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B17",
+   "check": "Slides, dark: matches design/screens/web/dark/Slides.html"
+  },
+  {
+   "id": "PIC-Slides-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B17",
+   "check": "Slides, light: matches design/screens/web/light/Slides.html"
+  },
+  {
+   "id": "PIC-Inbox-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B30",
+   "check": "Email page, dark: matches design/screens/web/dark/Inbox.html"
+  },
+  {
+   "id": "PIC-Inbox-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B30",
+   "check": "Email page, light: matches design/screens/web/light/Inbox.html"
+  },
+  {
+   "id": "PIC-Workflow-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B31",
+   "check": "Workflows, dark: matches design/screens/web/dark/Workflow.html"
+  },
+  {
+   "id": "PIC-Workflow-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B31",
+   "check": "Workflows, light: matches design/screens/web/light/Workflow.html"
+  },
+  {
+   "id": "PIC-LiveCall-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B32",
+   "check": "Live: Meera, before a call, dark: matches design/screens/web/dark/LiveCall.html"
+  },
+  {
+   "id": "PIC-LiveCall-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B32",
+   "check": "Live: Meera, before a call, light: matches design/screens/web/light/LiveCall.html"
+  },
+  {
+   "id": "PIC-LiveDev-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B32",
+   "check": "Live: Dev, at the same minute, dark: matches design/screens/web/dark/LiveDev.html"
+  },
+  {
+   "id": "PIC-LiveDev-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B32",
+   "check": "Live: Dev, at the same minute, light: matches design/screens/web/light/LiveDev.html"
+  },
+  {
+   "id": "PIC-LiveAsk-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B32",
+   "check": "Live: you asked, and it became a screen, dark: matches design/screens/web/dark/LiveAsk.html"
+  },
+  {
+   "id": "PIC-LiveAsk-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B32",
+   "check": "Live: you asked, and it became a screen, light: matches design/screens/web/light/LiveAsk.html"
+  },
+  {
+   "id": "PIC-LiveWhy-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B32",
+   "check": "Live: how it forms, and why, dark: matches design/screens/web/dark/LiveWhy.html"
+  },
+  {
+   "id": "PIC-LiveWhy-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B32",
+   "check": "Live: how it forms, and why, light: matches design/screens/web/light/LiveWhy.html"
+  },
+  {
+   "id": "PIC-Computer-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B37",
+   "check": "A computer at work, dark: matches design/screens/web/dark/Computer.html"
+  },
+  {
+   "id": "PIC-Computer-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B37",
+   "check": "A computer at work, light: matches design/screens/web/light/Computer.html"
+  },
+  {
+   "id": "PIC-ComputerTerminal-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B37",
+   "check": "Its terminal and files, dark: matches design/screens/web/dark/ComputerTerminal.html"
+  },
+  {
+   "id": "PIC-ComputerTerminal-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B37",
+   "check": "Its terminal and files, light: matches design/screens/web/light/ComputerTerminal.html"
+  },
+  {
+   "id": "PIC-ComputerControl-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B37",
+   "check": "You have the computer, dark: matches design/screens/web/dark/ComputerControl.html"
+  },
+  {
+   "id": "PIC-ComputerControl-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B37",
+   "check": "You have the computer, light: matches design/screens/web/light/ComputerControl.html"
+  },
+  {
+   "id": "PIC-Computers-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B37",
+   "check": "Computers, dark: matches design/screens/web/dark/Computers.html"
+  },
+  {
+   "id": "PIC-Computers-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B37",
+   "check": "Computers, light: matches design/screens/web/light/Computers.html"
+  },
+  {
+   "id": "PIC-Chat-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B01",
+   "check": "The whole chat, dark: matches design/screens/web/dark/Chat.html"
+  },
+  {
+   "id": "PIC-Chat-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B01",
+   "check": "The whole chat, light: matches design/screens/web/light/Chat.html"
+  },
+  {
+   "id": "PIC-Brief-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B38",
+   "check": "The morning brief, dark: matches design/screens/web/dark/Brief.html"
+  },
+  {
+   "id": "PIC-Brief-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B38",
+   "check": "The morning brief, light: matches design/screens/web/light/Brief.html"
+  },
+  {
+   "id": "PIC-SignUp-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B13",
+   "check": "Start with Wiglaf, dark: matches design/screens/web/dark/SignUp.html"
+  },
+  {
+   "id": "PIC-SignUp-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B13",
+   "check": "Start with Wiglaf, light: matches design/screens/web/light/SignUp.html"
+  },
+  {
+   "id": "PIC-Invited-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B13",
+   "check": "An invitation, dark: matches design/screens/web/dark/Invited.html"
+  },
+  {
+   "id": "PIC-Invited-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B13",
+   "check": "An invitation, light: matches design/screens/web/light/Invited.html"
+  },
+  {
+   "id": "PIC-Helper-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B08",
+   "check": "One helper, Scout, dark: matches design/screens/web/dark/Helper.html"
+  },
+  {
+   "id": "PIC-Helper-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B08",
+   "check": "One helper, Scout, light: matches design/screens/web/light/Helper.html"
+  },
+  {
+   "id": "PIC-NewChannel-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B25",
+   "check": "A new channel, dark: matches design/screens/web/dark/NewChannel.html"
+  },
+  {
+   "id": "PIC-NewChannel-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B25",
+   "check": "A new channel, light: matches design/screens/web/light/NewChannel.html"
+  },
+  {
+   "id": "PIC-Memory-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B36",
+   "check": "Settings, memory, dark: matches design/screens/web/dark/Memory.html"
+  },
+  {
+   "id": "PIC-Memory-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B36",
+   "check": "Settings, memory, light: matches design/screens/web/light/Memory.html"
+  },
+  {
+   "id": "PIC-Privacy-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B36",
+   "check": "Settings, privacy, dark: matches design/screens/web/dark/Privacy.html"
+  },
+  {
+   "id": "PIC-Privacy-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B36",
+   "check": "Settings, privacy, light: matches design/screens/web/light/Privacy.html"
+  },
+  {
+   "id": "PIC-Devices-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B36",
+   "check": "Settings, devices, dark: matches design/screens/web/dark/Devices.html"
+  },
+  {
+   "id": "PIC-Devices-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B36",
+   "check": "Settings, devices, light: matches design/screens/web/light/Devices.html"
+  },
+  {
+   "id": "PIC-Billing-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B35",
+   "check": "Settings, billing, dark: matches design/screens/web/dark/Billing.html"
+  },
+  {
+   "id": "PIC-Billing-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B35",
+   "check": "Settings, billing, light: matches design/screens/web/light/Billing.html"
+  },
+  {
+   "id": "PIC-Company-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B34",
+   "check": "Settings, company, dark: matches design/screens/web/dark/Company.html"
+  },
+  {
+   "id": "PIC-Company-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B34",
+   "check": "Settings, company, light: matches design/screens/web/light/Company.html"
+  },
+  {
+   "id": "PIC-MainHindi-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B02",
+   "check": "Today, in Hindi, dark: matches design/screens/web/dark/MainHindi.html"
+  },
+  {
+   "id": "PIC-MainHindi-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B02",
+   "check": "Today, in Hindi, light: matches design/screens/web/light/MainHindi.html"
+  },
+  {
+   "id": "PIC-Whiteboard-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B19",
+   "check": "Whiteboard, two ideas for the seats, dark: matches design/screens/web/dark/Whiteboard.html"
+  },
+  {
+   "id": "PIC-Whiteboard-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B19",
+   "check": "Whiteboard, two ideas for the seats, light: matches design/screens/web/light/Whiteboard.html"
+  },
+  {
+   "id": "PIC-Dashboard-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B20",
+   "check": "The weekly sales page, dark: matches design/screens/web/dark/Dashboard.html"
+  },
+  {
+   "id": "PIC-Dashboard-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B20",
+   "check": "The weekly sales page, light: matches design/screens/web/light/Dashboard.html"
+  },
+  {
+   "id": "PIC-Design-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B23",
+   "check": "A design, the invitation, dark: matches design/screens/web/dark/Design.html"
+  },
+  {
+   "id": "PIC-Design-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B23",
+   "check": "A design, the invitation, light: matches design/screens/web/light/Design.html"
+  },
+  {
+   "id": "PIC-Film-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B33",
+   "check": "A short film made of scenes, dark: matches design/screens/web/dark/Film.html"
+  },
+  {
+   "id": "PIC-Film-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B33",
+   "check": "A short film made of scenes, light: matches design/screens/web/light/Film.html"
+  },
+  {
+   "id": "PIC-RecordsBoard-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B27",
+   "check": "Customers as a board, dark: matches design/screens/web/dark/RecordsBoard.html"
+  },
+  {
+   "id": "PIC-RecordsBoard-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "B27",
+   "check": "Customers as a board, light: matches design/screens/web/light/RecordsBoard.html"
+  },
+  {
+   "id": "PIC-Sheets-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "F20",
+   "check": "Small windows, dark: matches design/screens/web/dark/Sheets.html"
+  },
+  {
+   "id": "PIC-Sheets-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "F20",
+   "check": "Small windows, light: matches design/screens/web/light/Sheets.html"
+  },
+  {
+   "id": "PIC-Extension-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "A06",
+   "check": "The browser extension, one tab lent, dark: matches design/screens/web/dark/Extension.html"
+  },
+  {
+   "id": "PIC-Extension-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "A06",
+   "check": "The browser extension, one tab lent, light: matches design/screens/web/light/Extension.html"
+  },
+  {
+   "id": "PIC-QuickBox-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "D05",
+   "check": "The quick box, over any app, dark: matches design/screens/web/dark/QuickBox.html"
+  },
+  {
+   "id": "PIC-QuickBox-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "D05",
+   "check": "The quick box, over any app, light: matches design/screens/web/light/QuickBox.html"
+  },
+  {
+   "id": "PIC-LandingMore-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "L01",
+   "check": "The website, helpers and safety, dark: matches design/screens/web/dark/LandingMore.html"
+  },
+  {
+   "id": "PIC-LandingMore-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "L01",
+   "check": "The website, helpers and safety, light: matches design/screens/web/light/LandingMore.html"
+  },
+  {
+   "id": "PIC-LandingPrices-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "L01",
+   "check": "The website, prices and questions, dark: matches design/screens/web/dark/LandingPrices.html"
+  },
+  {
+   "id": "PIC-LandingPrices-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "L01",
+   "check": "The website, prices and questions, light: matches design/screens/web/light/LandingPrices.html"
+  },
+  {
+   "id": "PIC-PhoneToday-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P01",
+   "check": "Today, dark: matches design/screens/phone/dark/PhoneToday.html"
+  },
+  {
+   "id": "PIC-PhoneToday-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P01",
+   "check": "Today, light: matches design/screens/phone/light/PhoneToday.html"
+  },
+  {
+   "id": "PIC-PhoneApproval-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P02",
+   "check": "Say yes or no, dark: matches design/screens/phone/dark/PhoneApproval.html"
+  },
+  {
+   "id": "PIC-PhoneApproval-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P02",
+   "check": "Say yes or no, light: matches design/screens/phone/light/PhoneApproval.html"
+  },
+  {
+   "id": "PIC-PhoneTasks-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P02",
+   "check": "Tasks, dark: matches design/screens/phone/dark/PhoneTasks.html"
+  },
+  {
+   "id": "PIC-PhoneTasks-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P02",
+   "check": "Tasks, light: matches design/screens/phone/light/PhoneTasks.html"
+  },
+  {
+   "id": "PIC-PhoneOffline-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P02",
+   "check": "No connection, dark: matches design/screens/phone/dark/PhoneOffline.html"
+  },
+  {
+   "id": "PIC-PhoneOffline-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P02",
+   "check": "No connection, light: matches design/screens/phone/light/PhoneOffline.html"
+  },
+  {
+   "id": "PIC-PhoneTask-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P02",
+   "check": "One task, dark: matches design/screens/phone/dark/PhoneTask.html"
+  },
+  {
+   "id": "PIC-PhoneTask-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P02",
+   "check": "One task, light: matches design/screens/phone/light/PhoneTask.html"
+  },
+  {
+   "id": "PIC-PhoneLive-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P01",
+   "check": "Watch a helper, dark: matches design/screens/phone/dark/PhoneLive.html"
+  },
+  {
+   "id": "PIC-PhoneLive-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P01",
+   "check": "Watch a helper, light: matches design/screens/phone/light/PhoneLive.html"
+  },
+  {
+   "id": "PIC-PhoneChannel-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P05",
+   "check": "Channel, dark: matches design/screens/phone/dark/PhoneChannel.html"
+  },
+  {
+   "id": "PIC-PhoneChannel-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P05",
+   "check": "Channel, light: matches design/screens/phone/light/PhoneChannel.html"
+  },
+  {
+   "id": "PIC-PhoneLibrary-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P03",
+   "check": "Library, dark: matches design/screens/phone/dark/PhoneLibrary.html"
+  },
+  {
+   "id": "PIC-PhoneLibrary-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P03",
+   "check": "Library, light: matches design/screens/phone/light/PhoneLibrary.html"
+  },
+  {
+   "id": "PIC-PhoneDoc-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P03",
+   "check": "Document, dark: matches design/screens/phone/dark/PhoneDoc.html"
+  },
+  {
+   "id": "PIC-PhoneDoc-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P03",
+   "check": "Document, light: matches design/screens/phone/light/PhoneDoc.html"
+  },
+  {
+   "id": "PIC-PhoneSheet-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P03",
+   "check": "Sheet, dark: matches design/screens/phone/dark/PhoneSheet.html"
+  },
+  {
+   "id": "PIC-PhoneSheet-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P03",
+   "check": "Sheet, light: matches design/screens/phone/light/PhoneSheet.html"
+  },
+  {
+   "id": "PIC-PhoneApp-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P04",
+   "check": "An app you made, dark: matches design/screens/phone/dark/PhoneApp.html"
+  },
+  {
+   "id": "PIC-PhoneApp-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P04",
+   "check": "An app you made, light: matches design/screens/phone/light/PhoneApp.html"
+  },
+  {
+   "id": "PIC-PhoneSlides-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P04",
+   "check": "Slides, dark: matches design/screens/phone/dark/PhoneSlides.html"
+  },
+  {
+   "id": "PIC-PhoneSlides-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P04",
+   "check": "Slides, light: matches design/screens/phone/light/PhoneSlides.html"
+  },
+  {
+   "id": "PIC-PhoneCode-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P04",
+   "check": "Check the code, dark: matches design/screens/phone/dark/PhoneCode.html"
+  },
+  {
+   "id": "PIC-PhoneCode-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P04",
+   "check": "Check the code, light: matches design/screens/phone/light/PhoneCode.html"
+  },
+  {
+   "id": "PIC-PhoneRecords-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P05",
+   "check": "Customers, dark: matches design/screens/phone/dark/PhoneRecords.html"
+  },
+  {
+   "id": "PIC-PhoneRecords-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P05",
+   "check": "Customers, light: matches design/screens/phone/light/PhoneRecords.html"
+  },
+  {
+   "id": "PIC-PhoneHelpers-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P06",
+   "check": "Helpers, dark: matches design/screens/phone/dark/PhoneHelpers.html"
+  },
+  {
+   "id": "PIC-PhoneHelpers-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P06",
+   "check": "Helpers, light: matches design/screens/phone/light/PhoneHelpers.html"
+  },
+  {
+   "id": "PIC-PhoneSchedule-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P06",
+   "check": "Schedule, dark: matches design/screens/phone/dark/PhoneSchedule.html"
+  },
+  {
+   "id": "PIC-PhoneSchedule-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P06",
+   "check": "Schedule, light: matches design/screens/phone/light/PhoneSchedule.html"
+  },
+  {
+   "id": "PIC-PhoneConnections-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P07",
+   "check": "Connections, dark: matches design/screens/phone/dark/PhoneConnections.html"
+  },
+  {
+   "id": "PIC-PhoneConnections-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P07",
+   "check": "Connections, light: matches design/screens/phone/light/PhoneConnections.html"
+  },
+  {
+   "id": "PIC-PhoneTools-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P07",
+   "check": "Tools, dark: matches design/screens/phone/dark/PhoneTools.html"
+  },
+  {
+   "id": "PIC-PhoneTools-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P07",
+   "check": "Tools, light: matches design/screens/phone/light/PhoneTools.html"
+  },
+  {
+   "id": "PIC-PhoneSettings-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P07",
+   "check": "Settings, dark: matches design/screens/phone/dark/PhoneSettings.html"
+  },
+  {
+   "id": "PIC-PhoneSettings-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P07",
+   "check": "Settings, light: matches design/screens/phone/light/PhoneSettings.html"
+  },
+  {
+   "id": "PIC-PhoneTakeover-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P08",
+   "check": "Take control, dark: matches design/screens/phone/dark/PhoneTakeover.html"
+  },
+  {
+   "id": "PIC-PhoneTakeover-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P08",
+   "check": "Take control, light: matches design/screens/phone/light/PhoneTakeover.html"
+  },
+  {
+   "id": "PIC-PhoneLock-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "M02",
+   "check": "Lock screen, dark: matches design/screens/phone/dark/PhoneLock.html"
+  },
+  {
+   "id": "PIC-PhoneLock-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "M02",
+   "check": "Lock screen, light: matches design/screens/phone/light/PhoneLock.html"
+  },
+  {
+   "id": "PIC-PhoneWelcome-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P14",
+   "check": "Welcome, dark: matches design/screens/phone/dark/PhoneWelcome.html"
+  },
+  {
+   "id": "PIC-PhoneWelcome-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P14",
+   "check": "Welcome, light: matches design/screens/phone/light/PhoneWelcome.html"
+  },
+  {
+   "id": "PIC-PhoneSignIn-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P14",
+   "check": "Sign in, dark: matches design/screens/phone/dark/PhoneSignIn.html"
+  },
+  {
+   "id": "PIC-PhoneSignIn-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P14",
+   "check": "Sign in, light: matches design/screens/phone/light/PhoneSignIn.html"
+  },
+  {
+   "id": "PIC-PhoneLiveCab-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P09",
+   "check": "Live: Meera, in a cab, dark: matches design/screens/phone/dark/PhoneLiveCab.html"
+  },
+  {
+   "id": "PIC-PhoneLiveCab-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P09",
+   "check": "Live: Meera, in a cab, light: matches design/screens/phone/light/PhoneLiveCab.html"
+  },
+  {
+   "id": "PIC-PhoneLiveWhy-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P09",
+   "check": "Live: why this screen, dark: matches design/screens/phone/dark/PhoneLiveWhy.html"
+  },
+  {
+   "id": "PIC-PhoneLiveWhy-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P09",
+   "check": "Live: why this screen, light: matches design/screens/phone/light/PhoneLiveWhy.html"
+  },
+  {
+   "id": "PIC-PhoneLiveAlarm-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P09",
+   "check": "Live: Dev, when something breaks, dark: matches design/screens/phone/dark/PhoneLiveAlarm.html"
+  },
+  {
+   "id": "PIC-PhoneLiveAlarm-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P09",
+   "check": "Live: Dev, when something breaks, light: matches design/screens/phone/light/PhoneLiveAlarm.html"
+  },
+  {
+   "id": "PIC-PhoneLiveAsk-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P09",
+   "check": "Live: asked by voice, dark: matches design/screens/phone/dark/PhoneLiveAsk.html"
+  },
+  {
+   "id": "PIC-PhoneLiveAsk-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P09",
+   "check": "Live: asked by voice, light: matches design/screens/phone/light/PhoneLiveAsk.html"
+  },
+  {
+   "id": "PIC-PhoneLiveNight-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P09",
+   "check": "Live: the end of the day, dark: matches design/screens/phone/dark/PhoneLiveNight.html"
+  },
+  {
+   "id": "PIC-PhoneLiveNight-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P09",
+   "check": "Live: the end of the day, light: matches design/screens/phone/light/PhoneLiveNight.html"
+  },
+  {
+   "id": "PIC-PhoneChat-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P15",
+   "check": "The chat, dark: matches design/screens/phone/dark/PhoneChat.html"
+  },
+  {
+   "id": "PIC-PhoneChat-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P15",
+   "check": "The chat, light: matches design/screens/phone/light/PhoneChat.html"
+  },
+  {
+   "id": "PIC-PhoneMenu-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P13",
+   "check": "The menu behind your circle, dark: matches design/screens/phone/dark/PhoneMenu.html"
+  },
+  {
+   "id": "PIC-PhoneMenu-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P13",
+   "check": "The menu behind your circle, light: matches design/screens/phone/light/PhoneMenu.html"
+  },
+  {
+   "id": "PIC-PhoneBrief-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P13",
+   "check": "The morning brief, dark: matches design/screens/phone/dark/PhoneBrief.html"
+  },
+  {
+   "id": "PIC-PhoneBrief-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P13",
+   "check": "The morning brief, light: matches design/screens/phone/light/PhoneBrief.html"
+  },
+  {
+   "id": "PIC-PhoneSearch-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P10",
+   "check": "Search everything, dark: matches design/screens/phone/dark/PhoneSearch.html"
+  },
+  {
+   "id": "PIC-PhoneSearch-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P10",
+   "check": "Search everything, light: matches design/screens/phone/light/PhoneSearch.html"
+  },
+  {
+   "id": "PIC-PhoneHelper-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P06",
+   "check": "One helper, dark: matches design/screens/phone/dark/PhoneHelper.html"
+  },
+  {
+   "id": "PIC-PhoneHelper-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P06",
+   "check": "One helper, light: matches design/screens/phone/light/PhoneHelper.html"
+  },
+  {
+   "id": "PIC-PhoneTalk-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P13",
+   "check": "Hold and talk, dark: matches design/screens/phone/dark/PhoneTalk.html"
+  },
+  {
+   "id": "PIC-PhoneTalk-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P13",
+   "check": "Hold and talk, light: matches design/screens/phone/light/PhoneTalk.html"
+  },
+  {
+   "id": "PIC-PhoneAttach-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P15",
+   "check": "Add something, dark: matches design/screens/phone/dark/PhoneAttach.html"
+  },
+  {
+   "id": "PIC-PhoneAttach-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P15",
+   "check": "Add something, light: matches design/screens/phone/light/PhoneAttach.html"
+  },
+  {
+   "id": "PIC-PhoneStates-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "M01",
+   "check": "When something is in the way, dark: matches design/screens/phone/dark/PhoneStates.html"
+  },
+  {
+   "id": "PIC-PhoneStates-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "M01",
+   "check": "When something is in the way, light: matches design/screens/phone/light/PhoneStates.html"
+  },
+  {
+   "id": "PIC-PhoneYes-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P02",
+   "check": "After your yes, dark: matches design/screens/phone/dark/PhoneYes.html"
+  },
+  {
+   "id": "PIC-PhoneYes-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P02",
+   "check": "After your yes, light: matches design/screens/phone/light/PhoneYes.html"
+  },
+  {
+   "id": "PIC-PhoneMail-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P11",
+   "check": "A letter and your answer, dark: matches design/screens/phone/dark/PhoneMail.html"
+  },
+  {
+   "id": "PIC-PhoneMail-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P11",
+   "check": "A letter and your answer, light: matches design/screens/phone/light/PhoneMail.html"
+  },
+  {
+   "id": "PIC-PhoneActivity-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P10",
+   "check": "Activity log, dark: matches design/screens/phone/dark/PhoneActivity.html"
+  },
+  {
+   "id": "PIC-PhoneActivity-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P10",
+   "check": "Activity log, light: matches design/screens/phone/light/PhoneActivity.html"
+  },
+  {
+   "id": "PIC-PhonePeople-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P10",
+   "check": "People, dark: matches design/screens/phone/dark/PhonePeople.html"
+  },
+  {
+   "id": "PIC-PhonePeople-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P10",
+   "check": "People, light: matches design/screens/phone/light/PhonePeople.html"
+  },
+  {
+   "id": "PIC-PhoneUsage-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P10",
+   "check": "Limits and use, dark: matches design/screens/phone/dark/PhoneUsage.html"
+  },
+  {
+   "id": "PIC-PhoneUsage-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P10",
+   "check": "Limits and use, light: matches design/screens/phone/light/PhoneUsage.html"
+  },
+  {
+   "id": "PIC-PhoneMemory-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P07",
+   "check": "What Wiglaf remembers, dark: matches design/screens/phone/dark/PhoneMemory.html"
+  },
+  {
+   "id": "PIC-PhoneMemory-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P07",
+   "check": "What Wiglaf remembers, light: matches design/screens/phone/light/PhoneMemory.html"
+  },
+  {
+   "id": "PIC-PhoneViewer-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P11",
+   "check": "Look at a whiteboard, dark: matches design/screens/phone/dark/PhoneViewer.html"
+  },
+  {
+   "id": "PIC-PhoneViewer-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P11",
+   "check": "Look at a whiteboard, light: matches design/screens/phone/light/PhoneViewer.html"
+  },
+  {
+   "id": "PIC-PhoneAndroid-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P01",
+   "check": "Today on Android, dark: matches design/screens/phone/dark/PhoneAndroid.html"
+  },
+  {
+   "id": "PIC-PhoneAndroid-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P01",
+   "check": "Today on Android, light: matches design/screens/phone/light/PhoneAndroid.html"
+  },
+  {
+   "id": "PIC-PhoneTasksNext-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P02",
+   "check": "What comes next, dark: matches design/screens/phone/dark/PhoneTasksNext.html"
+  },
+  {
+   "id": "PIC-PhoneTasksNext-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P02",
+   "check": "What comes next, light: matches design/screens/phone/light/PhoneTasksNext.html"
+  },
+  {
+   "id": "PIC-PhoneHindi-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P01",
+   "check": "Today, in Hindi, dark: matches design/screens/phone/dark/PhoneHindi.html"
+  },
+  {
+   "id": "PIC-PhoneHindi-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P01",
+   "check": "Today, in Hindi, light: matches design/screens/phone/light/PhoneHindi.html"
+  },
+  {
+   "id": "PIC-PhoneTasksHindi-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P02",
+   "check": "Tasks, in Hindi, dark: matches design/screens/phone/dark/PhoneTasksHindi.html"
+  },
+  {
+   "id": "PIC-PhoneTasksHindi-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P02",
+   "check": "Tasks, in Hindi, light: matches design/screens/phone/light/PhoneTasksHindi.html"
+  },
+  {
+   "id": "PIC-PhoneComputer-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P12",
+   "check": "A computer at work, dark: matches design/screens/phone/dark/PhoneComputer.html"
+  },
+  {
+   "id": "PIC-PhoneComputer-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P12",
+   "check": "A computer at work, light: matches design/screens/phone/light/PhoneComputer.html"
+  },
+  {
+   "id": "PIC-PhoneComputerControl-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P12",
+   "check": "You have the computer, dark: matches design/screens/phone/dark/PhoneComputerControl.html"
+  },
+  {
+   "id": "PIC-PhoneComputerControl-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P12",
+   "check": "You have the computer, light: matches design/screens/phone/light/PhoneComputerControl.html"
+  },
+  {
+   "id": "PIC-PhoneComputers-dark",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P12",
+   "check": "Computers, dark: matches design/screens/phone/dark/PhoneComputers.html"
+  },
+  {
+   "id": "PIC-PhoneComputers-light",
+   "from": "picture",
+   "kind": "visual",
+   "packet": "P12",
+   "check": "Computers, light: matches design/screens/phone/light/PhoneComputers.html"
+  },
+  {
+   "id": "LOOK-F01",
+   "from": "second look",
+   "kind": "review",
+   "packet": "F01",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-F19",
+   "from": "second look",
+   "kind": "review",
+   "packet": "F19",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-F02",
+   "from": "second look",
+   "kind": "review",
+   "packet": "F02",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-F03",
+   "from": "second look",
+   "kind": "review",
+   "packet": "F03",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-F04",
+   "from": "second look",
+   "kind": "review",
+   "packet": "F04",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-F16",
+   "from": "second look",
+   "kind": "review",
+   "packet": "F16",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-F17",
+   "from": "second look",
+   "kind": "review",
+   "packet": "F17",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-F05",
+   "from": "second look",
+   "kind": "review",
+   "packet": "F05",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-F06",
+   "from": "second look",
+   "kind": "review",
+   "packet": "F06",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-F18",
+   "from": "second look",
+   "kind": "review",
+   "packet": "F18",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-F07",
+   "from": "second look",
+   "kind": "review",
+   "packet": "F07",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-F21",
+   "from": "second look",
+   "kind": "review",
+   "packet": "F21",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-F08",
+   "from": "second look",
+   "kind": "review",
+   "packet": "F08",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-F09",
+   "from": "second look",
+   "kind": "review",
+   "packet": "F09",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-F20",
+   "from": "second look",
+   "kind": "review",
+   "packet": "F20",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-F10",
+   "from": "second look",
+   "kind": "review",
+   "packet": "F10",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-F11",
+   "from": "second look",
+   "kind": "review",
+   "packet": "F11",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-F12",
+   "from": "second look",
+   "kind": "review",
+   "packet": "F12",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-F13",
+   "from": "second look",
+   "kind": "review",
+   "packet": "F13",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-F14",
+   "from": "second look",
+   "kind": "review",
+   "packet": "F14",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-F15",
+   "from": "second look",
+   "kind": "review",
+   "packet": "F15",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-K01",
+   "from": "second look",
+   "kind": "review",
+   "packet": "K01",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-K34",
+   "from": "second look",
+   "kind": "review",
+   "packet": "K34",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-K02",
+   "from": "second look",
+   "kind": "review",
+   "packet": "K02",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-K03",
+   "from": "second look",
+   "kind": "review",
+   "packet": "K03",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-K04",
+   "from": "second look",
+   "kind": "review",
+   "packet": "K04",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-K05",
+   "from": "second look",
+   "kind": "review",
+   "packet": "K05",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-K06",
+   "from": "second look",
+   "kind": "review",
+   "packet": "K06",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-K07",
+   "from": "second look",
+   "kind": "review",
+   "packet": "K07",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-K08",
+   "from": "second look",
+   "kind": "review",
+   "packet": "K08",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-K09",
+   "from": "second look",
+   "kind": "review",
+   "packet": "K09",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-K10",
+   "from": "second look",
+   "kind": "review",
+   "packet": "K10",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-K11",
+   "from": "second look",
+   "kind": "review",
+   "packet": "K11",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-K12",
+   "from": "second look",
+   "kind": "review",
+   "packet": "K12",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-K13",
+   "from": "second look",
+   "kind": "review",
+   "packet": "K13",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-K14",
+   "from": "second look",
+   "kind": "review",
+   "packet": "K14",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-K15",
+   "from": "second look",
+   "kind": "review",
+   "packet": "K15",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-K16",
+   "from": "second look",
+   "kind": "review",
+   "packet": "K16",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-K17",
+   "from": "second look",
+   "kind": "review",
+   "packet": "K17",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-K18",
+   "from": "second look",
+   "kind": "review",
+   "packet": "K18",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-K21",
+   "from": "second look",
+   "kind": "review",
+   "packet": "K21",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-K22",
+   "from": "second look",
+   "kind": "review",
+   "packet": "K22",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-W02",
+   "from": "second look",
+   "kind": "review",
+   "packet": "W02",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-W01",
+   "from": "second look",
+   "kind": "review",
+   "packet": "W01",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "SUITE-block-chat",
+   "from": "suite",
+   "kind": "contract",
+   "packet": "B01",
+   "check": "The suite \"Blocks\" of contracts/suites.md, all 8 cases"
+  },
+  {
+   "id": "LOOK-B01",
+   "from": "second look",
+   "kind": "review",
+   "packet": "B01",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "SUITE-block-today",
+   "from": "suite",
+   "kind": "contract",
+   "packet": "B02",
+   "check": "The suite \"Blocks\" of contracts/suites.md, all 8 cases"
+  },
+  {
+   "id": "LOOK-B02",
+   "from": "second look",
+   "kind": "review",
+   "packet": "B02",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "SUITE-block-approvals",
+   "from": "suite",
+   "kind": "contract",
+   "packet": "B03",
+   "check": "The suite \"Blocks\" of contracts/suites.md, all 8 cases"
+  },
+  {
+   "id": "LOOK-B03",
+   "from": "second look",
+   "kind": "review",
+   "packet": "B03",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "SUITE-block-sign-in",
+   "from": "suite",
+   "kind": "contract",
+   "packet": "B13",
+   "check": "The suite \"Blocks\" of contracts/suites.md, all 8 cases"
+  },
+  {
+   "id": "LOOK-B13",
+   "from": "second look",
+   "kind": "review",
+   "packet": "B13",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-I01",
+   "from": "second look",
+   "kind": "review",
+   "packet": "I01",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-Q01",
+   "from": "second look",
+   "kind": "review",
+   "packet": "Q01",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "SUITE-block-tasks",
+   "from": "suite",
+   "kind": "contract",
+   "packet": "B04",
+   "check": "The suite \"Blocks\" of contracts/suites.md, all 8 cases"
+  },
+  {
+   "id": "LOOK-B04",
+   "from": "second look",
+   "kind": "review",
+   "packet": "B04",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "SUITE-block-schedule",
+   "from": "suite",
+   "kind": "contract",
+   "packet": "B05",
+   "check": "The suite \"Blocks\" of contracts/suites.md, all 8 cases"
+  },
+  {
+   "id": "LOOK-B05",
+   "from": "second look",
+   "kind": "review",
+   "packet": "B05",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "SUITE-block-connections",
+   "from": "suite",
+   "kind": "contract",
+   "packet": "B06",
+   "check": "The suite \"Blocks\" of contracts/suites.md, all 8 cases"
+  },
+  {
+   "id": "LOOK-B06",
+   "from": "second look",
+   "kind": "review",
+   "packet": "B06",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "SUITE-block-settings",
+   "from": "suite",
+   "kind": "contract",
+   "packet": "B07",
+   "check": "The suite \"Blocks\" of contracts/suites.md, all 8 cases"
+  },
+  {
+   "id": "LOOK-B07",
+   "from": "second look",
+   "kind": "review",
+   "packet": "B07",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "SUITE-block-memory",
+   "from": "suite",
+   "kind": "contract",
+   "packet": "B36",
+   "check": "The suite \"Blocks\" of contracts/suites.md, all 8 cases"
+  },
+  {
+   "id": "SUITE-block-privacy",
+   "from": "suite",
+   "kind": "contract",
+   "packet": "B36",
+   "check": "The suite \"Blocks\" of contracts/suites.md, all 8 cases"
+  },
+  {
+   "id": "SUITE-block-devices",
+   "from": "suite",
+   "kind": "contract",
+   "packet": "B36",
+   "check": "The suite \"Blocks\" of contracts/suites.md, all 8 cases"
+  },
+  {
+   "id": "LOOK-B36",
+   "from": "second look",
+   "kind": "review",
+   "packet": "B36",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "SUITE-block-helpers",
+   "from": "suite",
+   "kind": "contract",
+   "packet": "B08",
+   "check": "The suite \"Blocks\" of contracts/suites.md, all 8 cases"
+  },
+  {
+   "id": "LOOK-B08",
+   "from": "second look",
+   "kind": "review",
+   "packet": "B08",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "SUITE-block-usage",
+   "from": "suite",
+   "kind": "contract",
+   "packet": "B09",
+   "check": "The suite \"Blocks\" of contracts/suites.md, all 8 cases"
+  },
+  {
+   "id": "LOOK-B09",
+   "from": "second look",
+   "kind": "review",
+   "packet": "B09",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "SUITE-block-activity",
+   "from": "suite",
+   "kind": "contract",
+   "packet": "B10",
+   "check": "The suite \"Blocks\" of contracts/suites.md, all 8 cases"
+  },
+  {
+   "id": "LOOK-B10",
+   "from": "second look",
+   "kind": "review",
+   "packet": "B10",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "SUITE-block-search",
+   "from": "suite",
+   "kind": "contract",
+   "packet": "B11",
+   "check": "The suite \"Blocks\" of contracts/suites.md, all 8 cases"
+  },
+  {
+   "id": "LOOK-B11",
+   "from": "second look",
+   "kind": "review",
+   "packet": "B11",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "SUITE-block-welcome",
+   "from": "suite",
+   "kind": "contract",
+   "packet": "B12",
+   "check": "The suite \"Blocks\" of contracts/suites.md, all 8 cases"
+  },
+  {
+   "id": "LOOK-B12",
+   "from": "second look",
+   "kind": "review",
+   "packet": "B12",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "SUITE-block-tools",
+   "from": "suite",
+   "kind": "contract",
+   "packet": "B24",
+   "check": "The suite \"Blocks\" of contracts/suites.md, all 8 cases"
+  },
+  {
+   "id": "LOOK-B24",
+   "from": "second look",
+   "kind": "review",
+   "packet": "B24",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "SUITE-block-rooms",
+   "from": "suite",
+   "kind": "contract",
+   "packet": "B25",
+   "check": "The suite \"Blocks\" of contracts/suites.md, all 8 cases"
+  },
+  {
+   "id": "LOOK-B25",
+   "from": "second look",
+   "kind": "review",
+   "packet": "B25",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "SUITE-block-brief",
+   "from": "suite",
+   "kind": "contract",
+   "packet": "B38",
+   "check": "The suite \"Blocks\" of contracts/suites.md, all 8 cases"
+  },
+  {
+   "id": "LOOK-B38",
+   "from": "second look",
+   "kind": "review",
+   "packet": "B38",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "SUITE-block-live-screens",
+   "from": "suite",
+   "kind": "contract",
+   "packet": "B32",
+   "check": "The suite \"Blocks\" of contracts/suites.md, all 8 cases"
+  },
+  {
+   "id": "LOOK-B32",
+   "from": "second look",
+   "kind": "review",
+   "packet": "B32",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-K19",
+   "from": "second look",
+   "kind": "review",
+   "packet": "K19",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-K20",
+   "from": "second look",
+   "kind": "review",
+   "packet": "K20",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-K23",
+   "from": "second look",
+   "kind": "review",
+   "packet": "K23",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-K31",
+   "from": "second look",
+   "kind": "review",
+   "packet": "K31",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-K32",
+   "from": "second look",
+   "kind": "review",
+   "packet": "K32",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "SUITE-connector-google",
+   "from": "suite",
+   "kind": "contract",
+   "packet": "K24",
+   "check": "The suite \"Connections\" of contracts/suites.md, all 20 cases"
+  },
+  {
+   "id": "LOOK-K24",
+   "from": "second look",
+   "kind": "review",
+   "packet": "K24",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "SUITE-connector-slack",
+   "from": "suite",
+   "kind": "contract",
+   "packet": "K25",
+   "check": "The suite \"Connections\" of contracts/suites.md, all 20 cases"
+  },
+  {
+   "id": "LOOK-K25",
+   "from": "second look",
+   "kind": "review",
+   "packet": "K25",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "SUITE-connector-github",
+   "from": "suite",
+   "kind": "contract",
+   "packet": "K26",
+   "check": "The suite \"Connections\" of contracts/suites.md, all 20 cases"
+  },
+  {
+   "id": "LOOK-K26",
+   "from": "second look",
+   "kind": "review",
+   "packet": "K26",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-K27",
+   "from": "second look",
+   "kind": "review",
+   "packet": "K27",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "SUITE-channel-telegram",
+   "from": "suite",
+   "kind": "contract",
+   "packet": "C01",
+   "check": "The suite \"Chat apps\" of contracts/suites.md, all 28 cases"
+  },
+  {
+   "id": "LOOK-C01",
+   "from": "second look",
+   "kind": "review",
+   "packet": "C01",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "SUITE-channel-slack",
+   "from": "suite",
+   "kind": "contract",
+   "packet": "C02",
+   "check": "The suite \"Chat apps\" of contracts/suites.md, all 28 cases"
+  },
+  {
+   "id": "LOOK-C02",
+   "from": "second look",
+   "kind": "review",
+   "packet": "C02",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-C08",
+   "from": "second look",
+   "kind": "review",
+   "packet": "C08",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-L03",
+   "from": "second look",
+   "kind": "review",
+   "packet": "L03",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-I02",
+   "from": "second look",
+   "kind": "review",
+   "packet": "I02",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-Q02",
+   "from": "second look",
+   "kind": "review",
+   "packet": "Q02",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-S01",
+   "from": "second look",
+   "kind": "review",
+   "packet": "S01",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "SUITE-sandbox-zeish",
+   "from": "suite",
+   "kind": "contract",
+   "packet": "S02",
+   "check": "The suite \"Computers\" of contracts/suites.md, all 36 cases"
+  },
+  {
+   "id": "LOOK-S02",
+   "from": "second look",
+   "kind": "review",
+   "packet": "S02",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "SUITE-sandbox-quick",
+   "from": "suite",
+   "kind": "contract",
+   "packet": "S03",
+   "check": "The suite \"Computers\" of contracts/suites.md, all 36 cases"
+  },
+  {
+   "id": "LOOK-S03",
+   "from": "second look",
+   "kind": "review",
+   "packet": "S03",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-S04",
+   "from": "second look",
+   "kind": "review",
+   "packet": "S04",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-S05",
+   "from": "second look",
+   "kind": "review",
+   "packet": "S05",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "SUITE-browser-cloud",
+   "from": "suite",
+   "kind": "contract",
+   "packet": "S06",
+   "check": "The suite \"Browsers\" of contracts/suites.md, all 30 cases"
+  },
+  {
+   "id": "LOOK-S06",
+   "from": "second look",
+   "kind": "review",
+   "packet": "S06",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "SUITE-browser-fetch",
+   "from": "suite",
+   "kind": "contract",
+   "packet": "S07",
+   "check": "The suite \"Browsers\" of contracts/suites.md, all 30 cases"
+  },
+  {
+   "id": "LOOK-S07",
+   "from": "second look",
+   "kind": "review",
+   "packet": "S07",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "SUITE-browser-vm",
+   "from": "suite",
+   "kind": "contract",
+   "packet": "S08",
+   "check": "The suite \"Browsers\" of contracts/suites.md, all 30 cases"
+  },
+  {
+   "id": "LOOK-S08",
+   "from": "second look",
+   "kind": "review",
+   "packet": "S08",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-S09",
+   "from": "second look",
+   "kind": "review",
+   "packet": "S09",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-A01",
+   "from": "second look",
+   "kind": "review",
+   "packet": "A01",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-A02",
+   "from": "second look",
+   "kind": "review",
+   "packet": "A02",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-A03",
+   "from": "second look",
+   "kind": "review",
+   "packet": "A03",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-A04",
+   "from": "second look",
+   "kind": "review",
+   "packet": "A04",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-A05",
+   "from": "second look",
+   "kind": "review",
+   "packet": "A05",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "SUITE-browser-extension",
+   "from": "suite",
+   "kind": "contract",
+   "packet": "A06",
+   "check": "The suite \"Browsers\" of contracts/suites.md, all 30 cases"
+  },
+  {
+   "id": "LOOK-A06",
+   "from": "second look",
+   "kind": "review",
+   "packet": "A06",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "SUITE-block-library",
+   "from": "suite",
+   "kind": "contract",
+   "packet": "B14",
+   "check": "The suite \"Blocks\" of contracts/suites.md, all 8 cases"
+  },
+  {
+   "id": "LOOK-B14",
+   "from": "second look",
+   "kind": "review",
+   "packet": "B14",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "SUITE-block-docs",
+   "from": "suite",
+   "kind": "contract",
+   "packet": "B15",
+   "check": "The suite \"Blocks\" of contracts/suites.md, all 8 cases"
+  },
+  {
+   "id": "LOOK-B15",
+   "from": "second look",
+   "kind": "review",
+   "packet": "B15",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "SUITE-block-sheets",
+   "from": "suite",
+   "kind": "contract",
+   "packet": "B16",
+   "check": "The suite \"Blocks\" of contracts/suites.md, all 8 cases"
+  },
+  {
+   "id": "LOOK-B16",
+   "from": "second look",
+   "kind": "review",
+   "packet": "B16",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "SUITE-block-slides",
+   "from": "suite",
+   "kind": "contract",
+   "packet": "B17",
+   "check": "The suite \"Blocks\" of contracts/suites.md, all 8 cases"
+  },
+  {
+   "id": "LOOK-B17",
+   "from": "second look",
+   "kind": "review",
+   "packet": "B17",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "SUITE-block-apps",
+   "from": "suite",
+   "kind": "contract",
+   "packet": "B18",
+   "check": "The suite \"Blocks\" of contracts/suites.md, all 8 cases"
+  },
+  {
+   "id": "LOOK-B18",
+   "from": "second look",
+   "kind": "review",
+   "packet": "B18",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "SUITE-block-whiteboards",
+   "from": "suite",
+   "kind": "contract",
+   "packet": "B19",
+   "check": "The suite \"Blocks\" of contracts/suites.md, all 8 cases"
+  },
+  {
+   "id": "LOOK-B19",
+   "from": "second look",
+   "kind": "review",
+   "packet": "B19",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "SUITE-block-dashboards",
+   "from": "suite",
+   "kind": "contract",
+   "packet": "B20",
+   "check": "The suite \"Blocks\" of contracts/suites.md, all 8 cases"
+  },
+  {
+   "id": "LOOK-B20",
+   "from": "second look",
+   "kind": "review",
+   "packet": "B20",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "SUITE-block-code",
+   "from": "suite",
+   "kind": "contract",
+   "packet": "B21",
+   "check": "The suite \"Blocks\" of contracts/suites.md, all 8 cases"
+  },
+  {
+   "id": "LOOK-B21",
+   "from": "second look",
+   "kind": "review",
+   "packet": "B21",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "SUITE-block-browser",
+   "from": "suite",
+   "kind": "contract",
+   "packet": "B22",
+   "check": "The suite \"Blocks\" of contracts/suites.md, all 8 cases"
+  },
+  {
+   "id": "LOOK-B22",
+   "from": "second look",
+   "kind": "review",
+   "packet": "B22",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "SUITE-block-computers",
+   "from": "suite",
+   "kind": "contract",
+   "packet": "B37",
+   "check": "The suite \"Blocks\" of contracts/suites.md, all 8 cases"
+  },
+  {
+   "id": "LOOK-B37",
+   "from": "second look",
+   "kind": "review",
+   "packet": "B37",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "SUITE-block-designs",
+   "from": "suite",
+   "kind": "contract",
+   "packet": "B23",
+   "check": "The suite \"Blocks\" of contracts/suites.md, all 8 cases"
+  },
+  {
+   "id": "LOOK-B23",
+   "from": "second look",
+   "kind": "review",
+   "packet": "B23",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-I03",
+   "from": "second look",
+   "kind": "review",
+   "packet": "I03",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-Q03",
+   "from": "second look",
+   "kind": "review",
+   "packet": "Q03",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-K28",
+   "from": "second look",
+   "kind": "review",
+   "packet": "K28",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-R01",
+   "from": "second look",
+   "kind": "review",
+   "packet": "R01",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-R02",
+   "from": "second look",
+   "kind": "review",
+   "packet": "R02",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "SUITE-block-people",
+   "from": "suite",
+   "kind": "contract",
+   "packet": "B26",
+   "check": "The suite \"Blocks\" of contracts/suites.md, all 8 cases"
+  },
+  {
+   "id": "LOOK-B26",
+   "from": "second look",
+   "kind": "review",
+   "packet": "B26",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "SUITE-block-records",
+   "from": "suite",
+   "kind": "contract",
+   "packet": "B27",
+   "check": "The suite \"Blocks\" of contracts/suites.md, all 8 cases"
+  },
+  {
+   "id": "LOOK-B27",
+   "from": "second look",
+   "kind": "review",
+   "packet": "B27",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "SUITE-parts-phone",
+   "from": "suite",
+   "kind": "contract",
+   "packet": "K35",
+   "check": "Every part of the catalogue, in every state and both themes, from the same data as on the web"
+  },
+  {
+   "id": "LOOK-K35",
+   "from": "second look",
+   "kind": "review",
+   "packet": "K35",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-M01",
+   "from": "second look",
+   "kind": "review",
+   "packet": "M01",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-M02",
+   "from": "second look",
+   "kind": "review",
+   "packet": "M02",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-P01",
+   "from": "second look",
+   "kind": "review",
+   "packet": "P01",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-P15",
+   "from": "second look",
+   "kind": "review",
+   "packet": "P15",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-P02",
+   "from": "second look",
+   "kind": "review",
+   "packet": "P02",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-P03",
+   "from": "second look",
+   "kind": "review",
+   "packet": "P03",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-P04",
+   "from": "second look",
+   "kind": "review",
+   "packet": "P04",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-P05",
+   "from": "second look",
+   "kind": "review",
+   "packet": "P05",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-P06",
+   "from": "second look",
+   "kind": "review",
+   "packet": "P06",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-P07",
+   "from": "second look",
+   "kind": "review",
+   "packet": "P07",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-P14",
+   "from": "second look",
+   "kind": "review",
+   "packet": "P14",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-P08",
+   "from": "second look",
+   "kind": "review",
+   "packet": "P08",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-P09",
+   "from": "second look",
+   "kind": "review",
+   "packet": "P09",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-P10",
+   "from": "second look",
+   "kind": "review",
+   "packet": "P10",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-P12",
+   "from": "second look",
+   "kind": "review",
+   "packet": "P12",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-P13",
+   "from": "second look",
+   "kind": "review",
+   "packet": "P13",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-D01",
+   "from": "second look",
+   "kind": "review",
+   "packet": "D01",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-D02",
+   "from": "second look",
+   "kind": "review",
+   "packet": "D02",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-D07",
+   "from": "second look",
+   "kind": "review",
+   "packet": "D07",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-D03",
+   "from": "second look",
+   "kind": "review",
+   "packet": "D03",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-D04",
+   "from": "second look",
+   "kind": "review",
+   "packet": "D04",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-D05",
+   "from": "second look",
+   "kind": "review",
+   "packet": "D05",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "SUITE-sandbox-companion",
+   "from": "suite",
+   "kind": "contract",
+   "packet": "D06",
+   "check": "The suite \"Computers\" of contracts/suites.md, all 36 cases"
+  },
+  {
+   "id": "LOOK-D06",
+   "from": "second look",
+   "kind": "review",
+   "packet": "D06",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-X01",
+   "from": "second look",
+   "kind": "review",
+   "packet": "X01",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-X02",
+   "from": "second look",
+   "kind": "review",
+   "packet": "X02",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-X03",
+   "from": "second look",
+   "kind": "review",
+   "packet": "X03",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-I04",
+   "from": "second look",
+   "kind": "review",
+   "packet": "I04",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-Q04",
+   "from": "second look",
+   "kind": "review",
+   "packet": "Q04",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-E01",
+   "from": "second look",
+   "kind": "review",
+   "packet": "E01",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-E02",
+   "from": "second look",
+   "kind": "review",
+   "packet": "E02",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-E03",
+   "from": "second look",
+   "kind": "review",
+   "packet": "E03",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-E04",
+   "from": "second look",
+   "kind": "review",
+   "packet": "E04",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-E05",
+   "from": "second look",
+   "kind": "review",
+   "packet": "E05",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-E06",
+   "from": "second look",
+   "kind": "review",
+   "packet": "E06",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-E07",
+   "from": "second look",
+   "kind": "review",
+   "packet": "E07",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-K30",
+   "from": "second look",
+   "kind": "review",
+   "packet": "K30",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-K33",
+   "from": "second look",
+   "kind": "review",
+   "packet": "K33",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "SUITE-block-marketplace",
+   "from": "suite",
+   "kind": "contract",
+   "packet": "B29",
+   "check": "The suite \"Blocks\" of contracts/suites.md, all 8 cases"
+  },
+  {
+   "id": "LOOK-B29",
+   "from": "second look",
+   "kind": "review",
+   "packet": "B29",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "SUITE-block-email",
+   "from": "suite",
+   "kind": "contract",
+   "packet": "B30",
+   "check": "The suite \"Blocks\" of contracts/suites.md, all 8 cases"
+  },
+  {
+   "id": "LOOK-B30",
+   "from": "second look",
+   "kind": "review",
+   "packet": "B30",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "SUITE-block-workflows",
+   "from": "suite",
+   "kind": "contract",
+   "packet": "B31",
+   "check": "The suite \"Blocks\" of contracts/suites.md, all 8 cases"
+  },
+  {
+   "id": "LOOK-B31",
+   "from": "second look",
+   "kind": "review",
+   "packet": "B31",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "SUITE-block-motion",
+   "from": "suite",
+   "kind": "contract",
+   "packet": "B33",
+   "check": "The suite \"Blocks\" of contracts/suites.md, all 8 cases"
+  },
+  {
+   "id": "LOOK-B33",
+   "from": "second look",
+   "kind": "review",
+   "packet": "B33",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "SUITE-block-company",
+   "from": "suite",
+   "kind": "contract",
+   "packet": "B34",
+   "check": "The suite \"Blocks\" of contracts/suites.md, all 8 cases"
+  },
+  {
+   "id": "LOOK-B34",
+   "from": "second look",
+   "kind": "review",
+   "packet": "B34",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "SUITE-block-billing",
+   "from": "suite",
+   "kind": "contract",
+   "packet": "B35",
+   "check": "The suite \"Blocks\" of contracts/suites.md, all 8 cases"
+  },
+  {
+   "id": "LOOK-B35",
+   "from": "second look",
+   "kind": "review",
+   "packet": "B35",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-P11",
+   "from": "second look",
+   "kind": "review",
+   "packet": "P11",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "SUITE-channel-discord",
+   "from": "suite",
+   "kind": "contract",
+   "packet": "C04",
+   "check": "The suite \"Chat apps\" of contracts/suites.md, all 28 cases"
+  },
+  {
+   "id": "LOOK-C04",
+   "from": "second look",
+   "kind": "review",
+   "packet": "C04",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "SUITE-channel-email",
+   "from": "suite",
+   "kind": "contract",
+   "packet": "C05",
+   "check": "The suite \"Chat apps\" of contracts/suites.md, all 28 cases"
+  },
+  {
+   "id": "LOOK-C05",
+   "from": "second look",
+   "kind": "review",
+   "packet": "C05",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "SUITE-channel-imessage",
+   "from": "suite",
+   "kind": "contract",
+   "packet": "C06",
+   "check": "The suite \"Chat apps\" of contracts/suites.md, all 28 cases"
+  },
+  {
+   "id": "LOOK-C06",
+   "from": "second look",
+   "kind": "review",
+   "packet": "C06",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "SUITE-channel-voice",
+   "from": "suite",
+   "kind": "contract",
+   "packet": "C07",
+   "check": "The suite \"Chat apps\" of contracts/suites.md, all 28 cases"
+  },
+  {
+   "id": "LOOK-C07",
+   "from": "second look",
+   "kind": "review",
+   "packet": "C07",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "SUITE-channel-whatsapp",
+   "from": "suite",
+   "kind": "contract",
+   "packet": "C03",
+   "check": "The suite \"Chat apps\" of contracts/suites.md, all 28 cases"
+  },
+  {
+   "id": "LOOK-C03",
+   "from": "second look",
+   "kind": "review",
+   "packet": "C03",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-L01",
+   "from": "second look",
+   "kind": "review",
+   "packet": "L01",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-L02",
+   "from": "second look",
+   "kind": "review",
+   "packet": "L02",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-I05",
+   "from": "second look",
+   "kind": "review",
+   "packet": "I05",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-Q05",
+   "from": "second look",
+   "kind": "review",
+   "packet": "Q05",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-O01",
+   "from": "second look",
+   "kind": "review",
+   "packet": "O01",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-H01",
+   "from": "second look",
+   "kind": "review",
+   "packet": "H01",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-H02",
+   "from": "second look",
+   "kind": "review",
+   "packet": "H02",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-H05",
+   "from": "second look",
+   "kind": "review",
+   "packet": "H05",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-H06",
+   "from": "second look",
+   "kind": "review",
+   "packet": "H06",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-H07",
+   "from": "second look",
+   "kind": "review",
+   "packet": "H07",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-H08",
+   "from": "second look",
+   "kind": "review",
+   "packet": "H08",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-H09",
+   "from": "second look",
+   "kind": "review",
+   "packet": "H09",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-H10",
+   "from": "second look",
+   "kind": "review",
+   "packet": "H10",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "SUITE-block-live",
+   "from": "suite",
+   "kind": "contract",
+   "packet": "N01",
+   "check": "The suite \"Blocks\" of contracts/suites.md, all 8 cases"
+  },
+  {
+   "id": "LOOK-N01",
+   "from": "second look",
+   "kind": "review",
+   "packet": "N01",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-N02",
+   "from": "second look",
+   "kind": "review",
+   "packet": "N02",
+   "check": "Another agent tried to break it and found nothing open"
+  }
+ ]
+}

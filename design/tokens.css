@@ -1,0 +1,102 @@
+/* Made from tokens.json. Don't edit by hand: packages/tokens generates this file, the phone's copy and the email copy. */
+:root, [data-theme='light'] {
+  color-scheme: light;
+  --background: #E6E8ED;
+  --pane: #F4F5F8;
+  --panel: #FFFFFF;
+  --composer: #FFFFFF;
+  --bubble: #DDE1E8;
+  --ink: #15171C;
+  --ink-quiet: #535964;
+  --ink-soft: #30343C;
+  --line: #DADDE3;
+  --fill: #E9EBF0;
+  --fill-strong: #D5DAE2;
+  --on-ink: #FFFFFF;
+  --paper: #FFFFFF;
+  --approval: #FFF4F0;
+  --bad: #A3203C;
+  --bad-fill: #FDE8EC;
+  --own: #565C68;
+  --shadow: 0 1px 2px rgba(20,25,40,0.08);
+  --coral: #FF6B4A; --coral-text: #A62E15; --coral-deep: #C9432A;
+  --sky: #4AA8FF; --sky-text: #14609F; --sky-deep: #1F72C4;
+  --mint: #2ED3A0; --mint-text: #0B6B4F; --mint-deep: #14946E;
+  --amber: #FFB938; --amber-text: #7D4E00; --amber-deep: #C98410;
+  --pink: #F472B6; --pink-text: #A02E6C; --pink-deep: #B83E82;
+  --violet: #9B8CFF; --violet-text: #5443C4; --violet-deep: #6A58DB;
+  --own: #8E95A3; --own-text: #3F444E; --own-deep: #565C68;
+}
+[data-theme='dark'] {
+  color-scheme: dark;
+  --background: #0C0D10;
+  --pane: #121317;
+  --panel: #191B20;
+  --composer: #1A1C21;
+  --bubble: #2B2E36;
+  --ink: #F2F3F5;
+  --ink-quiet: #9A9FA9;
+  --ink-soft: #D3D6DC;
+  --line: #2A2D35;
+  --fill: #202329;
+  --fill-strong: #2C2F37;
+  --on-ink: #111317;
+  --paper: #191B20;
+  --approval: #211A1A;
+  --bad: #FF8FA3;
+  --bad-fill: #35202A;
+  --own: #565C68;
+  --shadow: 0 1px 2px rgba(0,0,0,0.4);
+  --coral: #FF6B4A; --coral-text: #FF9A78; --coral-deep: #C9432A;
+  --sky: #4AA8FF; --sky-text: #8CCBFF; --sky-deep: #1F72C4;
+  --mint: #2ED3A0; --mint-text: #7FF0CB; --mint-deep: #14946E;
+  --amber: #FFB938; --amber-text: #FFD987; --amber-deep: #C98410;
+  --pink: #F472B6; --pink-text: #FBB3D8; --pink-deep: #B83E82;
+  --violet: #9B8CFF; --violet-text: #C9C0FF; --violet-deep: #6A58DB;
+  --own: #8E95A3; --own-text: #CDD1DA; --own-deep: #565C68;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --background: #0C0D10;
+    --pane: #121317;
+    --panel: #191B20;
+    --composer: #1A1C21;
+    --bubble: #2B2E36;
+    --ink: #F2F3F5;
+    --ink-quiet: #9A9FA9;
+    --ink-soft: #D3D6DC;
+    --line: #2A2D35;
+    --fill: #202329;
+    --fill-strong: #2C2F37;
+    --on-ink: #111317;
+    --paper: #191B20;
+    --approval: #211A1A;
+    --bad: #FF8FA3;
+    --bad-fill: #35202A;
+    --own: #565C68;
+    --shadow: 0 1px 2px rgba(0,0,0,0.4);
+    --coral: #FF6B4A; --coral-text: #FF9A78; --coral-deep: #C9432A;
+    --sky: #4AA8FF; --sky-text: #8CCBFF; --sky-deep: #1F72C4;
+    --mint: #2ED3A0; --mint-text: #7FF0CB; --mint-deep: #14946E;
+    --amber: #FFB938; --amber-text: #FFD987; --amber-deep: #C98410;
+    --pink: #F472B6; --pink-text: #FBB3D8; --pink-deep: #B83E82;
+    --violet: #9B8CFF; --violet-text: #C9C0FF; --violet-deep: #6A58DB;
+    --own: #8E95A3; --own-text: #CDD1DA; --own-deep: #565C68;
+  }
+}
+:root {
+  --font-sans: Geist, 'Noto Sans Devanagari', system-ui, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, monospace;
+  --radius-mark: 4px;
+  --radius-chip: 6px;
+  --radius-button: 8px;
+  --radius-tile: 10px;
+  --radius-input: 10px;
+  --radius-row: 8px;
+  --radius-panel: 12px;
+  --radius-part: 12px;
+  --radius-composer: 12px;
+  --radius-pane: 16px;
+  --radius-sheet: 20px;
+}

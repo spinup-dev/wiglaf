@@ -1,0 +1,199 @@
+# One server with 8 GB of memory. Everything but Caddy, and the gateway's ports for live pictures, stays on the private network.
+# Check it: cp ../.env.example ../.env && docker compose --env-file ../.env config -q
+# The limits below add up to 7.0 GB while the migrations run, and 6.8 GB after that. Each service gets only the settings it uses.
+name: app
+
+x-service: &service
+  restart: unless-stopped
+  logging: { driver: local, options: { max-size: 20m, max-file: "5" } }
+
+x-locked: &locked
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+x-program: &program                            # what the gateway and the actors share
+  NODE_ENV: production
+  FAKES: "off"
+  APP_DOMAIN: ${APP_DOMAIN:?}
+  SITES_DOMAIN: ${SITES_DOMAIN:?}
+  DATABASE_URL: postgres://app_web:${POSTGRES_APP_PASSWORD:?}@postgres:5432/app
+  RIVET_ENDPOINT: http://default:${RIVET_TOKEN:?}@rivet:6420
+  BIFROST_URL: http://bifrost:8080
+  BIFROST_KEY: ${BIFROST_KEY:?}
+  VAULT_MASTER_KEY: ${VAULT_MASTER_KEY:?}
+  ACTOR_TOKEN_PRIVATE_KEY: ${ACTOR_TOKEN_PRIVATE_KEY:?}
+  R2_ENDPOINT: ${R2_ENDPOINT:?}
+  R2_FILES_BUCKET: ${R2_FILES_BUCKET:?}
+  R2_ACCESS_KEY_ID: ${R2_ACCESS_KEY_ID:?}
+  R2_SECRET_ACCESS_KEY: ${R2_SECRET_ACCESS_KEY:?}
+  PRIVATE_MODEL: ${PRIVATE_MODEL:-}
+  HOUSE_DAY_LIMIT_USD: ${HOUSE_DAY_LIMIT_USD:?}
+  GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+  GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+  SLACK_CLIENT_ID: ${SLACK_CLIENT_ID:-}
+  SLACK_CLIENT_SECRET: ${SLACK_CLIENT_SECRET:-}
+  GITHUB_APP_ID: ${GITHUB_APP_ID:-}
+  GITHUB_APP_PRIVATE_KEY: ${GITHUB_APP_PRIVATE_KEY:-}
+  RESEND_KEY: ${RESEND_KEY:-}
+  MAIL_FROM: ${MAIL_FROM:?}
+  OTLP_ENDPOINT: ${OTLP_ENDPOINT:-}
+  OTLP_HEADERS: ${OTLP_HEADERS:-}
+  ALERT_WEBHOOK: ${ALERT_WEBHOOK:-}
+
+x-needs: &needs
+  migrate: { condition: service_completed_successfully }
+  rivet: { condition: service_healthy }
+  bifrost: { condition: service_healthy }
+
+services:
+  caddy:
+    <<: *service
+    image: caddy:2.11.9-alpine
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment: { APP_DOMAIN: "${APP_DOMAIN:?}", SITES_DOMAIN: "${SITES_DOMAIN:?}", R2_ENDPOINT: "${R2_ENDPOINT:?}" }
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ../../apps/web/dist:/srv/web:ro
+      - ../../apps/landing/dist:/srv/landing:ro
+      - ../../apps/legal/dist:/srv/legal:ro
+      - caddy:/data
+    depends_on: { gateway: { condition: service_healthy } }
+    healthcheck: { test: ["CMD", "wget", "-qO-", "http://127.0.0.1:2019/config/"], interval: 30s, timeout: 5s, retries: 3 }
+    mem_limit: 128m
+
+  gateway:
+    <<: *service
+    image: ${REGISTRY:?}/gateway:${VERSION:?}
+    environment:
+      <<: *program
+      PORT: "8787"
+      SESSION_SECRET: ${SESSION_SECRET:?}
+      APPLE_CLIENT_ID: ${APPLE_CLIENT_ID:-}
+      APPLE_CLIENT_SECRET: ${APPLE_CLIENT_SECRET:-}
+      SLACK_SIGNING_SECRET: ${SLACK_SIGNING_SECRET:-}
+      GITHUB_WEBHOOK_SECRET: ${GITHUB_WEBHOOK_SECRET:-}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_WEBHOOK_SECRET: ${TELEGRAM_WEBHOOK_SECRET:-}
+      DISCORD_BOT_TOKEN: ${DISCORD_BOT_TOKEN:-}
+      DISCORD_PUBLIC_KEY: ${DISCORD_PUBLIC_KEY:-}
+      WHATSAPP_TOKEN: ${WHATSAPP_TOKEN:-}
+      WHATSAPP_APP_SECRET: ${WHATSAPP_APP_SECRET:-}
+      RESEND_WEBHOOK_SECRET: ${RESEND_WEBHOOK_SECRET:-}
+      STRIPE_KEY: ${STRIPE_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      WEB_PUSH_PUBLIC_KEY: ${WEB_PUSH_PUBLIC_KEY:-}
+      SPEECH_MODEL: ${SPEECH_MODEL:-}
+      # The live picture of a computer as video (section 8.1). The gateway is the other end, so it needs its public address and a few ports.
+      # Without the address, pictures go over the socket.
+      SERVER_IP: ${SERVER_IP:-}
+      PICTURE_PORTS: 49160-49200
+      LIVEKIT_URL: ${LIVEKIT_URL:-}
+      LIVEKIT_KEY: ${LIVEKIT_KEY:-}
+      LIVEKIT_SECRET: ${LIVEKIT_SECRET:-}
+    ports: ["49160-49200:49160-49200/udp"]
+    depends_on: *needs
+    healthcheck: { test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8787/ready').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"], interval: 10s, timeout: 3s, retries: 6, start_period: 20s }
+    stop_grace_period: 30s
+    mem_limit: 768m                            # up to 50 people watching a computer (CMV-18)
+
+  actors:
+    <<: *service
+    image: ${REGISTRY:?}/actors:${VERSION:?}
+    environment:
+      <<: *program
+      PORT: "8788"
+      QUICK_URL: http://quick:8790
+      ZEISH_URL: ${ZEISH_URL:-}
+      ZEISH_KEY: ${ZEISH_KEY:-}
+      BROWSER_USE_KEY: ${BROWSER_USE_KEY:-}
+      KERNEL_KEY: ${KERNEL_KEY:-}
+      CF_ACCOUNT_ID: ${CF_ACCOUNT_ID:-}
+      CF_API_TOKEN: ${CF_API_TOKEN:-}
+      WEB_PUSH_PUBLIC_KEY: ${WEB_PUSH_PUBLIC_KEY:-}
+      WEB_PUSH_PRIVATE_KEY: ${WEB_PUSH_PRIVATE_KEY:-}
+      EXPO_ACCESS_TOKEN: ${EXPO_ACCESS_TOKEN:-}
+    networks: [default, tools]
+    depends_on: { <<: *needs, quick: { condition: service_healthy } }
+    healthcheck: { test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8788/ready').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"], interval: 10s, timeout: 3s, retries: 6, start_period: 20s }
+    stop_grace_period: 60s                     # running turns finish their step and save it
+    mem_limit: 2g
+
+  # Level 1: just-bash in gVisor. No way out, no key, and nothing on its disk outlives a job. Packet S03 builds it.
+  # The server needs gVisor: deploy/single/up.sh says how. On a laptop, QUICK_RUNTIME=runc takes a plain container.
+  quick:
+    <<: [*service, *locked]
+    image: ${REGISTRY:?}/quick:${VERSION:?}
+    runtime: ${QUICK_RUNTIME:-runsc}
+    environment: { PORT: "8790" }
+    networks: [tools]
+    tmpfs: ["/tmp:size=256m,mode=1777"]
+    pids_limit: 256
+    cpus: 1.5
+    healthcheck: { test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8790/ready').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"], interval: 10s, timeout: 3s, retries: 6, start_period: 10s }
+    mem_limit: 640m
+
+  # Runs the SQL of contracts/postgres once, as the owner, then stops. The app itself never has the owner's password.
+  migrate:
+    image: ${REGISTRY:?}/gateway:${VERSION:?}
+    command: ["node", "dist/migrate.js"]
+    environment:
+      DATABASE_URL: postgres://app_owner:${POSTGRES_OWNER_PASSWORD:?}@postgres:5432/app
+      APP_WEB_PASSWORD: ${POSTGRES_APP_PASSWORD:?}   # it makes the sign-in app_web, without rights of its own:
+                                                     # GRANT app_rw, app_auth, app_catalog TO app_web WITH INHERIT FALSE, SET TRUE
+    depends_on: { postgres: { condition: service_healthy } }
+    healthcheck: { disable: true }             # it runs once and ends
+    restart: "no"
+    mem_limit: 256m
+
+  # Needs no database. It keeps recent writes on its own disk, and everything else in one R2 bucket.
+  # First start: make the node pool named default before the actors start (packet F12 does it in deploy/single/up.sh).
+  rivet:
+    <<: *service
+    image: rivetdev/engine:3.1.7
+    environment:
+      RIVET__AUTH__ADMIN_TOKEN: ${RIVET_TOKEN:?}
+      RIVET__TELEMETRY__ENABLED: "false"
+      RIVET__STORAGE__LOG_DIRECTORY: /var/lib/rivet/log
+      RIVET__OBJECT_STORAGE__PRIMARY__S3__BUCKET: ${R2_ACTORS_BUCKET:?}
+      RIVET__OBJECT_STORAGE__PRIMARY__S3__ENDPOINT: ${R2_ENDPOINT:?}
+      RIVET__OBJECT_STORAGE__PRIMARY__S3__REGION: auto
+      RIVET__OBJECT_STORAGE__PRIMARY__S3__ACCESS_KEY_ID: ${R2_ACCESS_KEY_ID:?}
+      RIVET__OBJECT_STORAGE__PRIMARY__S3__SECRET_ACCESS_KEY: ${R2_SECRET_ACCESS_KEY:?}
+    volumes: ["rivet-log:/var/lib/rivet/log"]
+    # /health says it's alive, /ready that it has started. Which of curl and wget the image has wasn't tried, so it takes the one it finds.
+    healthcheck: { test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:6420/ready || wget -qO- http://127.0.0.1:6420/ready"], interval: 10s, timeout: 3s, retries: 9, start_period: 20s }
+    stop_grace_period: 11m                     # Rivet asks for over 600 seconds to hand everything over. It usually needs a few
+    mem_limit: 1280m
+
+  postgres:
+    <<: *service
+    image: postgres:18.7-alpine
+    environment: { POSTGRES_DB: app, POSTGRES_USER: app_owner, POSTGRES_PASSWORD: "${POSTGRES_OWNER_PASSWORD:?}" }
+    command: ["postgres", "-c", "shared_buffers=384MB", "-c", "max_connections=100", "-c", "io_method=worker"]
+    volumes: ["postgres:/var/lib/postgresql"]  # version 18 keeps its data one folder higher than 17 did
+    healthcheck: { test: ["CMD", "pg_isready", "-U", "app_owner", "-d", "app"], interval: 5s, timeout: 3s, retries: 10 }
+    stop_grace_period: 60s
+    mem_limit: 1536m
+
+  # It gets the model keys and nothing else of ours. Its own key check is on in bifrost.json, so an inside call without BIFROST_KEY gets 401.
+  bifrost:
+    <<: *service
+    image: maximhq/bifrost:v2.10.0             # the tag starts with v
+    environment:
+      BIFROST_KEY: ${BIFROST_KEY:?}
+      BIFROST_ENCRYPTION_KEY: ${BIFROST_ENCRYPTION_KEY:?}
+      BIFROST_SETUP_TOKEN: ${BIFROST_SETUP_TOKEN:?}
+      PRIVATE_MODEL_PROVIDER: ${PRIVATE_MODEL_PROVIDER:-}
+      PRIVATE_MODEL_URL: ${PRIVATE_MODEL_URL:-}
+      PRIVATE_MODEL_KEY: ${PRIVATE_MODEL_KEY:-}
+      FREE_MODEL_KEYS: ${FREE_MODEL_KEYS:-}
+    volumes: ["bifrost:/app/data", "./bifrost.json:/app/data/config.json:ro"]   # packet K06 adds the providers to bifrost.json
+    healthcheck: { test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/health"], interval: 10s, timeout: 3s, retries: 6, start_period: 15s }
+    mem_limit: 384m
+
+networks:
+  default: {}
+  tools: { internal: true }                    # no way out
+
+volumes: { caddy: {}, postgres: {}, rivet-log: {}, bifrost: {} }

@@ -1,0 +1,9 @@
+{
+ "note": "The only place for prices and limits. The owner settled the prices on January 1, 2027, and may still change the limits (HUMAN.md). Each row is a PlanLimits of contracts/protocol/services.ts, which says what null and aPerson mean. Company starts with Team's numbers until something else is agreed.",
+ "plans": [
+  {"plan": "free", "usdAMonth": 0, "aPerson": false, "people": 1, "privateMessages": 300, "computerMs": 7200000, "browserMs": 1800000, "storageBytes": 1073741824, "madeApps": 3, "monthUsd": 1.5, "dayUsd": 0.5, "taskUsd": 0.25, "has": []},
+  {"plan": "pro", "usdAMonth": 15, "aPerson": false, "people": 1, "privateMessages": 3000, "computerMs": 72000000, "browserMs": 18000000, "storageBytes": 21474836480, "madeApps": null, "monthUsd": 12, "dayUsd": 5, "taskUsd": 2, "has": []},
+  {"plan": "team", "usdAMonth": 20, "aPerson": true, "people": null, "privateMessages": 3000, "computerMs": 72000000, "browserMs": 18000000, "storageBytes": 53687091200, "madeApps": null, "monthUsd": 15, "dayUsd": 5, "taskUsd": 2, "has": ["shared_channels", "plugins"]},
+  {"plan": "company", "usdAMonth": null, "aPerson": true, "people": null, "privateMessages": 3000, "computerMs": 72000000, "browserMs": 18000000, "storageBytes": 53687091200, "madeApps": null, "monthUsd": 15, "dayUsd": 5, "taskUsd": 2, "has": ["shared_channels", "plugins", "company"]}
+ ]
+}

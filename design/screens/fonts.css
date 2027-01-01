@@ -1,0 +1,4 @@
+/* The same files the app ships: @fontsource-variable/geist, @fontsource/geist-mono and @fontsource-variable/noto-sans-devanagari, all under the Open Font License. */
+@font-face { font-family: 'Geist'; src: local('Geist'), url('./fonts/geist-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; }
+@font-face { font-family: 'Geist Mono'; src: local('Geist Mono'), url('./fonts/geist-mono-latin-400-normal.woff2') format('woff2'); font-weight: 400; }
+@font-face { font-family: 'Noto Sans Devanagari'; src: url('./fonts/noto-sans-devanagari-devanagari-wght-normal.woff2') format('woff2'); font-weight: 100 900; unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+25CC, U+A8E0-A8FF; }
