@@ -121,6 +121,7 @@ const draws = (path: string): boolean => DRAWS.test(path) && !MADE_HERE.test(pat
 const OWN_TIME = 'a time of its own. Use transition() of @app/tokens, var(--time-page) or the class time-page';
 const OWN_CURVE = 'a curve of its own. Use transition() of @app/tokens, var(--ease-arrive) or the class ease-arrive';
 const SPRING = 'a spring, which is a curve too. Use transition() of @app/tokens';
+const NO_TIME = "no time, so it takes Reanimated's own. Use transition()";
 const MOVES: Rule[] = [
   [/(?<![\w.]|\w-)(?!0m?s\b)(?:\d+\.?\d*|\.\d+)m?s\b/g, OWN_TIME],
   [/cubic-bezier\(|steps\(|(?<![\w-])(?:ease(?:-in|-out|-in-out)?|linear)(?![\w-])/g, OWN_CURVE],
@@ -145,10 +146,20 @@ const ownMove = (name: string, value: Node): string | undefined => {
 };
 /** Which argument of a call is a time. With a dot: what something else has, such as FadeIn.duration(). */
 const TIME_AT: Record<string, number> = { '.duration': 0, '.delay': 0, withDelay: 0, stagger: 0, '.animate': 1 };
+const timingFault = (config: Node | undefined): string | undefined => {
+  if (!config) return NO_TIME;
+  if (config.type === 'ObjectExpression') {
+    const timed = config.properties.some(
+      (property) => property.type === 'Property' && nameOf(property.key) === 'duration',
+    );
+    return timed ? undefined : NO_TIME;
+  }
+  return ownTime(config) ? OWN_TIME : undefined;
+};
 const ownCall = ({ callee, arguments: given }: ESTree.CallExpression): string | undefined => {
   const name = nameOf(callee);
   if (/^(?:withSpring|withDecay|useSpring|springify)$/.test(name)) return SPRING;
-  if (name === 'withTiming' && given.length < 2) return "no time, so it takes Reanimated's own. Use transition()";
+  if (name === 'withTiming') return timingFault(given[1]);
   if (name === 'bezier' && given[0]?.type !== 'SpreadElement') return 'a curve of its own. Use ...curves.arrive';
   const at = TIME_AT[callee.type === 'MemberExpression' ? `.${name}` : name];
   return ownTime(given[at ?? given.length]) ? OWN_TIME : undefined;
