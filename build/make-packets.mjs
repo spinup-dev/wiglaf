@@ -213,7 +213,23 @@ for (const p of packets.filter((x) => /^I\d/.test(x.id))) add(p, ...inGate(p.gat
 for (const p of packets.filter((x) => /^Q\d/.test(x.id))) add(p, ...packets.filter((i) => /^I\d/.test(i.id) && i.gate <= p.gate).map((i) => i.id));
 
 // F02 writes the first index.ts of every package: its create function with the whole type, and a body that says "not built: K05".
-packets.find((p) => p.id === 'F02').once = ['packages/*/src/index.ts', 'crates/core/src/generated.rs'];
+// Each folder in CREATED_BY needs its package.json and README.md beside that door, or check:packages and the type check of the folder refuse it.
+packets.find((p) => p.id === 'F02').once = [
+  'packages/*/src/index.ts',
+  'crates/core/src/generated.rs',
+  'packages/*/package.json',
+  'packages/*/README.md',
+  'packages/connectors/*/package.json',
+  'packages/connectors/*/README.md',
+  'packages/connectors/*/src/index.ts',
+  'services/gateway/package.json',
+  'services/gateway/src/auth/index.ts',
+  'services/gateway/src/channels/*/index.ts',
+  'services/actors/package.json',
+  'services/actors/src/quota/index.ts',
+  'apps/sites/package.json',
+  'apps/sites/src/index.ts',
+];
 
 const note = 'Gates are an order of merit, not a wall: a packet may start as soon as everything it needs is merged. Made by make-packets.mjs.';
 fs.writeFileSync(new URL('packets.json', import.meta.url), `${JSON.stringify({ note, packets }, null, 1)}\n`);
