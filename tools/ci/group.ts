@@ -1,0 +1,131 @@
+// The merge bot, first half. It may read and nothing else, since it runs the branches' code.
+//   node tools/ci/group.ts <folder>   puts up to 8 green branches on the newest main, runs everything, splits the group when it fails,
+//                                     and leaves in the folder what the second half (land.ts) needs: which jobs, the made files, the results
+import { appendFileSync, cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { findJob, type Job } from '../gate/job.ts';
+import { pictureFaults, pictureResults } from '../gate/later.ts';
+import { runVitest } from '../gate/tests.ts';
+import { ROOT, readJson, run } from '../repo/run.ts';
+import { git, isGreen, isPlan, jobOf, mergeOne, type Ready, readyBranches } from './git.ts';
+
+const MOST = 8;
+const INTO = process.argv[2] ?? 'group';
+export type Bad = Ready & { why: string };
+export type Group = { main: string; good: Ready[]; bad: Bad[]; reopen: string[] };
+
+/** The largest set that passes together. When all of them fail, it's halved, until each bad one stands alone. */
+export const largestGood = async <T>(
+  all: T[],
+  test: (some: T[]) => Promise<string | undefined>,
+  onBad: (one: T, why: string) => void,
+  base: T[] = [],
+): Promise<T[]> => {
+  if (!all.length) return base;
+  const why = await test([...base, ...all]);
+  if (why === undefined) return [...base, ...all];
+  const [only] = all;
+  if (all.length === 1 && only !== undefined) {
+    onBad(only, why);
+    return base;
+  }
+  const half = Math.ceil(all.length / 2);
+  const left = await largestGood(all.slice(0, half), test, onBad, base);
+  return largestGood(all.slice(half), test, onBad, left);
+};
+
+const titleOf = (branch: Ready): string => (isPlan(branch) ? '' : findJob(jobOf(branch)).packet.title);
+/** Puts main and these branches together in this folder. The first that clashes is a fault of its own. */
+const together = (main: string, branches: Ready[]): Bad | undefined => {
+  git('reset', '-q', '--hard', main);
+  // What the last try made, and a branch that isn't in this one brought, goes too.
+  git('clean', '-fdq', '--', '.', `:!${INTO}`);
+  for (const branch of branches) {
+    const why = mergeOne(branch, titleOf(branch));
+    if (why) return { ...branch, why };
+  }
+  return undefined;
+};
+
+const builtPackets = (branches: Ready[]): string[] => {
+  const { merged } = readJson<{ merged: string[] }>('build/ledger.json');
+  const built = [...merged, ...branches.filter((b) => !isPlan(b)).map(jobOf)].filter((job) => job.endsWith('-build'));
+  return [...new Set(built.map((job) => `tests/packets/${job.split('-')[0]}`))].filter((p) =>
+    existsSync(join(ROOT, p)),
+  );
+};
+/** A checker's own new tests may fail: that's what they're for. They open the packet again, and keep nobody out. */
+const foundBy = (branches: Ready[]): string[] =>
+  branches
+    .filter((b) => !isPlan(b) && jobOf(b).endsWith('-check'))
+    .flatMap((b) => ['--exclude', `tests/packets/${jobOf(b).split('-')[0]}/found/**`]);
+/** The whole repo's gate, and the tests of every packet that's built and that this group reaches. */
+const passes = (main: string, branches: Ready[]): string | undefined => {
+  const clash = together(main, branches);
+  if (clash) return clash.why;
+  const packages = run('pnpm', ['install', '--no-frozen-lockfile', '--silent']);
+  if (!packages.ok) return packages.out.slice(-1500);
+  // In a program of its own: a faulty gen.ts of one branch may not stay in memory for the next try.
+  const made = run('node', ['tools/gen/main.ts']);
+  if (!made.ok) return made.out.slice(-1500);
+  const gate = run('node', ['tools/gate/main.ts'], { GATE_BASE: main });
+  if (!gate.ok) return gate.out.slice(-3000);
+  const folders = builtPackets(branches);
+  const tests = folders.length
+    ? run('vitest', ['run', ...folders, '--changed', main, ...foundBy(branches)])
+    : { ok: true, out: '' };
+  return tests.ok ? undefined : tests.out.slice(-3000);
+};
+
+type Line = { id: string; status: string; packet: string };
+/** What the packets of this group say on the new main. A checker's failing test opens the packet again. */
+const resultsOf = (jobs: Job[]): { lines: Line[]; reopen: string[] } => {
+  const lines: Line[] = [];
+  const reopen = new Set<string>();
+  for (const job of jobs.filter((j) => j.kind !== 'tests')) {
+    const known = new Set(job.tests.map((t) => t.id));
+    pictureFaults(job);
+    const all = [...runVitest(job.packet.tests), ...pictureResults()];
+    lines.push(
+      ...all.filter((r) => known.has(r.id)).map((r) => ({ id: r.id, status: r.status, packet: job.packet.id })),
+    );
+    const isBroken = job.kind === 'check' && all.some((r) => r.status === 'fail');
+    if (isBroken) reopen.add(job.packet.id);
+    if (job.kind === 'check' && !isBroken)
+      lines.push({ id: `LOOK-${job.packet.id}`, status: 'pass', packet: job.packet.id });
+  }
+  return { lines, reopen: [...reopen] };
+};
+
+const keep = (group: Group, lines: Line[]): void => {
+  const into = INTO;
+  rmSync(into, { recursive: true, force: true });
+  mkdirSync(join(into, 'made'), { recursive: true });
+  const made = JSON.parse(run('node', ['tools/gen/main.ts', '--list']).data) as string[];
+  for (const path of [...made, 'pnpm-lock.yaml', 'Cargo.lock']) {
+    if (!existsSync(join(ROOT, path))) continue;
+    mkdirSync(dirname(join(into, 'made', path)), { recursive: true });
+    cpSync(join(ROOT, path), join(into, 'made', path));
+  }
+  writeFileSync(join(into, 'results.jsonl'), lines.map((line) => `${JSON.stringify(line)}\n`).join(''));
+  writeFileSync(join(into, 'group.json'), `${JSON.stringify(group, null, 1)}\n`);
+};
+
+const main = async (): Promise<void> => {
+  const head = git('rev-parse', 'origin/main');
+  const all = readyBranches().filter(isGreen);
+  const green = all.slice(0, MOST);
+  const bad: Bad[] = [];
+  const say = (branch: Ready, why: string) => void bad.push({ ...branch, why });
+  const good = await largestGood(green, async (some) => passes(head, some), say);
+  // The folder holds the last try. Put the good ones together once more, and ask each packet.
+  if (good.length) passes(head, good);
+  const jobs = good.filter((b) => !isPlan(b)).map((b) => findJob(jobOf(b)));
+  const { lines, reopen } = resultsOf(jobs);
+  keep({ main: head, good, bad, reopen }, lines);
+  const out = process.env.GITHUB_OUTPUT;
+  if (out) appendFileSync(out, `any=${green.length > 0}\nmore=${all.length > MOST}\n`);
+  process.stdout.write(`${good.length} go in: ${good.map((b) => b.name).join(', ') || 'none'}\n`);
+  for (const { name, why } of bad) process.stdout.write(`\n${name} goes back: ${why}\n`);
+};
+if (process.argv[1]?.endsWith('tools/ci/group.ts')) await main();

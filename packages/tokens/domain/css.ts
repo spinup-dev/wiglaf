@@ -2,9 +2,6 @@ import { kebab, type MotionFile, real, type TextStyle, type Theme, type Tokens }
 
 const HEAD = '/* Made from design/tokens.json and design/motion.json by pnpm gen. Change it there. */';
 const THEMES: Theme[] = ['light', 'dark'];
-const TITLES = /^(site|siteTitle|welcome|display|h\d)$/;
-const READING = /^(lead|body)$/;
-const lineHeight = (name: string): number => (TITLES.test(name) ? 1.2 : READING.test(name) ? 1.5 : 1.4);
 
 /** Every color of one theme: [name, value]. */
 export const colorsOf = (tokens: Tokens, theme: Theme): [string, string][] => [
@@ -59,12 +56,15 @@ ${clock(motion)}
 
 const typeNames = (tokens: Tokens): string[] =>
   real<TextStyle>(tokens.type as Record<string, TextStyle | string>).map(([name]) => name);
-const textLines = (tokens: Tokens): string[] =>
+/** A text of one line has the font's own height, as on the drawings. One of several lines says its height: leading-140 is 1.4 times the letters. */
+const heightLines = (tokens: Tokens, least = 0): string[] =>
+  tokens.lineHeights.values.map((height) => `  --leading-${height}: ${Math.max(least, height / 100)};`);
+const textLines = (tokens: Tokens, height?: 'normal'): string[] =>
   real<TextStyle>(tokens.type as Record<string, TextStyle | string>).flatMap(([name, [size, weight, spacing]]) => {
     const text = `  --text-${kebab(name)}`;
     return [
       `${text}: ${size}px;`,
-      `${text}--line-height: ${lineHeight(name)};`,
+      ...(height ? [`${text}--line-height: ${height};`] : []),
       `${text}--letter-spacing: ${spacing}em;`,
       `${text}--font-weight: ${weight};`,
     ];
@@ -86,10 +86,10 @@ const themeLines = (tokens: Tokens): string[] => {
 const LEAST_INDIC_HEIGHT = 1.5;
 const indic = (tokens: Tokens): string => {
   const lines = typeNames(tokens).flatMap((name) => [
-    `  --text-${kebab(name)}--line-height: ${Math.max(LEAST_INDIC_HEIGHT, lineHeight(name))};`,
+    `  --text-${kebab(name)}--line-height: ${LEAST_INDIC_HEIGHT};`,
     `  --text-${kebab(name)}--letter-spacing: 0em;`,
   ]);
-  return `:lang(hi), :lang(mr), :lang(ne) {\n${lines.join('\n')}\n}`;
+  return `:lang(hi), :lang(mr), :lang(ne) {\n${[...lines, ...heightLines(tokens, LEAST_INDIC_HEIGHT)].join('\n')}\n}`;
 };
 const timeClasses = (motion: MotionFile): string =>
   Object.keys(motion.times)
@@ -127,10 +127,15 @@ export const webCss = (tokens: Tokens, motion: MotionFile): string =>
 @theme {
   --text-*: initial;
   --spacing: 1px;
-${textLines(tokens).join('\n')}
+${[...textLines(tokens, 'normal'), ...heightLines(tokens)].join('\n')}
 }
 @theme inline {
 ${[...themeLines(tokens), ...Object.keys(motion.curves).map((name) => `  --ease-${name}: var(--ease-${name});`)].join('\n')}
+}
+@layer base {
+  :root {
+    line-height: normal;
+  }
 }
 ${timeClasses(motion)}
 ${endless(motion)}
@@ -154,7 +159,7 @@ export const phoneCss = (tokens: Tokens): string => {
 ${real<number>(tokens.radius)
   .map(([name, size]) => `  --radius-${kebab(name)}: ${size}px;`)
   .join('\n')}
-${textLines(tokens).join('\n')}
+${[...textLines(tokens), ...heightLines(tokens)].join('\n')}
 }
 @layer theme {
   :root {

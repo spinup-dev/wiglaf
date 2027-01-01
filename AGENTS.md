@@ -9,6 +9,8 @@ node build/next.mjs take K05-build   take it, from the newest main: a branch nam
 node build/next.mjs show K05-build   what it is: rules, pictures, folders, what to read, what others said before you
 pnpm install                          the packages, at the versions of build/stack.json
 pnpm gate K05-build                  every check for this kind of job, in the same order as CI
+node build/next.mjs done K05-build   hand it in when the gate is green. CI looks at it with the newest main, and the bot merges it
+node build/next.mjs wait K05-build   until it's in, or comes back with the reason
 node build/next.mjs free K05-build   give it back. Your work is kept
 ```
 
@@ -34,7 +36,7 @@ Read, in this order: what `show` prints, the sections and files it names (not th
 - Small commits that each pass. The message says what changed and why, then the packet id, and nothing after it.
 - Say what you decided and why, a line each: `node build/next.mjs decide <packet> "..."`. Nobody else will remember.
 - Three honest tries at the same failure, then stop: `ask` with what you tried, and free the job.
-- You're done when CI says so. "Should work" counts for nothing.
+- You're done when `wait` says that it's merged. CI decides, not you. "Should work" counts for nothing.
 
 ## Who does what
 

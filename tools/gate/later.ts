@@ -1,9 +1,9 @@
 // The slower half of the gate: unit tests of what changed, pictures in a browser, and faults planted in the code.
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { files, ROOT, run, there } from '../repo/run.ts';
-import { changedFiles, type Job } from './job.ts';
+import { changedFiles, type Job, type Test } from './job.ts';
 import type { Result } from './tests.ts';
 
 /** Vitest follows the imports: a test runs when anything below it changed. */
@@ -17,20 +17,31 @@ const hasBrowser = (): boolean => {
   return existsSync(folder) && readdirSync(folder).some((name) => name.startsWith('chromium'));
 };
 const IN_A_BROWSER = new Set(['visual', 'e2e', 'a11y']);
-/** Every picture and movement of the packet, and its own .spec.ts files. */
-export const pictureFaults = (job: Job): string[] => {
-  const wanted = job.tests.filter((t) => t.from === 'picture' || t.from === 'motion' || IN_A_BROWSER.has(t.kind));
-  const config = 'tests/visual/playwright.config.ts';
-  if (!wanted.length) return [];
-  if (!there(config)) return job.packet.screens.length ? [`${config} isn't there yet. F06 makes it`] : [];
-  if (!hasBrowser()) return process.env.CI ? ['This machine has no Chromium for Playwright'] : [];
-  const ran = run('playwright', ['test', '-c', config], { PACKET: job.packet.id });
-  return ran.ok ? [] : [ran.out.slice(-6000)];
+const DRAWN = new Set(['picture', 'part', 'motion']);
+const CONFIG = { web: 'tests/visual/playwright.config.ts', phone: 'tests/visual/phone/run.ts' };
+/** Green isn't enough: each picture, part and movement has to be among the results, or nobody looked at it. */
+const notLookedAt = (wanted: Test[]): string[] => {
+  const passed = new Set(pictureResults().flatMap((r) => (r.status === 'pass' ? [r.id] : [])));
+  return wanted.filter((t) => DRAWN.has(t.from) && !passed.has(t.id)).map((t) => `${t.id} was never looked at`);
 };
+/** Every picture, part and movement of the packet, and its own .spec.ts files. */
+export const pictureFaults = (job: Job): string[] => {
+  const wanted = job.tests.filter((t) => DRAWN.has(t.from) || IN_A_BROWSER.has(t.kind));
+  const ofPhone = wanted.filter((t) => t.on === 'phone');
+  const ofWeb = wanted.filter((t) => t.on !== 'phone');
+  const phone = ofPhone.length && !there(CONFIG.phone) ? [`${CONFIG.phone} isn't there yet. F18 makes it`] : [];
+  if (!ofWeb.length) return phone;
+  if (!there(CONFIG.web)) return [...phone, `${CONFIG.web} isn't there yet. F06 makes it`];
+  if (!hasBrowser()) return [...phone, ...(process.env.CI ? ['This machine has no Chromium for Playwright'] : [])];
+  rmSync(join(ROOT, PICTURES), { force: true });
+  const ran = run('tests/node_modules/.bin/playwright', ['test', '-c', CONFIG.web], { PACKET: job.packet.id });
+  return [...phone, ...(ran.ok ? notLookedAt(ofWeb) : [ran.out.slice(-6000)])];
+};
+const PICTURES = 'test-results/pictures.jsonl';
 
 /** Lines a browser test wrote: one for each picture, movement and rule. */
 export const pictureResults = (): Result[] => {
-  const path = join(ROOT, 'test-results/pictures.jsonl');
+  const path = join(ROOT, PICTURES);
   return existsSync(path)
     ? readFileSync(path, 'utf8')
         .split('\n')

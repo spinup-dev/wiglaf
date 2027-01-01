@@ -1,0 +1,45 @@
+# Everything on main, from zero. A test that only passed by luck, or a hole that became known, shows here.
+name: nightly
+on:
+  schedule:
+    - cron: "30 20 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: nightly
+jobs:
+  all:
+    runs-on: ${{ vars.RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 180
+    env:
+      CI: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Did anything change since yesterday?
+        id: news
+        run: echo "any=$(git log --since='25 hours ago' --oneline | head -1 | wc -l)" >> "$GITHUB_OUTPUT"
+      - if: steps.news.outputs.any == '1' || github.event_name != 'schedule'
+        uses: ./.github/actions/setup
+        with:
+          browser: "true"
+      - name: Keep the packages for the other checks
+        if: steps.news.outputs.any == '1' || github.event_name != 'schedule'
+        continue-on-error: true
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ${{ env.STORE }}
+            ~/.cache/ms-playwright
+            ~/.wiglaf-programs
+          key: packages-${{ hashFiles('build/stack.json', 'tools/ci/programs.sh') }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - if: steps.news.outputs.any == '1' || github.event_name != 'schedule'
+        run: node tools/ci/night.ts
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: night
+          path: test-results
+          retention-days: 5

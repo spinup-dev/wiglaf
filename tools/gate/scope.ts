@@ -25,7 +25,9 @@ const onlyAddsPackages = (path: string, job: Job): boolean => {
     /^"[^"]+": "(catalog:\w+|workspace:\*)"$|^[\w-]+(\.workspace = true| = \{ workspace = true[^}]*\})$|^"(dev)?[dD]ependencies": \{\}?$|^\[(dev-)?dependencies\]$|^[{}]*$/.test(
       l,
     );
-  return gone.every((l) => added.includes(l) || isPackage(l)) && added.every((l) => gone.includes(l) || isPackage(l));
+  // A package that was there stays there. Only an empty list may go, to make room for one with something in it.
+  const isEmpty = (l: string) => /^"(dev)?[dD]ependencies": \{\}$|^[{}]*$/.test(l);
+  return gone.every((l) => added.includes(l) || isEmpty(l)) && added.every((l) => gone.includes(l) || isPackage(l));
 };
 
 const mayChange = (path: string, job: Job): boolean => {
@@ -51,9 +53,17 @@ const faultOf = (path: string, job: Job): string | undefined => {
   if (mayChange(path, job) || (MANIFEST.test(path) && onlyAddsPackages(path, job))) return undefined;
   return `${path} isn't yours: it belongs to ${path.startsWith('tests/') ? 'the test writer or the checker' : ownerOf(path, job.packets)}`;
 };
+/** A link could lead out of a folder, and the merge bot would write through it. Nobody needs one. */
+const linkFaults = (job: Job): string[] =>
+  run('git', ['diff', '--raw', '--no-renames', job.base])
+    .data.split('\n')
+    .filter((line) => /^:\d+ 120000 /.test(line))
+    .map((line) => `${line.split('\t')[1]} is a link to another file. Put the file itself there`);
+
 export const scopeFaults = (job: Job): string[] => {
   const inCommit = isCommitted(job.base);
-  return changedFiles(job.base)
+  const faults = changedFiles(job.base)
     .filter(({ path }) => inCommit(path) || !(MADE.test(path) || PARTLY.has(path)))
     .flatMap(({ path }) => faultOf(path, job) ?? []);
+  return [...faults, ...linkFaults(job)];
 };

@@ -13,7 +13,7 @@ export type Packet = {
   weight: number;
 };
 export type Kind = 'tests' | 'build' | 'check';
-export type Test = { id: string; from: string; kind: string; packet: string; check: string };
+export type Test = { on?: 'web' | 'phone'; id: string; from: string; kind: string; packet: string; check: string };
 export type Job = { name: string; packet: Packet; kind: Kind; packets: Packet[]; tests: Test[]; base: string };
 
 /** Where this branch left main. Everything after it is this job's work. */
@@ -35,6 +35,10 @@ export const findJob = (name: string): Job => {
   const kinds = jobsOf(packet, rules) as string[];
   if (!kinds.includes(kind)) throw new Error(`${id} has these jobs: ${kinds.join(', ')}`);
   const all = makeTests(rules, packets, screens, motions, parts) as Test[];
+  // Without main nothing would count as changed, and the gate would let everything through.
+  const from = process.env.GATE_BASE ?? 'origin/main';
+  if (!run('git', ['rev-parse', '--verify', '--quiet', `${from}^{commit}`]).ok)
+    throw new Error(`${from} isn't here. Run: git fetch origin main`);
   return { name, packet, kind: kind as Kind, packets, tests: all.filter((t) => t.packet === id), base: baseOf() };
 };
 

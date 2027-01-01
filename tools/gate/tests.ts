@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { files, ROOT, read, run, there } from '../repo/run.ts';
 import type { Job, Test } from './job.ts';
 
-export type Result = { id: string; status: 'pass' | 'fail' | 'waiting'; why?: string };
+export type Result = { id: string; status: 'pass' | 'fail' | 'waiting'; why?: string; whys?: string[] };
 type Report = {
   testResults: { name: string; message?: string; assertionResults: { status: string; failureMessages?: string[] }[] }[];
 };
@@ -53,14 +53,15 @@ export const runVitest = (folder: string): Result[] => {
   return found.testResults.map((file) => {
     const bad = file.assertionResults.filter((a) => a.status !== 'passed');
     const isGood = !bad.length && file.assertionResults.length > 0;
-    const why =
-      bad.flatMap((a) => a.failureMessages ?? [a.status]).join('\n') || file.message || 'It has no test in it';
+    const whys = bad.length
+      ? bad.map((a) => a.failureMessages?.join('\n') || a.status)
+      : [file.message || 'It has no test in it'];
     const id =
       file.name
         .split('/')
         .at(-1)
         ?.replace(/\.test\.ts$/, '') ?? file.name;
-    return isGood ? { id, status: 'pass' } : { id, status: 'fail', why };
+    return isGood ? { id, status: 'pass' } : { id, status: 'fail', why: whys.join('\n'), whys };
   });
 };
 
@@ -74,7 +75,8 @@ export const writeResults = (job: Job, results: Result[]): void => {
   appendFileSync(join(ROOT, OUT, `${job.name}.jsonl`), lines.map((line) => `${line}\n`).join(''));
 };
 
-const NOT_BUILT = /not built|AssertionError|expected .* to |toEqual|toBe|toMatch/i;
+/** Only the first line of a failure says what it is. The rest quotes code, in which anything may stand. */
+const NOT_BUILT = /\bnot built: |^AssertionError\b|^Error: expect\(/;
 const saysWhy = (job: Job, id: string): boolean => {
   const test = job.tests.find((t) => t.id === id);
   const file = test && fileOf(test, job.packet.tests);
@@ -85,10 +87,9 @@ export const tooEarly = (job: Job, results: Result[]): string[] =>
   results.flatMap((r) => {
     if (r.status === 'pass')
       return saysWhy(job, r.id) ? [] : [`${r.id} passes before anything is built. So it proves nothing`];
-    const why = r.why ?? '';
-    return NOT_BUILT.test(why)
+    const firsts = (r.whys ?? [r.why ?? '']).map((why) => why.split('\n')[0] ?? '');
+    const broken = firsts.find((first) => !NOT_BUILT.test(first));
+    return broken === undefined
       ? []
-      : [
-          `${r.id} is broken. It should fail with "not built: ${job.packet.id}", or an expectation: ${why.split('\n')[0]}`,
-        ];
+      : [`${r.id} is broken. It should fail with "not built: ${job.packet.id}", or an expectation: ${broken}`];
   });

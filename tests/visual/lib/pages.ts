@@ -11,7 +11,7 @@ type Corner = {
   name: string;
   own: number[];
   isRound: boolean;
-  outer: { corners: number[]; isRound: boolean } | null;
+  outer: { own: number[]; isRound: boolean } | null;
 };
 /** What doesn't fit. The key says which box it is, and stays the same when its words change. */
 type Long = { key: string; says: string };

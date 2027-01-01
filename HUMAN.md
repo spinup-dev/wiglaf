@@ -8,7 +8,7 @@ In the order it's needed. The swarm goes on with fakes meanwhile, and nothing he
 | --- | --- | --- | --- |
 | [ ] | A paid GitHub plan for the organization `zeishdev`: Team or Enterprise | The repo is `https://github.com/zeishdev/wiglaf`, and it's private. Only these plans can protect `main` in one | |
 | [ ] | Your name and mail address in git, on every machine an agent works on | Commits are under your name, and none names an AI. An address GitHub knows as yours, or its `noreply` one, links them to you | `git config user.name`, `user.email` |
-| [ ] | A GitHub App for the merge bot, installed on this repo only | It may read and write contents, pull requests and checks. It's the one that may pass the protection of `main` | Secrets `BOT_APP_ID`, `BOT_PRIVATE_KEY` |
+| [ ] | A GitHub App for the merge bot, installed on this repo only | It may read and write contents, pull requests and checks. It's the one that may pass the protection of `main` | Variable `BOT_APP_ID`, secret `BOT_PRIVATE_KEY` |
 | [ ] | `RESULTS_KEY`, a long random text | In a GitHub environment named `signing`, open only to `main`. No agent and no branch ever sees it | That environment |
 | [ ] | Machines for CI, and for the agents | About 500 merges with a full check each, far more than the free minutes. Your own machine as a runner is the cheapest. One of them needs Linux with `/dev/kvm`, for the Android emulator. `build/setup.sh ci` says what's missing | |
 | [ ] | Two numbers: how many agents at once, and what the whole may cost | 20 to 50 agents. START.md has room for both | The prompt in START.md |

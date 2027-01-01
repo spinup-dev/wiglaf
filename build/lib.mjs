@@ -4,7 +4,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+/** REPO_ROOT: the merge bot runs its own clean copy of these files on the folder with the branches in it. */
+export const ROOT = process.env.REPO_ROOT ?? join(dirname(fileURLToPath(import.meta.url)), '..');
 export const text = (path) => readFileSync(join(ROOT, path), 'utf8');
 export const json = (path, fallback) => (existsSync(join(ROOT, path)) ? JSON.parse(text(path)) : fallback);
 export const git = (...args) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1e9 }).trim();
@@ -52,13 +53,13 @@ export function makeTests(rules, packets, screens, motions = [], parts = []) {
   const builder = new Map(packets.flatMap((p) => p.screens.map((s) => [s, p.id])));
   const tests = rules.map((r) => ({ id: r.id, from: 'rule', kind: r.kind, packet: r.packet, check: r.check }));
   for (const s of screens) for (const theme of ['dark', 'light']) {
-    tests.push({ id: `PIC-${s.id}-${theme}`, from: 'picture', kind: 'visual', packet: builder.get(s.id), check: `${s.title}, ${theme}: matches design/screens/${s.on}/${theme}/${s.id}.html` });
+    tests.push({ id: `PIC-${s.id}-${theme}`, from: 'picture', kind: 'visual', on: s.on, packet: builder.get(s.id), check: `${s.title}, ${theme}: matches design/screens/${s.on}/${theme}/${s.id}.html` });
   }
-  for (const m of motions) for (const packet of m.builtBy) {
-    tests.push({ id: `MOVE-${m.id}-${packet}`, from: 'motion', kind: 'visual', packet, check: `${m.title}: at ${m.shots.join(', ')} ms each part is where design/motion.json says, in both themes` });
+  for (const m of motions) for (const [i, packet] of m.builtBy.entries()) {
+    tests.push({ id: `MOVE-${m.id}-${packet}`, from: 'motion', kind: 'visual', on: m.on === 'both' ? ['web', 'phone'][i] : m.on, packet, check: `${m.title}: at ${m.shots.join(', ')} ms each part is where design/motion.json says, in both themes` });
   }
   for (const part of parts) for (const on of part.on) {
-    tests.push({ id: `PART-${part.name}-${on}`, from: 'part', kind: 'visual', packet: part.builtBy[on], check: `${part.name} on the ${on}, in ${part.states.length} states and both themes: matches design/parts/${on}/{dark,light}/${part.name}.html` });
+    tests.push({ id: `PART-${part.name}-${on}`, from: 'part', kind: 'visual', on, packet: part.builtBy[on], check: `${part.name} on the ${on}, in ${part.states.length} states and both themes: matches design/parts/${on}/{dark,light}/${part.name}.html` });
   }
   for (const p of packets) tests.push(...suitesOf(p), { id: `LOOK-${p.id}`, from: 'second look', kind: 'review', packet: p.id, check: 'Another agent tried to break it and found nothing open' });
   return tests;
@@ -102,19 +103,19 @@ export function depth(packets) {
 
 // ---------------------------------------------------------------- who owns what, and is a result still true
 /** The packet that owns a path: the longest folder wins, so today/mobile/pages belongs to the phone packet. */
-export function ownerOf(path, packets) {
+export function ownerOf(path, packets, nobody = 'F01') {
   const hits = packets.flatMap((p) => [...p.owns, p.tests].filter((o) => path === o || path.startsWith(`${o}/`)).map((o) => ({ id: p.id, o })));
-  return hits.sort((a, b) => b.o.length - a.o.length)[0]?.id ?? 'F01';
+  return hits.sort((a, b) => b.o.length - a.o.length)[0]?.id ?? nobody;
 }
 
 /** Files that others may touch, or that pnpm gen makes. They don't make a result old. */
-const SHARED_FILE = /(^|\/)(generated[^/]*|package\.json|Cargo\.toml|\.env\.example)(\/|$)/;
+const SHARED_FILE = /(^|\/)(generated[^/]*|package\.json|Cargo\.toml|\.env\.example)(\/|$)|^build\/(results\.jsonl|PROGRESS\.md|ledger\.json|tests\.json)$|^packages\/tokens\/(web|phone)\.css$/;
 /** One fingerprint for everything a packet really owns. A folder inside it that belongs to someone else doesn't count. */
 export function fingerprints(packets, ref = 'HEAD') {
   const lines = new Map(packets.map((p) => [p.id, []]));
   for (const line of git('-c', 'core.quotepath=off', 'ls-tree', '-r', '--full-tree', ref).split('\n').filter(Boolean)) {
     const path = line.slice(line.indexOf('\t') + 1);
-    if (!SHARED_FILE.test(path) && path.includes('/')) lines.get(ownerOf(path, packets))?.push(line);
+    if (!SHARED_FILE.test(path) && path.includes('/')) lines.get(ownerOf(path, packets, ''))?.push(line);
   }
   return new Map([...lines].map(([id, own]) => [id, createHash('sha256').update(own.join('\n')).digest('hex')]));
 }

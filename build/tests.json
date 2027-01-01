@@ -3673,6 +3673,7 @@
    "id": "PIC-Main-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B02",
    "check": "Today, dark: matches design/screens/web/dark/Main.html"
   },
@@ -3680,6 +3681,7 @@
    "id": "PIC-Main-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B02",
    "check": "Today, light: matches design/screens/web/light/Main.html"
   },
@@ -3687,6 +3689,7 @@
    "id": "PIC-Tasks-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B04",
    "check": "Tasks, dark: matches design/screens/web/dark/Tasks.html"
   },
@@ -3694,6 +3697,7 @@
    "id": "PIC-Tasks-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B04",
    "check": "Tasks, light: matches design/screens/web/light/Tasks.html"
   },
@@ -3701,6 +3705,7 @@
    "id": "PIC-Channel-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B25",
    "check": "Channel, people and helpers, dark: matches design/screens/web/dark/Channel.html"
   },
@@ -3708,6 +3713,7 @@
    "id": "PIC-Channel-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B25",
    "check": "Channel, people and helpers, light: matches design/screens/web/light/Channel.html"
   },
@@ -3715,6 +3721,7 @@
    "id": "PIC-Library-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B14",
    "check": "Library, dark: matches design/screens/web/dark/Library.html"
   },
@@ -3722,6 +3729,7 @@
    "id": "PIC-Library-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B14",
    "check": "Library, light: matches design/screens/web/light/Library.html"
   },
@@ -3729,6 +3737,7 @@
    "id": "PIC-Doc-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B15",
    "check": "Document, change one part, dark: matches design/screens/web/dark/Doc.html"
   },
@@ -3736,6 +3745,7 @@
    "id": "PIC-Doc-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B15",
    "check": "Document, change one part, light: matches design/screens/web/light/Doc.html"
   },
@@ -3743,6 +3753,7 @@
    "id": "PIC-Sheet-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B16",
    "check": "Sheet, a helper filling it in, dark: matches design/screens/web/dark/Sheet.html"
   },
@@ -3750,6 +3761,7 @@
    "id": "PIC-Sheet-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B16",
    "check": "Sheet, a helper filling it in, light: matches design/screens/web/light/Sheet.html"
   },
@@ -3757,6 +3769,7 @@
    "id": "PIC-Records-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B27",
    "check": "Customers, on the Records block, dark: matches design/screens/web/dark/Records.html"
   },
@@ -3764,6 +3777,7 @@
    "id": "PIC-Records-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B27",
    "check": "Customers, on the Records block, light: matches design/screens/web/light/Records.html"
   },
@@ -3771,6 +3785,7 @@
    "id": "PIC-Code-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B21",
    "check": "Coding, dark: matches design/screens/web/dark/Code.html"
   },
@@ -3778,6 +3793,7 @@
    "id": "PIC-Code-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B21",
    "check": "Coding, light: matches design/screens/web/light/Code.html"
   },
@@ -3785,6 +3801,7 @@
    "id": "PIC-Takeover-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B22",
    "check": "Browser, you have control, dark: matches design/screens/web/dark/Takeover.html"
   },
@@ -3792,6 +3809,7 @@
    "id": "PIC-Takeover-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B22",
    "check": "Browser, you have control, light: matches design/screens/web/light/Takeover.html"
   },
@@ -3799,6 +3817,7 @@
    "id": "PIC-Helpers-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B08",
    "check": "Helpers, dark: matches design/screens/web/dark/Helpers.html"
   },
@@ -3806,6 +3825,7 @@
    "id": "PIC-Helpers-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B08",
    "check": "Helpers, light: matches design/screens/web/light/Helpers.html"
   },
@@ -3813,6 +3833,7 @@
    "id": "PIC-Schedule-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B05",
    "check": "Schedule, dark: matches design/screens/web/dark/Schedule.html"
   },
@@ -3820,6 +3841,7 @@
    "id": "PIC-Schedule-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B05",
    "check": "Schedule, light: matches design/screens/web/light/Schedule.html"
   },
@@ -3827,6 +3849,7 @@
    "id": "PIC-Connections-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B06",
    "check": "Connections, dark: matches design/screens/web/dark/Connections.html"
   },
@@ -3834,6 +3857,7 @@
    "id": "PIC-Connections-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B06",
    "check": "Connections, light: matches design/screens/web/light/Connections.html"
   },
@@ -3841,6 +3865,7 @@
    "id": "PIC-Tools-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B24",
    "check": "Tools, every building block, dark: matches design/screens/web/dark/Tools.html"
   },
@@ -3848,6 +3873,7 @@
    "id": "PIC-Tools-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B24",
    "check": "Tools, every building block, light: matches design/screens/web/light/Tools.html"
   },
@@ -3855,6 +3881,7 @@
    "id": "PIC-Welcome-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B12",
    "check": "First visit, dark: matches design/screens/web/dark/Welcome.html"
   },
@@ -3862,6 +3889,7 @@
    "id": "PIC-Welcome-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B12",
    "check": "First visit, light: matches design/screens/web/light/Welcome.html"
   },
@@ -3869,6 +3897,7 @@
    "id": "PIC-Look-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "F21",
    "check": "The look, dark: matches design/screens/web/dark/Look.html"
   },
@@ -3876,6 +3905,7 @@
    "id": "PIC-Look-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "F21",
    "check": "The look, light: matches design/screens/web/light/Look.html"
   },
@@ -3883,6 +3913,7 @@
    "id": "PIC-States-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "F21",
    "check": "Every state, dark: matches design/screens/web/dark/States.html"
   },
@@ -3890,6 +3921,7 @@
    "id": "PIC-States-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "F21",
    "check": "Every state, light: matches design/screens/web/light/States.html"
   },
@@ -3897,6 +3929,7 @@
    "id": "PIC-Task-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B04",
    "check": "One task, as a conversation, dark: matches design/screens/web/dark/Task.html"
   },
@@ -3904,6 +3937,7 @@
    "id": "PIC-Task-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B04",
    "check": "One task, as a conversation, light: matches design/screens/web/light/Task.html"
   },
@@ -3911,6 +3945,7 @@
    "id": "PIC-TasksNext-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B04",
    "check": "What comes next, dark: matches design/screens/web/dark/TasksNext.html"
   },
@@ -3918,6 +3953,7 @@
    "id": "PIC-TasksNext-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B04",
    "check": "What comes next, light: matches design/screens/web/light/TasksNext.html"
   },
@@ -3925,6 +3961,7 @@
    "id": "PIC-Settings-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B07",
    "check": "Settings, your day and your look, dark: matches design/screens/web/dark/Settings.html"
   },
@@ -3932,6 +3969,7 @@
    "id": "PIC-Settings-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B07",
    "check": "Settings, your day and your look, light: matches design/screens/web/light/Settings.html"
   },
@@ -3939,6 +3977,7 @@
    "id": "PIC-Models-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B07",
    "check": "Settings, models and keys, dark: matches design/screens/web/dark/Models.html"
   },
@@ -3946,6 +3985,7 @@
    "id": "PIC-Models-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B07",
    "check": "Settings, models and keys, light: matches design/screens/web/light/Models.html"
   },
@@ -3953,6 +3993,7 @@
    "id": "PIC-Usage-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B09",
    "check": "Settings, limits and use, dark: matches design/screens/web/dark/Usage.html"
   },
@@ -3960,6 +4001,7 @@
    "id": "PIC-Usage-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B09",
    "check": "Settings, limits and use, light: matches design/screens/web/light/Usage.html"
   },
@@ -3967,6 +4009,7 @@
    "id": "PIC-People-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B26",
    "check": "Settings, people, dark: matches design/screens/web/dark/People.html"
   },
@@ -3974,6 +4017,7 @@
    "id": "PIC-People-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B26",
    "check": "Settings, people, light: matches design/screens/web/light/People.html"
   },
@@ -3981,6 +4025,7 @@
    "id": "PIC-Activity-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B10",
    "check": "Settings, activity log, dark: matches design/screens/web/dark/Activity.html"
   },
@@ -3988,6 +4033,7 @@
    "id": "PIC-Activity-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B10",
    "check": "Settings, activity log, light: matches design/screens/web/light/Activity.html"
   },
@@ -3995,6 +4041,7 @@
    "id": "PIC-SignIn-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B13",
    "check": "Sign in, dark: matches design/screens/web/dark/SignIn.html"
   },
@@ -4002,6 +4049,7 @@
    "id": "PIC-SignIn-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B13",
    "check": "Sign in, light: matches design/screens/web/light/SignIn.html"
   },
@@ -4009,6 +4057,7 @@
    "id": "PIC-Landing-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "L01",
    "check": "The website, dark: matches design/screens/web/dark/Landing.html"
   },
@@ -4016,6 +4065,7 @@
    "id": "PIC-Landing-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "L01",
    "check": "The website, light: matches design/screens/web/light/Landing.html"
   },
@@ -4023,6 +4073,7 @@
    "id": "PIC-Brand-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "F21",
    "check": "Brand sheet, dark: matches design/screens/web/dark/Brand.html"
   },
@@ -4030,6 +4081,7 @@
    "id": "PIC-Brand-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "F21",
    "check": "Brand sheet, light: matches design/screens/web/light/Brand.html"
   },
@@ -4037,6 +4089,7 @@
    "id": "PIC-Search-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B11",
    "check": "Search everything, dark: matches design/screens/web/dark/Search.html"
   },
@@ -4044,6 +4097,7 @@
    "id": "PIC-Search-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B11",
    "check": "Search everything, light: matches design/screens/web/light/Search.html"
   },
@@ -4051,6 +4105,7 @@
    "id": "PIC-Marketplace-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B29",
    "check": "Add more tools, dark: matches design/screens/web/dark/Marketplace.html"
   },
@@ -4058,6 +4113,7 @@
    "id": "PIC-Marketplace-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B29",
    "check": "Add more tools, light: matches design/screens/web/light/Marketplace.html"
   },
@@ -4065,6 +4121,7 @@
    "id": "PIC-AppBuilder-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B18",
    "check": "Make an app, dark: matches design/screens/web/dark/AppBuilder.html"
   },
@@ -4072,6 +4129,7 @@
    "id": "PIC-AppBuilder-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B18",
    "check": "Make an app, light: matches design/screens/web/light/AppBuilder.html"
   },
@@ -4079,6 +4137,7 @@
    "id": "PIC-Slides-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B17",
    "check": "Slides, dark: matches design/screens/web/dark/Slides.html"
   },
@@ -4086,6 +4145,7 @@
    "id": "PIC-Slides-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B17",
    "check": "Slides, light: matches design/screens/web/light/Slides.html"
   },
@@ -4093,6 +4153,7 @@
    "id": "PIC-Inbox-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B30",
    "check": "Email page, dark: matches design/screens/web/dark/Inbox.html"
   },
@@ -4100,6 +4161,7 @@
    "id": "PIC-Inbox-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B30",
    "check": "Email page, light: matches design/screens/web/light/Inbox.html"
   },
@@ -4107,6 +4169,7 @@
    "id": "PIC-Workflow-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B31",
    "check": "Workflows, dark: matches design/screens/web/dark/Workflow.html"
   },
@@ -4114,6 +4177,7 @@
    "id": "PIC-Workflow-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B31",
    "check": "Workflows, light: matches design/screens/web/light/Workflow.html"
   },
@@ -4121,6 +4185,7 @@
    "id": "PIC-LiveCall-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B32",
    "check": "Live: Meera, before a call, dark: matches design/screens/web/dark/LiveCall.html"
   },
@@ -4128,6 +4193,7 @@
    "id": "PIC-LiveCall-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B32",
    "check": "Live: Meera, before a call, light: matches design/screens/web/light/LiveCall.html"
   },
@@ -4135,6 +4201,7 @@
    "id": "PIC-LiveDev-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B32",
    "check": "Live: Dev, at the same minute, dark: matches design/screens/web/dark/LiveDev.html"
   },
@@ -4142,6 +4209,7 @@
    "id": "PIC-LiveDev-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B32",
    "check": "Live: Dev, at the same minute, light: matches design/screens/web/light/LiveDev.html"
   },
@@ -4149,6 +4217,7 @@
    "id": "PIC-LiveAsk-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B32",
    "check": "Live: you asked, and it became a screen, dark: matches design/screens/web/dark/LiveAsk.html"
   },
@@ -4156,6 +4225,7 @@
    "id": "PIC-LiveAsk-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B32",
    "check": "Live: you asked, and it became a screen, light: matches design/screens/web/light/LiveAsk.html"
   },
@@ -4163,6 +4233,7 @@
    "id": "PIC-LiveWhy-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B32",
    "check": "Live: how it forms, and why, dark: matches design/screens/web/dark/LiveWhy.html"
   },
@@ -4170,6 +4241,7 @@
    "id": "PIC-LiveWhy-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B32",
    "check": "Live: how it forms, and why, light: matches design/screens/web/light/LiveWhy.html"
   },
@@ -4177,6 +4249,7 @@
    "id": "PIC-Computer-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B37",
    "check": "A computer at work, dark: matches design/screens/web/dark/Computer.html"
   },
@@ -4184,6 +4257,7 @@
    "id": "PIC-Computer-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B37",
    "check": "A computer at work, light: matches design/screens/web/light/Computer.html"
   },
@@ -4191,6 +4265,7 @@
    "id": "PIC-ComputerTerminal-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B37",
    "check": "Its terminal and files, dark: matches design/screens/web/dark/ComputerTerminal.html"
   },
@@ -4198,6 +4273,7 @@
    "id": "PIC-ComputerTerminal-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B37",
    "check": "Its terminal and files, light: matches design/screens/web/light/ComputerTerminal.html"
   },
@@ -4205,6 +4281,7 @@
    "id": "PIC-ComputerControl-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B37",
    "check": "You have the computer, dark: matches design/screens/web/dark/ComputerControl.html"
   },
@@ -4212,6 +4289,7 @@
    "id": "PIC-ComputerControl-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B37",
    "check": "You have the computer, light: matches design/screens/web/light/ComputerControl.html"
   },
@@ -4219,6 +4297,7 @@
    "id": "PIC-Computers-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B37",
    "check": "Computers, dark: matches design/screens/web/dark/Computers.html"
   },
@@ -4226,6 +4305,7 @@
    "id": "PIC-Computers-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B37",
    "check": "Computers, light: matches design/screens/web/light/Computers.html"
   },
@@ -4233,6 +4313,7 @@
    "id": "PIC-Chat-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B01",
    "check": "The whole chat, dark: matches design/screens/web/dark/Chat.html"
   },
@@ -4240,6 +4321,7 @@
    "id": "PIC-Chat-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B01",
    "check": "The whole chat, light: matches design/screens/web/light/Chat.html"
   },
@@ -4247,6 +4329,7 @@
    "id": "PIC-Brief-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B38",
    "check": "The morning brief, dark: matches design/screens/web/dark/Brief.html"
   },
@@ -4254,6 +4337,7 @@
    "id": "PIC-Brief-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B38",
    "check": "The morning brief, light: matches design/screens/web/light/Brief.html"
   },
@@ -4261,6 +4345,7 @@
    "id": "PIC-SignUp-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B13",
    "check": "Start with Wiglaf, dark: matches design/screens/web/dark/SignUp.html"
   },
@@ -4268,6 +4353,7 @@
    "id": "PIC-SignUp-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B13",
    "check": "Start with Wiglaf, light: matches design/screens/web/light/SignUp.html"
   },
@@ -4275,6 +4361,7 @@
    "id": "PIC-Invited-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B13",
    "check": "An invitation, dark: matches design/screens/web/dark/Invited.html"
   },
@@ -4282,6 +4369,7 @@
    "id": "PIC-Invited-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B13",
    "check": "An invitation, light: matches design/screens/web/light/Invited.html"
   },
@@ -4289,6 +4377,7 @@
    "id": "PIC-Helper-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B08",
    "check": "One helper, Scout, dark: matches design/screens/web/dark/Helper.html"
   },
@@ -4296,6 +4385,7 @@
    "id": "PIC-Helper-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B08",
    "check": "One helper, Scout, light: matches design/screens/web/light/Helper.html"
   },
@@ -4303,6 +4393,7 @@
    "id": "PIC-NewChannel-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B25",
    "check": "A new channel, dark: matches design/screens/web/dark/NewChannel.html"
   },
@@ -4310,6 +4401,7 @@
    "id": "PIC-NewChannel-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B25",
    "check": "A new channel, light: matches design/screens/web/light/NewChannel.html"
   },
@@ -4317,6 +4409,7 @@
    "id": "PIC-Memory-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B36",
    "check": "Settings, memory, dark: matches design/screens/web/dark/Memory.html"
   },
@@ -4324,6 +4417,7 @@
    "id": "PIC-Memory-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B36",
    "check": "Settings, memory, light: matches design/screens/web/light/Memory.html"
   },
@@ -4331,6 +4425,7 @@
    "id": "PIC-Privacy-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B36",
    "check": "Settings, privacy, dark: matches design/screens/web/dark/Privacy.html"
   },
@@ -4338,6 +4433,7 @@
    "id": "PIC-Privacy-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B36",
    "check": "Settings, privacy, light: matches design/screens/web/light/Privacy.html"
   },
@@ -4345,6 +4441,7 @@
    "id": "PIC-Devices-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B36",
    "check": "Settings, devices, dark: matches design/screens/web/dark/Devices.html"
   },
@@ -4352,6 +4449,7 @@
    "id": "PIC-Devices-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B36",
    "check": "Settings, devices, light: matches design/screens/web/light/Devices.html"
   },
@@ -4359,6 +4457,7 @@
    "id": "PIC-Billing-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B35",
    "check": "Settings, billing, dark: matches design/screens/web/dark/Billing.html"
   },
@@ -4366,6 +4465,7 @@
    "id": "PIC-Billing-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B35",
    "check": "Settings, billing, light: matches design/screens/web/light/Billing.html"
   },
@@ -4373,6 +4473,7 @@
    "id": "PIC-Company-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B34",
    "check": "Settings, company, dark: matches design/screens/web/dark/Company.html"
   },
@@ -4380,6 +4481,7 @@
    "id": "PIC-Company-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B34",
    "check": "Settings, company, light: matches design/screens/web/light/Company.html"
   },
@@ -4387,6 +4489,7 @@
    "id": "PIC-MainHindi-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B02",
    "check": "Today, in Hindi, dark: matches design/screens/web/dark/MainHindi.html"
   },
@@ -4394,6 +4497,7 @@
    "id": "PIC-MainHindi-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B02",
    "check": "Today, in Hindi, light: matches design/screens/web/light/MainHindi.html"
   },
@@ -4401,6 +4505,7 @@
    "id": "PIC-Whiteboard-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B19",
    "check": "Whiteboard, two ideas for the seats, dark: matches design/screens/web/dark/Whiteboard.html"
   },
@@ -4408,6 +4513,7 @@
    "id": "PIC-Whiteboard-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B19",
    "check": "Whiteboard, two ideas for the seats, light: matches design/screens/web/light/Whiteboard.html"
   },
@@ -4415,6 +4521,7 @@
    "id": "PIC-Dashboard-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B20",
    "check": "The weekly sales page, dark: matches design/screens/web/dark/Dashboard.html"
   },
@@ -4422,6 +4529,7 @@
    "id": "PIC-Dashboard-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B20",
    "check": "The weekly sales page, light: matches design/screens/web/light/Dashboard.html"
   },
@@ -4429,6 +4537,7 @@
    "id": "PIC-Design-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B23",
    "check": "A design, the invitation, dark: matches design/screens/web/dark/Design.html"
   },
@@ -4436,6 +4545,7 @@
    "id": "PIC-Design-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B23",
    "check": "A design, the invitation, light: matches design/screens/web/light/Design.html"
   },
@@ -4443,6 +4553,7 @@
    "id": "PIC-Film-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B33",
    "check": "A short film made of scenes, dark: matches design/screens/web/dark/Film.html"
   },
@@ -4450,6 +4561,7 @@
    "id": "PIC-Film-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B33",
    "check": "A short film made of scenes, light: matches design/screens/web/light/Film.html"
   },
@@ -4457,6 +4569,7 @@
    "id": "PIC-RecordsBoard-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B27",
    "check": "Customers as a board, dark: matches design/screens/web/dark/RecordsBoard.html"
   },
@@ -4464,6 +4577,7 @@
    "id": "PIC-RecordsBoard-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "B27",
    "check": "Customers as a board, light: matches design/screens/web/light/RecordsBoard.html"
   },
@@ -4471,6 +4585,7 @@
    "id": "PIC-Sheets-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "F20",
    "check": "Small windows, dark: matches design/screens/web/dark/Sheets.html"
   },
@@ -4478,6 +4593,7 @@
    "id": "PIC-Sheets-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "F20",
    "check": "Small windows, light: matches design/screens/web/light/Sheets.html"
   },
@@ -4485,6 +4601,7 @@
    "id": "PIC-Extension-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "A06",
    "check": "The browser extension, one tab lent, dark: matches design/screens/web/dark/Extension.html"
   },
@@ -4492,6 +4609,7 @@
    "id": "PIC-Extension-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "A06",
    "check": "The browser extension, one tab lent, light: matches design/screens/web/light/Extension.html"
   },
@@ -4499,6 +4617,7 @@
    "id": "PIC-QuickBox-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "D05",
    "check": "The quick box, over any app, dark: matches design/screens/web/dark/QuickBox.html"
   },
@@ -4506,6 +4625,7 @@
    "id": "PIC-QuickBox-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "D05",
    "check": "The quick box, over any app, light: matches design/screens/web/light/QuickBox.html"
   },
@@ -4513,6 +4633,7 @@
    "id": "PIC-LandingMore-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "L01",
    "check": "The website, helpers and safety, dark: matches design/screens/web/dark/LandingMore.html"
   },
@@ -4520,6 +4641,7 @@
    "id": "PIC-LandingMore-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "L01",
    "check": "The website, helpers and safety, light: matches design/screens/web/light/LandingMore.html"
   },
@@ -4527,6 +4649,7 @@
    "id": "PIC-LandingPrices-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "L01",
    "check": "The website, prices and questions, dark: matches design/screens/web/dark/LandingPrices.html"
   },
@@ -4534,6 +4657,7 @@
    "id": "PIC-LandingPrices-light",
    "from": "picture",
    "kind": "visual",
+   "on": "web",
    "packet": "L01",
    "check": "The website, prices and questions, light: matches design/screens/web/light/LandingPrices.html"
   },
@@ -4541,6 +4665,7 @@
    "id": "PIC-PhoneToday-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P01",
    "check": "Today, dark: matches design/screens/phone/dark/PhoneToday.html"
   },
@@ -4548,6 +4673,7 @@
    "id": "PIC-PhoneToday-light",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P01",
    "check": "Today, light: matches design/screens/phone/light/PhoneToday.html"
   },
@@ -4555,6 +4681,7 @@
    "id": "PIC-PhoneApproval-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P02",
    "check": "Say yes or no, dark: matches design/screens/phone/dark/PhoneApproval.html"
   },
@@ -4562,6 +4689,7 @@
    "id": "PIC-PhoneApproval-light",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P02",
    "check": "Say yes or no, light: matches design/screens/phone/light/PhoneApproval.html"
   },
@@ -4569,6 +4697,7 @@
    "id": "PIC-PhoneTasks-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P02",
    "check": "Tasks, dark: matches design/screens/phone/dark/PhoneTasks.html"
   },
@@ -4576,6 +4705,7 @@
    "id": "PIC-PhoneTasks-light",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P02",
    "check": "Tasks, light: matches design/screens/phone/light/PhoneTasks.html"
   },
@@ -4583,6 +4713,7 @@
    "id": "PIC-PhoneOffline-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P02",
    "check": "No connection, dark: matches design/screens/phone/dark/PhoneOffline.html"
   },
@@ -4590,6 +4721,7 @@
    "id": "PIC-PhoneOffline-light",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P02",
    "check": "No connection, light: matches design/screens/phone/light/PhoneOffline.html"
   },
@@ -4597,6 +4729,7 @@
    "id": "PIC-PhoneTask-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P02",
    "check": "One task, dark: matches design/screens/phone/dark/PhoneTask.html"
   },
@@ -4604,6 +4737,7 @@
    "id": "PIC-PhoneTask-light",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P02",
    "check": "One task, light: matches design/screens/phone/light/PhoneTask.html"
   },
@@ -4611,6 +4745,7 @@
    "id": "PIC-PhoneLive-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P01",
    "check": "Watch a helper, dark: matches design/screens/phone/dark/PhoneLive.html"
   },
@@ -4618,6 +4753,7 @@
    "id": "PIC-PhoneLive-light",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P01",
    "check": "Watch a helper, light: matches design/screens/phone/light/PhoneLive.html"
   },
@@ -4625,6 +4761,7 @@
    "id": "PIC-PhoneChannel-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P05",
    "check": "Channel, dark: matches design/screens/phone/dark/PhoneChannel.html"
   },
@@ -4632,6 +4769,7 @@
    "id": "PIC-PhoneChannel-light",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P05",
    "check": "Channel, light: matches design/screens/phone/light/PhoneChannel.html"
   },
@@ -4639,6 +4777,7 @@
    "id": "PIC-PhoneLibrary-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P03",
    "check": "Library, dark: matches design/screens/phone/dark/PhoneLibrary.html"
   },
@@ -4646,6 +4785,7 @@
    "id": "PIC-PhoneLibrary-light",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P03",
    "check": "Library, light: matches design/screens/phone/light/PhoneLibrary.html"
   },
@@ -4653,6 +4793,7 @@
    "id": "PIC-PhoneDoc-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P03",
    "check": "Document, dark: matches design/screens/phone/dark/PhoneDoc.html"
   },
@@ -4660,6 +4801,7 @@
    "id": "PIC-PhoneDoc-light",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P03",
    "check": "Document, light: matches design/screens/phone/light/PhoneDoc.html"
   },
@@ -4667,6 +4809,7 @@
    "id": "PIC-PhoneSheet-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P03",
    "check": "Sheet, dark: matches design/screens/phone/dark/PhoneSheet.html"
   },
@@ -4674,6 +4817,7 @@
    "id": "PIC-PhoneSheet-light",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P03",
    "check": "Sheet, light: matches design/screens/phone/light/PhoneSheet.html"
   },
@@ -4681,6 +4825,7 @@
    "id": "PIC-PhoneApp-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P04",
    "check": "An app you made, dark: matches design/screens/phone/dark/PhoneApp.html"
   },
@@ -4688,6 +4833,7 @@
    "id": "PIC-PhoneApp-light",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P04",
    "check": "An app you made, light: matches design/screens/phone/light/PhoneApp.html"
   },
@@ -4695,6 +4841,7 @@
    "id": "PIC-PhoneSlides-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P04",
    "check": "Slides, dark: matches design/screens/phone/dark/PhoneSlides.html"
   },
@@ -4702,6 +4849,7 @@
    "id": "PIC-PhoneSlides-light",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P04",
    "check": "Slides, light: matches design/screens/phone/light/PhoneSlides.html"
   },
@@ -4709,6 +4857,7 @@
    "id": "PIC-PhoneCode-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P04",
    "check": "Check the code, dark: matches design/screens/phone/dark/PhoneCode.html"
   },
@@ -4716,6 +4865,7 @@
    "id": "PIC-PhoneCode-light",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P04",
    "check": "Check the code, light: matches design/screens/phone/light/PhoneCode.html"
   },
@@ -4723,6 +4873,7 @@
    "id": "PIC-PhoneRecords-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P05",
    "check": "Customers, dark: matches design/screens/phone/dark/PhoneRecords.html"
   },
@@ -4730,6 +4881,7 @@
    "id": "PIC-PhoneRecords-light",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P05",
    "check": "Customers, light: matches design/screens/phone/light/PhoneRecords.html"
   },
@@ -4737,6 +4889,7 @@
    "id": "PIC-PhoneHelpers-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P06",
    "check": "Helpers, dark: matches design/screens/phone/dark/PhoneHelpers.html"
   },
@@ -4744,6 +4897,7 @@
    "id": "PIC-PhoneHelpers-light",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P06",
    "check": "Helpers, light: matches design/screens/phone/light/PhoneHelpers.html"
   },
@@ -4751,6 +4905,7 @@
    "id": "PIC-PhoneSchedule-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P06",
    "check": "Schedule, dark: matches design/screens/phone/dark/PhoneSchedule.html"
   },
@@ -4758,6 +4913,7 @@
    "id": "PIC-PhoneSchedule-light",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P06",
    "check": "Schedule, light: matches design/screens/phone/light/PhoneSchedule.html"
   },
@@ -4765,6 +4921,7 @@
    "id": "PIC-PhoneConnections-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P07",
    "check": "Connections, dark: matches design/screens/phone/dark/PhoneConnections.html"
   },
@@ -4772,6 +4929,7 @@
    "id": "PIC-PhoneConnections-light",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P07",
    "check": "Connections, light: matches design/screens/phone/light/PhoneConnections.html"
   },
@@ -4779,6 +4937,7 @@
    "id": "PIC-PhoneTools-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P07",
    "check": "Tools, dark: matches design/screens/phone/dark/PhoneTools.html"
   },
@@ -4786,6 +4945,7 @@
    "id": "PIC-PhoneTools-light",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P07",
    "check": "Tools, light: matches design/screens/phone/light/PhoneTools.html"
   },
@@ -4793,6 +4953,7 @@
    "id": "PIC-PhoneSettings-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P07",
    "check": "Settings, dark: matches design/screens/phone/dark/PhoneSettings.html"
   },
@@ -4800,6 +4961,7 @@
    "id": "PIC-PhoneSettings-light",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P07",
    "check": "Settings, light: matches design/screens/phone/light/PhoneSettings.html"
   },
@@ -4807,6 +4969,7 @@
    "id": "PIC-PhoneTakeover-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P08",
    "check": "Take control, dark: matches design/screens/phone/dark/PhoneTakeover.html"
   },
@@ -4814,6 +4977,7 @@
    "id": "PIC-PhoneTakeover-light",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P08",
    "check": "Take control, light: matches design/screens/phone/light/PhoneTakeover.html"
   },
@@ -4821,6 +4985,7 @@
    "id": "PIC-PhoneLock-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "M02",
    "check": "Lock screen, dark: matches design/screens/phone/dark/PhoneLock.html"
   },
@@ -4828,6 +4993,7 @@
    "id": "PIC-PhoneLock-light",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "M02",
    "check": "Lock screen, light: matches design/screens/phone/light/PhoneLock.html"
   },
@@ -4835,6 +5001,7 @@
    "id": "PIC-PhoneWelcome-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P14",
    "check": "Welcome, dark: matches design/screens/phone/dark/PhoneWelcome.html"
   },
@@ -4842,6 +5009,7 @@
    "id": "PIC-PhoneWelcome-light",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P14",
    "check": "Welcome, light: matches design/screens/phone/light/PhoneWelcome.html"
   },
@@ -4849,6 +5017,7 @@
    "id": "PIC-PhoneSignIn-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P14",
    "check": "Sign in, dark: matches design/screens/phone/dark/PhoneSignIn.html"
   },
@@ -4856,6 +5025,7 @@
    "id": "PIC-PhoneSignIn-light",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P14",
    "check": "Sign in, light: matches design/screens/phone/light/PhoneSignIn.html"
   },
@@ -4863,6 +5033,7 @@
    "id": "PIC-PhoneLiveCab-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P09",
    "check": "Live: Meera, in a cab, dark: matches design/screens/phone/dark/PhoneLiveCab.html"
   },
@@ -4870,6 +5041,7 @@
    "id": "PIC-PhoneLiveCab-light",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P09",
    "check": "Live: Meera, in a cab, light: matches design/screens/phone/light/PhoneLiveCab.html"
   },
@@ -4877,6 +5049,7 @@
    "id": "PIC-PhoneLiveWhy-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P09",
    "check": "Live: why this screen, dark: matches design/screens/phone/dark/PhoneLiveWhy.html"
   },
@@ -4884,6 +5057,7 @@
    "id": "PIC-PhoneLiveWhy-light",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P09",
    "check": "Live: why this screen, light: matches design/screens/phone/light/PhoneLiveWhy.html"
   },
@@ -4891,6 +5065,7 @@
    "id": "PIC-PhoneLiveAlarm-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P09",
    "check": "Live: Dev, when something breaks, dark: matches design/screens/phone/dark/PhoneLiveAlarm.html"
   },
@@ -4898,6 +5073,7 @@
    "id": "PIC-PhoneLiveAlarm-light",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P09",
    "check": "Live: Dev, when something breaks, light: matches design/screens/phone/light/PhoneLiveAlarm.html"
   },
@@ -4905,6 +5081,7 @@
    "id": "PIC-PhoneLiveAsk-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P09",
    "check": "Live: asked by voice, dark: matches design/screens/phone/dark/PhoneLiveAsk.html"
   },
@@ -4912,6 +5089,7 @@
    "id": "PIC-PhoneLiveAsk-light",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P09",
    "check": "Live: asked by voice, light: matches design/screens/phone/light/PhoneLiveAsk.html"
   },
@@ -4919,6 +5097,7 @@
    "id": "PIC-PhoneLiveNight-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P09",
    "check": "Live: the end of the day, dark: matches design/screens/phone/dark/PhoneLiveNight.html"
   },
@@ -4926,6 +5105,7 @@
    "id": "PIC-PhoneLiveNight-light",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P09",
    "check": "Live: the end of the day, light: matches design/screens/phone/light/PhoneLiveNight.html"
   },
@@ -4933,6 +5113,7 @@
    "id": "PIC-PhoneChat-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P15",
    "check": "The chat, dark: matches design/screens/phone/dark/PhoneChat.html"
   },
@@ -4940,6 +5121,7 @@
    "id": "PIC-PhoneChat-light",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P15",
    "check": "The chat, light: matches design/screens/phone/light/PhoneChat.html"
   },
@@ -4947,6 +5129,7 @@
    "id": "PIC-PhoneMenu-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P13",
    "check": "The menu behind your circle, dark: matches design/screens/phone/dark/PhoneMenu.html"
   },
@@ -4954,6 +5137,7 @@
    "id": "PIC-PhoneMenu-light",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P13",
    "check": "The menu behind your circle, light: matches design/screens/phone/light/PhoneMenu.html"
   },
@@ -4961,6 +5145,7 @@
    "id": "PIC-PhoneBrief-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P13",
    "check": "The morning brief, dark: matches design/screens/phone/dark/PhoneBrief.html"
   },
@@ -4968,6 +5153,7 @@
    "id": "PIC-PhoneBrief-light",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P13",
    "check": "The morning brief, light: matches design/screens/phone/light/PhoneBrief.html"
   },
@@ -4975,6 +5161,7 @@
    "id": "PIC-PhoneSearch-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P10",
    "check": "Search everything, dark: matches design/screens/phone/dark/PhoneSearch.html"
   },
@@ -4982,6 +5169,7 @@
    "id": "PIC-PhoneSearch-light",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P10",
    "check": "Search everything, light: matches design/screens/phone/light/PhoneSearch.html"
   },
@@ -4989,6 +5177,7 @@
    "id": "PIC-PhoneHelper-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P06",
    "check": "One helper, dark: matches design/screens/phone/dark/PhoneHelper.html"
   },
@@ -4996,6 +5185,7 @@
    "id": "PIC-PhoneHelper-light",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P06",
    "check": "One helper, light: matches design/screens/phone/light/PhoneHelper.html"
   },
@@ -5003,6 +5193,7 @@
    "id": "PIC-PhoneTalk-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P13",
    "check": "Hold and talk, dark: matches design/screens/phone/dark/PhoneTalk.html"
   },
@@ -5010,6 +5201,7 @@
    "id": "PIC-PhoneTalk-light",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P13",
    "check": "Hold and talk, light: matches design/screens/phone/light/PhoneTalk.html"
   },
@@ -5017,6 +5209,7 @@
    "id": "PIC-PhoneAttach-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P15",
    "check": "Add something, dark: matches design/screens/phone/dark/PhoneAttach.html"
   },
@@ -5024,6 +5217,7 @@
    "id": "PIC-PhoneAttach-light",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P15",
    "check": "Add something, light: matches design/screens/phone/light/PhoneAttach.html"
   },
@@ -5031,6 +5225,7 @@
    "id": "PIC-PhoneStates-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "M01",
    "check": "When something is in the way, dark: matches design/screens/phone/dark/PhoneStates.html"
   },
@@ -5038,6 +5233,7 @@
    "id": "PIC-PhoneStates-light",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "M01",
    "check": "When something is in the way, light: matches design/screens/phone/light/PhoneStates.html"
   },
@@ -5045,6 +5241,7 @@
    "id": "PIC-PhoneYes-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P02",
    "check": "After your yes, dark: matches design/screens/phone/dark/PhoneYes.html"
   },
@@ -5052,6 +5249,7 @@
    "id": "PIC-PhoneYes-light",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P02",
    "check": "After your yes, light: matches design/screens/phone/light/PhoneYes.html"
   },
@@ -5059,6 +5257,7 @@
    "id": "PIC-PhoneMail-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P11",
    "check": "A letter and your answer, dark: matches design/screens/phone/dark/PhoneMail.html"
   },
@@ -5066,6 +5265,7 @@
    "id": "PIC-PhoneMail-light",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P11",
    "check": "A letter and your answer, light: matches design/screens/phone/light/PhoneMail.html"
   },
@@ -5073,6 +5273,7 @@
    "id": "PIC-PhoneActivity-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P10",
    "check": "Activity log, dark: matches design/screens/phone/dark/PhoneActivity.html"
   },
@@ -5080,6 +5281,7 @@
    "id": "PIC-PhoneActivity-light",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P10",
    "check": "Activity log, light: matches design/screens/phone/light/PhoneActivity.html"
   },
@@ -5087,6 +5289,7 @@
    "id": "PIC-PhonePeople-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P10",
    "check": "People, dark: matches design/screens/phone/dark/PhonePeople.html"
   },
@@ -5094,6 +5297,7 @@
    "id": "PIC-PhonePeople-light",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P10",
    "check": "People, light: matches design/screens/phone/light/PhonePeople.html"
   },
@@ -5101,6 +5305,7 @@
    "id": "PIC-PhoneUsage-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P10",
    "check": "Limits and use, dark: matches design/screens/phone/dark/PhoneUsage.html"
   },
@@ -5108,6 +5313,7 @@
    "id": "PIC-PhoneUsage-light",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P10",
    "check": "Limits and use, light: matches design/screens/phone/light/PhoneUsage.html"
   },
@@ -5115,6 +5321,7 @@
    "id": "PIC-PhoneMemory-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P07",
    "check": "What Wiglaf remembers, dark: matches design/screens/phone/dark/PhoneMemory.html"
   },
@@ -5122,6 +5329,7 @@
    "id": "PIC-PhoneMemory-light",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P07",
    "check": "What Wiglaf remembers, light: matches design/screens/phone/light/PhoneMemory.html"
   },
@@ -5129,6 +5337,7 @@
    "id": "PIC-PhoneViewer-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P11",
    "check": "Look at a whiteboard, dark: matches design/screens/phone/dark/PhoneViewer.html"
   },
@@ -5136,6 +5345,7 @@
    "id": "PIC-PhoneViewer-light",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P11",
    "check": "Look at a whiteboard, light: matches design/screens/phone/light/PhoneViewer.html"
   },
@@ -5143,6 +5353,7 @@
    "id": "PIC-PhoneAndroid-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P01",
    "check": "Today on Android, dark: matches design/screens/phone/dark/PhoneAndroid.html"
   },
@@ -5150,6 +5361,7 @@
    "id": "PIC-PhoneAndroid-light",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P01",
    "check": "Today on Android, light: matches design/screens/phone/light/PhoneAndroid.html"
   },
@@ -5157,6 +5369,7 @@
    "id": "PIC-PhoneTasksNext-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P02",
    "check": "What comes next, dark: matches design/screens/phone/dark/PhoneTasksNext.html"
   },
@@ -5164,6 +5377,7 @@
    "id": "PIC-PhoneTasksNext-light",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P02",
    "check": "What comes next, light: matches design/screens/phone/light/PhoneTasksNext.html"
   },
@@ -5171,6 +5385,7 @@
    "id": "PIC-PhoneHindi-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P01",
    "check": "Today, in Hindi, dark: matches design/screens/phone/dark/PhoneHindi.html"
   },
@@ -5178,6 +5393,7 @@
    "id": "PIC-PhoneHindi-light",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P01",
    "check": "Today, in Hindi, light: matches design/screens/phone/light/PhoneHindi.html"
   },
@@ -5185,6 +5401,7 @@
    "id": "PIC-PhoneTasksHindi-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P02",
    "check": "Tasks, in Hindi, dark: matches design/screens/phone/dark/PhoneTasksHindi.html"
   },
@@ -5192,6 +5409,7 @@
    "id": "PIC-PhoneTasksHindi-light",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P02",
    "check": "Tasks, in Hindi, light: matches design/screens/phone/light/PhoneTasksHindi.html"
   },
@@ -5199,6 +5417,7 @@
    "id": "PIC-PhoneComputer-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P12",
    "check": "A computer at work, dark: matches design/screens/phone/dark/PhoneComputer.html"
   },
@@ -5206,6 +5425,7 @@
    "id": "PIC-PhoneComputer-light",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P12",
    "check": "A computer at work, light: matches design/screens/phone/light/PhoneComputer.html"
   },
@@ -5213,6 +5433,7 @@
    "id": "PIC-PhoneComputerControl-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P12",
    "check": "You have the computer, dark: matches design/screens/phone/dark/PhoneComputerControl.html"
   },
@@ -5220,6 +5441,7 @@
    "id": "PIC-PhoneComputerControl-light",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P12",
    "check": "You have the computer, light: matches design/screens/phone/light/PhoneComputerControl.html"
   },
@@ -5227,6 +5449,7 @@
    "id": "PIC-PhoneComputers-dark",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P12",
    "check": "Computers, dark: matches design/screens/phone/dark/PhoneComputers.html"
   },
@@ -5234,6 +5457,7 @@
    "id": "PIC-PhoneComputers-light",
    "from": "picture",
    "kind": "visual",
+   "on": "phone",
    "packet": "P12",
    "check": "Computers, light: matches design/screens/phone/light/PhoneComputers.html"
   },
@@ -5241,6 +5465,7 @@
    "id": "MOVE-page-change-I02",
    "from": "motion",
    "kind": "visual",
+   "on": "web",
    "packet": "I02",
    "check": "From one page to another: at -100, 60, 120, 180, 240 ms each part is where design/motion.json says, in both themes"
   },
@@ -5248,6 +5473,7 @@
    "id": "MOVE-window-opens-I02",
    "from": "motion",
    "kind": "visual",
+   "on": "web",
    "packet": "I02",
    "check": "A live window becomes its task: at -60, 80, 160, 240, 360 ms each part is where design/motion.json says, in both themes"
   },
@@ -5255,6 +5481,7 @@
    "id": "MOVE-task-closes-I02",
    "from": "motion",
    "kind": "visual",
+   "on": "web",
    "packet": "I02",
    "check": "Back to Today: at 0, 60, 120, 180, 260 ms each part is where design/motion.json says, in both themes"
   },
@@ -5262,6 +5489,7 @@
    "id": "MOVE-panel-opens-I02",
    "from": "motion",
    "kind": "visual",
+   "on": "web",
    "packet": "I02",
    "check": "A panel at the side: at -60, 60, 140, 260, 1090 ms each part is where design/motion.json says, in both themes"
   },
@@ -5269,6 +5497,7 @@
    "id": "MOVE-chat-beside-B32",
    "from": "motion",
    "kind": "visual",
+   "on": "web",
    "packet": "B32",
    "check": "The chat opens beside the page: at 60, 120, 220, 640, 1275 ms each part is where design/motion.json says, in both themes"
   },
@@ -5276,6 +5505,7 @@
    "id": "MOVE-bar-folds-I02",
    "from": "motion",
    "kind": "visual",
+   "on": "web",
    "packet": "I02",
    "check": "The left bar folds: at 0, 60, 120, 180, 260 ms each part is where design/motion.json says, in both themes"
   },
@@ -5283,6 +5513,7 @@
    "id": "MOVE-live-forms-B32",
    "from": "motion",
    "kind": "visual",
+   "on": "web",
    "packet": "B32",
    "check": "A live screen forms: at 0, 120, 240, 700, 1000 ms each part is where design/motion.json says, in both themes"
   },
@@ -5290,6 +5521,7 @@
    "id": "MOVE-live-changes-B32",
    "from": "motion",
    "kind": "visual",
+   "on": "web",
    "packet": "B32",
    "check": "One part of a live screen changes: at 0, 100, 200, 600, 1500 ms each part is where design/motion.json says, in both themes"
   },
@@ -5297,6 +5529,7 @@
    "id": "MOVE-search-opens-B11",
    "from": "motion",
    "kind": "visual",
+   "on": "web",
    "packet": "B11",
    "check": "Search, and every window over the page: at 40, 90, 140, 240, 945 ms each part is where design/motion.json says, in both themes"
   },
@@ -5304,6 +5537,7 @@
    "id": "MOVE-theme-changes-I01",
    "from": "motion",
    "kind": "visual",
+   "on": "web",
    "packet": "I01",
    "check": "Dark to light: at 0, 50, 100, 150, 220 ms each part is where design/motion.json says, in both themes"
   },
@@ -5311,6 +5545,7 @@
    "id": "MOVE-site-opens-L01",
    "from": "motion",
    "kind": "visual",
+   "on": "web",
    "packet": "L01",
    "check": "The website opens: at 0, 200, 420, 640, 1000 ms each part is where design/motion.json says, in both themes"
   },
@@ -5318,6 +5553,7 @@
    "id": "MOVE-phone-push-P02",
    "from": "motion",
    "kind": "visual",
+   "on": "phone",
    "packet": "P02",
    "check": "A page opens: at 0, 80, 160, 260, 400 ms each part is where design/motion.json says, in both themes"
   },
@@ -5325,6 +5561,7 @@
    "id": "MOVE-phone-swipe-back-P02",
    "from": "motion",
    "kind": "visual",
+   "on": "phone",
    "packet": "P02",
    "check": "Swipe back: at 0, 250, 500, 620, 800 ms each part is where design/motion.json says, in both themes"
   },
@@ -5332,6 +5569,7 @@
    "id": "MOVE-phone-tabs-I04",
    "from": "motion",
    "kind": "visual",
+   "on": "phone",
    "packet": "I04",
    "check": "Between the three tabs: at -40, 40, 80, 120, 160 ms each part is where design/motion.json says, in both themes"
   },
@@ -5339,6 +5577,7 @@
    "id": "MOVE-phone-sheet-I04",
    "from": "motion",
    "kind": "visual",
+   "on": "phone",
    "packet": "I04",
    "check": "A sheet comes up, and is pulled down: at 80, 320, 1200, 1420, 1600 ms each part is where design/motion.json says, in both themes"
   },
@@ -5346,6 +5585,7 @@
    "id": "MOVE-phone-window-opens-P01",
    "from": "motion",
    "kind": "visual",
+   "on": "phone",
    "packet": "P01",
    "check": "A live window opens on the phone: at -40, 80, 160, 240, 360 ms each part is where design/motion.json says, in both themes"
   },
@@ -5353,6 +5593,7 @@
    "id": "MOVE-message-goes-B01",
    "from": "motion",
    "kind": "visual",
+   "on": "web",
    "packet": "B01",
    "check": "You send a message: at -60, 60, 140, 260, 520 ms each part is where design/motion.json says, in both themes"
   },
@@ -5360,6 +5601,7 @@
    "id": "MOVE-message-goes-P15",
    "from": "motion",
    "kind": "visual",
+   "on": "phone",
    "packet": "P15",
    "check": "You send a message: at -60, 60, 140, 260, 520 ms each part is where design/motion.json says, in both themes"
   },
@@ -5367,6 +5609,7 @@
    "id": "MOVE-answer-comes-B01",
    "from": "motion",
    "kind": "visual",
+   "on": "web",
    "packet": "B01",
    "check": "An answer comes in: at 0, 200, 450, 800, 1150 ms each part is where design/motion.json says, in both themes"
   },
@@ -5374,6 +5617,7 @@
    "id": "MOVE-answer-comes-P15",
    "from": "motion",
    "kind": "visual",
+   "on": "phone",
    "packet": "P15",
    "check": "An answer comes in: at 0, 200, 450, 800, 1150 ms each part is where design/motion.json says, in both themes"
   },
@@ -5381,6 +5625,7 @@
    "id": "MOVE-working-line-B01",
    "from": "motion",
    "kind": "visual",
+   "on": "web",
    "packet": "B01",
    "check": "Wiglaf is on it: at 0, 600, 2150, 2400, 4200 ms each part is where design/motion.json says, in both themes"
   },
@@ -5388,6 +5633,7 @@
    "id": "MOVE-working-line-P15",
    "from": "motion",
    "kind": "visual",
+   "on": "phone",
    "packet": "P15",
    "check": "Wiglaf is on it: at 0, 600, 2150, 2400, 4200 ms each part is where design/motion.json says, in both themes"
   },
@@ -5395,6 +5641,7 @@
    "id": "MOVE-yes-card-comes-B03",
    "from": "motion",
    "kind": "visual",
+   "on": "web",
    "packet": "B03",
    "check": "Your yes is asked for: at 0, 80, 160, 260, 620 ms each part is where design/motion.json says, in both themes"
   },
@@ -5402,6 +5649,7 @@
    "id": "MOVE-yes-card-comes-P02",
    "from": "motion",
    "kind": "visual",
+   "on": "phone",
    "packet": "P02",
    "check": "Your yes is asked for: at 0, 80, 160, 260, 620 ms each part is where design/motion.json says, in both themes"
   },
@@ -5409,6 +5657,7 @@
    "id": "MOVE-yes-pressed-B03",
    "from": "motion",
    "kind": "visual",
+   "on": "web",
    "packet": "B03",
    "check": "You say yes: at -60, 140, 780, 960, 1150 ms each part is where design/motion.json says, in both themes"
   },
@@ -5416,6 +5665,7 @@
    "id": "MOVE-yes-pressed-P02",
    "from": "motion",
    "kind": "visual",
+   "on": "phone",
    "packet": "P02",
    "check": "You say yes: at -60, 140, 780, 960, 1150 ms each part is where design/motion.json says, in both themes"
   },
@@ -5423,6 +5673,7 @@
    "id": "MOVE-yes-refused-B03",
    "from": "motion",
    "kind": "visual",
+   "on": "web",
    "packet": "B03",
    "check": "You say no: at -60, 60, 140, 220, 360 ms each part is where design/motion.json says, in both themes"
   },
@@ -5430,6 +5681,7 @@
    "id": "MOVE-yes-refused-P02",
    "from": "motion",
    "kind": "visual",
+   "on": "phone",
    "packet": "P02",
    "check": "You say no: at -60, 60, 140, 220, 360 ms each part is where design/motion.json says, in both themes"
   },
@@ -5437,6 +5689,7 @@
    "id": "MOVE-hold-to-talk-P13",
    "from": "motion",
    "kind": "visual",
+   "on": "phone",
    "packet": "P13",
    "check": "It listens: at 0, 300, 900, 1500, 2100 ms each part is where design/motion.json says, in both themes"
   },
@@ -5444,6 +5697,7 @@
    "id": "MOVE-window-updates-B02",
    "from": "motion",
    "kind": "visual",
+   "on": "web",
    "packet": "B02",
    "check": "A live window gets news: at 0, 120, 260, 420, 700 ms each part is where design/motion.json says, in both themes"
   },
@@ -5451,6 +5705,7 @@
    "id": "MOVE-window-updates-P01",
    "from": "motion",
    "kind": "visual",
+   "on": "phone",
    "packet": "P01",
    "check": "A live window gets news: at 0, 120, 260, 420, 700 ms each part is where design/motion.json says, in both themes"
   },
@@ -5458,6 +5713,7 @@
    "id": "MOVE-deck-changes-B02",
    "from": "motion",
    "kind": "visual",
+   "on": "web",
    "packet": "B02",
    "check": "A window leaves the deck: at 0, 700, 960, 1120, 1320 ms each part is where design/motion.json says, in both themes"
   },
@@ -5465,6 +5721,7 @@
    "id": "MOVE-deck-changes-P01",
    "from": "motion",
    "kind": "visual",
+   "on": "phone",
    "packet": "P01",
    "check": "A window leaves the deck: at 0, 700, 960, 1120, 1320 ms each part is where design/motion.json says, in both themes"
   },
@@ -5472,6 +5729,7 @@
    "id": "MOVE-faces-F22",
    "from": "motion",
    "kind": "visual",
+   "on": "web",
    "packet": "F22",
    "check": "Six faces, and what they do: at 0, 900, 1660, 2600, 4400 ms each part is where design/motion.json says, in both themes"
   },
@@ -5479,6 +5737,7 @@
    "id": "MOVE-faces-F24",
    "from": "motion",
    "kind": "visual",
+   "on": "phone",
    "packet": "F24",
    "check": "Six faces, and what they do: at 0, 900, 1660, 2600, 4400 ms each part is where design/motion.json says, in both themes"
   },
@@ -5486,6 +5745,7 @@
    "id": "MOVE-helper-cursor-B22",
    "from": "motion",
    "kind": "visual",
+   "on": "web",
    "packet": "B22",
    "check": "A helper moves about on a page: at 0, 260, 460, 620, 1300 ms each part is where design/motion.json says, in both themes"
   },
@@ -5493,6 +5753,7 @@
    "id": "MOVE-helper-cursor-P08",
    "from": "motion",
    "kind": "visual",
+   "on": "phone",
    "packet": "P08",
    "check": "A helper moves about on a page: at 0, 260, 460, 620, 1300 ms each part is where design/motion.json says, in both themes"
   },
@@ -5500,6 +5761,7 @@
    "id": "MOVE-take-control-B22",
    "from": "motion",
    "kind": "visual",
+   "on": "web",
    "packet": "B22",
    "check": "You take control, and hand it back: at -60, 120, 300, 1540, 1760 ms each part is where design/motion.json says, in both themes"
   },
@@ -5507,6 +5769,7 @@
    "id": "MOVE-take-control-P08",
    "from": "motion",
    "kind": "visual",
+   "on": "phone",
    "packet": "P08",
    "check": "You take control, and hand it back: at -60, 120, 300, 1540, 1760 ms each part is where design/motion.json says, in both themes"
   },
@@ -5514,6 +5777,7 @@
    "id": "MOVE-code-comes-B21",
    "from": "motion",
    "kind": "visual",
+   "on": "web",
    "packet": "B21",
    "check": "Code is written, and checks run: at 0, 240, 520, 760, 1150 ms each part is where design/motion.json says, in both themes"
   },
@@ -5521,6 +5785,7 @@
    "id": "MOVE-code-comes-P04",
    "from": "motion",
    "kind": "visual",
+   "on": "phone",
    "packet": "P04",
    "check": "Code is written, and checks run: at 0, 240, 520, 760, 1150 ms each part is where design/motion.json says, in both themes"
   },
@@ -5528,6 +5793,7 @@
    "id": "MOVE-chart-draws-K32",
    "from": "motion",
    "kind": "visual",
+   "on": "web",
    "packet": "K32",
    "check": "A chart is drawn: at 0, 140, 300, 480, 720 ms each part is where design/motion.json says, in both themes"
   },
@@ -5535,6 +5801,7 @@
    "id": "MOVE-chart-draws-K35",
    "from": "motion",
    "kind": "visual",
+   "on": "phone",
    "packet": "K35",
    "check": "A chart is drawn: at 0, 140, 300, 480, 720 ms each part is where design/motion.json says, in both themes"
   },
@@ -5542,6 +5809,7 @@
    "id": "MOVE-cells-fill-B16",
    "from": "motion",
    "kind": "visual",
+   "on": "web",
    "packet": "B16",
    "check": "A helper fills in a sheet: at 0, 200, 420, 800, 1900 ms each part is where design/motion.json says, in both themes"
   },
@@ -5549,6 +5817,7 @@
    "id": "MOVE-cells-fill-P03",
    "from": "motion",
    "kind": "visual",
+   "on": "phone",
    "packet": "P03",
    "check": "A helper fills in a sheet: at 0, 200, 420, 800, 1900 ms each part is where design/motion.json says, in both themes"
   },
@@ -5556,6 +5825,7 @@
    "id": "MOVE-words-change-B15",
    "from": "motion",
    "kind": "visual",
+   "on": "web",
    "packet": "B15",
    "check": "A helper changes one sentence: at 0, 140, 320, 700, 2100 ms each part is where design/motion.json says, in both themes"
   },
@@ -5563,6 +5833,7 @@
    "id": "MOVE-words-change-P03",
    "from": "motion",
    "kind": "visual",
+   "on": "phone",
    "packet": "P03",
    "check": "A helper changes one sentence: at 0, 140, 320, 700, 2100 ms each part is where design/motion.json says, in both themes"
   },
@@ -5570,6 +5841,7 @@
    "id": "MOVE-step-done-B04",
    "from": "motion",
    "kind": "visual",
+   "on": "web",
    "packet": "B04",
    "check": "A step is done, and the next begins: at 0, 120, 260, 420, 620 ms each part is where design/motion.json says, in both themes"
   },
@@ -5577,6 +5849,7 @@
    "id": "MOVE-step-done-P02",
    "from": "motion",
    "kind": "visual",
+   "on": "phone",
    "packet": "P02",
    "check": "A step is done, and the next begins: at 0, 120, 260, 420, 620 ms each part is where design/motion.json says, in both themes"
   },
@@ -5584,6 +5857,7 @@
    "id": "MOVE-button-F22",
    "from": "motion",
    "kind": "visual",
+   "on": "web",
    "packet": "F22",
    "check": "A button, from rest to done: at -300, -20, 400, 1150, 2400 ms each part is where design/motion.json says, in both themes"
   },
@@ -5591,6 +5865,7 @@
    "id": "MOVE-button-F24",
    "from": "motion",
    "kind": "visual",
+   "on": "phone",
    "packet": "F24",
    "check": "A button, from rest to done: at -300, -20, 400, 1150, 2400 ms each part is where design/motion.json says, in both themes"
   },
@@ -5598,6 +5873,7 @@
    "id": "MOVE-choose-F22",
    "from": "motion",
    "kind": "visual",
+   "on": "web",
    "packet": "F22",
    "check": "Choosing: a view, a switch, a check, a chip: at 0, 80, 220, 620, 1100 ms each part is where design/motion.json says, in both themes"
   },
@@ -5605,6 +5881,7 @@
    "id": "MOVE-choose-F24",
    "from": "motion",
    "kind": "visual",
+   "on": "phone",
    "packet": "F24",
    "check": "Choosing: a view, a switch, a check, a chip: at 0, 80, 220, 620, 1100 ms each part is where design/motion.json says, in both themes"
   },
@@ -5612,6 +5889,7 @@
    "id": "MOVE-menu-F22",
    "from": "motion",
    "kind": "visual",
+   "on": "web",
    "packet": "F22",
    "check": "A menu opens from its button: at -40, 40, 80, 900, 1145 ms each part is where design/motion.json says, in both themes"
   },
@@ -5619,6 +5897,7 @@
    "id": "MOVE-menu-F24",
    "from": "motion",
    "kind": "visual",
+   "on": "phone",
    "packet": "F24",
    "check": "A menu opens from its button: at -40, 40, 80, 900, 1145 ms each part is where design/motion.json says, in both themes"
   },
@@ -5626,6 +5905,7 @@
    "id": "MOVE-tip-F22",
    "from": "motion",
    "kind": "visual",
+   "on": "web",
    "packet": "F22",
    "check": "A hint under the pointer: at 0, 380, 460, 560, 900 ms each part is where design/motion.json says, in both themes"
   },
@@ -5633,6 +5913,7 @@
    "id": "MOVE-dialog-F23",
    "from": "motion",
    "kind": "visual",
+   "on": "web",
    "packet": "F23",
    "check": "A question over the page: at 40, 90, 140, 240, 1045 ms each part is where design/motion.json says, in both themes"
   },
@@ -5640,6 +5921,7 @@
    "id": "MOVE-dialog-F25",
    "from": "motion",
    "kind": "visual",
+   "on": "phone",
    "packet": "F25",
    "check": "A question over the page: at 40, 90, 140, 240, 1045 ms each part is where design/motion.json says, in both themes"
   },
@@ -5647,6 +5929,7 @@
    "id": "MOVE-toast-F23",
    "from": "motion",
    "kind": "visual",
+   "on": "web",
    "packet": "F23",
    "check": "A short notice comes, stacks and goes: at 0, 120, 260, 1120, 2045 ms each part is where design/motion.json says, in both themes"
   },
@@ -5654,6 +5937,7 @@
    "id": "MOVE-toast-F25",
    "from": "motion",
    "kind": "visual",
+   "on": "phone",
    "packet": "F25",
    "check": "A short notice comes, stacks and goes: at 0, 120, 260, 1120, 2045 ms each part is where design/motion.json says, in both themes"
   },
@@ -5661,6 +5945,7 @@
    "id": "MOVE-field-wrong-F22",
    "from": "motion",
    "kind": "visual",
+   "on": "web",
    "packet": "F22",
    "check": "A field says what’s wrong: at 0, 80, 180, 900, 1060 ms each part is where design/motion.json says, in both themes"
   },
@@ -5668,6 +5953,7 @@
    "id": "MOVE-field-wrong-F24",
    "from": "motion",
    "kind": "visual",
+   "on": "phone",
    "packet": "F24",
    "check": "A field says what’s wrong: at 0, 80, 180, 900, 1060 ms each part is where design/motion.json says, in both themes"
   },
@@ -5675,6 +5961,7 @@
    "id": "MOVE-waiting-F23",
    "from": "motion",
    "kind": "visual",
+   "on": "web",
    "packet": "F23",
    "check": "Waiting for something to load: at 0, 700, 1400, 1900, 2300 ms each part is where design/motion.json says, in both themes"
   },
@@ -5682,6 +5969,7 @@
    "id": "MOVE-waiting-F25",
    "from": "motion",
    "kind": "visual",
+   "on": "phone",
    "packet": "F25",
    "check": "Waiting for something to load: at 0, 700, 1400, 1900, 2300 ms each part is where design/motion.json says, in both themes"
   },
@@ -5689,6 +5977,7 @@
    "id": "MOVE-rows-F23",
    "from": "motion",
    "kind": "visual",
+   "on": "web",
    "packet": "F23",
    "check": "A row goes, and a row comes: at 0, 100, 220, 760, 1100 ms each part is where design/motion.json says, in both themes"
   },
@@ -5696,6 +5985,7 @@
    "id": "MOVE-rows-F25",
    "from": "motion",
    "kind": "visual",
+   "on": "phone",
    "packet": "F25",
    "check": "A row goes, and a row comes: at 0, 100, 220, 760, 1100 ms each part is where design/motion.json says, in both themes"
   },
@@ -5703,6 +5993,7 @@
    "id": "MOVE-drag-card-B27",
    "from": "motion",
    "kind": "visual",
+   "on": "web",
    "packet": "B27",
    "check": "A card is carried to another column: at -40, 160, 420, 660, 900 ms each part is where design/motion.json says, in both themes"
   },
@@ -5710,6 +6001,7 @@
    "id": "MOVE-drag-card-P05",
    "from": "motion",
    "kind": "visual",
+   "on": "phone",
    "packet": "P05",
    "check": "A card is carried to another column: at -40, 160, 420, 660, 900 ms each part is where design/motion.json says, in both themes"
   },
@@ -5717,6 +6009,7 @@
    "id": "MOVE-limit-F23",
    "from": "motion",
    "kind": "visual",
+   "on": "web",
    "packet": "F23",
    "check": "A limit comes near: at 0, 300, 620, 1100, 1400 ms each part is where design/motion.json says, in both themes"
   },
@@ -5724,6 +6017,7 @@
    "id": "MOVE-limit-F25",
    "from": "motion",
    "kind": "visual",
+   "on": "phone",
    "packet": "F25",
    "check": "A limit comes near: at 0, 300, 620, 1100, 1400 ms each part is where design/motion.json says, in both themes"
   },
@@ -5731,6 +6025,7 @@
    "id": "MOVE-offline-W01",
    "from": "motion",
    "kind": "visual",
+   "on": "web",
    "packet": "W01",
    "check": "The connection goes, and comes back: at 0, 120, 280, 1180, 3400 ms each part is where design/motion.json says, in both themes"
   },
@@ -5738,6 +6033,7 @@
    "id": "MOVE-offline-P02",
    "from": "motion",
    "kind": "visual",
+   "on": "phone",
    "packet": "P02",
    "check": "The connection goes, and comes back: at 0, 120, 280, 1180, 3400 ms each part is where design/motion.json says, in both themes"
   },
@@ -5745,6 +6041,7 @@
    "id": "MOVE-file-comes-B01",
    "from": "motion",
    "kind": "visual",
+   "on": "web",
    "packet": "B01",
    "check": "A file is dropped into the box: at -60, 80, 300, 900, 1300 ms each part is where design/motion.json says, in both themes"
   },
@@ -5752,6 +6049,7 @@
    "id": "MOVE-file-comes-P15",
    "from": "motion",
    "kind": "visual",
+   "on": "phone",
    "packet": "P15",
    "check": "A file is dropped into the box: at -60, 80, 300, 900, 1300 ms each part is where design/motion.json says, in both themes"
   },
@@ -5759,6 +6057,7 @@
    "id": "MOVE-keyboard-focus-F22",
    "from": "motion",
    "kind": "visual",
+   "on": "web",
    "packet": "F22",
    "check": "Going through with the keyboard: at 0, 300, 600, 900, 1200 ms each part is where design/motion.json says, in both themes"
   },
@@ -5766,6 +6065,7 @@
    "id": "MOVE-photo-opens-B14",
    "from": "motion",
    "kind": "visual",
+   "on": "web",
    "packet": "B14",
    "check": "A picture opens big: at -20, 70, 140, 240, 1000 ms each part is where design/motion.json says, in both themes"
   },
@@ -5773,6 +6073,7 @@
    "id": "MOVE-photo-opens-P03",
    "from": "motion",
    "kind": "visual",
+   "on": "phone",
    "packet": "P03",
    "check": "A picture opens big: at -20, 70, 140, 240, 1000 ms each part is where design/motion.json says, in both themes"
   },
@@ -5780,6 +6081,7 @@
    "id": "PART-Button-web",
    "from": "part",
    "kind": "visual",
+   "on": "web",
    "packet": "F22",
    "check": "Button on the web, in 6 states and both themes: matches design/parts/web/{dark,light}/Button.html"
   },
@@ -5787,6 +6089,7 @@
    "id": "PART-Button-phone",
    "from": "part",
    "kind": "visual",
+   "on": "phone",
    "packet": "F24",
    "check": "Button on the phone, in 6 states and both themes: matches design/parts/phone/{dark,light}/Button.html"
   },
@@ -5794,6 +6097,7 @@
    "id": "PART-Chip-web",
    "from": "part",
    "kind": "visual",
+   "on": "web",
    "packet": "F22",
    "check": "Chip on the web, in 6 states and both themes: matches design/parts/web/{dark,light}/Chip.html"
   },
@@ -5801,6 +6105,7 @@
    "id": "PART-Chip-phone",
    "from": "part",
    "kind": "visual",
+   "on": "phone",
    "packet": "F24",
    "check": "Chip on the phone, in 6 states and both themes: matches design/parts/phone/{dark,light}/Chip.html"
   },
@@ -5808,6 +6113,7 @@
    "id": "PART-Segments-web",
    "from": "part",
    "kind": "visual",
+   "on": "web",
    "packet": "F22",
    "check": "Segments on the web, in 5 states and both themes: matches design/parts/web/{dark,light}/Segments.html"
   },
@@ -5815,6 +6121,7 @@
    "id": "PART-Segments-phone",
    "from": "part",
    "kind": "visual",
+   "on": "phone",
    "packet": "F24",
    "check": "Segments on the phone, in 5 states and both themes: matches design/parts/phone/{dark,light}/Segments.html"
   },
@@ -5822,6 +6129,7 @@
    "id": "PART-Panel-web",
    "from": "part",
    "kind": "visual",
+   "on": "web",
    "packet": "F23",
    "check": "Panel on the web, in 6 states and both themes: matches design/parts/web/{dark,light}/Panel.html"
   },
@@ -5829,6 +6137,7 @@
    "id": "PART-Panel-phone",
    "from": "part",
    "kind": "visual",
+   "on": "phone",
    "packet": "F25",
    "check": "Panel on the phone, in 6 states and both themes: matches design/parts/phone/{dark,light}/Panel.html"
   },
@@ -5836,6 +6145,7 @@
    "id": "PART-Pane-web",
    "from": "part",
    "kind": "visual",
+   "on": "web",
    "packet": "F23",
    "check": "Pane on the web, in 1 states and both themes: matches design/parts/web/{dark,light}/Pane.html"
   },
@@ -5843,6 +6153,7 @@
    "id": "PART-Header-web",
    "from": "part",
    "kind": "visual",
+   "on": "web",
    "packet": "F23",
    "check": "Header on the web, in 1 states and both themes: matches design/parts/web/{dark,light}/Header.html"
   },
@@ -5850,6 +6161,7 @@
    "id": "PART-Bar-phone",
    "from": "part",
    "kind": "visual",
+   "on": "phone",
    "packet": "F25",
    "check": "Bar on the phone, in 1 states and both themes: matches design/parts/phone/{dark,light}/Bar.html"
   },
@@ -5857,6 +6169,7 @@
    "id": "PART-Sidebar-web",
    "from": "part",
    "kind": "visual",
+   "on": "web",
    "packet": "F23",
    "check": "Sidebar on the web, in 5 states and both themes: matches design/parts/web/{dark,light}/Sidebar.html"
   },
@@ -5864,6 +6177,7 @@
    "id": "PART-Rail-web",
    "from": "part",
    "kind": "visual",
+   "on": "web",
    "packet": "F23",
    "check": "Rail on the web, in 5 states and both themes: matches design/parts/web/{dark,light}/Rail.html"
   },
@@ -5871,6 +6185,7 @@
    "id": "PART-Tabs-phone",
    "from": "part",
    "kind": "visual",
+   "on": "phone",
    "packet": "F25",
    "check": "Tabs on the phone, in 4 states and both themes: matches design/parts/phone/{dark,light}/Tabs.html"
   },
@@ -5878,6 +6193,7 @@
    "id": "PART-Composer-web",
    "from": "part",
    "kind": "visual",
+   "on": "web",
    "packet": "F07",
    "check": "Composer on the web, in 6 states and both themes: matches design/parts/web/{dark,light}/Composer.html"
   },
@@ -5885,6 +6201,7 @@
    "id": "PART-Composer-phone",
    "from": "part",
    "kind": "visual",
+   "on": "phone",
    "packet": "F08",
    "check": "Composer on the phone, in 6 states and both themes: matches design/parts/phone/{dark,light}/Composer.html"
   },
@@ -5892,6 +6209,7 @@
    "id": "PART-Said-web",
    "from": "part",
    "kind": "visual",
+   "on": "web",
    "packet": "F07",
    "check": "Said on the web, in 5 states and both themes: matches design/parts/web/{dark,light}/Said.html"
   },
@@ -5899,6 +6217,7 @@
    "id": "PART-Said-phone",
    "from": "part",
    "kind": "visual",
+   "on": "phone",
    "packet": "F08",
    "check": "Said on the phone, in 5 states and both themes: matches design/parts/phone/{dark,light}/Said.html"
   },
@@ -5906,6 +6225,7 @@
    "id": "PART-SettingsList-web",
    "from": "part",
    "kind": "visual",
+   "on": "web",
    "packet": "F23",
    "check": "SettingsList on the web, in 4 states and both themes: matches design/parts/web/{dark,light}/SettingsList.html"
   },
@@ -5913,6 +6233,7 @@
    "id": "PART-Field-web",
    "from": "part",
    "kind": "visual",
+   "on": "web",
    "packet": "F22",
    "check": "Field on the web, in 5 states and both themes: matches design/parts/web/{dark,light}/Field.html"
   },
@@ -5920,6 +6241,7 @@
    "id": "PART-Field-phone",
    "from": "part",
    "kind": "visual",
+   "on": "phone",
    "packet": "F24",
    "check": "Field on the phone, in 5 states and both themes: matches design/parts/phone/{dark,light}/Field.html"
   },
@@ -5927,6 +6249,7 @@
    "id": "PART-Picker-web",
    "from": "part",
    "kind": "visual",
+   "on": "web",
    "packet": "F22",
    "check": "Picker on the web, in 4 states and both themes: matches design/parts/web/{dark,light}/Picker.html"
   },
@@ -5934,6 +6257,7 @@
    "id": "PART-Picker-phone",
    "from": "part",
    "kind": "visual",
+   "on": "phone",
    "packet": "F24",
    "check": "Picker on the phone, in 4 states and both themes: matches design/parts/phone/{dark,light}/Picker.html"
   },
@@ -5941,6 +6265,7 @@
    "id": "PART-Switch-web",
    "from": "part",
    "kind": "visual",
+   "on": "web",
    "packet": "F22",
    "check": "Switch on the web, in 4 states and both themes: matches design/parts/web/{dark,light}/Switch.html"
   },
@@ -5948,6 +6273,7 @@
    "id": "PART-Switch-phone",
    "from": "part",
    "kind": "visual",
+   "on": "phone",
    "packet": "F24",
    "check": "Switch on the phone, in 4 states and both themes: matches design/parts/phone/{dark,light}/Switch.html"
   },
@@ -5955,6 +6281,7 @@
    "id": "PART-Check-web",
    "from": "part",
    "kind": "visual",
+   "on": "web",
    "packet": "F22",
    "check": "Check on the web, in 4 states and both themes: matches design/parts/web/{dark,light}/Check.html"
   },
@@ -5962,6 +6289,7 @@
    "id": "PART-Check-phone",
    "from": "part",
    "kind": "visual",
+   "on": "phone",
    "packet": "F24",
    "check": "Check on the phone, in 4 states and both themes: matches design/parts/phone/{dark,light}/Check.html"
   },
@@ -5969,6 +6297,7 @@
    "id": "PART-Row-web",
    "from": "part",
    "kind": "visual",
+   "on": "web",
    "packet": "F23",
    "check": "Row on the web, in 7 states and both themes: matches design/parts/web/{dark,light}/Row.html"
   },
@@ -5976,6 +6305,7 @@
    "id": "PART-Row-phone",
    "from": "part",
    "kind": "visual",
+   "on": "phone",
    "packet": "F25",
    "check": "Row on the phone, in 7 states and both themes: matches design/parts/phone/{dark,light}/Row.html"
   },
@@ -5983,6 +6313,7 @@
    "id": "PART-Table-web",
    "from": "part",
    "kind": "visual",
+   "on": "web",
    "packet": "F23",
    "check": "Table on the web, in 5 states and both themes: matches design/parts/web/{dark,light}/Table.html"
   },
@@ -5990,6 +6321,7 @@
    "id": "PART-Table-phone",
    "from": "part",
    "kind": "visual",
+   "on": "phone",
    "packet": "F25",
    "check": "Table on the phone, in 5 states and both themes: matches design/parts/phone/{dark,light}/Table.html"
   },
@@ -5997,6 +6329,7 @@
    "id": "PART-Sheet-web",
    "from": "part",
    "kind": "visual",
+   "on": "web",
    "packet": "F23",
    "check": "Sheet on the web, in 3 states and both themes: matches design/parts/web/{dark,light}/Sheet.html"
   },
@@ -6004,6 +6337,7 @@
    "id": "PART-Sheet-phone",
    "from": "part",
    "kind": "visual",
+   "on": "phone",
    "packet": "F25",
    "check": "Sheet on the phone, in 3 states and both themes: matches design/parts/phone/{dark,light}/Sheet.html"
   },
@@ -6011,6 +6345,7 @@
    "id": "PART-Dialog-web",
    "from": "part",
    "kind": "visual",
+   "on": "web",
    "packet": "F23",
    "check": "Dialog on the web, in 2 states and both themes: matches design/parts/web/{dark,light}/Dialog.html"
   },
@@ -6018,6 +6353,7 @@
    "id": "PART-Dialog-phone",
    "from": "part",
    "kind": "visual",
+   "on": "phone",
    "packet": "F25",
    "check": "Dialog on the phone, in 2 states and both themes: matches design/parts/phone/{dark,light}/Dialog.html"
   },
@@ -6025,6 +6361,7 @@
    "id": "PART-Menu-web",
    "from": "part",
    "kind": "visual",
+   "on": "web",
    "packet": "F22",
    "check": "Menu on the web, in 2 states and both themes: matches design/parts/web/{dark,light}/Menu.html"
   },
@@ -6032,6 +6369,7 @@
    "id": "PART-Menu-phone",
    "from": "part",
    "kind": "visual",
+   "on": "phone",
    "packet": "F24",
    "check": "Menu on the phone, in 2 states and both themes: matches design/parts/phone/{dark,light}/Menu.html"
   },
@@ -6039,6 +6377,7 @@
    "id": "PART-Toast-web",
    "from": "part",
    "kind": "visual",
+   "on": "web",
    "packet": "F23",
    "check": "Toast on the web, in 2 states and both themes: matches design/parts/web/{dark,light}/Toast.html"
   },
@@ -6046,6 +6385,7 @@
    "id": "PART-Toast-phone",
    "from": "part",
    "kind": "visual",
+   "on": "phone",
    "packet": "F25",
    "check": "Toast on the phone, in 2 states and both themes: matches design/parts/phone/{dark,light}/Toast.html"
   },
@@ -6053,6 +6393,7 @@
    "id": "PART-Tip-web",
    "from": "part",
    "kind": "visual",
+   "on": "web",
    "packet": "F22",
    "check": "Tip on the web, in 2 states and both themes: matches design/parts/web/{dark,light}/Tip.html"
   },
@@ -6060,6 +6401,7 @@
    "id": "PART-Step-web",
    "from": "part",
    "kind": "visual",
+   "on": "web",
    "packet": "F23",
    "check": "Step on the web, in 4 states and both themes: matches design/parts/web/{dark,light}/Step.html"
   },
@@ -6067,6 +6409,7 @@
    "id": "PART-Step-phone",
    "from": "part",
    "kind": "visual",
+   "on": "phone",
    "packet": "F25",
    "check": "Step on the phone, in 4 states and both themes: matches design/parts/phone/{dark,light}/Step.html"
   },
@@ -6074,6 +6417,7 @@
    "id": "PART-StepBar-web",
    "from": "part",
    "kind": "visual",
+   "on": "web",
    "packet": "F23",
    "check": "StepBar on the web, in 3 states and both themes: matches design/parts/web/{dark,light}/StepBar.html"
   },
@@ -6081,6 +6425,7 @@
    "id": "PART-StepBar-phone",
    "from": "part",
    "kind": "visual",
+   "on": "phone",
    "packet": "F25",
    "check": "StepBar on the phone, in 3 states and both themes: matches design/parts/phone/{dark,light}/StepBar.html"
   },
@@ -6088,6 +6433,7 @@
    "id": "PART-Progress-web",
    "from": "part",
    "kind": "visual",
+   "on": "web",
    "packet": "F23",
    "check": "Progress on the web, in 3 states and both themes: matches design/parts/web/{dark,light}/Progress.html"
   },
@@ -6095,6 +6441,7 @@
    "id": "PART-Progress-phone",
    "from": "part",
    "kind": "visual",
+   "on": "phone",
    "packet": "F25",
    "check": "Progress on the phone, in 3 states and both themes: matches design/parts/phone/{dark,light}/Progress.html"
   },
@@ -6102,6 +6449,7 @@
    "id": "PART-Spent-web",
    "from": "part",
    "kind": "visual",
+   "on": "web",
    "packet": "F23",
    "check": "Spent on the web, in 3 states and both themes: matches design/parts/web/{dark,light}/Spent.html"
   },
@@ -6109,6 +6457,7 @@
    "id": "PART-Spent-phone",
    "from": "part",
    "kind": "visual",
+   "on": "phone",
    "packet": "F25",
    "check": "Spent on the phone, in 3 states and both themes: matches design/parts/phone/{dark,light}/Spent.html"
   },
@@ -6116,6 +6465,7 @@
    "id": "PART-Face-web",
    "from": "part",
    "kind": "visual",
+   "on": "web",
    "packet": "F22",
    "check": "Face on the web, in 6 states and both themes: matches design/parts/web/{dark,light}/Face.html"
   },
@@ -6123,6 +6473,7 @@
    "id": "PART-Face-phone",
    "from": "part",
    "kind": "visual",
+   "on": "phone",
    "packet": "F24",
    "check": "Face on the phone, in 6 states and both themes: matches design/parts/phone/{dark,light}/Face.html"
   },
@@ -6130,6 +6481,7 @@
    "id": "PART-Person-web",
    "from": "part",
    "kind": "visual",
+   "on": "web",
    "packet": "F22",
    "check": "Person on the web, in 3 states and both themes: matches design/parts/web/{dark,light}/Person.html"
   },
@@ -6137,6 +6489,7 @@
    "id": "PART-Person-phone",
    "from": "part",
    "kind": "visual",
+   "on": "phone",
    "packet": "F24",
    "check": "Person on the phone, in 3 states and both themes: matches design/parts/phone/{dark,light}/Person.html"
   },
@@ -6144,6 +6497,7 @@
    "id": "PART-Company-web",
    "from": "part",
    "kind": "visual",
+   "on": "web",
    "packet": "F22",
    "check": "Company on the web, in 1 states and both themes: matches design/parts/web/{dark,light}/Company.html"
   },
@@ -6151,6 +6505,7 @@
    "id": "PART-Company-phone",
    "from": "part",
    "kind": "visual",
+   "on": "phone",
    "packet": "F24",
    "check": "Company on the phone, in 1 states and both themes: matches design/parts/phone/{dark,light}/Company.html"
   },
@@ -6158,6 +6513,7 @@
    "id": "PART-FileTile-web",
    "from": "part",
    "kind": "visual",
+   "on": "web",
    "packet": "F22",
    "check": "FileTile on the web, in 1 states and both themes: matches design/parts/web/{dark,light}/FileTile.html"
   },
@@ -6165,6 +6521,7 @@
    "id": "PART-FileTile-phone",
    "from": "part",
    "kind": "visual",
+   "on": "phone",
    "packet": "F24",
    "check": "FileTile on the phone, in 1 states and both themes: matches design/parts/phone/{dark,light}/FileTile.html"
   },
@@ -6172,6 +6529,7 @@
    "id": "PART-AppIcon-web",
    "from": "part",
    "kind": "visual",
+   "on": "web",
    "packet": "F22",
    "check": "AppIcon on the web, in 2 states and both themes: matches design/parts/web/{dark,light}/AppIcon.html"
   },
@@ -6179,6 +6537,7 @@
    "id": "PART-AppIcon-phone",
    "from": "part",
    "kind": "visual",
+   "on": "phone",
    "packet": "F24",
    "check": "AppIcon on the phone, in 2 states and both themes: matches design/parts/phone/{dark,light}/AppIcon.html"
   },
@@ -6186,6 +6545,7 @@
    "id": "PART-Icon-web",
    "from": "part",
    "kind": "visual",
+   "on": "web",
    "packet": "F22",
    "check": "Icon on the web, in 1 states and both themes: matches design/parts/web/{dark,light}/Icon.html"
   },
@@ -6193,6 +6553,7 @@
    "id": "PART-Icon-phone",
    "from": "part",
    "kind": "visual",
+   "on": "phone",
    "packet": "F24",
    "check": "Icon on the phone, in 1 states and both themes: matches design/parts/phone/{dark,light}/Icon.html"
   },
@@ -6200,6 +6561,7 @@
    "id": "PART-Picture-web",
    "from": "part",
    "kind": "visual",
+   "on": "web",
    "packet": "F22",
    "check": "Picture on the web, in 3 states and both themes: matches design/parts/web/{dark,light}/Picture.html"
   },
@@ -6207,6 +6569,7 @@
    "id": "PART-Picture-phone",
    "from": "part",
    "kind": "visual",
+   "on": "phone",
    "packet": "F24",
    "check": "Picture on the phone, in 3 states and both themes: matches design/parts/phone/{dark,light}/Picture.html"
   },
@@ -6214,6 +6577,7 @@
    "id": "PART-Cursor-web",
    "from": "part",
    "kind": "visual",
+   "on": "web",
    "packet": "F22",
    "check": "Cursor on the web, in 2 states and both themes: matches design/parts/web/{dark,light}/Cursor.html"
   },
@@ -6221,6 +6585,7 @@
    "id": "PART-Cursor-phone",
    "from": "part",
    "kind": "visual",
+   "on": "phone",
    "packet": "F24",
    "check": "Cursor on the phone, in 2 states and both themes: matches design/parts/phone/{dark,light}/Cursor.html"
   },
@@ -6228,6 +6593,7 @@
    "id": "PART-ApprovalFrame-web",
    "from": "part",
    "kind": "visual",
+   "on": "web",
    "packet": "F07",
    "check": "ApprovalFrame on the web, in 8 states and both themes: matches design/parts/web/{dark,light}/ApprovalFrame.html"
   },
@@ -6235,6 +6601,7 @@
    "id": "PART-ApprovalFrame-phone",
    "from": "part",
    "kind": "visual",
+   "on": "phone",
    "packet": "F08",
    "check": "ApprovalFrame on the phone, in 8 states and both themes: matches design/parts/phone/{dark,light}/ApprovalFrame.html"
   },
@@ -6242,6 +6609,7 @@
    "id": "PART-LiveHead-web",
    "from": "part",
    "kind": "visual",
+   "on": "web",
    "packet": "F07",
    "check": "LiveHead on the web, in 1 states and both themes: matches design/parts/web/{dark,light}/LiveHead.html"
   },
@@ -6249,6 +6617,7 @@
    "id": "PART-LiveHead-phone",
    "from": "part",
    "kind": "visual",
+   "on": "phone",
    "packet": "F08",
    "check": "LiveHead on the phone, in 1 states and both themes: matches design/parts/phone/{dark,light}/LiveHead.html"
   },
@@ -6256,6 +6625,7 @@
    "id": "PART-LivePart-web",
    "from": "part",
    "kind": "visual",
+   "on": "web",
    "packet": "F07",
    "check": "LivePart on the web, in 4 states and both themes: matches design/parts/web/{dark,light}/LivePart.html"
   },
@@ -6263,6 +6633,7 @@
    "id": "PART-LivePart-phone",
    "from": "part",
    "kind": "visual",
+   "on": "phone",
    "packet": "F08",
    "check": "LivePart on the phone, in 4 states and both themes: matches design/parts/phone/{dark,light}/LivePart.html"
   },
@@ -6270,6 +6641,7 @@
    "id": "PART-Empty-web",
    "from": "part",
    "kind": "visual",
+   "on": "web",
    "packet": "F23",
    "check": "Empty on the web, in 1 states and both themes: matches design/parts/web/{dark,light}/Empty.html"
   },
@@ -6277,6 +6649,7 @@
    "id": "PART-Empty-phone",
    "from": "part",
    "kind": "visual",
+   "on": "phone",
    "packet": "F25",
    "check": "Empty on the phone, in 1 states and both themes: matches design/parts/phone/{dark,light}/Empty.html"
   },
@@ -6284,6 +6657,7 @@
    "id": "PART-Skeleton-web",
    "from": "part",
    "kind": "visual",
+   "on": "web",
    "packet": "F23",
    "check": "Skeleton on the web, in 1 states and both themes: matches design/parts/web/{dark,light}/Skeleton.html"
   },
@@ -6291,6 +6665,7 @@
    "id": "PART-Skeleton-phone",
    "from": "part",
    "kind": "visual",
+   "on": "phone",
    "packet": "F25",
    "check": "Skeleton on the phone, in 1 states and both themes: matches design/parts/phone/{dark,light}/Skeleton.html"
   },
@@ -6298,6 +6673,7 @@
    "id": "PART-Notice-web",
    "from": "part",
    "kind": "visual",
+   "on": "web",
    "packet": "F23",
    "check": "Notice on the web, in 3 states and both themes: matches design/parts/web/{dark,light}/Notice.html"
   },
@@ -6305,6 +6681,7 @@
    "id": "PART-Notice-phone",
    "from": "part",
    "kind": "visual",
+   "on": "phone",
    "packet": "F25",
    "check": "Notice on the phone, in 3 states and both themes: matches design/parts/phone/{dark,light}/Notice.html"
   },

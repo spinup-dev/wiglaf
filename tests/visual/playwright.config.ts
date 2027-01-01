@@ -18,7 +18,7 @@ export default defineConfig({
     launchOptions: { args: ['--font-render-hinting=none', '--force-color-profile=srgb', '--disable-lcd-text'] },
   },
   webServer: {
-    command: `vite build -c ${STAGE} && vite preview -c ${STAGE}`,
+    command: `node_modules/.bin/vite build -c ${STAGE} && node_modules/.bin/vite preview -c ${STAGE}`,
     cwd: '../..',
     url: 'http://localhost:4180',
     reuseExistingServer: !process.env.CI,

@@ -42,6 +42,7 @@ import { Icon } from '@app/ui-web';
 ```
 
 - Numbers in a class are px: `h-36` is 36 px high. Tailwind's own colors, sizes and corners are switched off.
+- A text of one line has the height of its font. One of several lines says its own: `leading-140`.
 - Every box of a drawing is `flex relative shrink-0`. Say so where it matters, above all `shrink-0` and `min-w-0`.
 - Dark and light come from the same class. Write `dark:` only where `look.mjs` shows two names.
 - Mark each box that the drawing names: `data-part="header"` on the web, `testID="header"` on the phone. Mark each state on a part's own page: `data-state="yes.hover"`.

@@ -50,3 +50,8 @@ test('movement has classes too', async () => {
   ])
     expect(css).toContain(part);
 });
+test('a line of text is as high as its font, and several lines say how high they are', async () => {
+  expect(await styles('text-ui')).toContain('var(--text-ui--line-height)');
+  expect(here('./web.css')).toContain('--text-ui--line-height: normal;');
+  expect(await styles('leading-140')).toContain('line-height: var(--leading-140)');
+});

@@ -13,6 +13,7 @@ export type Tokens = {
   terminal: Named;
   people: { colors: string[] };
   type: Record<string, TextStyle | string>;
+  lineHeights: { values: number[] };
   radius: Record<string, number | string>;
   control: { web: number; webMain: number; phone: number; phoneMain: number };
   layout: Record<string, number>;

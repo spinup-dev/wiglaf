@@ -5,7 +5,7 @@ This repo builds Wiglaf with a swarm of agents, by itself, and shows how far it 
 ## 1. What you do, once
 
 1. The repo is `https://github.com/zeishdev/wiglaf`, private, and this plan is its first commit. Its organization needs a paid plan (Team or Enterprise). Without one nobody can protect `main` in a private repo.
-2. Make a GitHub App for the merge bot, which may write contents, pull requests and checks, and install it on this repo only. Give the repo two secrets, `BOT_APP_ID` and `BOT_PRIVATE_KEY`.
+2. Make a GitHub App for the merge bot, which may write contents, pull requests and checks, and install it on this repo only. Give the repo a variable `BOT_APP_ID` and a secret `BOT_PRIVATE_KEY`. Until `main` is protected the bot works without it.
 3. Make an environment named `signing` in the repo's settings, open only to `main`, with one secret: `RESULTS_KEY`, a long random text. So no agent can write its own score.
 4. Have machines ready for CI and for the agents. `build/setup.sh ci` says what's missing on one. It installs nothing. Count on about 500 merges with a full check each, far past GitHub's free minutes.
 5. Decide how many agents may run at once and what the whole may cost. 20 to 50 is a good number. The plan has room for about 108, but past 50 the wait is for the longest chain, not for hands.
@@ -92,7 +92,8 @@ Nobody changes `design/`. A screen that has no mockup, or a mockup that's wrong,
 You're the [test writer | builder | checker] for job [K05-build]. You have a clone of your own.
 Run `node build/next.mjs take K05-build` first. If it's taken, stop and say so.
 Then read AGENTS.md, and run `node build/next.mjs show K05-build`. Work only in the folders it lists.
-When `pnpm gate K05-build` is green, push and open the merge.
+When `pnpm gate K05-build` is green: `node build/next.mjs done K05-build`, then `node build/next.mjs wait K05-build`.
+If it comes back, mend it and hand it in again. You're finished when `wait` says it's merged.
 No commit or pull request names you or any AI, as author or co-author. Leave out the lines your tool would add.
 Report in 3 lines: what you did, what you decided, what you'd warn the next one about.
 ```
@@ -101,7 +102,7 @@ Most packets are three jobs: `-tests`, `-build`, `-check`. Those that only draw 
 
 ### Merging
 
-CI runs the gate on each job's branch together with the newest `main`. The bot takes up to 8 green branches together, and splits the group when it fails, or merging alone would take weeks. It writes the merge's own message, `K05-build: <what the packet is>`, and never uses GitHub's squash button, which adds co-authors by itself. A branch or a pull request that names an AI isn't merged: whoever has the job rewrites the message and pushes again. After a merge, in this order: it commits what only it may write (`pnpm-lock.yaml`, `Cargo.lock`, what `pnpm gen` makes), signs the results in a CI job that runs no code of any branch, adds the job with `build/ledger.mjs`, writes `build/PROGRESS.md`, and deletes the branch `job/<job>`. A branch that stays looks taken.
+`node build/next.mjs done <job>` puts an agent's work on a branch `ready/<job>`. Only that starts CI, so half-finished pushes cost no machine time. The gate runs there together with the newest `main`. What fails goes back: the reason is in `wait`, in `show` and on GitHub, with the pictures of what differs. The bot takes up to 8 green branches together, and splits the group when it fails, or merging alone would take weeks. It writes the merge's own message, `K05-build: <what the packet is>`, and never uses GitHub's squash button, which adds co-authors by itself. A branch or a pull request that names an AI isn't merged: whoever has the job rewrites the message and pushes again. After a merge, in this order: it commits what only it may write (`pnpm-lock.yaml`, `Cargo.lock`, what `pnpm gen` makes), signs the results in a CI job that runs no code of any branch, adds the job with `build/ledger.mjs`, writes `build/PROGRESS.md`, and deletes the branch `job/<job>`. A branch that stays looks taken.
 
 When a checker's test fails, the bot merges it all the same and runs `node build/ledger.mjs reopen <packet>`.
 

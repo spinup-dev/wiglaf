@@ -80,7 +80,7 @@ const RULES = {
   color: (d, l) => (d === 'inherit' ? [] : paint(d, l).map((c) => `text-${c}`)),
   'border-radius': (d, _, all) => { const r = d.split(' ').map(Number.parseFloat); const isRound = r.length === 1 && r[0] >= Number.parseFloat(all?.height ?? 1e9) / 2; if (isRound) return ['rounded-full']; return r.length > 1 ? [`corners(${r.map((x) => CORNER[x] ?? x).join(' ')})`] : [r[0] >= 21 || !CORNER[r[0]] ? (r[0] ? 'rounded-full' : '') : `rounded-${CORNER[r[0]]}`].filter(Boolean); },
   'box-shadow': (d, l) => (d === 'none' ? [] : [/0 0 0 2px/.test(d) ? 'focus-ring' : `shadow-${{ shadow: 'rest', lift: 'lift' }[named.get(`${short(d)}|${short(l ?? d)}`)] ?? 'own'}`]),
-  'font-family': (d) => (/Mono/.test(d) ? ['font-mono'] : []), 'line-height': (d) => [`leading-[${d}]`], 'text-align': (d) => [`text-${d}`], 'white-space': (d) => [`whitespace-${d}`],
+  'font-family': (d) => (/Mono/.test(d) ? ['font-mono'] : []), 'line-height': (d) => [`leading-${Math.round(Number(d) * 100)}`], 'text-align': (d) => [`text-${d}`], 'white-space': (d) => [`whitespace-${d}`],
   opacity: (d) => [`opacity-${Math.round(Number(d) * 100)}`], transform: (d) => [`transform(${d})`],
 };
 const ROUND = /^padding-|^margin-/;

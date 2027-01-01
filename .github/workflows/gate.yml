@@ -1,0 +1,85 @@
+# The gate, on what an agent handed in with `node build/next.mjs done <job>`, together with the newest main.
+name: gate
+run-name: gate ${{ github.ref_name }}
+on:
+  push:
+    branches: ["ready/**", "plan/**"]
+permissions:
+  contents: read
+concurrency:
+  group: gate-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  gate:
+    # RUNNER is a variable of the repo: the label of a machine of your own, which costs no minutes at GitHub.
+    runs-on: ${{ vars.RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 60
+    env:
+      CI: "1"
+      GIT_COMMITTER_NAME: wiglaf-merge[bot]
+      GIT_COMMITTER_EMAIL: merge@wiglaf.invalid
+      GIT_AUTHOR_NAME: wiglaf-merge[bot]
+      GIT_AUTHOR_EMAIL: merge@wiglaf.invalid
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: With the newest main
+        run: git merge --no-edit --quiet origin/main
+      - uses: ./.github/actions/setup
+        with:
+          browser: ${{ startsWith(github.ref_name, 'ready/') && !endsWith(github.ref_name, '-tests') }}
+      - name: The gate
+        run: |
+          set -o pipefail
+          case "$GITHUB_REF_NAME" in
+            plan/*) node build/plan-branch.mjs && node tools/gate/main.ts ;;
+            *) node tools/gate/main.ts "${GITHUB_REF_NAME#ready/}" ;;
+          esac 2>&1 | tee gate.txt
+      - name: Why not
+        if: failure()
+        run: |
+          { echo "### $GITHUB_REF_NAME"; echo "~~~"; tail -c 60000 gate.txt; echo "~~~"; } >> "$GITHUB_STEP_SUMMARY"
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gate
+          path: |
+            gate.txt
+            test-results/pictures
+            test-results/*.jsonl
+          retention-days: 5
+  # Runs nothing of the branch. It only says why, where the agent looks, and takes the branch off the list.
+  back:
+    needs: gate
+    # A gate that ran out of time counts as cancelled.
+    if: always() && needs.gate.result != 'success'
+    runs-on: ${{ vars.RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: gate
+          path: gate
+        continue-on-error: true
+      - env:
+          GIT_COMMITTER_NAME: wiglaf-merge[bot]
+          GIT_COMMITTER_EMAIL: merge@wiglaf.invalid
+          GIT_AUTHOR_NAME: wiglaf-merge[bot]
+          GIT_AUTHOR_EMAIL: merge@wiglaf.invalid
+        run: |
+          # Someone handed in something newer meanwhile: then this one's reason helps nobody.
+          [ "$(git ls-remote --heads origin "refs/heads/$GITHUB_REF_NAME" | cut -f1)" = "$GITHUB_SHA" ] || exit 0
+          case "$GITHUB_REF_NAME" in plan/*) id=plan ;; *) job="${GITHUB_REF_NAME#ready/}"; id="${job%%-*}" ;; esac
+          why="$(tail -c 2500 gate/gate.txt 2>/dev/null | tr '\n' '/' || true)"
+          node build/next.mjs gate "$id" "$GITHUB_REF_NAME goes back. $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID ${why:-It could not be put together with the newest main}"
+          git push -q "--force-with-lease=refs/heads/$GITHUB_REF_NAME:$GITHUB_SHA" origin ":refs/heads/$GITHUB_REF_NAME" || true

@@ -39,6 +39,10 @@ export const makeAll = async (): Promise<string[]> => write(await madeFiles());
 
 const main = async () => {
   const made = await madeFiles();
+  if (process.argv.includes('--list')) {
+    process.stdout.write(JSON.stringify(Object.keys(made)));
+    return;
+  }
   if (!process.argv.includes('--check')) {
     const fresh = write(made);
     process.stdout.write(fresh.length ? `${fresh.map((path) => `made ${path}`).join('\n')}\n` : 'Nothing was old.\n');

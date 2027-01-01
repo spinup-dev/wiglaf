@@ -2,6 +2,8 @@
 //   node build/next.mjs                      jobs that are ready, the most urgent first
 //   node build/next.mjs show K05-build       what it is: rules, checks, pictures, folders, what to read, what was said before
 //   node build/next.mjs take K05-build       take one, from the newest main. Fails if someone else has it
+//   node build/next.mjs done K05-build       hand it in, when pnpm gate is green: CI looks at it with the newest main, and the bot merges it
+//   node build/next.mjs wait K05-build       until it's merged, or comes back with the reason
 //   node build/next.mjs free K05-build       give it back. The work is kept under old/
 //   node build/next.mjs quiet                branches with no commit for 60 minutes
 //   node build/next.mjs ask K05 "..."        ask for something outside your folders
@@ -148,7 +150,40 @@ const free = (name) => {
   if (tryGit('fetch', '-q', 'origin', `+refs/heads/job/${name}:refs/remotes/origin/job/${name}`) === null) stop(`Nobody has ${name}.`);
   const kept = `old/${name}-${Date.now()}`;
   git('push', '-q', 'origin', `refs/remotes/origin/job/${name}:refs/heads/${kept}`, `:refs/heads/job/${name}`);
+  tryGit('push', '-q', 'origin', `:refs/heads/ready/${name}`);
   console.log(`${name} is free again. Its work is on ${kept}.`);
+};
+/** ready/<job> is what CI looks at. The branch job/<job> stays the lock, so an unfinished push costs no machine time. */
+const done = (name) => {
+  known(name);
+  if (git('branch', '--show-current') !== `job/${name}`) stop(`You're not on job/${name}.`);
+  if (git('status', '--porcelain', '--untracked-files=no')) stop('You have changes that are not committed. Commit them first.');
+  if (git('rev-parse', 'HEAD^{tree}') === git('rev-parse', `${git('merge-base', 'HEAD', 'origin/main')}^{tree}`)) stop('Nothing has changed yet.');
+  git('push', '-q', '--force-with-lease', 'origin', `HEAD:refs/heads/job/${name}`, `+HEAD:refs/heads/ready/${name}`);
+  console.log(`Handed in. CI runs the gate with the newest main, then the bot merges it.\nNext: node build/next.mjs wait ${name}`);
+};
+const pause = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+/** The bot's commit on main begins with the name of the job. It's the sign that counts: a checker's job may leave the ledger again at once. */
+const isIn = (name) => {
+  git('fetch', '-q', 'origin', '+refs/heads/main:refs/remotes/origin/main');
+  const from = tryGit('merge-base', `refs/heads/job/${name}`, 'origin/main');   // only what came in since this job was taken
+  const titles = git('log', '--format=%s', ...(from ? [`${from}..origin/main`] : ['-200', 'origin/main'])).split('\n');
+  if (!titles.some((title) => title.startsWith(`${name}: `))) return merged().has(name) ? `${name} is merged. Your work here is done.` : undefined;
+  return merged().has(name) ? `${name} is merged. Your work here is done.` : `${name} is in, and what it found opened ${name.split('-')[0]} again for a builder. Your work here is done.`;
+};
+const wait = (name) => {
+  const { p } = known(name);
+  for (let minutes = 0; minutes < 60; minutes += 0.5) {
+    const isStillThere = git('ls-remote', '--heads', 'origin', `refs/heads/ready/${name}`) !== '';
+    const said = isIn(name);   // after the look at the branch: the bot pushes main first, and takes the branch away after that
+    if (said) return said;
+    if (!isStillThere) {
+      const last = readNotes().filter((n) => n.kind === 'gate' && n.id === p.id).at(-1);
+      stop(`${name} came back.\n${last?.line ?? 'It has no reason with it. Hand it in again.'}\nMend it, then: node build/next.mjs done ${name}`);
+    }
+    pause(30_000);
+  }
+  return `${name} still waits after an hour. Look at the checks of ready/${name} on GitHub.`;
 };
 const quiet = () => {
   git('fetch', '-q', '--prune', 'origin', '+refs/heads/job/*:refs/remotes/origin/job/*');
@@ -163,7 +198,7 @@ const list = () => {
   return [...ready.map(([name, { p }]) => `${name.padEnd(10)} ${p.title}`), `${ready.length} ready, ${busy.size} taken, ${done.size} of ${jobs.size} done.`].join('\n');
 };
 const note = () => {
-  if (!byId.has(job) || !words.length) stop(`Say which packet and what: node build/next.mjs ${action} K05 "..."`);
+  if (!(byId.has(job) || (action === 'gate' && job === 'plan')) || !words.length) stop(`Say which packet and what: node build/next.mjs ${action} K05 "..."`);
   const mark = action === 'ask' ? ` #${randomUUID().slice(0, 4)}` : '';
   addNote(`${action}/${job}.md`, `- ${new Date().toISOString().slice(0, 16)}${mark} ${words.join(' ')}`);
   console.log(`Written on the notes branch.${mark ? ` Its number is${mark}.` : ''}`);
@@ -175,7 +210,7 @@ const notes = () => {
 
 const ACTIONS = {
   take: () => take(job), free: () => free(job), show: () => console.log(show(job)), quiet: () => console.log(quiet()),
-  ask: note, decide: note, human: note, notes: () => console.log(notes()),
+  done: () => done(job), wait: () => console.log(wait(job)), ask: note, decide: note, human: note, gate: note, notes: () => console.log(notes()),
 };
 if (action && !ACTIONS[action]) stop(`There's no "${action}". Use: ${Object.keys(ACTIONS).join(', ')}, or nothing for the list.`);
 (ACTIONS[action] ?? (() => console.log(list())))();

@@ -17,7 +17,7 @@ export const cornerFaults = async (page: Page): Promise<string[]> => {
     .filter((box) => !box.isRound)
     .flatMap(({ name, own, outer }) => {
       const odd = own.find((corner) => !isOnScale(corner));
-      const most = outer && !outer.isRound ? Math.max(...outer.corners) : Number.POSITIVE_INFINITY;
+      const most = outer && !outer.isRound ? Math.max(...outer.own) : Number.POSITIVE_INFINITY;
       if (odd !== undefined) return [`${name} has a corner of ${odd} px, which isn't on the scale`];
       return Math.max(...own) > most + 0.6
         ? [`${name} has a corner of ${Math.max(...own)} px, in a box with one of ${most}`]
