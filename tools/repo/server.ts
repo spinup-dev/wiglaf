@@ -1,5 +1,6 @@
 // SHP-3: nothing the server starts ever reaches React. It follows every import that is there at run time the way the bundler does:
 // through made files, through other people's packages, and through the import that a tag in a .tsx file adds by itself.
+import { realpathSync } from 'node:fs';
 import { relative } from 'node:path';
 import type { Plugin } from 'vite';
 import { files, ROOT } from './run.ts';
@@ -30,7 +31,12 @@ export const waysToReact = (next: Map<string, string[]>, starts: string[]): stri
 };
 
 const collector = (next: Map<string, string[]>): Plugin => {
-  const short = (id: string) => relative(ROOT, id.replace(/^\0/, '').split('?')[0] ?? id);
+  const home = realpathSync(ROOT);
+  const short = (id: string) => {
+    const clean = id.replace(/^\0/, '').split('?')[0] ?? id;
+    const path = clean.startsWith(`${ROOT}/`) ? `${home}/${clean.slice(ROOT.length + 1)}` : clean;
+    return relative(home, path);
+  };
   return {
     name: 'imports',
     enforce: 'pre',
