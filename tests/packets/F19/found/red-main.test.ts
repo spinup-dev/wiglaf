@@ -19,6 +19,11 @@ it('a branch that breaks the test of a built packet stays out, also when that te
     'packages/audit/index.ts': BUILT,
     'build/ledger.json': json({ merged: ['K12-build', 'K12-tests'] }),
   });
+  // The bot runs pnpm gen before its tests. Keep the made manifest from looking like a change,
+  // since a changed tests/package.json makes Vitest run every test and hides the fault.
+  await repo.node(['tools/gen/main.ts']);
+  repo.commit({ message: 'Came in before' });
+  repo.git('push', '-q', 'origin', 'main');
   repo.branch('ready/F05-build', { 'packages/tokens/index.ts': 'export const gap = 4;\n' });
   const { group } = await together(repo);
   expect(group.good).toEqual([]);
