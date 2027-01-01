@@ -6,5 +6,9 @@
   "F06-tests",
   "F19-build",
   "F19-tests"
+ ],
+ "mending": [
+  "F01",
+  "F05"
  ]
 }

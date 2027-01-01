@@ -38,7 +38,9 @@ const jobs = new Map(packets.flatMap((p) => { const kinds = jobsOf(p, rules); re
 const merged = () => new Set(planOf('build/ledger.json', { merged: [] }).merged);
 const taken = () => new Set(names(git('ls-remote', '--heads', 'origin', 'refs/heads/job/*'), 'job/'));
 const known = (name) => jobs.get(name) ?? stop(`There's no job ${name ?? ''}. ${byId.has(name?.split('-')[0]) ? `This packet has: ${jobsOf(byId.get(name.split('-')[0]), rules).join(', ')}.` : ''}`);
-const missing = ({ p, kind, kinds }, done) => waitsFor(p, kind, kinds).filter((a) => !done.has(a));
+/** Packets that were whole once, and where a checker found something since. Nobody waits for those: the code is there, and it's being mended. */
+const mending = () => new Set((planOf('build/ledger.json', {}).mending ?? []).map((id) => `${id}-check`));
+const missing = ({ p, kind, kinds }, done) => { const usable = mending(); return waitsFor(p, kind, kinds).filter((a) => !done.has(a) && !usable.has(a)); };
 
 // ---------------------------------------------------------------- notes, on a branch of their own that anyone may push to
 const NOTES = 'refs/remotes/origin/notes';

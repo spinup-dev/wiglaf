@@ -17,11 +17,11 @@ const mix = (a, b, k) => {
   if (/^(#|rgb)/.test(a) && /^(#|rgb)/.test(b)) { const A = rgb(a), B = rgb(b); const v = A.map((x, i) => x + (B[i] - x) * k); return `rgba(${v.slice(0, 3).map(Math.round).join(',')},${(v[3] ?? 1).toFixed(3)})`; }
   return k < 0.5 ? a : b;
 };
-/** 'word*' with each: 30 is every part whose name starts with word, 30 ms apart. */
+/** 'word*' with each: 30 is every part named word0, word1 and so on, 30 ms apart in the order of their numbers, wherever they stand. */
 export const spread = (tracks, names) => tracks.flatMap((t) => {
   if (!t.el.endsWith('*')) return [t];
   const hits = names.filter((n) => n.startsWith(t.el.slice(0, -1)) && /^\d+$/.test(n.slice(t.el.length - 1)));
-  return hits.map((el, i) => ({ ...t, el, at: t.at + i * (t.each ?? 0) }));
+  return hits.map((el) => ({ ...t, el, at: t.at + Number(el.slice(t.el.length - 1)) * (t.each ?? 0) }));
 });
 /** What each part looks like at a moment: { part: { opacity, x, y, ... } }. color turns '$ink' (a name in tokens.css) or { dark, light } into a color. */
 export const look = (tracks, ms, color) => {

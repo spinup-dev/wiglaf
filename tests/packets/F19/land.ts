@@ -55,6 +55,29 @@ const goingIn = (): void => {
     expect(ledger(repo)).toEqual(['E04-build', 'K12-tests']);
     expect(onMain(repo)).toContain('tests/packets/K12/found/a.test.ts');
   });
+  it.concurrent('lets others build on a packet that is being mended, until its checker is content', async () => {
+    const all = [
+      'F01-build',
+      'F01-check',
+      'F01-tests',
+      'F02-build',
+      'F02-check',
+      'F02-tests',
+      'K12-build',
+      'K12-tests',
+    ];
+    const repo = new Repo().onMain({ 'build/ledger.json': json({ merged: all }) });
+    const whole = () => JSON.parse(repo.onRemote('show', 'main:build/ledger.json')) as { mending?: string[] };
+    const found = repo.branch('ready/K12-check', { 'tests/packets/K12/found/a.test.ts': ACT_1 });
+    await land(repo, { good: [found], reopen: ['K12'] });
+    expect(whole().mending).toEqual(['K12']);
+    const mended = repo.branch('ready/K12-build', { 'packages/audit/index.ts': BUILT });
+    await land(repo, { good: [mended] });
+    expect(whole().mending).toEqual(['K12']);
+    const content = repo.branch('ready/K12-check', { 'tests/packets/K12/found/LOOK.md': '# A look\n' });
+    await land(repo, { good: [content] });
+    expect(whole().mending).toBeUndefined();
+  });
   it.concurrent('gives a bad one back with the reason, also when no other goes in', async () => {
     const repo = new Repo();
     const before = main(repo);

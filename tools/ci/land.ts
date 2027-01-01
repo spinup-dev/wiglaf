@@ -70,10 +70,16 @@ const addMade = (from: string): void => {
   }
 };
 const writeLedger = ({ good, reopen }: Group): void => {
-  const ledger = readJson<{ merged: string[] }>('build/ledger.json');
+  const ledger = readJson<{ merged: string[]; mending?: string[] }>('build/ledger.json');
   const isOpen = (job: string) => reopen.some((id) => job === `${id}-build` || job === `${id}-check`);
   const jobs = [...ledger.merged, ...good.filter((b) => !isPlan(b)).map(jobOf)].filter((job) => !isOpen(job));
-  writeFileSync(join(ROOT, 'build/ledger.json'), `${JSON.stringify({ merged: [...new Set(jobs)].sort() }, null, 1)}\n`);
+  const merged = [...new Set(jobs)].sort();
+  // Whoever builds on a packet that was whole once goes on while it's being mended.
+  const mending = [...new Set([...(ledger.mending ?? []), ...reopen])]
+    .filter((id) => !merged.includes(`${id}-check`))
+    .sort();
+  const now = { merged, ...(mending.length ? { mending } : {}) };
+  writeFileSync(join(ROOT, 'build/ledger.json'), `${JSON.stringify(now, null, 1)}\n`);
 };
 /** The score counts only what is signed. Without the key everything is merged all the same, and the score stays where it is. */
 const signResults = (from: string): void => {
