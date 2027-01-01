@@ -5263,14 +5263,14 @@
    "from": "motion",
    "kind": "visual",
    "packet": "I02",
-   "check": "A panel at the side: at -60, 50, 100, 160, 240 ms each part is where design/motion.json says, in both themes"
+   "check": "A panel at the side: at -60, 60, 140, 260, 1090 ms each part is where design/motion.json says, in both themes"
   },
   {
    "id": "MOVE-chat-beside-B32",
    "from": "motion",
    "kind": "visual",
    "packet": "B32",
-   "check": "The chat opens beside the page: at 0, 60, 120, 220, 480 ms each part is where design/motion.json says, in both themes"
+   "check": "The chat opens beside the page: at 60, 120, 220, 640, 1275 ms each part is where design/motion.json says, in both themes"
   },
   {
    "id": "MOVE-bar-folds-I02",
@@ -5298,7 +5298,7 @@
    "from": "motion",
    "kind": "visual",
    "packet": "B11",
-   "check": "Search, and every window over the page: at 0, 50, 100, 180, 240 ms each part is where design/motion.json says, in both themes"
+   "check": "Search, and every window over the page: at 40, 90, 140, 240, 945 ms each part is where design/motion.json says, in both themes"
   },
   {
    "id": "MOVE-theme-changes-I01",
@@ -5469,17 +5469,17 @@
    "check": "A window leaves the deck: at 0, 700, 960, 1120, 1320 ms each part is where design/motion.json says, in both themes"
   },
   {
-   "id": "MOVE-faces-F07",
+   "id": "MOVE-faces-F22",
    "from": "motion",
    "kind": "visual",
-   "packet": "F07",
+   "packet": "F22",
    "check": "Six faces, and what they do: at 0, 900, 1660, 2600, 4400 ms each part is where design/motion.json says, in both themes"
   },
   {
-   "id": "MOVE-faces-F08",
+   "id": "MOVE-faces-F24",
    "from": "motion",
    "kind": "visual",
-   "packet": "F08",
+   "packet": "F24",
    "check": "Six faces, and what they do: at 0, 900, 1660, 2600, 4400 ms each part is where design/motion.json says, in both themes"
   },
   {
@@ -5581,122 +5581,122 @@
    "check": "A step is done, and the next begins: at 0, 120, 260, 420, 620 ms each part is where design/motion.json says, in both themes"
   },
   {
-   "id": "MOVE-button-F07",
+   "id": "MOVE-button-F22",
    "from": "motion",
    "kind": "visual",
-   "packet": "F07",
+   "packet": "F22",
    "check": "A button, from rest to done: at -300, -20, 400, 1150, 2400 ms each part is where design/motion.json says, in both themes"
   },
   {
-   "id": "MOVE-button-F08",
+   "id": "MOVE-button-F24",
    "from": "motion",
    "kind": "visual",
-   "packet": "F08",
+   "packet": "F24",
    "check": "A button, from rest to done: at -300, -20, 400, 1150, 2400 ms each part is where design/motion.json says, in both themes"
   },
   {
-   "id": "MOVE-choose-F07",
+   "id": "MOVE-choose-F22",
    "from": "motion",
    "kind": "visual",
-   "packet": "F07",
+   "packet": "F22",
    "check": "Choosing: a view, a switch, a check, a chip: at 0, 80, 220, 620, 1100 ms each part is where design/motion.json says, in both themes"
   },
   {
-   "id": "MOVE-choose-F08",
+   "id": "MOVE-choose-F24",
    "from": "motion",
    "kind": "visual",
-   "packet": "F08",
+   "packet": "F24",
    "check": "Choosing: a view, a switch, a check, a chip: at 0, 80, 220, 620, 1100 ms each part is where design/motion.json says, in both themes"
   },
   {
-   "id": "MOVE-menu-F07",
+   "id": "MOVE-menu-F22",
    "from": "motion",
    "kind": "visual",
-   "packet": "F07",
-   "check": "A menu opens from its button: at -40, 50, 100, 160, 900 ms each part is where design/motion.json says, in both themes"
+   "packet": "F22",
+   "check": "A menu opens from its button: at -40, 40, 80, 900, 1145 ms each part is where design/motion.json says, in both themes"
   },
   {
-   "id": "MOVE-menu-F08",
+   "id": "MOVE-menu-F24",
    "from": "motion",
    "kind": "visual",
-   "packet": "F08",
-   "check": "A menu opens from its button: at -40, 50, 100, 160, 900 ms each part is where design/motion.json says, in both themes"
+   "packet": "F24",
+   "check": "A menu opens from its button: at -40, 40, 80, 900, 1145 ms each part is where design/motion.json says, in both themes"
   },
   {
-   "id": "MOVE-tip-F07",
+   "id": "MOVE-tip-F22",
    "from": "motion",
    "kind": "visual",
-   "packet": "F07",
+   "packet": "F22",
    "check": "A hint under the pointer: at 0, 380, 460, 560, 900 ms each part is where design/motion.json says, in both themes"
   },
   {
-   "id": "MOVE-dialog-F07",
+   "id": "MOVE-dialog-F23",
    "from": "motion",
    "kind": "visual",
-   "packet": "F07",
-   "check": "A question over the page: at 0, 50, 100, 180, 300 ms each part is where design/motion.json says, in both themes"
+   "packet": "F23",
+   "check": "A question over the page: at 40, 90, 140, 240, 1045 ms each part is where design/motion.json says, in both themes"
   },
   {
-   "id": "MOVE-dialog-F08",
+   "id": "MOVE-dialog-F25",
    "from": "motion",
    "kind": "visual",
-   "packet": "F08",
-   "check": "A question over the page: at 0, 50, 100, 180, 300 ms each part is where design/motion.json says, in both themes"
+   "packet": "F25",
+   "check": "A question over the page: at 40, 90, 140, 240, 1045 ms each part is where design/motion.json says, in both themes"
   },
   {
-   "id": "MOVE-toast-F07",
+   "id": "MOVE-toast-F23",
    "from": "motion",
    "kind": "visual",
-   "packet": "F07",
-   "check": "A short notice comes, stacks and goes: at 0, 120, 260, 1120, 1400 ms each part is where design/motion.json says, in both themes"
+   "packet": "F23",
+   "check": "A short notice comes, stacks and goes: at 0, 120, 260, 1120, 2045 ms each part is where design/motion.json says, in both themes"
   },
   {
-   "id": "MOVE-toast-F08",
+   "id": "MOVE-toast-F25",
    "from": "motion",
    "kind": "visual",
-   "packet": "F08",
-   "check": "A short notice comes, stacks and goes: at 0, 120, 260, 1120, 1400 ms each part is where design/motion.json says, in both themes"
+   "packet": "F25",
+   "check": "A short notice comes, stacks and goes: at 0, 120, 260, 1120, 2045 ms each part is where design/motion.json says, in both themes"
   },
   {
-   "id": "MOVE-field-wrong-F07",
+   "id": "MOVE-field-wrong-F22",
    "from": "motion",
    "kind": "visual",
-   "packet": "F07",
+   "packet": "F22",
    "check": "A field says what’s wrong: at 0, 80, 180, 900, 1060 ms each part is where design/motion.json says, in both themes"
   },
   {
-   "id": "MOVE-field-wrong-F08",
+   "id": "MOVE-field-wrong-F24",
    "from": "motion",
    "kind": "visual",
-   "packet": "F08",
+   "packet": "F24",
    "check": "A field says what’s wrong: at 0, 80, 180, 900, 1060 ms each part is where design/motion.json says, in both themes"
   },
   {
-   "id": "MOVE-waiting-F07",
+   "id": "MOVE-waiting-F23",
    "from": "motion",
    "kind": "visual",
-   "packet": "F07",
+   "packet": "F23",
    "check": "Waiting for something to load: at 0, 700, 1400, 1900, 2300 ms each part is where design/motion.json says, in both themes"
   },
   {
-   "id": "MOVE-waiting-F08",
+   "id": "MOVE-waiting-F25",
    "from": "motion",
    "kind": "visual",
-   "packet": "F08",
+   "packet": "F25",
    "check": "Waiting for something to load: at 0, 700, 1400, 1900, 2300 ms each part is where design/motion.json says, in both themes"
   },
   {
-   "id": "MOVE-rows-F07",
+   "id": "MOVE-rows-F23",
    "from": "motion",
    "kind": "visual",
-   "packet": "F07",
+   "packet": "F23",
    "check": "A row goes, and a row comes: at 0, 100, 220, 760, 1100 ms each part is where design/motion.json says, in both themes"
   },
   {
-   "id": "MOVE-rows-F08",
+   "id": "MOVE-rows-F25",
    "from": "motion",
    "kind": "visual",
-   "packet": "F08",
+   "packet": "F25",
    "check": "A row goes, and a row comes: at 0, 100, 220, 760, 1100 ms each part is where design/motion.json says, in both themes"
   },
   {
@@ -5714,17 +5714,17 @@
    "check": "A card is carried to another column: at -40, 160, 420, 660, 900 ms each part is where design/motion.json says, in both themes"
   },
   {
-   "id": "MOVE-limit-F07",
+   "id": "MOVE-limit-F23",
    "from": "motion",
    "kind": "visual",
-   "packet": "F07",
+   "packet": "F23",
    "check": "A limit comes near: at 0, 300, 620, 1100, 1400 ms each part is where design/motion.json says, in both themes"
   },
   {
-   "id": "MOVE-limit-F08",
+   "id": "MOVE-limit-F25",
    "from": "motion",
    "kind": "visual",
-   "packet": "F08",
+   "packet": "F25",
    "check": "A limit comes near: at 0, 300, 620, 1100, 1400 ms each part is where design/motion.json says, in both themes"
   },
   {
@@ -5756,10 +5756,10 @@
    "check": "A file is dropped into the box: at -60, 80, 300, 900, 1300 ms each part is where design/motion.json says, in both themes"
   },
   {
-   "id": "MOVE-keyboard-focus-F07",
+   "id": "MOVE-keyboard-focus-F22",
    "from": "motion",
    "kind": "visual",
-   "packet": "F07",
+   "packet": "F22",
    "check": "Going through with the keyboard: at 0, 300, 600, 900, 1200 ms each part is where design/motion.json says, in both themes"
   },
   {
@@ -5775,6 +5775,538 @@
    "kind": "visual",
    "packet": "P03",
    "check": "A picture opens big: at -20, 70, 140, 240, 1000 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "PART-Button-web",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F22",
+   "check": "Button on the web, in 6 states and both themes: matches design/parts/web/{dark,light}/Button.html"
+  },
+  {
+   "id": "PART-Button-phone",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F24",
+   "check": "Button on the phone, in 6 states and both themes: matches design/parts/phone/{dark,light}/Button.html"
+  },
+  {
+   "id": "PART-Chip-web",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F22",
+   "check": "Chip on the web, in 6 states and both themes: matches design/parts/web/{dark,light}/Chip.html"
+  },
+  {
+   "id": "PART-Chip-phone",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F24",
+   "check": "Chip on the phone, in 6 states and both themes: matches design/parts/phone/{dark,light}/Chip.html"
+  },
+  {
+   "id": "PART-Segments-web",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F22",
+   "check": "Segments on the web, in 5 states and both themes: matches design/parts/web/{dark,light}/Segments.html"
+  },
+  {
+   "id": "PART-Segments-phone",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F24",
+   "check": "Segments on the phone, in 5 states and both themes: matches design/parts/phone/{dark,light}/Segments.html"
+  },
+  {
+   "id": "PART-Panel-web",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F23",
+   "check": "Panel on the web, in 6 states and both themes: matches design/parts/web/{dark,light}/Panel.html"
+  },
+  {
+   "id": "PART-Panel-phone",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F25",
+   "check": "Panel on the phone, in 6 states and both themes: matches design/parts/phone/{dark,light}/Panel.html"
+  },
+  {
+   "id": "PART-Pane-web",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F23",
+   "check": "Pane on the web, in 1 states and both themes: matches design/parts/web/{dark,light}/Pane.html"
+  },
+  {
+   "id": "PART-Header-web",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F23",
+   "check": "Header on the web, in 1 states and both themes: matches design/parts/web/{dark,light}/Header.html"
+  },
+  {
+   "id": "PART-Bar-phone",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F25",
+   "check": "Bar on the phone, in 1 states and both themes: matches design/parts/phone/{dark,light}/Bar.html"
+  },
+  {
+   "id": "PART-Sidebar-web",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F23",
+   "check": "Sidebar on the web, in 5 states and both themes: matches design/parts/web/{dark,light}/Sidebar.html"
+  },
+  {
+   "id": "PART-Rail-web",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F23",
+   "check": "Rail on the web, in 5 states and both themes: matches design/parts/web/{dark,light}/Rail.html"
+  },
+  {
+   "id": "PART-Tabs-phone",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F25",
+   "check": "Tabs on the phone, in 4 states and both themes: matches design/parts/phone/{dark,light}/Tabs.html"
+  },
+  {
+   "id": "PART-Composer-web",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F07",
+   "check": "Composer on the web, in 6 states and both themes: matches design/parts/web/{dark,light}/Composer.html"
+  },
+  {
+   "id": "PART-Composer-phone",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F08",
+   "check": "Composer on the phone, in 6 states and both themes: matches design/parts/phone/{dark,light}/Composer.html"
+  },
+  {
+   "id": "PART-Said-web",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F07",
+   "check": "Said on the web, in 5 states and both themes: matches design/parts/web/{dark,light}/Said.html"
+  },
+  {
+   "id": "PART-Said-phone",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F08",
+   "check": "Said on the phone, in 5 states and both themes: matches design/parts/phone/{dark,light}/Said.html"
+  },
+  {
+   "id": "PART-SettingsList-web",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F23",
+   "check": "SettingsList on the web, in 4 states and both themes: matches design/parts/web/{dark,light}/SettingsList.html"
+  },
+  {
+   "id": "PART-Field-web",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F22",
+   "check": "Field on the web, in 5 states and both themes: matches design/parts/web/{dark,light}/Field.html"
+  },
+  {
+   "id": "PART-Field-phone",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F24",
+   "check": "Field on the phone, in 5 states and both themes: matches design/parts/phone/{dark,light}/Field.html"
+  },
+  {
+   "id": "PART-Picker-web",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F22",
+   "check": "Picker on the web, in 4 states and both themes: matches design/parts/web/{dark,light}/Picker.html"
+  },
+  {
+   "id": "PART-Picker-phone",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F24",
+   "check": "Picker on the phone, in 4 states and both themes: matches design/parts/phone/{dark,light}/Picker.html"
+  },
+  {
+   "id": "PART-Switch-web",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F22",
+   "check": "Switch on the web, in 4 states and both themes: matches design/parts/web/{dark,light}/Switch.html"
+  },
+  {
+   "id": "PART-Switch-phone",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F24",
+   "check": "Switch on the phone, in 4 states and both themes: matches design/parts/phone/{dark,light}/Switch.html"
+  },
+  {
+   "id": "PART-Check-web",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F22",
+   "check": "Check on the web, in 4 states and both themes: matches design/parts/web/{dark,light}/Check.html"
+  },
+  {
+   "id": "PART-Check-phone",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F24",
+   "check": "Check on the phone, in 4 states and both themes: matches design/parts/phone/{dark,light}/Check.html"
+  },
+  {
+   "id": "PART-Row-web",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F23",
+   "check": "Row on the web, in 7 states and both themes: matches design/parts/web/{dark,light}/Row.html"
+  },
+  {
+   "id": "PART-Row-phone",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F25",
+   "check": "Row on the phone, in 7 states and both themes: matches design/parts/phone/{dark,light}/Row.html"
+  },
+  {
+   "id": "PART-Table-web",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F23",
+   "check": "Table on the web, in 5 states and both themes: matches design/parts/web/{dark,light}/Table.html"
+  },
+  {
+   "id": "PART-Table-phone",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F25",
+   "check": "Table on the phone, in 5 states and both themes: matches design/parts/phone/{dark,light}/Table.html"
+  },
+  {
+   "id": "PART-Sheet-web",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F23",
+   "check": "Sheet on the web, in 3 states and both themes: matches design/parts/web/{dark,light}/Sheet.html"
+  },
+  {
+   "id": "PART-Sheet-phone",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F25",
+   "check": "Sheet on the phone, in 3 states and both themes: matches design/parts/phone/{dark,light}/Sheet.html"
+  },
+  {
+   "id": "PART-Dialog-web",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F23",
+   "check": "Dialog on the web, in 2 states and both themes: matches design/parts/web/{dark,light}/Dialog.html"
+  },
+  {
+   "id": "PART-Dialog-phone",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F25",
+   "check": "Dialog on the phone, in 2 states and both themes: matches design/parts/phone/{dark,light}/Dialog.html"
+  },
+  {
+   "id": "PART-Menu-web",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F22",
+   "check": "Menu on the web, in 2 states and both themes: matches design/parts/web/{dark,light}/Menu.html"
+  },
+  {
+   "id": "PART-Menu-phone",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F24",
+   "check": "Menu on the phone, in 2 states and both themes: matches design/parts/phone/{dark,light}/Menu.html"
+  },
+  {
+   "id": "PART-Toast-web",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F23",
+   "check": "Toast on the web, in 2 states and both themes: matches design/parts/web/{dark,light}/Toast.html"
+  },
+  {
+   "id": "PART-Toast-phone",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F25",
+   "check": "Toast on the phone, in 2 states and both themes: matches design/parts/phone/{dark,light}/Toast.html"
+  },
+  {
+   "id": "PART-Tip-web",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F22",
+   "check": "Tip on the web, in 2 states and both themes: matches design/parts/web/{dark,light}/Tip.html"
+  },
+  {
+   "id": "PART-Step-web",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F23",
+   "check": "Step on the web, in 4 states and both themes: matches design/parts/web/{dark,light}/Step.html"
+  },
+  {
+   "id": "PART-Step-phone",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F25",
+   "check": "Step on the phone, in 4 states and both themes: matches design/parts/phone/{dark,light}/Step.html"
+  },
+  {
+   "id": "PART-StepBar-web",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F23",
+   "check": "StepBar on the web, in 3 states and both themes: matches design/parts/web/{dark,light}/StepBar.html"
+  },
+  {
+   "id": "PART-StepBar-phone",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F25",
+   "check": "StepBar on the phone, in 3 states and both themes: matches design/parts/phone/{dark,light}/StepBar.html"
+  },
+  {
+   "id": "PART-Progress-web",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F23",
+   "check": "Progress on the web, in 3 states and both themes: matches design/parts/web/{dark,light}/Progress.html"
+  },
+  {
+   "id": "PART-Progress-phone",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F25",
+   "check": "Progress on the phone, in 3 states and both themes: matches design/parts/phone/{dark,light}/Progress.html"
+  },
+  {
+   "id": "PART-Spent-web",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F23",
+   "check": "Spent on the web, in 3 states and both themes: matches design/parts/web/{dark,light}/Spent.html"
+  },
+  {
+   "id": "PART-Spent-phone",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F25",
+   "check": "Spent on the phone, in 3 states and both themes: matches design/parts/phone/{dark,light}/Spent.html"
+  },
+  {
+   "id": "PART-Face-web",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F22",
+   "check": "Face on the web, in 6 states and both themes: matches design/parts/web/{dark,light}/Face.html"
+  },
+  {
+   "id": "PART-Face-phone",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F24",
+   "check": "Face on the phone, in 6 states and both themes: matches design/parts/phone/{dark,light}/Face.html"
+  },
+  {
+   "id": "PART-Person-web",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F22",
+   "check": "Person on the web, in 3 states and both themes: matches design/parts/web/{dark,light}/Person.html"
+  },
+  {
+   "id": "PART-Person-phone",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F24",
+   "check": "Person on the phone, in 3 states and both themes: matches design/parts/phone/{dark,light}/Person.html"
+  },
+  {
+   "id": "PART-Company-web",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F22",
+   "check": "Company on the web, in 1 states and both themes: matches design/parts/web/{dark,light}/Company.html"
+  },
+  {
+   "id": "PART-Company-phone",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F24",
+   "check": "Company on the phone, in 1 states and both themes: matches design/parts/phone/{dark,light}/Company.html"
+  },
+  {
+   "id": "PART-FileTile-web",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F22",
+   "check": "FileTile on the web, in 1 states and both themes: matches design/parts/web/{dark,light}/FileTile.html"
+  },
+  {
+   "id": "PART-FileTile-phone",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F24",
+   "check": "FileTile on the phone, in 1 states and both themes: matches design/parts/phone/{dark,light}/FileTile.html"
+  },
+  {
+   "id": "PART-AppIcon-web",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F22",
+   "check": "AppIcon on the web, in 2 states and both themes: matches design/parts/web/{dark,light}/AppIcon.html"
+  },
+  {
+   "id": "PART-AppIcon-phone",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F24",
+   "check": "AppIcon on the phone, in 2 states and both themes: matches design/parts/phone/{dark,light}/AppIcon.html"
+  },
+  {
+   "id": "PART-Icon-web",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F22",
+   "check": "Icon on the web, in 1 states and both themes: matches design/parts/web/{dark,light}/Icon.html"
+  },
+  {
+   "id": "PART-Icon-phone",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F24",
+   "check": "Icon on the phone, in 1 states and both themes: matches design/parts/phone/{dark,light}/Icon.html"
+  },
+  {
+   "id": "PART-Picture-web",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F22",
+   "check": "Picture on the web, in 3 states and both themes: matches design/parts/web/{dark,light}/Picture.html"
+  },
+  {
+   "id": "PART-Picture-phone",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F24",
+   "check": "Picture on the phone, in 3 states and both themes: matches design/parts/phone/{dark,light}/Picture.html"
+  },
+  {
+   "id": "PART-Cursor-web",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F22",
+   "check": "Cursor on the web, in 2 states and both themes: matches design/parts/web/{dark,light}/Cursor.html"
+  },
+  {
+   "id": "PART-Cursor-phone",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F24",
+   "check": "Cursor on the phone, in 2 states and both themes: matches design/parts/phone/{dark,light}/Cursor.html"
+  },
+  {
+   "id": "PART-ApprovalFrame-web",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F07",
+   "check": "ApprovalFrame on the web, in 8 states and both themes: matches design/parts/web/{dark,light}/ApprovalFrame.html"
+  },
+  {
+   "id": "PART-ApprovalFrame-phone",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F08",
+   "check": "ApprovalFrame on the phone, in 8 states and both themes: matches design/parts/phone/{dark,light}/ApprovalFrame.html"
+  },
+  {
+   "id": "PART-LiveHead-web",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F07",
+   "check": "LiveHead on the web, in 1 states and both themes: matches design/parts/web/{dark,light}/LiveHead.html"
+  },
+  {
+   "id": "PART-LiveHead-phone",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F08",
+   "check": "LiveHead on the phone, in 1 states and both themes: matches design/parts/phone/{dark,light}/LiveHead.html"
+  },
+  {
+   "id": "PART-LivePart-web",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F07",
+   "check": "LivePart on the web, in 4 states and both themes: matches design/parts/web/{dark,light}/LivePart.html"
+  },
+  {
+   "id": "PART-LivePart-phone",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F08",
+   "check": "LivePart on the phone, in 4 states and both themes: matches design/parts/phone/{dark,light}/LivePart.html"
+  },
+  {
+   "id": "PART-Empty-web",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F23",
+   "check": "Empty on the web, in 1 states and both themes: matches design/parts/web/{dark,light}/Empty.html"
+  },
+  {
+   "id": "PART-Empty-phone",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F25",
+   "check": "Empty on the phone, in 1 states and both themes: matches design/parts/phone/{dark,light}/Empty.html"
+  },
+  {
+   "id": "PART-Skeleton-web",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F23",
+   "check": "Skeleton on the web, in 1 states and both themes: matches design/parts/web/{dark,light}/Skeleton.html"
+  },
+  {
+   "id": "PART-Skeleton-phone",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F25",
+   "check": "Skeleton on the phone, in 1 states and both themes: matches design/parts/phone/{dark,light}/Skeleton.html"
+  },
+  {
+   "id": "PART-Notice-web",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F23",
+   "check": "Notice on the web, in 3 states and both themes: matches design/parts/web/{dark,light}/Notice.html"
+  },
+  {
+   "id": "PART-Notice-phone",
+   "from": "part",
+   "kind": "visual",
+   "packet": "F25",
+   "check": "Notice on the phone, in 3 states and both themes: matches design/parts/phone/{dark,light}/Notice.html"
   },
   {
    "id": "LOOK-F01",
@@ -5847,6 +6379,20 @@
    "check": "Another agent tried to break it and found nothing open"
   },
   {
+   "id": "LOOK-F22",
+   "from": "second look",
+   "kind": "review",
+   "packet": "F22",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-F23",
+   "from": "second look",
+   "kind": "review",
+   "packet": "F23",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
    "id": "LOOK-F07",
    "from": "second look",
    "kind": "review",
@@ -5858,6 +6404,20 @@
    "from": "second look",
    "kind": "review",
    "packet": "F21",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-F24",
+   "from": "second look",
+   "kind": "review",
+   "packet": "F24",
+   "check": "Another agent tried to break it and found nothing open"
+  },
+  {
+   "id": "LOOK-F25",
+   "from": "second look",
+   "kind": "review",
+   "packet": "F25",
    "check": "Another agent tried to break it and found nothing open"
   },
   {

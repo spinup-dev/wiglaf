@@ -1,0 +1,12 @@
+# gitleaks' own rules, and ours on top. Nothing is let through by folder: a made-up key in a test is written in two halves.
+[extend]
+useDefault = true
+
+[[rules]]
+id = "wiglaf-key"
+description = "A key of Wiglaf's own API"
+regex = '''\bwk_(live|test)_[A-Za-z0-9]{24,}\b'''
+
+[allowlist]
+description = "The example of the settings file has names and no values"
+paths = ['''^deploy/\.env\.example$''']

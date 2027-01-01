@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 
 const rows = `
-F01|G0|4||/* tools build/rules crates/Cargo.toml|The repo: workspaces, exact versions, every check with its planted fault, pnpm gate, gen and find||2 3 15 16 17
+F01|G0|4||/* tools build/rules|The repo: workspaces, exact versions, every check with its planted fault, pnpm gate, gen and find||2 3 15 16 17
 F19|G0|4|F01|.github tools/ci|CI: the gate for each job, the merge bot, signing results in a job of its own, the nightly run||16 17
 F02|G0|5|F01|packages/protocol|The shared shapes: contracts copied in, Zod schemas, the hash, JSON Schema, Rust types, and the first index.ts of every package||3 4 5 10 16 17
 F03|G0|5|F01 F02|packages/db|Postgres: migrations, withWorkspace, the sign-in door, Drizzle types, the SQL tests||3 4 7
@@ -14,9 +14,13 @@ F17|G0|3|F02 F04|packages/testkit/suites|The shared suites: computers, browsers,
 F05|G0|3|F01|packages/tokens packages/brand|Tokens and brand: web, phone and email copies from one file, fonts with Hindi, icons by meaning, and every time and curve of motion.json||2 14
 F06|G0|4|F05|tests/visual|The picture check for the web: person, time and state set from screens.json, and the movement check||10 14 16
 F18|G0|4|F06 F08|tests/visual/phone|The picture check for the phone: an Android emulator and a small host app, and the movement check||14 16
-F07|G0|6|F05 F10|packages/ui-web|Web parts: every button, panel, chip, field, sheet, the characters||14
+F22|G0|4|F05 F10|packages/ui-web/controls|Web parts you press and fill in: buttons, chips, fields, switches, menus, hints, icons, the characters||14
+F23|G0|4|F05 F10|packages/ui-web/surfaces|Web parts that hold things: panels, bars, rows, tables, sheets, dialogs, notices, steps||14
+F07|G0|3|F22 F23|packages/ui-web|Web parts that belong to Wiglaf: the box you write in, what was said, the card for your yes, live parts. And the whole kit together||14
 F21|G0|2|F06 F07|packages/ui-web/boards|The kit beside its mockups: the look, every state, the brand sheet|Look States Brand|14 16
-F08|G0|6|F05 F10|packages/ui-mobile|Phone parts: the same set in React Native||14
+F24|G0|4|F05 F10|packages/ui-mobile/controls|Phone parts you press and fill in: the same set as on the web, in React Native||14
+F25|G0|4|F05 F10|packages/ui-mobile/surfaces|Phone parts that hold things: the same set, with the phone's bar, tabs and sheets||14
+F08|G0|3|F24 F25|packages/ui-mobile|Phone parts that belong to Wiglaf, and the whole kit together||14
 F09|G0|5|F02 F04 F05 F07 F08 F10 F14 F16|packages/block-kit|The block kit: frames for the five sizes, slots, the settings frame, running commands, CardModel with its ready phone card||3 10 14
 F20|G0|3|F02 F04 F06 F07|packages/block-kit/windows|The small windows every block uses: share, versions, edit a mail, add a key, link a chat app, invite someone, report, and what Wiglaf asks about|Sheets|10 14
 F10|G0|3|F01|packages/i18n|Words in English and Hindi, dates, money, and choosing the language||4 14

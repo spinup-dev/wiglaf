@@ -261,7 +261,8 @@
     "panel": 4,
     "app": 10,
     "row": 8,
-    "chip": 7
+    "chip": 7,
+    "switch": 1
    }
   },
   {
@@ -854,7 +855,8 @@
     "button": 7,
     "primary": 1,
     "panel": 4,
-    "chip": 2
+    "chip": 2,
+    "switch": 3
    }
   },
   {
@@ -949,7 +951,8 @@
     "primary": 1,
     "panel": 3,
     "row": 4,
-    "chip": 1
+    "chip": 1,
+    "switch": 3
    }
   },
   {
@@ -969,7 +972,8 @@
     "header": 1,
     "button": 3,
     "primary": 1,
-    "panel": 1
+    "panel": 1,
+    "switch": 4
    }
   },
   {
@@ -1013,7 +1017,8 @@
     "button": 6,
     "panel": 3,
     "chip": 1,
-    "app": 4
+    "app": 4,
+    "switch": 9
    }
   },
   {
@@ -1076,7 +1081,8 @@
     "header": 1,
     "button": 10,
     "panel": 7,
-    "chip": 3
+    "chip": 3,
+    "switch": 5
    }
   },
   {
@@ -1253,7 +1259,8 @@
    "state": "ok",
    "parts": {
     "panel": 2,
-    "button": 3
+    "button": 3,
+    "switch": 3
    }
   },
   {

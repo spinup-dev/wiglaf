@@ -1193,7 +1193,9 @@ What an owner sets is on one page, **Company**, which only owners see. It has fi
 - **PRT-2** A full export opens without Wiglaf. **Check (contract, E07):** Markdown, JSON and the original files, and it imports again.
 # 14. The screens
 
-**The app looks exactly like the mockups.** `design/screens/` has each screen in dark and light, as HTML and as pictures. `design/screens.json` lists them with their address, size, and what the picture check needs: `at` (the time), `as` (the person), `state`, `near` and `recorded`. `design/tokens.json` has every color, size, corner and movement, and `tokens.css` is made from it. `design/icons.json` says which icon stands for what. `design/parts.json` lists the parts of the kit. `design/motion.json` has every movement, and `design/motion/index.html` plays them. The picture check in section 16 compares the app with them.
+**The app looks exactly like the mockups.** `design/screens/` has each screen in dark and light, as HTML and as pictures. `design/screens.json` lists them with their address, size, and what the picture check needs: `at` (the time), `as` (the person), `state`, `near` and `recorded`. `design/tokens.json` has every color, size, corner and movement, and `tokens.css` is made from it. `design/icons.json` says which icon stands for what. `design/parts.json` lists the parts of the kit, and `design/parts/index.html` shows each one in each state. `design/motion.json` has every movement, and `design/motion/index.html` plays them. The checks in section 16 compare the app with all of them.
+
+**Nobody reads a size or a color off a picture.** `node build/look.mjs Tasks` prints a whole screen as the classes that build it, `node build/look.mjs Button` every state of a part. The names are those of `packages/tokens`. A box marked as a picture (`data-picture`) shows something else, such as a helper's computer, a web page or a slide. It's a recorded image there, and nobody builds it.
 
 They were drawn for 1440 by 900 on the web and 390 by 844 on the phone. `design/story.json` is the sample data: the people, helpers, tasks, mail, files, calendar and amounts of Lantern Events. Packet F16 builds the workspace from it and adds nothing, so the app shows the same words. Most screens show Tuesday, January 5, 2027, 9:10 AM in Kolkata, for Meera. The left bar always shows the 9:10 state. Lantern is on the Team plan and tries Company until January 31. The $20 a month, 2 hours of computer and 30 minutes of browser on its screens are stops it set itself, and the plan holds more. These show another time:
 
@@ -1225,6 +1227,7 @@ Dark first, and light is its equal. The page is a deck of live windows, and each
 
 - **Ground:** near black (`#0C0D10`) or cool grey (`#E6E8ED`). One pane on it, panels on that. **Surfaces are solid.** Depth comes from a slightly lighter color and a thin line, never from glass, glow or a heavy shadow. A resting button, field or empty step stands out from what's behind it by 1.25 to 1, or it has a line.
 - **Blur is only for bars that float** over something scrolling: the phone's tabs, and the box you write in. They turn solid when the person asked for less transparency. Nothing scrolls under them on the mockups, so there they look solid. Cards never blur.
+- **Every color has a name.** Each helper's color comes in the same strengths: the color itself, `-light`, `-deep`, and `-text` for words. Mixed into the ground it gives four tints and no others: `-wash` for a changed line, `-tint` for a chip or the tile behind a face, `-strong` for a bar still to come, `-edge` for the line around a card.
 - **Corners get bigger with the thing:**
 
 | 4 | 6 | 8 | 10 | 12 | 16 | 20 |
@@ -1533,13 +1536,13 @@ Every movement is drawn, like every screen. `design/motion/index.html` plays all
 **What movement is for here.** It shows where something came from, where it went, or that work is going on. Nothing moves to please.
 
 1. **You never lose what you pressed.** A live window grows into its task, and its picture travels along. Going back is the same way, and quicker.
-2. **Quick.** Leaving takes 90 ms, a change in place 120, a press 150, a page 180, a panel 220, a window or a sheet 320. Longer is only what shows real work (an answer coming in, a chart drawn for the first time), a tint that fades, the phone's own way to a page, and the first view of the website.
+2. **Quick, and always the same.** There are seven lengths (`times` in the file), and nothing under 400 ms has another: 60 ms to press down, 90 to leave, 120 to change in place, 150 to spring back, 180 for a page or a small window, 220 for a panel, 320 for a sheet or a window that grows. Longer is only what shows real work (an answer coming in, a chart drawn for the first time), a tint that fades, the phone's own way to a page, and the first view of the website.
 3. **One thing leads.** The rest fades. Parts of a group come 30 to 40 ms apart, and a page is whole within half a second.
 4. **Nobody waits for it.** A press counts while something still moves. What's interrupted turns round from where it is.
 5. **What you read or type stands still.** News changes in place. A tint shows what's new for a second.
 6. **Only working things go round and round:** a figure at work, the bars while you talk, the shapes while something loads, the ring in a busy button. They stop when the work stops, and when nobody can see them.
 7. **No hurry, no show.** The card that asks for your yes comes once and stands still. Nothing shakes, flashes, bounces or throws confetti.
-8. **On the phone the finger leads.** Sheets, pages and pictures stick to it, and leave with the speed it had. Going to a page is the system's own movement.
+8. **On the phone the finger leads.** Sheets, pages and pictures stick to it, and leave with the speed it had. `finger` in the file says how far and how fast is enough. Going to a page is the system's own movement.
 
 **With less motion** (the setting of the computer or the phone) everything is simply there. Faces keep their look and stand still. Nothing is lost, because each movement only repeats what a word or a sign says too.
 
@@ -1626,7 +1629,7 @@ flowchart LR
   V -- fault --> C
 ```
 
-Every rule in this document has an id and its own check. `build/tests.json` is made from them, and `node build/validate.mjs` fails if a rule has no test, a test has no packet, a screen has no picture check, or a movement has no builder. So nothing in the spec can be forgotten.
+Every rule in this document has an id and its own check. `build/tests.json` is made from them, and `node build/validate.mjs` fails if a rule has no test, a test has no packet, a screen has no picture check, or a part or a movement has no builder. So nothing in the spec can be forgotten.
 
 **First alone, then joined.** A packet proves its rules with fakes around it. The wiring packets I01 to I05 then join the real pieces of their gate (section 3.3), and run every test of that gate's packets again with `FAKES=off`. Only what's outside stays a fake: models, mail, Zeish, payment. What holds only for the whole product has rules of its own, in the packets Q01 to Q05 and H01 to H10.
 
@@ -1690,6 +1693,8 @@ The shared suites have their cases in `contracts/suites.md`: blocks, computers, 
 
 Boxes with the same name are matched in reading order. Words drawn inside pictures don't count. A screen that fails goes back with the picture of the difference. Nobody may change a mockup or a limit to pass.
 
+**Parts.** Each part of the kit is compared with its drawing, state by state: `PART-<name>-<web or phone>` opens the part's own page with every state beside its name, and measures each box marked `data-state` as above, within 2 px. So a page that's made from the parts is right before anyone looks at it.
+
 **Movements.** Each movement of `design/motion.json` is checked at its `shots`, with the clock held still there. `MOVE-<id>-<packet>` passes when each part with a `data-move` is where `design/motion/play.mjs` says it should be at that moment, in both themes: within 2 px on the web and 3 points on the phone, and within 5% of see-through. The last moment must also pass as a still picture. The hand and the finger in the demos aren't part of the app.
 
 ## 16.4 The second look
@@ -1703,9 +1708,10 @@ The checker reads the packet with fresh eyes and tries to break it: odd input, t
 | Counts for | Points |
 | --- | --- |
 | The rule checks in this document | 50% |
-| Pictures of all screens | 16% |
+| Pictures of all screens | 14% |
+| Parts of the kit, in every state | 4% |
 | Movements | 6% |
-| Shared suites, one for each block, driver and adapter | 18% |
+| Shared suites, one for each block, driver and adapter | 16% |
 | Checked by a second agent | 10% |
 
 ## 16.6 The five gates

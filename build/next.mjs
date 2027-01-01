@@ -28,6 +28,7 @@ const planOf = (path, fallback) => { const body = onMain(path); return body ? JS
 const { packets } = planOf('build/packets.json') ?? stop('build/packets.json is not on main yet. Push the first commit.');
 const { screens } = planOf('design/screens.json', { screens: [] });
 const { motions } = planOf('design/motion.json', { motions: [] });
+const { parts } = planOf('design/parts.json', { parts: [] });
 const { rules, sections } = readRules(onMain('SPEC.md') ?? '');
 const byId = new Map(packets.map((p) => [p.id, p]));
 const jobs = new Map(packets.flatMap((p) => { const kinds = jobsOf(p, rules); return kinds.map((kind) => [`${p.id}-${kind}`, { p, kind, kinds }]); }));
@@ -98,6 +99,7 @@ const screenLines = (p) => p.screens.flatMap((id) => {
   const how = ['as', 'at', 'state', 'near', 'recorded'].filter((k) => s[k]).map((k) => `${k}: ${s[k]}`).join(', ');
   return [`  PIC-${id}-dark, PIC-${id}-light  design/screens/${s.on}/{dark,light}/${id}.{html,png}  at ${s.route}${how ? `  (${how})` : ''}`];
 });
+const partLines = (p) => parts.flatMap((x) => x.on.filter((on) => x.builtBy?.[on] === p.id).map((on) => `  PART-${x.name}-${on}  ${x.what}\n      node build/look.mjs ${x.name}${on === 'phone' ? ' --phone' : ''}   states: ${x.states.join(', ')}`));
 const moveLines = (p) => motions.filter((m) => m.builtBy.includes(p.id)).map((m) => `  MOVE-${m.id}-${p.id}  ${m.title}  (${m.length} ms, design/motion/strips/${m.id}.{dark,light}.jpg)\n      When: ${m.when}\n      ${m.what}`);
 const show = (name) => {
   const { p, kind, kinds } = known(name);
@@ -115,7 +117,8 @@ const show = (name) => {
     ...block('And:', shapesFor(p).map((f) => `  ${f}`)),
     ...block('Rules and how each is checked:', mine.map((r) => `  ${r.id}  ${r.rule}\n      ${r.kind}: ${r.check}`)),
     ...block('Shared suites it must pass:', suites.map((t) => `  ${t.id}  ${t.check}`)),
-    ...block('Pictures it must match:', screenLines(p)),
+    ...block('Parts it must match. Their classes come from node build/look.mjs, their pictures from design/parts/:', partLines(p)),
+    ...block('Pictures it must match. The classes of each box: node build/look.mjs <screen>', screenLines(p)),
     ...block('Movements it must match. Numbers in design/motion.json, played by design/motion/index.html:', moveLines(p)),
     ...block('Said before you:', about.length ? [printNotes(about)] : [])].join('\n');
 };

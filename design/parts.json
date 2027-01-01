@@ -1,5 +1,5 @@
 {
- "note": "The parts of packages/ui-web and packages/ui-mobile, with the same names. sizes are [web, phone] in px, 0 where it is not there. corner is a name in tokens.json. drawnAs is data-part on the mockups. Every part also has a loading form where it shows data: Skeleton.",
+ "note": "The parts of packages/ui-web and packages/ui-mobile, with the same names. sizes are [web, phone] in px, 0 where it is not there. corner is a name in tokens.json. drawnAs is data-part on the mockups. Every part is drawn in every state: open design/parts/index.html, or read its classes with node build/look.mjs Button. Every part that shows data also has a loading form: Skeleton.",
  "parts": [
   {
    "name": "Button",
@@ -38,6 +38,10 @@
     "icon": "icon?",
     "label": "words, also when only the icon shows",
     "onPress": "action"
+   },
+   "builtBy": {
+    "web": "F22",
+    "phone": "F24"
    }
   },
   {
@@ -74,6 +78,10 @@
     "dot": "boolean",
     "label": "words",
     "onPress": "action?"
+   },
+   "builtBy": {
+    "web": "F22",
+    "phone": "F24"
    }
   },
   {
@@ -104,6 +112,10 @@
     "items": "{ id, label }[]",
     "value": "id",
     "onChange": "action"
+   },
+   "builtBy": {
+    "web": "F22",
+    "phone": "F24"
    }
   },
   {
@@ -130,6 +142,10 @@
    "props": {
     "href": "address?",
     "children": "parts"
+   },
+   "builtBy": {
+    "web": "F23",
+    "phone": "F25"
    }
   },
   {
@@ -160,7 +176,10 @@
     "label": "words for a screen reader",
     "children": "parts"
    },
-   "instead": "On the phone the page itself is the pane."
+   "instead": "On the phone the page itself is the pane.",
+   "builtBy": {
+    "web": "F23"
+   }
   },
   {
    "name": "Header",
@@ -185,7 +204,10 @@
     "sub": "words?",
     "actions": "parts?"
    },
-   "instead": "Bar"
+   "instead": "Bar",
+   "builtBy": {
+    "web": "F23"
+   }
   },
   {
    "name": "Bar",
@@ -211,7 +233,10 @@
     "back": "address?",
     "actions": "parts?"
    },
-   "instead": "Header"
+   "instead": "Header",
+   "builtBy": {
+    "phone": "F25"
+   }
   },
   {
    "name": "Sidebar",
@@ -244,7 +269,10 @@
     "here": "address",
     "count": "number?"
    },
-   "instead": "Tabs, and PhoneMenu"
+   "instead": "Tabs, and PhoneMenu",
+   "builtBy": {
+    "web": "F23"
+   }
   },
   {
    "name": "Rail",
@@ -276,7 +304,10 @@
     "here": "address",
     "count": "number?"
    },
-   "instead": "Tabs"
+   "instead": "Tabs",
+   "builtBy": {
+    "web": "F23"
+   }
   },
   {
    "name": "Tabs",
@@ -307,7 +338,10 @@
     "here": "address",
     "unread": "boolean"
    },
-   "instead": "Sidebar"
+   "instead": "Sidebar",
+   "builtBy": {
+    "phone": "F25"
+   }
   },
   {
    "name": "Composer",
@@ -340,6 +374,10 @@
     "asksFirst": "boolean",
     "onSend": "action",
     "onStop": "action"
+   },
+   "builtBy": {
+    "web": "F07",
+    "phone": "F08"
    }
   },
   {
@@ -366,6 +404,10 @@
    "props": {
     "by": "you | helper id | person id",
     "children": "parts"
+   },
+   "builtBy": {
+    "web": "F07",
+    "phone": "F08"
    }
   },
   {
@@ -396,7 +438,10 @@
    "props": {
     "here": "address"
    },
-   "instead": "Row, in PhoneSettings"
+   "instead": "Row, in PhoneSettings",
+   "builtBy": {
+    "web": "F23"
+   }
   },
   {
    "name": "Field",
@@ -432,6 +477,10 @@
     "error": "words?",
     "lines": "number",
     "kind": "text | number | date | secret"
+   },
+   "builtBy": {
+    "web": "F22",
+    "phone": "F24"
    }
   },
   {
@@ -459,6 +508,10 @@
     "label": "words",
     "items": "{ id, label }[]",
     "value": "id"
+   },
+   "builtBy": {
+    "web": "F22",
+    "phone": "F24"
    }
   },
   {
@@ -491,6 +544,10 @@
     "label": "words",
     "value": "boolean",
     "onChange": "action"
+   },
+   "builtBy": {
+    "web": "F22",
+    "phone": "F24"
    }
   },
   {
@@ -517,6 +574,10 @@
     "label": "words",
     "value": "boolean",
     "onChange": "action"
+   },
+   "builtBy": {
+    "web": "F22",
+    "phone": "F24"
    }
   },
   {
@@ -555,6 +616,10 @@
     "sub": "words?",
     "end": "part?",
     "href": "address?"
+   },
+   "builtBy": {
+    "web": "F23",
+    "phone": "F25"
    }
   },
   {
@@ -586,6 +651,10 @@
     "columns": "{ id, label, kind }[]",
     "rows": "rows",
     "onRow": "action?"
+   },
+   "builtBy": {
+    "web": "F23",
+    "phone": "F25"
    }
   },
   {
@@ -614,6 +683,10 @@
     "title": "words",
     "children": "parts",
     "onClose": "action"
+   },
+   "builtBy": {
+    "web": "F23",
+    "phone": "F25"
    }
   },
   {
@@ -640,6 +713,10 @@
     "children": "parts",
     "actions": "parts",
     "onClose": "action"
+   },
+   "builtBy": {
+    "web": "F23",
+    "phone": "F25"
    }
   },
   {
@@ -663,6 +740,10 @@
    ],
    "props": {
     "items": "{ label, icon, bad?, onPress }[]"
+   },
+   "builtBy": {
+    "web": "F22",
+    "phone": "F24"
    }
   },
   {
@@ -679,10 +760,14 @@
      48
     ],
     "seconds": [
-     6,
-     6
+     5,
+     5
     ],
-    "corner": "panel"
+    "corner": "panel",
+    "withUndo": [
+     8,
+     8
+    ]
    },
    "states": [
     "in",
@@ -691,6 +776,10 @@
    "props": {
     "text": "words",
     "undo": "action?"
+   },
+   "builtBy": {
+    "web": "F23",
+    "phone": "F25"
    }
   },
   {
@@ -699,7 +788,7 @@
     "web"
    ],
    "drawnAs": [],
-   "what": "The name of a sign, after half a second.",
+   "what": "The name of a sign, after 0.4 seconds. The next sign beside it answers at once.",
    "sizes": {
     "corner": "chip"
    },
@@ -710,7 +799,10 @@
    "props": {
     "text": "words"
    },
-   "instead": "On the phone, press and hold."
+   "instead": "On the phone, press and hold.",
+   "builtBy": {
+    "web": "F22"
+   }
   },
   {
    "name": "Step",
@@ -736,6 +828,10 @@
     "title": "words",
     "sub": "words?",
     "hue": "hue"
+   },
+   "builtBy": {
+    "web": "F23",
+    "phone": "F25"
    }
   },
   {
@@ -762,6 +858,10 @@
     "of": "number",
     "hue": "hue",
     "label": "words for a screen reader"
+   },
+   "builtBy": {
+    "web": "F23",
+    "phone": "F25"
    }
   },
   {
@@ -788,6 +888,10 @@
     "of": "number",
     "hue": "hue?",
     "label": "words"
+   },
+   "builtBy": {
+    "web": "F23",
+    "phone": "F25"
    }
   },
   {
@@ -809,6 +913,10 @@
    "props": {
     "spent": "money",
     "limit": "money"
+   },
+   "builtBy": {
+    "web": "F23",
+    "phone": "F25"
    }
   },
   {
@@ -841,6 +949,10 @@
     "helper": "helper id",
     "size": "px",
     "tile": "boolean"
+   },
+   "builtBy": {
+    "web": "F22",
+    "phone": "F24"
    }
   },
   {
@@ -866,6 +978,10 @@
     "name": "words",
     "picture": "address?",
     "color": "from the id"
+   },
+   "builtBy": {
+    "web": "F22",
+    "phone": "F24"
    }
   },
   {
@@ -889,6 +1005,10 @@
    "props": {
     "name": "words",
     "picture": "address?"
+   },
+   "builtBy": {
+    "web": "F22",
+    "phone": "F24"
    }
   },
   {
@@ -911,6 +1031,10 @@
    ],
    "props": {
     "kind": "item kind"
+   },
+   "builtBy": {
+    "web": "F22",
+    "phone": "F24"
    }
   },
   {
@@ -936,6 +1060,10 @@
    ],
    "props": {
     "service": "provider id"
+   },
+   "builtBy": {
+    "web": "F22",
+    "phone": "F24"
    }
   },
   {
@@ -958,6 +1086,10 @@
    "props": {
     "means": "a key of icons.json",
     "label": "words?"
+   },
+   "builtBy": {
+    "web": "F22",
+    "phone": "F24"
    }
   },
   {
@@ -979,6 +1111,10 @@
    "props": {
     "source": "address",
     "alt": "words"
+   },
+   "builtBy": {
+    "web": "F22",
+    "phone": "F24"
    }
   },
   {
@@ -1002,6 +1138,10 @@
    "props": {
     "name": "words",
     "hue": "hue"
+   },
+   "builtBy": {
+    "web": "F22",
+    "phone": "F24"
    }
   },
   {
@@ -1045,6 +1185,10 @@
     "yes": "words",
     "edit": "words?",
     "no": "words"
+   },
+   "builtBy": {
+    "web": "F07",
+    "phone": "F08"
    }
   },
   {
@@ -1065,6 +1209,10 @@
     "title": "words",
     "sub": "words?",
     "at": "time"
+   },
+   "builtBy": {
+    "web": "F07",
+    "phone": "F08"
    }
   },
   {
@@ -1093,6 +1241,10 @@
    "props": {
     "title": "words?",
     "children": "parts"
+   },
+   "builtBy": {
+    "web": "F07",
+    "phone": "F08"
    }
   },
   {
@@ -1112,6 +1264,10 @@
     "title": "words",
     "text": "words",
     "action": "part?"
+   },
+   "builtBy": {
+    "web": "F23",
+    "phone": "F25"
    }
   },
   {
@@ -1121,13 +1277,17 @@
     "phone"
    ],
    "drawnAs": [],
-   "what": "The shape of what is coming. After 300 ms, never before.",
+   "what": "The shape of what is coming. After 200 ms, never before.",
    "sizes": {},
    "states": [
     "in"
    ],
    "props": {
     "shape": "rows | cards | text"
+   },
+   "builtBy": {
+    "web": "F23",
+    "phone": "F25"
    }
   },
   {
@@ -1153,6 +1313,10 @@
    "props": {
     "text": "words",
     "action": "part?"
+   },
+   "builtBy": {
+    "web": "F23",
+    "phone": "F25"
    }
   }
  ]

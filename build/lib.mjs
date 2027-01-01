@@ -47,8 +47,8 @@ const suitesOf = (p) => p.owns.flatMap((o) => SUITES.flatMap(([folder, prefix, c
   return m ? [{ id: `SUITE-${prefix}${m[1]}`, from: 'suite', kind: 'contract', packet: p.id, check }] : [];
 }));
 
-/** The whole catalog: one test for each rule, one for each picture, one for each shared suite, one second look for each packet. */
-export function makeTests(rules, packets, screens, motions = []) {
+/** The whole catalog: one test for each rule, one for each picture, each part and each movement, one for each shared suite, one second look for each packet. */
+export function makeTests(rules, packets, screens, motions = [], parts = []) {
   const builder = new Map(packets.flatMap((p) => p.screens.map((s) => [s, p.id])));
   const tests = rules.map((r) => ({ id: r.id, from: 'rule', kind: r.kind, packet: r.packet, check: r.check }));
   for (const s of screens) for (const theme of ['dark', 'light']) {
@@ -57,12 +57,15 @@ export function makeTests(rules, packets, screens, motions = []) {
   for (const m of motions) for (const packet of m.builtBy) {
     tests.push({ id: `MOVE-${m.id}-${packet}`, from: 'motion', kind: 'visual', packet, check: `${m.title}: at ${m.shots.join(', ')} ms each part is where design/motion.json says, in both themes` });
   }
+  for (const part of parts) for (const on of part.on) {
+    tests.push({ id: `PART-${part.name}-${on}`, from: 'part', kind: 'visual', packet: part.builtBy[on], check: `${part.name} on the ${on}, in ${part.states.length} states and both themes: matches design/parts/${on}/{dark,light}/${part.name}.html` });
+  }
   for (const p of packets) tests.push(...suitesOf(p), { id: `LOOK-${p.id}`, from: 'second look', kind: 'review', packet: p.id, check: 'Another agent tried to break it and found nothing open' });
   return tests;
 }
 
-/** Points a test is worth. The five groups add up to 100. */
-export const SHARE = { rule: 50, picture: 16, motion: 6, suite: 18, 'second look': 10 };
+/** Points a test is worth. The six groups add up to 100. */
+export const SHARE = { rule: 50, picture: 14, part: 4, motion: 6, suite: 16, 'second look': 10 };
 
 // ---------------------------------------------------------------- the jobs
 const ONLY_TESTS = /^tests\/(?!visual)|^services\/evals$/;

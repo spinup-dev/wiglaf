@@ -65,7 +65,7 @@ flowchart LR
   V -- fault --> C
 ```
 
-Every rule in this document has an id and its own check. `build/tests.json` is made from them, and `node build/validate.mjs` fails if a rule has no test, a test has no packet, a screen has no picture check, or a movement has no builder. So nothing in the spec can be forgotten.
+Every rule in this document has an id and its own check. `build/tests.json` is made from them, and `node build/validate.mjs` fails if a rule has no test, a test has no packet, a screen has no picture check, or a part or a movement has no builder. So nothing in the spec can be forgotten.
 
 **First alone, then joined.** A packet proves its rules with fakes around it. The wiring packets I01 to I05 then join the real pieces of their gate (section 3.3), and run every test of that gate's packets again with `FAKES=off`. Only what's outside stays a fake: models, mail, Zeish, payment. What holds only for the whole product has rules of its own, in the packets Q01 to Q05 and H01 to H10.
 
@@ -129,6 +129,8 @@ The shared suites have their cases in `contracts/suites.md`: blocks, computers, 
 
 Boxes with the same name are matched in reading order. Words drawn inside pictures don't count. A screen that fails goes back with the picture of the difference. Nobody may change a mockup or a limit to pass.
 
+**Parts.** Each part of the kit is compared with its drawing, state by state: `PART-<name>-<web or phone>` opens the part's own page with every state beside its name, and measures each box marked `data-state` as above, within 2 px. So a page that's made from the parts is right before anyone looks at it.
+
 **Movements.** Each movement of `design/motion.json` is checked at its `shots`, with the clock held still there. `MOVE-<id>-<packet>` passes when each part with a `data-move` is where `design/motion/play.mjs` says it should be at that moment, in both themes: within 2 px on the web and 3 points on the phone, and within 5% of see-through. The last moment must also pass as a still picture. The hand and the finger in the demos aren't part of the app.
 
 ## 16.4 The second look
@@ -142,9 +144,10 @@ The checker reads the packet with fresh eyes and tries to break it: odd input, t
 | Counts for | Points |
 | --- | --- |
 | The rule checks in this document | 50% |
-| Pictures of all screens | 16% |
+| Pictures of all screens | 14% |
+| Parts of the kit, in every state | 4% |
 | Movements | 6% |
-| Shared suites, one for each block, driver and adapter | 18% |
+| Shared suites, one for each block, driver and adapter | 16% |
 | Checked by a second agent | 10% |
 
 ## 16.6 The five gates

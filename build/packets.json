@@ -10,8 +10,7 @@
    "owns": [
     "/*",
     "tools",
-    "build/rules",
-    "crates/Cargo.toml"
+    "build/rules"
    ],
    "tests": "tests/packets/F01",
    "screens": [],
@@ -208,13 +207,49 @@
    ]
   },
   {
-   "id": "F07",
+   "id": "F22",
    "gate": "G0",
-   "title": "Web parts: every button, panel, chip, field, sheet, the characters",
-   "weight": 6,
+   "title": "Web parts you press and fill in: buttons, chips, fields, switches, menus, hints, icons, the characters",
+   "weight": 4,
    "needs": [
     "F05",
     "F10"
+   ],
+   "owns": [
+    "packages/ui-web/controls"
+   ],
+   "tests": "tests/packets/F22",
+   "screens": [],
+   "read": [
+    14
+   ]
+  },
+  {
+   "id": "F23",
+   "gate": "G0",
+   "title": "Web parts that hold things: panels, bars, rows, tables, sheets, dialogs, notices, steps",
+   "weight": 4,
+   "needs": [
+    "F05",
+    "F10"
+   ],
+   "owns": [
+    "packages/ui-web/surfaces"
+   ],
+   "tests": "tests/packets/F23",
+   "screens": [],
+   "read": [
+    14
+   ]
+  },
+  {
+   "id": "F07",
+   "gate": "G0",
+   "title": "Web parts that belong to Wiglaf: the box you write in, what was said, the card for your yes, live parts. And the whole kit together",
+   "weight": 3,
+   "needs": [
+    "F22",
+    "F23"
    ],
    "owns": [
     "packages/ui-web"
@@ -249,13 +284,49 @@
    ]
   },
   {
-   "id": "F08",
+   "id": "F24",
    "gate": "G0",
-   "title": "Phone parts: the same set in React Native",
-   "weight": 6,
+   "title": "Phone parts you press and fill in: the same set as on the web, in React Native",
+   "weight": 4,
    "needs": [
     "F05",
     "F10"
+   ],
+   "owns": [
+    "packages/ui-mobile/controls"
+   ],
+   "tests": "tests/packets/F24",
+   "screens": [],
+   "read": [
+    14
+   ]
+  },
+  {
+   "id": "F25",
+   "gate": "G0",
+   "title": "Phone parts that hold things: the same set, with the phone's bar, tabs and sheets",
+   "weight": 4,
+   "needs": [
+    "F05",
+    "F10"
+   ],
+   "owns": [
+    "packages/ui-mobile/surfaces"
+   ],
+   "tests": "tests/packets/F25",
+   "screens": [],
+   "read": [
+    14
+   ]
+  },
+  {
+   "id": "F08",
+   "gate": "G0",
+   "title": "Phone parts that belong to Wiglaf, and the whole kit together",
+   "weight": 3,
+   "needs": [
+    "F24",
+    "F25"
    ],
    "owns": [
     "packages/ui-mobile"
@@ -995,8 +1066,12 @@
     "F17",
     "F05",
     "F06",
+    "F22",
+    "F23",
     "F07",
     "F21",
+    "F24",
+    "F25",
     "F08",
     "F09",
     "F20",

@@ -1,0 +1,68 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "rules": {
+    "catalog": "off"
+  },
+  "treatConfigHintsAsErrors": false,
+  "ignoreWorkspaces": [
+    "tests"
+  ],
+  "ignore": [
+    "**/generated*",
+    "design/**",
+    "contracts/**",
+    "build/**",
+    "packages/protocol/**"
+  ],
+  "ignoreExportsUsedInFile": true,
+  "ignoreDependencies": [
+    "vite",
+    "dependency-cruiser",
+    "jscpd",
+    "@fontsource.*"
+  ],
+  "workspaces": {
+    ".": {
+      "entry": [
+        "tools/**/main.ts",
+        "tools/repo/*.ts",
+        "tools/ci/*.ts",
+        "build/*.mjs"
+      ],
+      "project": [
+        "tools/**/*.ts"
+      ]
+    },
+    "packages/*": {
+      "entry": [
+        "index.{ts,tsx}",
+        "src/index.{ts,tsx}",
+        "gen.ts",
+        "*/index.{ts,tsx}",
+        "*.css"
+      ],
+      "project": [
+        "**/*.{ts,tsx}"
+      ]
+    },
+    "packages/blocks/*": {
+      "entry": [
+        "manifest.ts",
+        "web/index.tsx",
+        "mobile/index.tsx",
+        "mobile/pages/index.tsx"
+      ],
+      "project": [
+        "**/*.{ts,tsx}"
+      ]
+    },
+    "packages/connectors/*": {
+      "entry": [
+        "index.ts"
+      ],
+      "project": [
+        "**/*.ts"
+      ]
+    }
+  }
+}

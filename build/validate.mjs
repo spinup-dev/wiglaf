@@ -9,7 +9,7 @@ const fault = (ok, message) => ok || faults.push(message);
 const { rules, unreadable, sections } = readRules();
 const { packets } = json('build/packets.json');
 const { screens } = json('design/screens.json');
-const { motions, curves } = json('design/motion.json');
+const { motions, curves, times } = json('design/motion.json');
 const { parts } = json('design/parts.json');
 const byId = new Map(packets.map((p) => [p.id, p]));
 const twice = (xs) => [...new Set(xs.filter((x, i) => xs.indexOf(x) !== i))];
@@ -67,9 +67,24 @@ for (const m of motions) {
   fault(m.shots.length >= 4 && m.shots.every((ms, i) => !i || ms > m.shots[i - 1]), `${where} it needs at least 4 moments, in order`);
   fault(m.parts.every((p) => partNames.has(p)), `${where} ${many(m.parts.filter((p) => !partNames.has(p)))} isn't in design/parts.json`);
   fault(m.tracks.length && m.tracks.every((t) => t.ease in curves && t.for >= 0), `${where} a movement without a known curve or time`);
+  const ownTime = m.tracks.filter((t) => t.for > 0 && t.for < 400 && !Object.values(times).includes(t.for)).map((t) => `${t.el} ${t.for} ms`);
+  fault(!ownTime.length, `${where} a length of its own: ${many(ownTime)}. Under 400 ms there are only ${Object.values(times).join(', ')}`);
   const names = m.tracks.flatMap((t) => [t.from, t.to]).filter((v) => typeof v === 'string' && v[0] === '$' && !colors.has(v.slice(1)));
   fault(!names.length, `${where} ${many(names)} isn't in design/tokens.css`);
   fault(['dark', 'light'].every((theme) => existsSync(join(ROOT, `design/motion/strips/${m.id}.${theme}.jpg`))), `${where} its strips of pictures are missing`);
+}
+
+// ---------------------------------------------------------------- parts
+for (const p of parts) for (const on of p.on) {
+  const where = `design/parts.json, ${p.name} on the ${on}:`;
+  fault(byId.has(p.builtBy?.[on]), `${where} nobody builds it`);
+  for (const theme of ['dark', 'light']) {
+    const file = `design/parts/${on}/${theme}/${p.name}.html`;
+    if (!existsSync(join(ROOT, file))) { fault(false, `${where} it isn't drawn in ${theme}`); continue; }
+    const drawn = new Set([...text(file).matchAll(/data-state="([^"]+)"/g)].flatMap((m) => m[1].split('.')));
+    const forgotten = p.states.filter((s) => !drawn.has(s) && !['closed', 'out'].includes(s) && !(s === 'hover' && on === 'phone') && !(s === 'dragging' && on === 'web'));
+    fault(!forgotten.length, `${where} not drawn in ${theme}: ${many(forgotten)}`);
+  }
 }
 
 // ---------------------------------------------------------------- what a person must get, and the versions of the server's images
@@ -91,7 +106,7 @@ for (const [name, cases] of Object.entries(SUITE_CASES)) {
 }
 
 // ---------------------------------------------------------------- tests
-const tests = makeTests(rules, packets, screens, motions);
+const tests = makeTests(rules, packets, screens, motions, parts);
 fault(!twice(tests.map((t) => t.id)).length, `Test ids used twice: ${many(twice(tests.map((t) => t.id)))}`);
 const unproven = packets.filter((p) => !tests.some((t) => t.packet === p.id && t.from !== 'second look')).map((p) => p.id);
 fault(!unproven.length, `Nothing proves that these are done, so each needs a rule: ${many(unproven)}`);
