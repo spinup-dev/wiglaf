@@ -66,7 +66,11 @@ const intoField =
       words.replaceChildren(field);
     }, css);
 
-export const LOOKS: Case[] = [
+export const LOOKS_HELD: Case[] = [
+  { what: 'the words of a field as they are drawn', should: 'pass', run: changed('Tasks', intoField('')) },
+];
+
+export const LOOKS_MISSED: Case[] = [
   {
     what: 'a button that is half see-through, as if it were switched off',
     should: 'be found',
@@ -88,7 +92,6 @@ export const LOOKS: Case[] = [
     should: 'be found',
     run: changed('Tasks', intoField('color: #FF6B4A; font-size: 20px')),
   },
-  { what: 'the words of a field as they are drawn', should: 'pass', run: changed('Tasks', intoField('')) },
   {
     what: 'a sentence that only a screen reader says',
     should: 'pass',
@@ -112,7 +115,18 @@ export const LOOKS: Case[] = [
 const CORAL = 'width: 120px; height: 36px';
 const BUTTON = 'font: inherit; padding: 0; border: 0';
 const IN_A_PANEL = '[data-part="panel"] [data-part="button"]';
-export const RULES: Case[] = [
+export const RULES_HELD: Case[] = [
+  {
+    what: 'longer words in a button that grows, in a box that scrolls sideways',
+    should: 'pass',
+    run: small(
+      `<div style="width: 400px; overflow-x: auto"><button style="${BUTTON}; white-space: nowrap">Send it</button></div>`,
+      longWordFaults,
+    ),
+  },
+];
+
+export const RULES_MISSED: Case[] = [
   {
     what: 'a second coral button whose color runs from coral to coral',
     should: 'be found',
@@ -165,14 +179,6 @@ export const RULES: Case[] = [
     should: 'be found',
     run: small(
       `<div data-part="field"><input placeholder="Your work email" style="${BUTTON}; width: 140px"></div>`,
-      longWordFaults,
-    ),
-  },
-  {
-    what: 'longer words in a button that grows, in a box that scrolls sideways',
-    should: 'pass',
-    run: small(
-      `<div style="width: 400px; overflow-x: auto"><button style="${BUTTON}; white-space: nowrap">Send it</button></div>`,
       longWordFaults,
     ),
   },

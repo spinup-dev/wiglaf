@@ -36,37 +36,7 @@ const motionOf = (id: string) => {
   if (!found) throw new Error(`motion.json has no "${id}"`);
   return found;
 };
-export const CLOCK: Case[] = [
-  {
-    what: 'an animation that is turned round goes back the way it came',
-    should: 'pass',
-    run: held([
-      { at: 40, do: COMES },
-      { at: 340, opacity: 1, do: () => (document.getElementById('box') as Coming).comes.reverse() },
-      { at: 440, opacity: 0.5 },
-      { at: 540, opacity: 0 },
-    ]),
-  },
-  {
-    what: 'an animation that is played a second time moves a second time',
-    should: 'pass',
-    run: held([
-      { at: 40, do: COMES },
-      { at: 340, opacity: 1, do: () => (document.getElementById('box') as Coming).comes.play() },
-      { at: 440, opacity: 0.5 },
-    ]),
-  },
-  {
-    what: 'an animation that the page holds still stands still',
-    should: 'pass',
-    run: held(
-      [
-        { at: 40, do: () => document.getElementById('box')?.classList.add('held') },
-        { at: 140, opacity: 0 },
-      ],
-      '.held { animation: come 200ms linear paused both }',
-    ),
-  },
+export const CLOCK_HELD: Case[] = [
   {
     what: 'an animation in CSS that waits 60 ms first',
     should: 'pass',
@@ -108,6 +78,39 @@ export const CLOCK: Case[] = [
       { at: 140, opacity: 0.5 },
       { at: 240, opacity: 1 },
     ]),
+  },
+];
+
+export const CLOCK_MISSED: Case[] = [
+  {
+    what: 'an animation that is turned round goes back the way it came',
+    should: 'pass',
+    run: held([
+      { at: 40, do: COMES },
+      { at: 340, opacity: 1, do: () => (document.getElementById('box') as Coming).comes.reverse() },
+      { at: 440, opacity: 0.5 },
+      { at: 540, opacity: 0 },
+    ]),
+  },
+  {
+    what: 'an animation that is played a second time moves a second time',
+    should: 'pass',
+    run: held([
+      { at: 40, do: COMES },
+      { at: 340, opacity: 1, do: () => (document.getElementById('box') as Coming).comes.play() },
+      { at: 440, opacity: 0.5 },
+    ]),
+  },
+  {
+    what: 'an animation that the page holds still stands still',
+    should: 'pass',
+    run: held(
+      [
+        { at: 40, do: () => document.getElementById('box')?.classList.add('held') },
+        { at: 140, opacity: 0 },
+      ],
+      '.held { animation: come 200ms linear paused both }',
+    ),
   },
   {
     what: 'a new page that stands in something nobody can see',
