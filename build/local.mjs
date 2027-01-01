@@ -1,0 +1,141 @@
+// Local build flow, without GitHub. Every packet stays on this machine: a job is a local branch, landing merges it into main.
+//   node build/local.mjs take K05-build      make the branch (or resume it) from main
+//   node build/local.mjs gate K05-build      pnpm gate, against local main
+//   node build/local.mjs land K05-build      gate, merge into main, write the ledger, drop the branch
+//   node build/local.mjs reopen K05          a checker found a fault: open the packet for a builder again
+//   node build/local.mjs state               what is ready, taken and done
+import { execFileSync, spawnSync } from 'node:child_process';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { git, jobsOf, json, readRules, ROOT } from './lib.mjs';
+
+const [, , action, name = ''] = process.argv;
+const stop = (why) => {
+  console.error(why);
+  process.exit(1);
+};
+const plain = (args, input) =>
+  execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', input, env: { ...process.env, GIT_EDITOR: 'true' } }).trim();
+const tryPlain = (args) => {
+  try {
+    return plain(args);
+  } catch {
+    return null;
+  }
+};
+const current = () => tryPlain(['branch', '--show-current']) ?? '';
+const dirty = () => plain(['status', '--porcelain', '--untracked-files=no']);
+const isMade = () =>
+  new RegExp(readFileSync(join(ROOT, 'build/rules/made.txt'), 'utf8').trim().split('\n').join('|'));
+const ledger = () => json('build/ledger.json', { merged: [] });
+const saveLedger = (next) => {
+  writeFileSync(join(ROOT, 'build/ledger.json'), `${JSON.stringify(next, null, 1)}\n`);
+  plain(['add', '-f', '--', 'build/ledger.json']);
+  plain(['commit', '-q', '-m', next.message]);
+};
+
+const take = (job) => {
+  if (!job) stop('Say which job: node build/local.mjs take K05-build');
+  const exists = tryPlain(['rev-parse', '--verify', '--quiet', `refs/heads/job/${job}`]) !== null;
+  if (exists) {
+    if (current() !== `job/${job}`) plain(['checkout', '-q', `job/${job}`]);
+    console.log(`Resumed job/${job}.\nNext: GATE_BASE=main pnpm gate ${job}`);
+    return;
+  }
+  const merged = new Set(ledger().merged ?? []);
+  if (merged.has(job)) stop(`${job} is already in the ledger. If you must build it again: node build/local.mjs reopen ${job.split('-')[0]}`);
+  const d = dirty();
+  if (d) stop(['You have changes that are not committed. Commit them first, then take a job.', d].join('\n'));
+  plain(['checkout', '-q', '-b', `job/${job}`, 'main']);
+  console.log(`Yours, and you're on it: job/${job}.\nNext: node build/next.mjs show ${job}`);
+};
+
+const gate = (job) => {
+  const r = spawnSync('node', ['tools/gate/main.ts', ...(job ? [job] : [])], {
+    cwd: ROOT,
+    stdio: 'inherit',
+    env: { ...process.env, GATE_BASE: 'main' },
+  });
+  return r.status ?? 1;
+};
+
+const land = (job) => {
+  if (!job) stop('Say which job: node build/local.mjs land K05-build');
+  if (current() !== `job/${job}`) stop(`You're not on job/${job}. Run: node build/local.mjs take ${job}`);
+  const made = isMade();
+  const changed = plain(['diff', '--name-only', 'HEAD']).split('\n').filter(Boolean);
+  if (changed.some((p) => !made.test(p))) stop('You have changes that are not committed. Commit them first.');
+  if (changed.length) plain(['restore', '--staged', '--worktree', '--', ...changed]);
+  const code = gate(job);
+  if (code !== 0) stop(`${job} is not green against main. Mend it, then land again.`);
+  const [id, kind] = job.split('-');
+  const { packets } = json('build/packets.json');
+  const packet = packets.find((p) => p.id === id) ?? stop(`There's no packet ${id}.`);
+  plain(['checkout', '-q', 'main']);
+  plain(['merge', '-q', '--no-ff', '--no-edit', `job/${job}`, '-m', `${job}: ${packet.title}`]);
+  const next = ledger();
+  const merged = new Set(next.merged ?? []);
+  const mending = new Set(next.mending ?? []);
+  merged.add(job);
+  if (kind === 'check') mending.delete(id);
+  next.merged = [...merged].sort();
+  if (mending.size) next.mending = [...mending].sort();
+  else delete next.mending;
+  next.message = `${job} is in`;
+  saveLedger(next);
+  plain(['branch', '-D', `job/${job}`]);
+  console.log(`${job} is on main. The ledger says so.`);
+  if (kind === 'check') {
+    // A checker's failing test is meant to land and open the packet again for a builder.
+    const ran = spawnSync('node', ['tools/gate/main.ts', job], { cwd: ROOT, stdio: 'pipe', env: { ...process.env, GATE_BASE: 'main' } });
+    const failed = ran.status !== 0;
+    if (failed) {
+      const after = ledger();
+      const m = new Set(after.mending ?? []);
+      const done = new Set((after.merged ?? []).filter((j) => j !== `${id}-build` && j !== `${id}-check`));
+      m.add(id);
+      after.merged = [...done].sort();
+      after.mending = [...m].sort();
+      after.message = `${id} is open again: its checker found a fault`;
+      saveLedger(after);
+      console.log(`${id} is open again for a builder (mending).`);
+    }
+  }
+};
+
+const reopen = (id) => {
+  if (!id) stop('Say which packet: node build/local.mjs reopen K05');
+  const next = ledger();
+  const merged = new Set((next.merged ?? []).filter((j) => j !== `${id}-build` && j !== `${id}-check`));
+  const mending = new Set([...(next.mending ?? []), id]);
+  next.merged = [...merged].sort();
+  next.mending = [...mending].sort();
+  next.message = `${id} is open again`;
+  saveLedger(next);
+  console.log(`${id} is open again.`);
+};
+
+const state = () => {
+  const { packets } = json('build/packets.json');
+  const { rules } = readRules();
+  const l = ledger();
+  const done = new Set(l.merged ?? []);
+  const busy = new Set(
+    plain(['for-each-ref', '--format=%(refname:short)', 'refs/heads/job'])
+      .split('\n')
+      .filter(Boolean)
+      .map((b) => b.replace(/^job\//, '')),
+  );
+  const rows = [];
+  for (const p of packets) {
+    for (const kind of jobsOf(p, rules)) {
+      const job = `${p.id}-${kind}`;
+      if (!done.has(job) && !busy.has(job)) rows.push(`${job.padEnd(12)} ${p.title}`);
+    }
+  }
+  console.log([...rows, `${done.size} done, ${busy.size} taken, ${rows.length} next`].join('\n'));
+};
+
+const ACTIONS = { take, gate, land, reopen, state };
+if (!ACTIONS[action]) stop(`Use: ${Object.keys(ACTIONS).join(', ')}  (e.g. node build/local.mjs take F02-build)`);
+ACTIONS[action](name);
