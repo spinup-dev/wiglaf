@@ -1,19 +1,109 @@
 /* Made from design/tokens.json and design/motion.json by pnpm gen. Change it there. */
 @theme {
+  --color-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --font-*: initial;
+  --text-*: initial;
   --spacing: 1px;
   --font-sans: 'Geist';
   --font-mono: 'Geist Mono';
-  --radius-mark: 4px;
-  --radius-chip: 6px;
-  --radius-button: 8px;
-  --radius-tile: 10px;
-  --radius-input: 10px;
-  --radius-row: 8px;
-  --radius-panel: 12px;
-  --radius-part: 12px;
-  --radius-composer: 12px;
-  --radius-pane: 16px;
-  --radius-sheet: 20px;
+  --color-background: #E6E8ED;
+  --color-pane: #F4F5F8;
+  --color-panel: #FFFFFF;
+  --color-composer: #FFFFFF;
+  --color-bubble: #DDE1E8;
+  --color-ink: #15171C;
+  --color-ink-quiet: #535964;
+  --color-ink-soft: #30343C;
+  --color-line: #DADDE3;
+  --color-fill: #E9EBF0;
+  --color-fill-strong: #D5DAE2;
+  --color-on-ink: #FFFFFF;
+  --color-paper: #FFFFFF;
+  --color-approval: #FFF4F0;
+  --color-bad: #A3203C;
+  --color-bad-fill: #FDE8EC;
+  --color-chosen: #FFFFFF;
+  --color-fill-hover: #C8CED8;
+  --color-line-strong: #A9AFBA;
+  --color-app-line: rgba(15,18,25,.10);
+  --color-scrim: rgba(40,45,60,.34);
+  --color-here: #FFFFFF;
+  --color-here-line: #DADDE3;
+  --color-raised: #FFFFFF;
+  --color-page: #F4F5F8;
+  --color-coral: #FF6B4A;
+  --color-coral-light: #FF9A78;
+  --color-coral-deep: #C9432A;
+  --color-coral-text: #A62E15;
+  --color-coral-wash: #FFF0ED;
+  --color-coral-tint: #FFE4DE;
+  --color-coral-strong: #FFCDC1;
+  --color-coral-edge: #FFB5A5;
+  --color-sky: #4AA8FF;
+  --color-sky-light: #8CCBFF;
+  --color-sky-deep: #1F72C4;
+  --color-sky-text: #14609F;
+  --color-sky-wash: #EDF6FF;
+  --color-sky-tint: #DEEFFF;
+  --color-sky-strong: #C1E1FF;
+  --color-sky-edge: #A5D4FF;
+  --color-mint: #2ED3A0;
+  --color-mint-light: #7FF0CB;
+  --color-mint-deep: #14946E;
+  --color-mint-text: #0B6B4F;
+  --color-mint-wash: #EAFBF6;
+  --color-mint-tint: #D9F7EE;
+  --color-mint-strong: #B8F0DF;
+  --color-mint-edge: #97E9D0;
+  --color-amber: #FFB938;
+  --color-amber-light: #FFD987;
+  --color-amber-deep: #C98410;
+  --color-amber-text: #7D4E00;
+  --color-amber-wash: #FFF8EB;
+  --color-amber-tint: #FFF2DB;
+  --color-amber-strong: #FFE7BB;
+  --color-amber-edge: #FFDC9C;
+  --color-pink: #F472B6;
+  --color-pink-light: #FBB3D8;
+  --color-pink-deep: #B83E82;
+  --color-pink-text: #A02E6C;
+  --color-pink-wash: #FEF1F8;
+  --color-pink-tint: #FDE6F2;
+  --color-pink-strong: #FBCFE6;
+  --color-pink-edge: #FAB9DB;
+  --color-violet: #9B8CFF;
+  --color-violet-light: #C9C0FF;
+  --color-violet-deep: #6A58DB;
+  --color-violet-text: #5443C4;
+  --color-violet-wash: #F5F4FF;
+  --color-violet-tint: #EDEAFF;
+  --color-violet-strong: #DDD8FF;
+  --color-violet-edge: #CDC6FF;
+  --color-own: #8E95A3;
+  --color-own-light: #CDD1DA;
+  --color-own-deep: #565C68;
+  --color-own-text: #3F444E;
+  --color-own-wash: #F4F4F6;
+  --color-own-tint: #EBECEE;
+  --color-own-strong: #D9DBE0;
+  --color-own-edge: #C7CAD1;
+  --color-white: #FFFFFF;
+  --color-on-coral: #1F0B06;
+  --color-on-hue: #14161B;
+  --color-terminal: #0B0D11;
+  --color-terminal-panel: #14171D;
+  --color-terminal-line: #23272F;
+  --color-terminal-ink: #C6CCD8;
+  --color-terminal-bright: #F2F3F5;
+  --color-terminal-quiet: #9A9FA9;
+  --color-terminal-good: #7FF0CB;
+  --color-person-1: #565C68;
+  --color-person-2: #1F72C4;
+  --color-person-3: #6A58DB;
+  --color-person-4: #0F7F5D;
+  --color-person-5: #B83E82;
   --text-site: 96px;
   --text-site--letter-spacing: -0.048em;
   --text-site--font-weight: 700;
@@ -77,6 +167,22 @@
   --leading-172: 1.72;
   --leading-175: 1.75;
   --leading-190: 1.9;
+}
+@theme inline {
+  --shadow-rest: var(--shadow);
+  --shadow-lift: var(--lift);
+  --radius-mark: 4px;
+  --radius-chip: 6px;
+  --radius-button: 8px;
+  --radius-tile: 10px;
+  --radius-input: 10px;
+  --radius-row: 8px;
+  --radius-panel: 12px;
+  --radius-part: 12px;
+  --radius-composer: 12px;
+  --radius-pane: 16px;
+  --radius-sheet: 20px;
+  --border-width-picked: 1.5px;
 }
 @layer theme {
   :root {
@@ -177,6 +283,8 @@
       --color-person-3: #6A58DB;
       --color-person-4: #0F7F5D;
       --color-person-5: #B83E82;
+      --shadow: 0 1px 2px rgba(20,25,40,0.08);
+      --lift: 0 14px 36px rgba(20,25,40,.16);
     }
     @variant dark {
       --color-background: #0C0D10;
@@ -275,6 +383,12 @@
       --color-person-3: #6A58DB;
       --color-person-4: #0F7F5D;
       --color-person-5: #B83E82;
+      --shadow: 0 1px 2px rgba(0,0,0,0.4);
+      --lift: 0 14px 36px rgba(0,0,0,.5);
     }
   }
+}
+@utility focus-ring {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
 }

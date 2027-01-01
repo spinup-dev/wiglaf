@@ -407,6 +407,7 @@
   --font-*: initial;
   --ease-*: initial;
   --animate-*: initial;
+  --breakpoint-*: initial;
   --font-sans: 'Geist', 'Noto Sans Devanagari', system-ui, sans-serif;
   --font-mono: 'Geist Mono', ui-monospace, monospace;
   --color-background: var(--background);
@@ -518,12 +519,27 @@
   --radius-composer: 12px;
   --radius-pane: 16px;
   --radius-sheet: 20px;
+  --border-width-picked: 1.5px;
+  --breakpoint-side: 1190px;
+  --breakpoint-narrow: 760px;
   --ease-arrive: var(--ease-arrive);
   --ease-leave: var(--ease-leave);
   --ease-move: var(--ease-move);
   --ease-press: var(--ease-press);
   --ease-sheet: var(--ease-sheet);
   --ease-steady: var(--ease-steady);
+  --default-transition-duration: var(--time-leave);
+  --default-transition-timing-function: var(--ease-press);
+}
+@custom-variant dark {
+  &:where([data-theme='dark'], [data-theme='dark'] *):not(:where([data-theme='dark'] [data-theme='light'], [data-theme='dark'] [data-theme='light'] *)) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme]), :root:not([data-theme]) *):not(:where([data-theme='light'], [data-theme='light'] *)) {
+      @slot;
+    }
+  }
 }
 @layer base {
   :root {
@@ -612,6 +628,12 @@
   --leading-172: 1.72;
   --leading-175: 1.75;
   --leading-190: 1.9;
+}
+@layer base {
+  :lang(hi)[lang], :lang(mr)[lang], :lang(ne)[lang] {
+    line-height: 1.5;
+    letter-spacing: 0em;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {

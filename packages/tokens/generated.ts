@@ -236,6 +236,13 @@ export const sizes = {
     "pane": 16,
     "sheet": 20
   },
+  "lines": {
+    "picked": 1.5
+  },
+  "widths": {
+    "side": 1190,
+    "narrow": 760
+  },
   "type": {
     "site": {
       "size": 96,
@@ -302,6 +309,10 @@ export const sizes = {
       "weight": 500,
       "spacing": 0
     }
+  },
+  "indic": {
+    "lineHeight": 1.5,
+    "letterSpacing": 0
   }
 } as const;
 export const fonts = {
