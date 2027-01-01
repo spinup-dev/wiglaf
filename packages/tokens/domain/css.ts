@@ -1,4 +1,4 @@
-import { kebab, type MotionFile, real, type TextStyle, type Theme, type Tokens } from './shapes.ts';
+import { INDIC, kebab, type MotionFile, real, type TextStyle, type Theme, type Tokens } from './shapes.ts';
 
 const HEAD = '/* Made from design/tokens.json and design/motion.json by pnpm gen. Change it there. */';
 const THEMES: Theme[] = ['light', 'dark'];
@@ -69,27 +69,56 @@ const textLines = (tokens: Tokens, height?: 'normal'): string[] =>
       `${text}--font-weight: ${weight};`,
     ];
   });
-/** What Tailwind turns into classes. Its own colors, corners and sizes are switched off. */
-const themeLines = (tokens: Tokens): string[] => {
-  const colors = colorsOf(tokens, 'light').map(([name]) => name);
-  return [
-    ...['color', 'radius', 'shadow', 'font', 'ease', 'animate'].map((kind) => `  --${kind}-*: initial;`),
-    `  --font-sans: '${tokens.fonts.sans}', '${tokens.fonts.indic}', system-ui, sans-serif;`,
-    `  --font-mono: '${tokens.fonts.mono}', ui-monospace, monospace;`,
-    ...colors.filter((name) => !isShadow(name)).map((name) => `  --color-${name}: var(--${name});`),
-    '  --shadow-rest: var(--shadow);',
-    '  --shadow-lift: var(--lift);',
-    ...real<number>(tokens.radius).map(([name, size]) => `  --radius-${kebab(name)}: ${size}px;`),
-  ];
-};
-/** Devanagari has signs above and below the line, and its letters hang together. So: more height, and nothing pulled tight. */
-const LEAST_INDIC_HEIGHT = 1.5;
+/** Tailwind's own, switched off: a class that isn't ours does nothing. */
+const offLines = (...kinds: string[]): string[] => kinds.map((kind) => `  --${kind}-*: initial;`);
+/** The corners, the lines and the shadows, the same on the web and the phone. --shadow and --lift follow the theme. */
+const edgeLines = (tokens: Tokens): string[] => [
+  '  --shadow-rest: var(--shadow);',
+  '  --shadow-lift: var(--lift);',
+  ...real<number>(tokens.radius).map(([name, size]) => `  --radius-${kebab(name)}: ${size}px;`),
+  ...real<number>(tokens.lines).map(([name, size]) => `  --border-width-${kebab(name)}: ${size}px;`),
+];
+/** What Tailwind turns into classes on the web, each with the name of its variable. */
+const themeLines = (tokens: Tokens, motion: MotionFile): string[] => [
+  ...offLines('color', 'radius', 'shadow', 'font', 'ease', 'animate', 'breakpoint'),
+  `  --font-sans: '${tokens.fonts.sans}', '${tokens.fonts.indic}', system-ui, sans-serif;`,
+  `  --font-mono: '${tokens.fonts.mono}', ui-monospace, monospace;`,
+  ...colorsOf(tokens, 'light').flatMap(([name]) => (isShadow(name) ? [] : [`  --color-${name}: var(--${name});`])),
+  ...edgeLines(tokens),
+  ...real<number>(tokens.widths).map(([name, size]) => `  --breakpoint-${kebab(name)}: ${size}px;`),
+  ...Object.keys(motion.curves).map((name) => `  --ease-${name}: var(--ease-${name});`),
+  // transition-colors with no time beside it moves as a button does under the pointer.
+  '  --default-transition-duration: var(--time-leave);',
+  '  --default-transition-timing-function: var(--ease-press);',
+];
+/** dark: goes by the theme a person picked, and by the computer only when nothing is picked. A light piece inside a dark page stays light. */
+const DARK = `@custom-variant dark {
+  &:where([data-theme='dark'], [data-theme='dark'] *):not(:where([data-theme='dark'] [data-theme='light'], [data-theme='dark'] [data-theme='light'] *)) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme]), :root:not([data-theme]) *):not(:where([data-theme='light'], [data-theme='light'] *)) {
+      @slot;
+    }
+  }
+}`;
+const INDIC_LANGUAGES = ['hi', 'mr', 'ne'];
+/** The variables are for a class on Hindi text. Hindi marked inside an English title has no class and would inherit what the title worked out, so it gets the two itself. */
 const indic = (tokens: Tokens): string => {
   const lines = typeNames(tokens).flatMap((name) => [
-    `  --text-${kebab(name)}--line-height: ${LEAST_INDIC_HEIGHT};`,
-    `  --text-${kebab(name)}--letter-spacing: 0em;`,
+    `  --text-${kebab(name)}--line-height: ${INDIC.lineHeight};`,
+    `  --text-${kebab(name)}--letter-spacing: ${INDIC.letterSpacing}em;`,
   ]);
-  return `:lang(hi), :lang(mr), :lang(ne) {\n${[...lines, ...heightLines(tokens, LEAST_INDIC_HEIGHT)].join('\n')}\n}`;
+  const inside = INDIC_LANGUAGES.map((language) => `:lang(${language})[lang]`).join(', ');
+  return `${INDIC_LANGUAGES.map((language) => `:lang(${language})`).join(', ')} {
+${[...lines, ...heightLines(tokens, INDIC.lineHeight)].join('\n')}
+}
+@layer base {
+  ${inside} {
+    line-height: ${INDIC.lineHeight};
+    letter-spacing: ${INDIC.letterSpacing}em;
+  }
+}`;
 };
 const timeClasses = (motion: MotionFile): string =>
   Object.keys(motion.times)
@@ -110,8 +139,8 @@ const endless = ({ motions }: MotionFile): string => {
 }`;
 };
 /** An outline, since a shadow is gone when the person uses the colors of their system. */
-const FOCUS = `@utility focus-ring {
-  outline: 2px solid var(--ink);
+const focus = (ink: string): string => `@utility focus-ring {
+  outline: 2px solid var(${ink});
   outline-offset: 2px;
 }`;
 const LESS = `@media (prefers-reduced-motion: reduce) {
@@ -130,8 +159,9 @@ export const webCss = (tokens: Tokens, motion: MotionFile): string =>
 ${[...textLines(tokens, 'normal'), ...heightLines(tokens)].join('\n')}
 }
 @theme inline {
-${[...themeLines(tokens), ...Object.keys(motion.curves).map((name) => `  --ease-${name}: var(--ease-${name});`)].join('\n')}
+${themeLines(tokens, motion).join('\n')}
 }
+${DARK}
 @layer base {
   :root {
     line-height: normal;
@@ -139,32 +169,35 @@ ${[...themeLines(tokens), ...Object.keys(motion.curves).map((name) => `  --ease-
 }
 ${timeClasses(motion)}
 ${endless(motion)}
-${FOCUS}
+${focus('--ink')}
 ${indic(tokens)}
 ${LESS}
 `;
 
-/** Uniwind reads the themes from variants inside one layer. */
+/** Uniwind reads the themes from variants inside one layer. Tailwind makes a class only of a name that @theme has, so each color stands there too. */
 export const phoneCss = (tokens: Tokens): string => {
+  const colors = (theme: Theme, indent: string) =>
+    colorsOf(tokens, theme).flatMap(([name, value]) => (isShadow(name) ? [] : [`${indent}--color-${name}: ${value};`]));
+  const shadows = (theme: Theme) =>
+    colorsOf(tokens, theme).flatMap(([name, value]) => (isShadow(name) ? [`      --${name}: ${value};`] : []));
   const inTheme = (theme: Theme) =>
-    `    @variant ${theme} {\n${colorsOf(tokens, theme)
-      .filter(([name]) => !isShadow(name))
-      .map(([name, value]) => `      --color-${name}: ${value};`)
-      .join('\n')}\n    }`;
+    `    @variant ${theme} {\n${[...colors(theme, '      '), ...shadows(theme)].join('\n')}\n    }`;
   return `${HEAD}
 @theme {
+${offLines('color', 'radius', 'shadow', 'font', 'text').join('\n')}
   --spacing: 1px;
   --font-sans: '${tokens.fonts.sans}';
   --font-mono: '${tokens.fonts.mono}';
-${real<number>(tokens.radius)
-  .map(([name, size]) => `  --radius-${kebab(name)}: ${size}px;`)
-  .join('\n')}
-${[...textLines(tokens), ...heightLines(tokens)].join('\n')}
+${[...colors('light', '  '), ...textLines(tokens), ...heightLines(tokens)].join('\n')}
+}
+@theme inline {
+${edgeLines(tokens).join('\n')}
 }
 @layer theme {
   :root {
 ${THEMES.map(inTheme).join('\n')}
   }
 }
+${focus('--color-ink')}
 `;
 };

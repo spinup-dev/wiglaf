@@ -55,3 +55,26 @@ test('a line of text is as high as its font, and several lines say how high they
   expect(here('./web.css')).toContain('--text-ui--line-height: normal;');
   expect(await styles('leading-140')).toContain('line-height: var(--leading-140)');
 });
+test("what's picked has a line of 1.5 px on every side there is, on the web and the phone", async () => {
+  const css = await styles('border-picked', 'border-t-picked', 'border-s-picked', 'border-ink');
+  for (const part of ['border-width: 1.5px', 'border-top-width: 1.5px', 'border-inline-start-width: 1.5px'])
+    expect(css).toContain(part);
+  expect(here('./phone.css')).toContain('--border-width-picked: 1.5px;');
+});
+test('the page changes at our two widths, and at no other', async () => {
+  const css = await styles('max-side:hidden', 'max-narrow:hidden', 'md:hidden');
+  expect(css).toContain('@media (width < 1190px)');
+  expect(css).toContain('@media (width < 760px)');
+  expect(css).not.toContain('md\\:hidden');
+});
+test('dark: asks the computer only when no theme is picked', async () => {
+  const css = await styles('dark:bg-fill');
+  const [byHand = '', byComputer = ''] = css.split('@media (prefers-color-scheme: dark)');
+  expect(byHand).toContain(":where([data-theme='dark'], [data-theme='dark'] *)");
+  expect(byComputer).toContain(':where(:root:not([data-theme]), :root:not([data-theme]) *)');
+});
+test('a change with no time of its own takes ours', async () => {
+  const css = await styles('transition-colors');
+  expect(css).toContain('var(--ease-press)');
+  expect(css).toContain('var(--time-leave)');
+});

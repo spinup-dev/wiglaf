@@ -1,5 +1,5 @@
 import { colorsOf } from './css.ts';
-import { camel, type IconFile, type MotionFile, real, type TextStyle, type Tokens } from './shapes.ts';
+import { camel, type IconFile, INDIC, type MotionFile, real, type TextStyle, type Tokens } from './shapes.ts';
 
 const HEAD = '// Made from design/ by pnpm gen. Change it there.';
 const show = (value: unknown): string => JSON.stringify(value, null, 2);
@@ -14,6 +14,15 @@ export const valuesFile = (tokens: Tokens, motion: MotionFile): string => {
       { size, weight, spacing },
     ]),
   );
+  const sizes = {
+    control: tokens.control,
+    layout: tokens.layout,
+    radius: Object.fromEntries(real<number>(tokens.radius)),
+    lines: Object.fromEntries(real<number>(tokens.lines)),
+    widths: Object.fromEntries(real<number>(tokens.widths)),
+    type,
+    indic: INDIC,
+  };
   const movements = Object.fromEntries(
     motion.motions.map(({ id, on, length, loop, finger, tracks }) => [
       camel(id),
@@ -24,7 +33,7 @@ export const valuesFile = (tokens: Tokens, motion: MotionFile): string => {
     HEAD,
     "import type { Movement } from './domain/shapes.ts';",
     `export const themes = ${show(themes)} as const;`,
-    `export const sizes = ${show({ control: tokens.control, layout: tokens.layout, radius: Object.fromEntries(real<number>(tokens.radius)), type })} as const;`,
+    `export const sizes = ${show(sizes)} as const;`,
     `export const fonts = ${show(tokens.fonts)} as const;`,
     `export const times = ${show(motion.times)} as const;`,
     `export const curves = ${show(motion.curves)} as const;`,

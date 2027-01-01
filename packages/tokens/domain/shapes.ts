@@ -15,6 +15,8 @@ export type Tokens = {
   type: Record<string, TextStyle | string>;
   lineHeights: { values: number[] };
   radius: Record<string, number | string>;
+  lines: Record<string, number | string>;
+  widths: Record<string, number | string>;
   control: { web: number; webMain: number; phone: number; phoneMain: number };
   layout: Record<string, number>;
 };
@@ -53,6 +55,8 @@ export type MotionFile = {
   motions: Movement[];
 };
 export type IconFile = { meaning: Named };
+/** Devanagari has signs above and below the line, and its letters hang together. So: more height, and nothing pulled tight. Both in letter sizes. */
+export const INDIC = { lineHeight: 1.5, letterSpacing: 0 } as const;
 
 export const kebab = (name: string): string => name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
 export const camel = (name: string): string => name.replace(/-(\w)/g, (_, letter: string) => letter.toUpperCase());
