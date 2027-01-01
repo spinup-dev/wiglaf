@@ -49,7 +49,7 @@ Dark first, and light is its equal. The page is a deck of live windows, and each
 - **Color belongs to helpers.** Sky for the web, mint for code, amber for numbers, pink for writing, violet for people and apps. The color tints the top of a window, the steps and the cursor. Parts of one sum are steps of the color of whoever made it. Apart from that, mint also means done and amber means waiting, always with a word or a sign.
 - **Coral is Wiglaf itself and your yes.** A coral button or a coral card always means that your yes is needed. At most one button on a screen is coral. Wiglaf's figure and the badge on Tasks are coral too. Stop, pause, disconnect, the time line, unread dots and people never are. Only the website and the sign-in page may use coral as decoration and for "Start free".
 - **Removed code and errors** use `bad`, a color of their own.
-- **Picked and open** are an ink line of 1.5 px and a stronger fill, never a helper's color.
+- **Picked and open** are an ink line of 1.5 px (`border-picked`) and a stronger fill, never a helper's color.
 - **The yes card** is one part in two sizes. The full one has a figure of 46, the act as a question, the reason, every detail, then the yes, "Edit" where there's something to edit, and a no. The short one is a row that opens the full one.
 - **The characters** are small helmeted figures with a shield. The sign on the shield is the trade. The face tells you how it's going (section 10.3). Eyes are shut only when a helper can't see.
 - **Movement:** windows grow from where they were. Eyes follow the work. 150 ms for a press, 220 ms for a panel, 320 ms for a window, and none of it when the person asked for less. Section 14.5 has all of it.
@@ -63,7 +63,7 @@ Dark first, and light is its equal. The page is a deck of live windows, and each
 | In the middle | The open screen | The open screen |
 | Beside it | The open file, task or person, or the chat | A sheet over the screen |
 | A live screen | The left bar folds to its signs, in the same order and at the same height, and opens when the pointer or the keyboard goes there | The same three tabs, and your circle |
-| Narrow web | Under 1,190 px the side panel goes under. Under 760 px it uses the phone's layout | |
+| Narrow web | Under 1,190 px the side panel goes under (`max-side:`). Under 760 px it uses the phone's layout (`max-narrow:`) | |
 
 **Your name at the foot** of the left bar opens: Settings, switch workspace, Help, Sign out. Under it stands what was spent today and where it stops. **Your circle on the phone** opens the menu: search, the brief, helpers, schedule, computers, tools, connections, channels, who's working, today's cost, settings.
 

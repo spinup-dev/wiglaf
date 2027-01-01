@@ -11,7 +11,7 @@ F03|G0|5|F01 F02|packages/db|Postgres: migrations, withWorkspace, the sign-in do
 F04|G0|3|F02|packages/testkit|The test kit: a fake of every port and every door, a clock that stands still||3 15 16
 F16|G0|4|F02|packages/testkit/world tests/fixtures|Lantern Events as data, from design/story.json, and the nine recorded answers of the live screens||14 15 16
 F17|G0|3|F02 F04|packages/testkit/suites|The shared suites: computers, browsers, channels, connectors, blocks. Their cases are in contracts/suites.md||8 10 11 12 15 16
-F05|G0|3|F01|packages/tokens packages/brand|Tokens and brand: web, phone and email copies from one file, fonts with Hindi, icons by meaning, and every time and curve of motion.json||2 14
+F05|G0|3|F01|packages/tokens packages/brand tools/repo/design.ts|Tokens and brand: web, phone and email copies from one file, fonts with Hindi, icons by meaning, and every time and curve of motion.json||2 14
 F06|G0|4|F05|tests/visual|The picture check for the web: person, time and state set from screens.json, and the movement check||10 14 16
 F18|G0|4|F06 F08|tests/visual/phone|The picture check for the phone: an Android emulator and a small host app, and the movement check||14 16
 F22|G0|4|F05 F10|packages/ui-web/controls|Web parts you press and fill in: buttons, chips, fields, switches, menus, hints, icons, the characters||14

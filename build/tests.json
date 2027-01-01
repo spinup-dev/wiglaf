@@ -3618,7 +3618,7 @@
    "from": "rule",
    "kind": "rule",
    "packet": "F01",
-   "check": "Biome and clippy, each with a planted fault. The given files in `packages/protocol/src` may be longer."
+   "check": "Biome and clippy, and `tools/repo` for the lines of a Rust file, each with a planted fault. The given files in `packages/protocol/src` may be longer."
   },
   {
    "id": "COD-12",

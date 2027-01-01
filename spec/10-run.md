@@ -166,7 +166,7 @@ Each gate is a person's story, run from start to end on the joined pieces, in a 
 `AGENTS.md` and the skill `.claude/skills/writing-code` say how. In short: rules in the middle, the outside world behind ports, one file for each thing it can do, small parts that fit together, and a pattern only when its problem is there.
 
 - **COD-10** Imports go inward and down only. **Check (rule, F01):** `build/rules/layers.cjs`, each of its rules with a planted fault.
-- **COD-11** Functions up to 40 lines (150 for a component), files up to 300, 4 arguments, complexity 10. **Check (rule, F01):** Biome and clippy, each with a planted fault. The given files in `packages/protocol/src` may be longer.
+- **COD-11** Functions up to 40 lines (150 for a component), files up to 300, 4 arguments, complexity 10. **Check (rule, F01):** Biome and clippy, and `tools/repo` for the lines of a Rust file, each with a planted fault. The given files in `packages/protocol/src` may be longer.
 - **COD-12** Copied code stays under 2%. **Check (rule, F01):** jscpd.
 - **COD-13** No unused files, exports or packages. **Check (rule, F01):** knip, and `cargo shear` for Rust. Only `packages/protocol` may hold what nobody uses yet.
 - **COD-14** No `any`, no skipped test, no hidden error. **Check (rule, F01):** Biome, and a list of every `ignore` with its reason, which may only get shorter.

@@ -51,16 +51,19 @@ const styleOf = (node) => Object.fromEntries((node.attrs.style ?? '').split(/;\s
 
 // ---------------------------------------------------------------- from styles to classes
 const n = (v) => { const x = Number.parseFloat(v); return v.endsWith('%') ? (x === 100 ? 'full' : `[${v}]`) : /^-?[\d.]+(px)?$/.test(v) ? (Number.isInteger(x) ? String(x) : `[${x}px]`) : `[${v}]`; };
+/** Tailwind writes the minus in front: -ms-6. */
+const below = (name) => (name.includes('--') ? `-${name.replace('--', '-')}` : name);
 const box = (prefix, v) => {
-  const [t, r = t, b = t, l = r] = v.split(/\s+/); const p = (side, x) => (Number.parseFloat(x) ? [`${prefix}${side}-${n(x)}`] : []);
+  const [t, r = t, b = t, l = r] = v.split(/\s+/); const p = (side, x) => (Number.parseFloat(x) ? [below(`${prefix}${side}-${n(x)}`)] : []);
   if (t === r && r === b && b === l) return p('', t);
   return t === b && r === l ? [...p('y', t), ...p('x', r)] : [...p('t', t), ...p('e', r), ...p('b', b), ...p('s', l)];
 };
 const COLORS = /#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)/g;
 const paint = (d, l) => { const a = d.match(COLORS) ?? []; const b = (l ?? d).match(COLORS) ?? []; return a.map((x, i) => color(x, b[i] ?? x)); };
+const LINE = { 1: '', 2: '-2', 3: '-3', [tokens.lines.picked]: '-picked' };
 const border = (side, d, l) => {
   const width = Number.parseFloat(d); if (!width || d.includes('transparent')) return width ? [`border${side} border-transparent`] : [];
-  return [`border${side}${width === 1 ? '' : `-[${width}px]`}`, ...(d.includes('dashed') ? ['border-dashed'] : []), ...paint(d, l).map((c) => `border-${c}`)];
+  return [`border${side}${LINE[width] ?? `-[${width}px]`}`, ...(d.includes('dashed') ? ['border-dashed'] : []), ...paint(d, l).map((c) => `border-${c}`)];
 };
 const ALIGN = { 'flex-start': 'start', 'flex-end': 'end', center: 'center', 'space-between': 'between', 'space-around': 'around', stretch: 'stretch', baseline: 'baseline' };
 const SIDE = { top: 't', bottom: 'b', left: 's', right: 'e' };
@@ -86,9 +89,9 @@ const RULES = {
 const ROUND = /^padding-|^margin-/;
 const classes = (dark, light) => Object.entries(dark).flatMap(([key, d]) => {
   const l = light[key]; if (RULES[key]) return RULES[key](d, l, dark);
-  if (ROUND.test(key)) { const [kind, side] = key.split('-'); return Number.parseFloat(d) ? [`${kind[0]}${SIDE[side]}-${n(d)}`] : []; }
+  if (ROUND.test(key)) { const [kind, side] = key.split('-'); return Number.parseFloat(d) ? [below(`${kind[0]}${SIDE[side]}-${n(d)}`)] : []; }
   if (/^border(-(top|bottom|left|right))?$/.test(key)) return border(key === 'border' ? '' : `-${SIDE[key.split('-')[1]]}`, d, l);
-  return ['top', 'bottom', 'left', 'right'].includes(key) ? [`${{ left: 'start', right: 'end' }[key] ?? key}-${n(d)}`] : [];
+  return ['top', 'bottom', 'left', 'right'].includes(key) ? [below(`${{ left: 'start', right: 'end' }[key] ?? key}-${n(d)}`)] : [];
 }).concat(writing(dark));
 
 // ---------------------------------------------------------------- printing

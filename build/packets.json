@@ -159,7 +159,8 @@
    ],
    "owns": [
     "packages/tokens",
-    "packages/brand"
+    "packages/brand",
+    "tools/repo/design.ts"
    ],
    "tests": "tests/packets/F05",
    "screens": [],

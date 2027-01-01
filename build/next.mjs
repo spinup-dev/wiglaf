@@ -93,7 +93,7 @@ const shapesFor = (p) => {
 const ROLE = {
   tests: (p) => `You write the tests and no code. One file for each rule and suite, named after its id: ${p.tests}/<ID>.test.ts, or .spec.ts, .sql, .flow.yaml, or a crate for Rust. Each fails with "not built: ${p.id}".`,
   build: (p, kinds) => (kinds.includes('tests') ? 'You write the code until the gate is green. The tests under tests/ are not yours to change.' : 'Nobody wrote tests before you: the mockups, or the run itself, are the test.'),
-  check: (p) => `You try to break it, and you don't fix it. Leave ${p.tests}/found/LOOK.md: at least 8 things you tried, one line each with its command, and a test beside it for each fault.`,
+  check: (p) => `You try to break it, and you don't fix it. Leave ${p.tests}/found/LOOK.md: at least 8 things you tried, one line each, as "- what, \`the command\`: what came of it", and a test beside it for each fault. Such a test may fail: the gate stays green, and the packet opens again for a builder.`,
 };
 const screenLines = (p) => p.screens.flatMap((id) => {
   const s = screens.find((x) => x.id === id);
