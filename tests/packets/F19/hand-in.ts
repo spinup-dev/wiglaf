@@ -33,6 +33,12 @@ const handingIn = (): void => {
     expect(await next(repo, 'done', JOB)).toEqual({ ok: false, out: expect.stringContaining('not committed') });
     expect(repo.branches()).not.toContain(`ready/${JOB}`);
   });
+  it.concurrent('puts back what pnpm gen made, which is never a part of the job', async () => {
+    const repo = await atWork();
+    repo.write({ 'build/ledger.json': json({ merged: ['K99-build'] }) });
+    expect(await next(repo, 'done', JOB)).toMatchObject({ ok: true });
+    expect(repo.git('status', '--porcelain')).toBe('');
+  });
   it.concurrent('refuses when nothing changed, on another branch, and for a job that is not there', async () => {
     const repo = new Repo();
     await next(repo, 'take', JOB);

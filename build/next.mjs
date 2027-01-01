@@ -12,7 +12,7 @@
 //   node build/next.mjs notes [K05 | open]   everything, one packet, or only the asks nobody answered
 import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { identityFaults } from './commits.mjs';
@@ -159,7 +159,11 @@ const free = (name) => {
 const done = (name) => {
   known(name);
   if (git('branch', '--show-current') !== `job/${name}`) stop(`You're not on job/${name}.`);
-  if (git('status', '--porcelain', '--untracked-files=no')) stop('You have changes that are not committed. Commit them first.');
+  // What pnpm gen made stays here, and CI makes its own. Everything else has to be in a commit.
+  const isMade = new RegExp(readFileSync(join(ROOT, 'build/rules/made.txt'), 'utf8').trim().split('\n').join('|'));
+  const changed = git('diff', '--name-only', 'HEAD').split('\n').filter(Boolean);
+  if (changed.some((path) => !isMade.test(path))) stop('You have changes that are not committed. Commit them first.');
+  if (changed.length) git('restore', '--staged', '--worktree', '--', ...changed);
   if (git('rev-parse', 'HEAD^{tree}') === git('rev-parse', `${git('merge-base', 'HEAD', 'origin/main')}^{tree}`)) stop('Nothing has changed yet.');
   // GitHub runs the workflow as it stands on the branch, so an old branch would be looked at in the old way.
   git('fetch', '-q', 'origin', '+refs/heads/main:refs/remotes/origin/main');

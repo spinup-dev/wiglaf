@@ -233,6 +233,12 @@ describe('GAT-3, the workflows', () => {
     const halves = JOBS.flatMap(({ steps }) => steps).filter((step) => /tools\/ci\/(group|land)\.ts/.test(step.text));
     expect(halves.map((step) => step.text.includes('GH_TOKEN:'))).toEqual([true, true]);
   });
+  it('keeps the log of a red gate where the second job looks for it', () => {
+    // With paths in two folders the artifact would keep those folders, and the reason would be lost.
+    const keeps = jobOf('gate/gate').steps.find((step) => /^ +name: gate$/m.test(step.text));
+    expect(keeps?.text).toMatch(/path: \$\{\{ runner\.temp \}\}\/gate\.txt\n/);
+    expect(jobOf('gate/back').text).toContain('gate/gate.txt');
+  });
   it('starts only for work that was handed in, and never for a stranger', () => {
     for (const { text } of WORKFLOWS) {
       const on = /^on:\n((?: .*\n|\n)+)/m.exec(text)?.[1] ?? '';

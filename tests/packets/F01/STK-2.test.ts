@@ -96,7 +96,7 @@ describe('STK-2', () => {
       })
         .take('build/rules/deny.toml')
         .real('cargo')
-        .program('cargo', 'deny', '--offline', 'check', '--config', 'build/rules/deny.toml', 'licenses').ok;
+        .program('cargo', 'deny', '--offline', '--config', 'build/rules/deny.toml', 'check', 'licenses').ok;
     expect(check('license = "MIT"\n')).toBe(true);
     expect(check('license = "AGPL-3.0-only"\n')).toBe(false);
     expect(check('')).toBe(false);
