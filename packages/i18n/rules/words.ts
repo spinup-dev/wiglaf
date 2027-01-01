@@ -1,0 +1,83 @@
+import { shownStringPositions } from './expression.ts';
+import { type JsxElement, jsxElements } from './tsx.ts';
+import { type Files, lineOfEntry, readWordFile } from './word-files.ts';
+
+const BANNED = /\b(actor|sandbox|token|tier|llm)s?\b/i;
+const VISIBLE = new Set(['label', 'title', 'placeholder', 'alt', 'aria-label', 'accessibilityLabel']);
+const hasLetter = (text: string): boolean => /\p{L}/u.test(text);
+
+const lineAt = (source: string, index: number): number => {
+  let line = 1;
+  for (let i = 0; i < index && i < source.length; i++) if (source[i] === '\n') line++;
+  return line;
+};
+
+const componentFile = (path: string): boolean => {
+  if (!/\.tsx$/.test(path)) return false;
+  if (/\.(test|spec|stories)\.tsx?$/.test(path) || /(^|\/)drawn\.tsx$/.test(path)) return false;
+  return (
+    /^packages\/blocks\/[^/]+\/(web|mobile)\//.test(path) || /^apps\//.test(path) || /^packages\/ui-[^/]+\//.test(path)
+  );
+};
+
+const wordFileFaults = (path: string, raw: string): string[] => {
+  const parsed = readWordFile(path, raw);
+  if (!parsed) return [];
+  const faults: string[] = [];
+  for (const [entryPath, value] of Object.entries(parsed.entries)) {
+    const clean = value.replace(/\{\{[^}]*\}\}/g, '');
+    const found = BANNED.exec(clean);
+    if (!found) continue;
+    const at = lineOfEntry(parsed, entryPath);
+    faults.push(`${path}:${at} "${found[1]?.toLowerCase()}" may never show in ${entryPath}`);
+  }
+  return faults;
+};
+
+type Ctx = { path: string; source: string; out: Map<number, string> };
+const WHY = 'text in a component must come from a word file';
+
+const addFault = (ctx: Ctx, pos: number, why: string): void => {
+  const line = lineAt(ctx.source, pos);
+  ctx.out.set(line, `${ctx.path}:${line} ${why}`);
+};
+
+const addText = (ctx: Ctx, text: string, pos: number): void => {
+  if (hasLetter(text)) addFault(ctx, pos, WHY);
+};
+
+const addShown = (ctx: Ctx, inner: string, base: number): void => {
+  for (const pos of shownStringPositions(inner)) addFault(ctx, base + pos, WHY);
+};
+
+const walkAttr = (ctx: Ctx, attr: JsxElement['attrs'][number]): void => {
+  if (!VISIBLE.has(attr.name)) return;
+  if (attr.kind === 'string') addText(ctx, attr.text ?? '', attr.pos + 1);
+  if (attr.kind === 'expr') addShown(ctx, attr.text ?? '', attr.pos + 1);
+};
+
+const walkChild = (ctx: Ctx, child: JsxElement['children'][number]): void => {
+  if (child.kind === 'text') addText(ctx, child.text, child.pos);
+  if (child.kind === 'expr') addShown(ctx, child.inner, child.pos + 1);
+  if (child.kind === 'element') walkElement(ctx, child.element);
+};
+
+const walkElement = (ctx: Ctx, element: JsxElement): void => {
+  for (const attr of element.attrs) walkAttr(ctx, attr);
+  for (const child of element.children) walkChild(ctx, child);
+};
+
+const componentFaults = (path: string, source: string): string[] => {
+  const out = new Map<number, string>();
+  const ctx: Ctx = { path, source, out };
+  for (const element of jsxElements(source)) walkElement(ctx, element);
+  return [...out.entries()].sort(([a], [b]) => a - b).map(([, fault]) => fault);
+};
+
+/** I18-1: no text in components, and no word that may never show in a word file. */
+export const wordFaults = (files: Files): string[] =>
+  Object.entries(files).flatMap(([path, raw]) => {
+    if (/\/words\/[^/]+\.json$/.test(path)) return wordFileFaults(path, raw);
+    if (componentFile(path)) return componentFaults(path, raw);
+    return [];
+  });
