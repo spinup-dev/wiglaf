@@ -14,7 +14,7 @@ Its shape stays: agents on Rivet with Pi Durable, Bifrost, Zeish behind a driver
 | Names with `wimp` and the old domain in code and tables | Neutral names, and the brand in one package | The name can change again without touching code |
 | A screen for every feature | Screens that form around the person and the moment, beside the fixed ones | You asked for it on January 1. Section 14.4 |
 | 12 weeks, by one team | 177 pieces with few ties | So many agents can work side by side |
-| A list of acceptance tests | 513 rules with a check each, 112 screens in two themes, and a score only CI can write | So progress is measured, not claimed |
+| A list of acceptance tests | 524 rules with a check each, 112 screens in two themes, 48 movements, and a score only CI can write | So progress is measured, not claimed |
 
 ## From the last review
 
@@ -29,6 +29,7 @@ Eight reviewers read everything, and one of them played the swarm for a day. Wha
 | No written doors between packages, and nobody who joins them | `contracts/protocol/services.ts`, and five packets (I01 to I05) that join the real pieces | They'd have been built to different shapes, and run on fakes for ever |
 | English and Hindi, as a rule about words alone | Built in: our code sends entries and values, not sentences, longer words and plurals are checked on every page, and a new language is one line and its word files | You asked for a frontend that's made for it from the start |
 | Commits signed the way each agent likes | No commit or pull request names an AI as author or co-author. Checked on the machine, before each commit, in the gate and by the merge bot | You asked for it. Without a check, 100 agents each add their own line |
+| Movement in one line: three times and "windows grow" | 48 movements that can be played, each with its numbers, its pictures and a check | You asked for it. 30 agents would each have picked their own times |
 | 62 screens | 112 screens in dark and light | The chat itself, signing up, memory, privacy, billing and more had none |
 | No prices, no way to delete an account, no privacy page, nobody to stop abuse | Plans, deletion, the public pages, and a staff desk | Strangers, Google and the app stores need them |
 | The old MCP package, two translation kits, a version that doesn't exist, licences that fail on the first day | Each version looked up again, with the licence and the known holes of what it brings along | `build/stack.json` says what was tried and what was only looked up |
@@ -78,4 +79,4 @@ Left out, on purpose:
 
 ## What wasn't tried
 
-Nothing here has run as a whole. Tried one by one: the database on Postgres 18.7, the types, the Rust crates, the web and server packages in a small sample, the catalogue in OpenUI's parser, the form of the compose file, the code rules with planted faults, the samples in the skill against the shared shapes, and the scripts that hand out work and keep score, with a remote and 12 agents at once. Only looked up: the packages that the last review added. Not tried: a real browser or phone with these screens, Zeish, a real model, the containers running, live pictures as video, the phone packages together.
+Nothing here has run as a whole. Tried one by one: the database on Postgres 18.7, the types, the Rust crates, the web and server packages in a small sample, the catalogue in OpenUI's parser, the form of the compose file, the code rules with planted faults, the samples in the skill against the shared shapes, and the scripts that hand out work and keep score, with a remote and 12 agents at once. The movements were looked at picture by picture, 5 moments each in both themes, and their page was run through all its buttons without a browser. Only looked up: the packages that the last review added. Not tried: a real browser or phone with these screens, Zeish, a real model, the containers running, live pictures as video, the phone packages together.

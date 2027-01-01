@@ -121,7 +121,7 @@ It can't be faked for good: a model key (then `K18` at once: 50 real tasks), a Z
 
 `build/PROGRESS.md` has one number for the whole, one for each gate, and one for each packet. It counts only tests that CI ran and signed for a commit on `main`, on the code as it is now: change a packet's own files, and its old results no longer count. An agent's word is never in it.
 
-There are 177 packets, 513 rules, 112 screens and 972 tests.
+There are 177 packets, 524 rules, 112 screens, 48 movements and 1,060 tests.
 
 | Gate | What you can do then |
 | --- | --- |

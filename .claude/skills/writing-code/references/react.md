@@ -14,7 +14,7 @@
 - Load editors (sheet, board, code) only when they open. First load of the web app stays under 250 KB zipped.
 - Every pressable thing has a name for a screen reader, a visible focus ring and at least 44 by 44 points on a phone.
 - `data-part` on the same boxes as the mockup (`sidebar`, `pane`, `header`, `composer`, `approval`, `yes`), and `testID` on the phone. The picture check measures them.
-- Motion only from the tokens, and none when the person asked for less.
+- Motion only from the tokens, which come from `design/motion.json`. Play it in `design/motion/index.html` before you build it. Put `data-move` on the part that moves. None of it when the person asked for less.
 - Coral only for what needs a yes, and for Wiglaf itself. Never for stop, pause, unread dots or people. Removed code and errors take `bad`.
 - Surfaces are solid and corners come from the scale in the tokens. Blur only on a bar that floats over something scrolling. No glow.
 - Icons by meaning: `<Icon name="calendar" />`, looked up in `design/icons.json`. Never an icon package in a component. Another company's app: `<AppIcon connection={...} />`, which shows that company's own.

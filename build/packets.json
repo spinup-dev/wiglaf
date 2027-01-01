@@ -153,7 +153,7 @@
   {
    "id": "F05",
    "gate": "G0",
-   "title": "Tokens and brand: web, phone and email copies from one file, fonts with Hindi, icons by meaning",
+   "title": "Tokens and brand: web, phone and email copies from one file, fonts with Hindi, icons by meaning, and every time and curve of motion.json",
    "weight": 3,
    "needs": [
     "F01"
@@ -172,7 +172,7 @@
   {
    "id": "F06",
    "gate": "G0",
-   "title": "The picture check for the web: person, time and state set from screens.json",
+   "title": "The picture check for the web: person, time and state set from screens.json, and the movement check",
    "weight": 4,
    "needs": [
     "F05"
@@ -191,7 +191,7 @@
   {
    "id": "F18",
    "gate": "G0",
-   "title": "The picture check for the phone: an Android emulator and a small host app",
+   "title": "The picture check for the phone: an Android emulator and a small host app, and the movement check",
    "weight": 4,
    "needs": [
     "F06",
@@ -865,7 +865,7 @@
   {
    "id": "W01",
    "gate": "G1",
-   "title": "The web app's shell: left bar, routes, themes, language, switching workspace, install",
+   "title": "The web app's shell: left bar, routes and how pages change, themes, language, switching workspace, install",
    "weight": 5,
    "needs": [
     "F07",
@@ -2495,7 +2495,7 @@
   {
    "id": "M01",
    "gate": "G4",
-   "title": "The phone app's shell: tabs, sheets, themes, every state, one route for each page a block has",
+   "title": "The phone app's shell: tabs, sheets and how pages change, themes, every state, one route for each page a block has",
    "weight": 5,
    "needs": [
     "F08",

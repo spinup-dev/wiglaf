@@ -3236,6 +3236,83 @@
    "check": "the examples from A2UI's own specification."
   },
   {
+   "id": "MOV-1",
+   "from": "rule",
+   "kind": "rule",
+   "packet": "F05",
+   "check": "a search through all code for a duration, a delay or a curve of its own, with 12 planted ones in CSS, in Motion and in Reanimated."
+  },
+  {
+   "id": "MOV-2",
+   "from": "rule",
+   "kind": "visual",
+   "packet": "F06",
+   "check": "it holds the clock at each moment of `shots` and asks `design/motion/play.mjs` what should be seen. A part may be 2 px and 5% of see-through away. Planted: one that's 40% slower, one from the wrong side, one that jumps at the end, one that starts late, and each fails."
+  },
+  {
+   "id": "MOV-3",
+   "from": "rule",
+   "kind": "visual",
+   "packet": "F18",
+   "check": "the same file and the same four faults, with the clock of Reanimated moved by hand, within 3 points."
+  },
+  {
+   "id": "MOV-4",
+   "from": "rule",
+   "kind": "a11y",
+   "packet": "F07",
+   "check": "every part of the kit, through all its states: no animation runs, and the last state is there at the next frame."
+  },
+  {
+   "id": "MOV-5",
+   "from": "rule",
+   "kind": "a11y",
+   "packet": "F08",
+   "check": "the same, with the system's setting on."
+  },
+  {
+   "id": "MOV-6",
+   "from": "rule",
+   "kind": "e2e",
+   "packet": "I02",
+   "check": "open and close each page, panel and window at 50 ms apart, 20 times, and press a button in the middle of each change: every press arrives once, and nothing is left half open."
+  },
+  {
+   "id": "MOV-7",
+   "from": "rule",
+   "kind": "load",
+   "packet": "W01",
+   "check": "each page change on a computer slowed 4 times: 95 of 100 frames within 16.7 ms, none over 50, and only transform, opacity and colors change from frame to frame. On the phone MOB-1 measures it."
+  },
+  {
+   "id": "MOV-8",
+   "from": "rule",
+   "kind": "load",
+   "packet": "B02",
+   "check": "Today with four windows at work, scrolled away, covered and in a tab at the back: no animation runs, and it uses under 1% of one core."
+  },
+  {
+   "id": "MOV-9",
+   "from": "rule",
+   "kind": "rule",
+   "packet": "F21",
+   "check": "every state of every part for 10 seconds: no other animation is endless, and no area gets lighter and darker more than 3 times in a second."
+  },
+  {
+   "id": "MOV-10",
+   "from": "rule",
+   "kind": "a11y",
+   "packet": "B03",
+   "check": "a card that comes, a yes that's sent, a step that's done and a lost connection are each said once to a screen reader, in words that are also on the screen."
+  },
+  {
+   "id": "MOV-11",
+   "from": "rule",
+   "kind": "phone",
+   "packet": "M01",
+   "check": "slow and quick pulls, let go at a fifth and at a half of the way, and turned round in the middle: never more than 1 frame behind."
+  },
+  {
    "id": "OPS-1",
    "from": "rule",
    "kind": "e2e",
@@ -5159,6 +5236,545 @@
    "kind": "visual",
    "packet": "P12",
    "check": "Computers, light: matches design/screens/phone/light/PhoneComputers.html"
+  },
+  {
+   "id": "MOVE-page-change-I02",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "I02",
+   "check": "From one page to another: at -100, 60, 120, 180, 240 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-window-opens-I02",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "I02",
+   "check": "A live window becomes its task: at -60, 80, 160, 240, 360 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-task-closes-I02",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "I02",
+   "check": "Back to Today: at 0, 60, 120, 180, 260 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-panel-opens-I02",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "I02",
+   "check": "A panel at the side: at -60, 50, 100, 160, 240 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-chat-beside-B32",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "B32",
+   "check": "The chat opens beside the page: at 0, 60, 120, 220, 480 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-bar-folds-I02",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "I02",
+   "check": "The left bar folds: at 0, 60, 120, 180, 260 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-live-forms-B32",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "B32",
+   "check": "A live screen forms: at 0, 120, 240, 700, 1000 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-live-changes-B32",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "B32",
+   "check": "One part of a live screen changes: at 0, 100, 200, 600, 1500 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-search-opens-B11",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "B11",
+   "check": "Search, and every window over the page: at 0, 50, 100, 180, 240 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-theme-changes-I01",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "I01",
+   "check": "Dark to light: at 0, 50, 100, 150, 220 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-site-opens-L01",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "L01",
+   "check": "The website opens: at 0, 200, 420, 640, 1000 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-phone-push-P02",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "P02",
+   "check": "A page opens: at 0, 80, 160, 260, 400 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-phone-swipe-back-P02",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "P02",
+   "check": "Swipe back: at 0, 250, 500, 620, 800 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-phone-tabs-I04",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "I04",
+   "check": "Between the three tabs: at -40, 40, 80, 120, 160 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-phone-sheet-I04",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "I04",
+   "check": "A sheet comes up, and is pulled down: at 80, 320, 1200, 1420, 1600 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-phone-window-opens-P01",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "P01",
+   "check": "A live window opens on the phone: at -40, 80, 160, 240, 360 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-message-goes-B01",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "B01",
+   "check": "You send a message: at -60, 60, 140, 260, 520 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-message-goes-P15",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "P15",
+   "check": "You send a message: at -60, 60, 140, 260, 520 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-answer-comes-B01",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "B01",
+   "check": "An answer comes in: at 0, 200, 450, 800, 1150 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-answer-comes-P15",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "P15",
+   "check": "An answer comes in: at 0, 200, 450, 800, 1150 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-working-line-B01",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "B01",
+   "check": "Wiglaf is on it: at 0, 600, 2150, 2400, 4200 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-working-line-P15",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "P15",
+   "check": "Wiglaf is on it: at 0, 600, 2150, 2400, 4200 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-yes-card-comes-B03",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "B03",
+   "check": "Your yes is asked for: at 0, 80, 160, 260, 620 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-yes-card-comes-P02",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "P02",
+   "check": "Your yes is asked for: at 0, 80, 160, 260, 620 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-yes-pressed-B03",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "B03",
+   "check": "You say yes: at -60, 140, 780, 960, 1150 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-yes-pressed-P02",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "P02",
+   "check": "You say yes: at -60, 140, 780, 960, 1150 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-yes-refused-B03",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "B03",
+   "check": "You say no: at -60, 60, 140, 220, 360 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-yes-refused-P02",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "P02",
+   "check": "You say no: at -60, 60, 140, 220, 360 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-hold-to-talk-P13",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "P13",
+   "check": "It listens: at 0, 300, 900, 1500, 2100 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-window-updates-B02",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "B02",
+   "check": "A live window gets news: at 0, 120, 260, 420, 700 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-window-updates-P01",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "P01",
+   "check": "A live window gets news: at 0, 120, 260, 420, 700 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-deck-changes-B02",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "B02",
+   "check": "A window leaves the deck: at 0, 700, 960, 1120, 1320 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-deck-changes-P01",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "P01",
+   "check": "A window leaves the deck: at 0, 700, 960, 1120, 1320 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-faces-F07",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "F07",
+   "check": "Six faces, and what they do: at 0, 900, 1660, 2600, 4400 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-faces-F08",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "F08",
+   "check": "Six faces, and what they do: at 0, 900, 1660, 2600, 4400 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-helper-cursor-B22",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "B22",
+   "check": "A helper moves about on a page: at 0, 260, 460, 620, 1300 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-helper-cursor-P08",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "P08",
+   "check": "A helper moves about on a page: at 0, 260, 460, 620, 1300 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-take-control-B22",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "B22",
+   "check": "You take control, and hand it back: at -60, 120, 300, 1540, 1760 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-take-control-P08",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "P08",
+   "check": "You take control, and hand it back: at -60, 120, 300, 1540, 1760 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-code-comes-B21",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "B21",
+   "check": "Code is written, and checks run: at 0, 240, 520, 760, 1150 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-code-comes-P04",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "P04",
+   "check": "Code is written, and checks run: at 0, 240, 520, 760, 1150 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-chart-draws-K32",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "K32",
+   "check": "A chart is drawn: at 0, 140, 300, 480, 720 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-chart-draws-K35",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "K35",
+   "check": "A chart is drawn: at 0, 140, 300, 480, 720 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-cells-fill-B16",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "B16",
+   "check": "A helper fills in a sheet: at 0, 200, 420, 800, 1900 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-cells-fill-P03",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "P03",
+   "check": "A helper fills in a sheet: at 0, 200, 420, 800, 1900 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-words-change-B15",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "B15",
+   "check": "A helper changes one sentence: at 0, 140, 320, 700, 2100 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-words-change-P03",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "P03",
+   "check": "A helper changes one sentence: at 0, 140, 320, 700, 2100 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-step-done-B04",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "B04",
+   "check": "A step is done, and the next begins: at 0, 120, 260, 420, 620 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-step-done-P02",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "P02",
+   "check": "A step is done, and the next begins: at 0, 120, 260, 420, 620 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-button-F07",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "F07",
+   "check": "A button, from rest to done: at -300, -20, 400, 1150, 2400 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-button-F08",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "F08",
+   "check": "A button, from rest to done: at -300, -20, 400, 1150, 2400 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-choose-F07",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "F07",
+   "check": "Choosing: a view, a switch, a check, a chip: at 0, 80, 220, 620, 1100 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-choose-F08",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "F08",
+   "check": "Choosing: a view, a switch, a check, a chip: at 0, 80, 220, 620, 1100 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-menu-F07",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "F07",
+   "check": "A menu opens from its button: at -40, 50, 100, 160, 900 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-menu-F08",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "F08",
+   "check": "A menu opens from its button: at -40, 50, 100, 160, 900 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-tip-F07",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "F07",
+   "check": "A hint under the pointer: at 0, 380, 460, 560, 900 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-dialog-F07",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "F07",
+   "check": "A question over the page: at 0, 50, 100, 180, 300 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-dialog-F08",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "F08",
+   "check": "A question over the page: at 0, 50, 100, 180, 300 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-toast-F07",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "F07",
+   "check": "A short notice comes, stacks and goes: at 0, 120, 260, 1120, 1400 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-toast-F08",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "F08",
+   "check": "A short notice comes, stacks and goes: at 0, 120, 260, 1120, 1400 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-field-wrong-F07",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "F07",
+   "check": "A field says what’s wrong: at 0, 80, 180, 900, 1060 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-field-wrong-F08",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "F08",
+   "check": "A field says what’s wrong: at 0, 80, 180, 900, 1060 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-waiting-F07",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "F07",
+   "check": "Waiting for something to load: at 0, 700, 1400, 1900, 2300 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-waiting-F08",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "F08",
+   "check": "Waiting for something to load: at 0, 700, 1400, 1900, 2300 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-rows-F07",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "F07",
+   "check": "A row goes, and a row comes: at 0, 100, 220, 760, 1100 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-rows-F08",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "F08",
+   "check": "A row goes, and a row comes: at 0, 100, 220, 760, 1100 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-drag-card-B27",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "B27",
+   "check": "A card is carried to another column: at -40, 160, 420, 660, 900 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-drag-card-P05",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "P05",
+   "check": "A card is carried to another column: at -40, 160, 420, 660, 900 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-limit-F07",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "F07",
+   "check": "A limit comes near: at 0, 300, 620, 1100, 1400 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-limit-F08",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "F08",
+   "check": "A limit comes near: at 0, 300, 620, 1100, 1400 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-offline-W01",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "W01",
+   "check": "The connection goes, and comes back: at 0, 120, 280, 1180, 3400 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-offline-P02",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "P02",
+   "check": "The connection goes, and comes back: at 0, 120, 280, 1180, 3400 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-file-comes-B01",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "B01",
+   "check": "A file is dropped into the box: at -60, 80, 300, 900, 1300 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-file-comes-P15",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "P15",
+   "check": "A file is dropped into the box: at -60, 80, 300, 900, 1300 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-keyboard-focus-F07",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "F07",
+   "check": "Going through with the keyboard: at 0, 300, 600, 900, 1200 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-photo-opens-B14",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "B14",
+   "check": "A picture opens big: at -20, 70, 140, 240, 1000 ms each part is where design/motion.json says, in both themes"
+  },
+  {
+   "id": "MOVE-photo-opens-P03",
+   "from": "motion",
+   "kind": "visual",
+   "packet": "P03",
+   "check": "A picture opens big: at -20, 70, 140, 240, 1000 ms each part is where design/motion.json says, in both themes"
   },
   {
    "id": "LOOK-F01",

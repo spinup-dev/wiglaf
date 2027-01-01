@@ -51,15 +51,15 @@ The exact versions are in `build/stack.json`. Section 3 of [SPEC.md](SPEC.md) sh
 | --- | --- |
 | `apps/` `services/` `packages/` `crates/` `products/` | The product. Empty for now, apart from the prices in `packages/billing/plans.json` |
 | `contracts/` | The database, and every shape that the parts share. They only grow |
-| `design/` | The look: [112 screens](build/SCREENS.md) in dark and light, colors, icons and the logo. The app has to match them |
+| `design/` | The look: [112 screens](build/SCREENS.md) in dark and light, each as a page and a picture, [48 movements](build/MOTIONS.md) to play in `design/motion/index.html`, colors, icons and the logo. The app has to match them |
 | `deploy/` | One server, ready to fill in |
-| `build/` | The work in 177 pieces, its 972 tests, and the scripts that hand it out and keep score |
+| `build/` | The work in 177 pieces, its 1,060 tests, and the scripts that hand it out and keep score |
 
 ### The plan
 
 | Open | For |
 | --- | --- |
-| [SPEC.md](SPEC.md) | What Wiglaf does and how, in 513 rules with a check each. Its parts are in `spec/` |
+| [SPEC.md](SPEC.md) | What Wiglaf does and how, in 524 rules with a check each. Its parts are in `spec/` |
 | [START.md](START.md) | How the build starts, and how it runs by itself |
 | [HUMAN.md](HUMAN.md) | What only a person can do, in the order it's needed |
 | [CHANGES.md](CHANGES.md) | What changed on the way, and why |

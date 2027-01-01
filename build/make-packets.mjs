@@ -11,9 +11,9 @@ F03|G0|5|F01 F02|packages/db|Postgres: migrations, withWorkspace, the sign-in do
 F04|G0|3|F02|packages/testkit|The test kit: a fake of every port and every door, a clock that stands still||3 15 16
 F16|G0|4|F02|packages/testkit/world tests/fixtures|Lantern Events as data, from design/story.json, and the nine recorded answers of the live screens||14 15 16
 F17|G0|3|F02 F04|packages/testkit/suites|The shared suites: computers, browsers, channels, connectors, blocks. Their cases are in contracts/suites.md||8 10 11 12 15 16
-F05|G0|3|F01|packages/tokens packages/brand|Tokens and brand: web, phone and email copies from one file, fonts with Hindi, icons by meaning||2 14
-F06|G0|4|F05|tests/visual|The picture check for the web: person, time and state set from screens.json||10 14 16
-F18|G0|4|F06 F08|tests/visual/phone|The picture check for the phone: an Android emulator and a small host app||14 16
+F05|G0|3|F01|packages/tokens packages/brand|Tokens and brand: web, phone and email copies from one file, fonts with Hindi, icons by meaning, and every time and curve of motion.json||2 14
+F06|G0|4|F05|tests/visual|The picture check for the web: person, time and state set from screens.json, and the movement check||10 14 16
+F18|G0|4|F06 F08|tests/visual/phone|The picture check for the phone: an Android emulator and a small host app, and the movement check||14 16
 F07|G0|6|F05 F10|packages/ui-web|Web parts: every button, panel, chip, field, sheet, the characters||14
 F21|G0|2|F06 F07|packages/ui-web/boards|The kit beside its mockups: the look, every state, the brand sheet|Look States Brand|14 16
 F08|G0|6|F05 F10|packages/ui-mobile|Phone parts: the same set in React Native||14
@@ -48,7 +48,7 @@ K18|G1|4|K01 K34 K05 K15 K17|tests/evals|50 real tasks with the real model. Firs
 K21|G1|4|F03 F04|packages/access|Who may do what||3 4 5
 K22|G1|5|F04|packages/runs|Helpers at work: runs, live frames, pause and stop||3 5 6
 W02|G1|5|F04 F10|packages/client|What the web and phone share: socket, data, the four hooks, the offline queue||5 14
-W01|G1|5|F07 F10 F14 W02|apps/web|The web app's shell: left bar, routes, themes, language, switching workspace, install||5 14
+W01|G1|5|F07 F10 F14 W02|apps/web|The web app's shell: left bar, routes and how pages change, themes, language, switching workspace, install||5 14
 B01|G1|6|F20 F21|packages/blocks/chat|Chat: the whole lasting chat, the panel beside a live screen, the box you write in|Chat|5 6 10 14
 B02|G1|6|B01 B03 F21|packages/blocks/today|Today: the live deck, with the live windows and the day's line|Main MainHindi|10 14
 B03|G1|4|F20 F21|packages/blocks/approvals|The card that asks for your yes, and what Wiglaf does alone||6 10 14
@@ -121,7 +121,7 @@ R02|G4|5|F04|services/actors/src/base|The base worker behind Records||3 4 10
 B26|G4|4|F21|packages/blocks/people|People, roles and invitations|People|5 7 10 14
 B27|G4|6|F21|packages/blocks/records|Records, with sales, hiring, stock and guest templates|Records RecordsBoard|10 14
 K35|G4|4|F08 F18 K32|packages/parts/phone|The parts of a live screen, drawn for the phone||10 14
-M01|G4|5|F08 F10 F14 F18 W02|apps/mobile|The phone app's shell: tabs, sheets, themes, every state, one route for each page a block has|PhoneStates|10 14
+M01|G4|5|F08 F10 F14 F18 W02|apps/mobile|The phone app's shell: tabs, sheets and how pages change, themes, every state, one route for each page a block has|PhoneStates|10 14
 M02|G4|4|M01|packages/mobile-native|Notices, live activities, sharing into the app, safe keys, what the app stores ask for|PhoneLock|12 14
 P01|G4|3|B02|packages/blocks/today/mobile/pages|Phone: Today, watching a helper, Android|PhoneToday PhoneHindi PhoneLive PhoneAndroid|
 P15|G4|3|B01|packages/blocks/chat/mobile/pages|Phone: the chat, adding a file|PhoneChat PhoneAttach|

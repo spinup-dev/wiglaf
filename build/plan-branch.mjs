@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { rangeFaults } from './commits.mjs';
 import { git, ROOT } from './lib.mjs';
 
-const MAY_CHANGE = /^(build\/(packets\.json|make-packets\.mjs|stack\.json|ledger\.json|tests\.json|SCREENS\.md|REPORT\.md)|SPEC\.md|README\.md|spec\/.+|contracts\/.+|packages\/billing\/plans\.json)$/;
+const MAY_CHANGE = /^(build\/(packets\.json|make-packets\.mjs|stack\.json|ledger\.json|tests\.json|SCREENS\.md|MOTIONS\.md|REPORT\.md)|SPEC\.md|README\.md|spec\/.+|contracts\/.+|packages\/billing\/plans\.json)$/;
 const base = git('merge-base', process.argv[2] ?? 'origin/main', 'HEAD');
 const changed = git('diff', '--name-only', base, 'HEAD').split('\n').filter(Boolean);
 const faults = changed.filter((f) => !MAY_CHANGE.test(f)).map((f) => `${f} isn't part of the plan. A packet changes it.`);
@@ -23,6 +23,6 @@ const closed = ledgerAt('HEAD').filter((j) => !before.has(j));
 if (closed.length) faults.push(`build/ledger.json says that ${closed.join(', ')} is merged. Only the bot may say so.`);
 
 try { execFileSync('node', [join(ROOT, 'build/validate.mjs')], { encoding: 'utf8', stdio: 'pipe' }); } catch (e) { faults.push(`validate.mjs: ${e.stdout.split('\nKinds')[0]}`); }
-if (!faults.length && git('status', '--porcelain', '--', 'build/tests.json', 'build/SCREENS.md')) faults.push('build/tests.json or build/SCREENS.md is old. Run node build/validate.mjs and commit what it makes.');
+if (!faults.length && git('status', '--porcelain', '--', 'build/tests.json', 'build/SCREENS.md', 'build/MOTIONS.md')) faults.push('build/tests.json, build/SCREENS.md or build/MOTIONS.md is old. Run node build/validate.mjs and commit what it makes.');
 console.log(faults.length ? `NO\n- ${faults.join('\n- ')}` : `Fine: ${changed.length} files, and the plan is whole.`);
 process.exit(faults.length ? 1 : 0);

@@ -65,7 +65,7 @@ flowchart LR
   V -- fault --> C
 ```
 
-Every rule in this document has an id and its own check. `build/tests.json` is made from them, and `node build/validate.mjs` fails if a rule has no test, a test has no packet, or a screen has no picture check. So nothing in the spec can be forgotten.
+Every rule in this document has an id and its own check. `build/tests.json` is made from them, and `node build/validate.mjs` fails if a rule has no test, a test has no packet, a screen has no picture check, or a movement has no builder. So nothing in the spec can be forgotten.
 
 **First alone, then joined.** A packet proves its rules with fakes around it. The wiring packets I01 to I05 then join the real pieces of their gate (section 3.3), and run every test of that gate's packets again with `FAKES=off`. Only what's outside stays a fake: models, mail, Zeish, payment. What holds only for the whole product has rules of its own, in the packets Q01 to Q05 and H01 to H10.
 
@@ -84,7 +84,7 @@ It's `pnpm gate <job>`, and each kind of job has its own. The first failure stop
 3. The packet touched only its own folders and nothing under `tests/`. It may add a line from `stack.json` to the `package.json` its folder is in. Its own unit tests, inside its package, are wanted
 4. Unit and contract tests of its packages, and of everything that imports them
 5. The tests in `tests/packets/<id>/`, written by someone else. Those that need a real model or a real account run on recorded answers, and count as waiting until a key exists
-6. Pictures, for a packet with screens
+6. Pictures, for a packet with screens, and movements, for one that has any
 7. Breaking it on purpose: at least 70% of planted faults in `domain/` are caught (Stryker). Not for Rust
 
 Some packets differ. One that has only pictures skips `-tests`, because the mockups are its tests. The gate stories (Q), the hard checks (H) and K18 make tests, so they have two jobs: build and check.
@@ -129,6 +129,8 @@ The shared suites have their cases in `contracts/suites.md`: blocks, computers, 
 
 Boxes with the same name are matched in reading order. Words drawn inside pictures don't count. A screen that fails goes back with the picture of the difference. Nobody may change a mockup or a limit to pass.
 
+**Movements.** Each movement of `design/motion.json` is checked at its `shots`, with the clock held still there. `MOVE-<id>-<packet>` passes when each part with a `data-move` is where `design/motion/play.mjs` says it should be at that moment, in both themes: within 2 px on the web and 3 points on the phone, and within 5% of see-through. The last moment must also pass as a still picture. The hand and the finger in the demos aren't part of the app.
+
 ## 16.4 The second look
 
 The checker reads the packet with fresh eyes and tries to break it: odd input, two at once, a crash in the middle, another customer, a slow network, the keyboard only. `found/LOOK.md` names at least 8 things that were tried, a line each, with the command that does it. Each fault found becomes a test. `LOOK-<id>` passes when that file is there and every test in `found/` passes.
@@ -140,8 +142,9 @@ The checker reads the packet with fresh eyes and tries to break it: odd input, t
 | Counts for | Points |
 | --- | --- |
 | The rule checks in this document | 50% |
-| Pictures of all screens | 20% |
-| Shared suites, one for each block, driver and adapter | 20% |
+| Pictures of all screens | 16% |
+| Movements | 6% |
+| Shared suites, one for each block, driver and adapter | 18% |
 | Checked by a second agent | 10% |
 
 ## 16.6 The five gates

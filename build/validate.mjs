@@ -1,4 +1,4 @@
-// Is the plan whole? Run it after every change to SPEC.md, packets.json or design/. It also rewrites tests.json and SCREENS.md.
+// Is the plan whole? Run it after every change to SPEC.md, packets.json or design/. It also rewrites tests.json, SCREENS.md and MOTIONS.md.
 //   node build/validate.mjs
 import { existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -9,6 +9,8 @@ const fault = (ok, message) => ok || faults.push(message);
 const { rules, unreadable, sections } = readRules();
 const { packets } = json('build/packets.json');
 const { screens } = json('design/screens.json');
+const { motions, curves } = json('design/motion.json');
+const { parts } = json('design/parts.json');
 const byId = new Map(packets.map((p) => [p.id, p]));
 const twice = (xs) => [...new Set(xs.filter((x, i) => xs.indexOf(x) !== i))];
 const many = (ids) => ids.join(', ');
@@ -55,6 +57,21 @@ fault(!notDrawn.length, `These screens have a builder but aren't in design/scree
 const noPicture = screens.flatMap((s) => ['dark', 'light'].map((theme) => `design/screens/${s.on}/${theme}/${s.id}.html`)).filter((f) => !existsSync(join(ROOT, f)));
 fault(!noPicture.length, `Mockups that are missing: ${many(noPicture)}`);
 
+// ---------------------------------------------------------------- movements
+fault(!twice(motions.map((m) => m.id)).length, `Movements listed twice: ${many(twice(motions.map((m) => m.id)))}`);
+const partNames = new Set(parts.map((p) => p.name));
+const colors = new Set([...text('design/tokens.css').matchAll(/--([\w-]+):/g)].map((m) => m[1]));
+for (const m of motions) {
+  const where = `design/motion.json, ${m.id}:`;
+  fault(m.builtBy.length && m.builtBy.every((id) => byId.has(id)), `${where} nobody builds it, or ${many(m.builtBy)} doesn't exist`);
+  fault(m.shots.length >= 4 && m.shots.every((ms, i) => !i || ms > m.shots[i - 1]), `${where} it needs at least 4 moments, in order`);
+  fault(m.parts.every((p) => partNames.has(p)), `${where} ${many(m.parts.filter((p) => !partNames.has(p)))} isn't in design/parts.json`);
+  fault(m.tracks.length && m.tracks.every((t) => t.ease in curves && t.for >= 0), `${where} a movement without a known curve or time`);
+  const names = m.tracks.flatMap((t) => [t.from, t.to]).filter((v) => typeof v === 'string' && v[0] === '$' && !colors.has(v.slice(1)));
+  fault(!names.length, `${where} ${many(names)} isn't in design/tokens.css`);
+  fault(['dark', 'light'].every((theme) => existsSync(join(ROOT, `design/motion/strips/${m.id}.${theme}.jpg`))), `${where} its strips of pictures are missing`);
+}
+
 // ---------------------------------------------------------------- what a person must get, and the versions of the server's images
 const settings = text('deploy/.env.example').split('\n').filter((l) => /^[A-Z_0-9]+=.*# You\b/.test(l)).map((l) => l.split('=')[0]);
 const forgotten = settings.filter((name) => !text('HUMAN.md').includes(name));
@@ -74,7 +91,7 @@ for (const [name, cases] of Object.entries(SUITE_CASES)) {
 }
 
 // ---------------------------------------------------------------- tests
-const tests = makeTests(rules, packets, screens);
+const tests = makeTests(rules, packets, screens, motions);
 fault(!twice(tests.map((t) => t.id)).length, `Test ids used twice: ${many(twice(tests.map((t) => t.id)))}`);
 const unproven = packets.filter((p) => !tests.some((t) => t.packet === p.id && t.from !== 'second look')).map((p) => p.id);
 fault(!unproven.length, `Nothing proves that these are done, so each needs a rule: ${many(unproven)}`);
@@ -85,6 +102,8 @@ if (!faults.length) {
   const builder = new Map(packets.flatMap((p) => p.screens.map((s) => [s, p.id])));
   const row = (s) => `| [${s.id}](../design/screens/${s.on}/dark/${s.id}.png) | ${s.on} | \`${s.route}\` | ${s.title} | ${builder.get(s.id)} |`;
   writeFileSync(join(ROOT, 'build/SCREENS.md'), `# The ${screens.length} screens\n\nMade by validate.mjs. Each one exists in dark and light.\n\n| Screen | On | Address | What it shows | Built by |\n| --- | --- | --- | --- | --- |\n${screens.map(row).join('\n')}\n`);
+  const move = (m) => `| [${m.id}](../design/motion/strips/${m.id}.dark.jpg) | ${m.on === 'both' ? 'web, phone' : m.on} | ${m.title} | ${m.when} | ${m.length} ms${m.loop ? ', round and round' : ''} | ${m.builtBy.join(' ')} |`;
+  writeFileSync(join(ROOT, 'build/MOTIONS.md'), `# The ${motions.length} movements\n\nMade by validate.mjs. Play them: open design/motion/index.html in a browser. Each name here opens its moments as pictures. The numbers are in design/motion.json.\n\n| Movement | On | What it is | When | Takes | Built by |\n| --- | --- | --- | --- | --- | --- |\n${motions.map(move).join('\n')}\n`);
 }
 
 // ---------------------------------------------------------------- how many agents can work at once?

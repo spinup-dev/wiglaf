@@ -48,18 +48,21 @@ const suitesOf = (p) => p.owns.flatMap((o) => SUITES.flatMap(([folder, prefix, c
 }));
 
 /** The whole catalog: one test for each rule, one for each picture, one for each shared suite, one second look for each packet. */
-export function makeTests(rules, packets, screens) {
+export function makeTests(rules, packets, screens, motions = []) {
   const builder = new Map(packets.flatMap((p) => p.screens.map((s) => [s, p.id])));
   const tests = rules.map((r) => ({ id: r.id, from: 'rule', kind: r.kind, packet: r.packet, check: r.check }));
   for (const s of screens) for (const theme of ['dark', 'light']) {
     tests.push({ id: `PIC-${s.id}-${theme}`, from: 'picture', kind: 'visual', packet: builder.get(s.id), check: `${s.title}, ${theme}: matches design/screens/${s.on}/${theme}/${s.id}.html` });
   }
+  for (const m of motions) for (const packet of m.builtBy) {
+    tests.push({ id: `MOVE-${m.id}-${packet}`, from: 'motion', kind: 'visual', packet, check: `${m.title}: at ${m.shots.join(', ')} ms each part is where design/motion.json says, in both themes` });
+  }
   for (const p of packets) tests.push(...suitesOf(p), { id: `LOOK-${p.id}`, from: 'second look', kind: 'review', packet: p.id, check: 'Another agent tried to break it and found nothing open' });
   return tests;
 }
 
-/** Points a test is worth. The four groups add up to 100. */
-export const SHARE = { rule: 50, picture: 20, suite: 20, 'second look': 10 };
+/** Points a test is worth. The five groups add up to 100. */
+export const SHARE = { rule: 50, picture: 16, motion: 6, suite: 18, 'second look': 10 };
 
 // ---------------------------------------------------------------- the jobs
 const ONLY_TESTS = /^tests\/(?!visual)|^services\/evals$/;
