@@ -64,7 +64,19 @@
    ],
    "once": [
     "packages/*/src/index.ts",
-    "crates/core/src/generated.rs"
+    "crates/core/src/generated.rs",
+    "packages/*/package.json",
+    "packages/*/README.md",
+    "packages/connectors/*/package.json",
+    "packages/connectors/*/README.md",
+    "packages/connectors/*/src/index.ts",
+    "services/gateway/package.json",
+    "services/gateway/src/auth/index.ts",
+    "services/gateway/src/channels/*/index.ts",
+    "services/actors/package.json",
+    "services/actors/src/quota/index.ts",
+    "apps/sites/package.json",
+    "apps/sites/src/index.ts"
    ]
   },
   {
