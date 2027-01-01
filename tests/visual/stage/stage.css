@@ -1,0 +1,11 @@
+@import "@app/tokens/fonts.css";
+@import "@app/tokens/web.css";
+@source "../../../packages";
+@source "../../../apps";
+@source "../../packets";
+
+html,
+body {
+  margin: 0;
+  background: var(--page);
+}

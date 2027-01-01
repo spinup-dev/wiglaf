@@ -1,0 +1,157 @@
+// Runs in the page, the mockup's and ours alike. It reads what is really drawn: where each box is, its color, its corner, its words.
+(() => {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1;
+  canvas.height = 1;
+  const brush = canvas.getContext('2d', { willReadFrequently: true });
+  const known = new Map();
+  /** Any way of writing a color becomes red, green, blue and how solid it is, 0 to 255 each. */
+  const colorOf = (text) => {
+    if (!known.has(text)) {
+      brush.clearRect(0, 0, 1, 1);
+      brush.fillStyle = '#000';
+      brush.fillStyle = text;
+      brush.fillRect(0, 0, 1, 1);
+      known.set(text, [...brush.getImageData(0, 0, 1, 1).data]);
+    }
+    return known.get(text);
+  };
+  const over = (top, below) => {
+    const a = top[3] / 255;
+    return [0, 1, 2].map((i) => Math.round(top[i] * a + below[i] * (1 - a))).concat(255);
+  };
+  /** The color you see behind the words of a box: its own, on top of what lies below it. */
+  const groundOf = (el) => {
+    const layers = [];
+    for (let at = el; at; at = at.parentElement) {
+      const color = colorOf(getComputedStyle(at).backgroundColor);
+      if (color[3]) layers.push(color);
+      if (color[3] === 255) break;
+    }
+    return layers.reverse().reduce((below, top) => over(top, below), [255, 255, 255, 255]);
+  };
+
+  const ABSENT = '[data-part="system"], [data-picture], script, style, template, noscript, svg title';
+  const isShown = (el) => {
+    const box = el.getBoundingClientRect();
+    return box.width > 0 && box.height > 0 && el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+  };
+  const split = (text) => text.split(/\s+/).filter(Boolean);
+  /** A text that nobody can see, such as one only for a screen reader, is no bigger than a pixel. */
+  const isSeen = (text) => {
+    const parent = text.parentElement;
+    if (!parent || parent.closest(ABSENT) || !isShown(parent)) return false;
+    const range = document.createRange();
+    range.selectNodeContents(text);
+    const { width, height } = range.getBoundingClientRect();
+    return width > 1.5 && height > 1.5;
+  };
+  const wordsOf = (root) => {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const texts = [];
+    while (walker.nextNode()) if (isSeen(walker.currentNode)) texts.push(walker.currentNode.textContent);
+    const fields = [...root.querySelectorAll('input, textarea')].map((field) => field.value || field.placeholder);
+    return [...texts, ...fields].flatMap(split);
+  };
+  const px = (text) => Math.round(Number.parseFloat(text) * 10) / 10 || 0;
+  const SIDES = ['Top', 'Right', 'Bottom', 'Left'];
+  const CORNERS = ['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'];
+  const hasOwnWords = (el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+  const boxOf = (el) => {
+    const { left, top, width, height } = el.getBoundingClientRect();
+    const style = getComputedStyle(el);
+    const most = Math.min(width, height) / 2;
+    const line = SIDES.map((side) => ({
+      wide: style[`border${side}Style`] === 'none' ? 0 : px(style[`border${side}Width`]),
+      color: style[`border${side}Color`],
+    }));
+    return {
+      name: el.dataset.part ?? '',
+      left,
+      top,
+      width,
+      height,
+      // A corner bigger than half the box is a round end, whatever number stands there.
+      corners: CORNERS.map((corner) => {
+        const value = style[`border${corner}Radius`];
+        return Math.min(most, value.endsWith('%') ? (most * 2 * Number.parseFloat(value)) / 100 : px(value));
+      }),
+      ground: groundOf(el),
+      isPicture: style.backgroundImage !== 'none',
+      lines: line.map((l) =>
+        l.wide && colorOf(l.color)[3] ? [l.wide, ...over(colorOf(l.color), groundOf(el)).slice(0, 3)] : [0, 0, 0, 0],
+      ),
+      ink: hasOwnWords(el) ? over(colorOf(style.color), groundOf(el)) : null,
+      type: hasOwnWords(el)
+        ? {
+            size: px(style.fontSize),
+            weight: Number(style.fontWeight),
+            family: style.fontFamily.split(',')[0].replaceAll(/["']/g, ''),
+          }
+        : null,
+    };
+  };
+  /** Every box with a name, in the order you read. */
+  const look = (root = document.body) => ({
+    boxes: [...root.querySelectorAll('[data-part]')]
+      .filter((el) => el.dataset.part !== 'system' && !el.parentElement?.closest(ABSENT) && isShown(el))
+      .map(boxOf),
+    words: wordsOf(root),
+  });
+  /** One part by itself: the box, and the boxes in it, counted from its own corner. */
+  const lookAt = (el) => {
+    const { boxes, words } = look(el);
+    const own = { ...boxOf(el), name: 'the part itself' };
+    const from = ({ left, top }) => ({ left: left - own.left, top: top - own.top });
+    return { boxes: [own, ...boxes].map((box) => ({ ...box, ...from(box) })), words };
+  };
+
+  const numbers = (style) => {
+    const own = (text) => (text === 'none' ? [] : text.split(' ').map(Number.parseFloat));
+    const [tx = 0, ty = 0] = own(style.translate);
+    const [turn = 0] = own(style.rotate);
+    const [sx = 1, sy = sx] = own(style.scale);
+    const m = new DOMMatrix()
+      .translate(tx, ty)
+      .rotate(turn)
+      .scale(sx, sy)
+      .multiply(new DOMMatrix(style.transform === 'none' ? undefined : style.transform));
+    return {
+      x: m.e,
+      y: m.f,
+      sx: Math.hypot(m.a, m.b),
+      sy: Math.hypot(m.c, m.d),
+      turn: (Math.atan2(m.b, m.a) * 180) / Math.PI,
+    };
+  };
+  /** Each part that moves, as it is now. Places are counted from the corner of the scene. */
+  const moving = (attribute = 'data-move') => {
+    const scene = (document.querySelector('[data-scene]') ?? document.body).getBoundingClientRect();
+    const out = {};
+    for (const el of document.querySelectorAll(`[${attribute}]`)) {
+      const style = getComputedStyle(el);
+      const box = el.getBoundingClientRect();
+      const shown = style.display !== 'none' && style.visibility !== 'hidden' && el.checkVisibility();
+      const name = el.getAttribute(attribute);
+      out[name] ??= [];
+      out[name].push({
+        shown,
+        opacity: Number(style.opacity),
+        ...numbers(style),
+        left: box.left - scene.left,
+        top: box.top - scene.top,
+        w: box.width,
+        h: box.height,
+        corner: px(style.borderTopLeftRadius),
+        fill: colorOf(style.backgroundColor),
+        ink: colorOf(style.color),
+        line: colorOf(style.borderTopColor),
+        text: el.textContent.trim(),
+      });
+    }
+    return out;
+  };
+  window.measure = { look, lookAt, moving };
+  // For rules.js, which comes after this file.
+  window.read = { ABSENT, SIDES, boxOf, colorOf, hasOwnWords, isShown, px };
+})();

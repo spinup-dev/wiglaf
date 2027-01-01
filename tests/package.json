@@ -4,6 +4,21 @@
   "type": "module",
   "dependencies": {
     "@app/brand": "workspace:*",
-    "@app/tokens": "workspace:*"
+    "@app/tokens": "workspace:*",
+    "@playwright/test": "catalog:tools",
+    "@tailwindcss/vite": "catalog:web",
+    "@vitejs/plugin-react": "catalog:web",
+    "pixelmatch": "catalog:tools",
+    "pngjs": "catalog:tools",
+    "react": "catalog:web",
+    "react-dom": "catalog:web",
+    "tailwindcss": "catalog:web",
+    "vite": "catalog:web",
+    "vitest": "catalog:tools"
+  },
+  "devDependencies": {
+    "@types/pngjs": "catalog:tools",
+    "@types/react": "catalog:tools",
+    "@types/react-dom": "catalog:tools"
   }
 }

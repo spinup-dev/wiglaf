@@ -158,7 +158,13 @@
       }
     },
     {
-      "includes": ["**/*.config.ts", "**/*.stories.tsx", "apps/mobile/app/**", "apps/sites/src/index.ts"],
+      "includes": [
+        "**/*.config.ts",
+        "tests/visual/lib/report.ts",
+        "**/*.stories.tsx",
+        "apps/mobile/app/**",
+        "apps/sites/src/index.ts"
+      ],
       "linter": {
         "rules": {
           "style": {

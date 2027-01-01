@@ -1,0 +1,84 @@
+// Runs in the page after measure.js. Rules that hold for every page, whatever it shows: corners, and room for longer words.
+(() => {
+  const { ABSENT, SIDES, boxOf, colorOf, hasOwnWords, isShown, px } = window.read;
+  const isSurface = (el) => {
+    const style = getComputedStyle(el);
+    return (
+      colorOf(style.backgroundColor)[3] > 0 ||
+      SIDES.some((side) => style[`border${side}Style`] !== 'none' && px(style[`border${side}Width`]))
+    );
+  };
+  const nameOf = (el) => el.dataset.part || el.textContent.trim().slice(0, 30) || el.tagName.toLowerCase();
+  function* ancestors(el) {
+    for (let at = el.parentElement; at && at !== document.body; at = at.parentElement) yield at;
+  }
+  const cornerOf = (el) => {
+    const { corners: own, width, height } = boxOf(el);
+    return { own, isRound: own.every((c) => c >= Math.min(width, height) / 2 - 0.6) };
+  };
+  /** Each box you can see that has a corner, with the corner of the box it lies in. */
+  const corners = () =>
+    [...document.body.querySelectorAll('*')]
+      .filter((el) => el instanceof HTMLElement && !el.closest(ABSENT) && isShown(el) && isSurface(el))
+      .map((el) => {
+        const around = [...ancestors(el)].find((a) => isSurface(a) && boxOf(a).corners.some(Boolean));
+        return { name: nameOf(el), ...cornerOf(el), outer: around ? cornerOf(around) : null };
+      })
+      .filter((box) => box.own.some(Boolean));
+  const linesOf = (el) => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    return new Set([...range.getClientRects()].filter((r) => r.width > 1).map((r) => Math.round(r.top / 6))).size;
+  };
+  const textBoxes = () =>
+    [...document.body.querySelectorAll('*')].filter((el) => hasOwnWords(el) && !el.closest(ABSENT) && isShown(el));
+  const wasOneLine = new Set();
+  /** Every word 40% longer, with tall and deep letters, as in a language that needs more room. */
+  const longer = (text) => text.replace(/\S+/g, (word) => word + 'Åĝ'.repeat(Math.ceil(word.length / 5)));
+  const stretch = () => {
+    const boxes = textBoxes();
+    for (const el of boxes) if (linesOf(el) === 1) wasOneLine.add(el);
+    const texts = boxes.flatMap((el) => [...el.childNodes]).filter((node) => node.nodeType === 3);
+    for (const text of texts) text.textContent = longer(text.textContent);
+  };
+  const PRESSED = 'button, a, [role="button"], [role="tab"], [role="menuitem"]';
+  const textRect = (el) => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    return range.getBoundingClientRect();
+  };
+  const isCut = (el) => getComputedStyle(el).overflowX !== 'visible' && el.scrollWidth > el.clientWidth + 1;
+  const sticksOut = (el) => {
+    const box = el.closest(`${PRESSED}, [data-part]`)?.getBoundingClientRect();
+    const text = textRect(el);
+    return box !== undefined && (text.right > box.right + 1 || text.left < box.left - 1);
+  };
+  const cutFault = (el) => {
+    const name = nameOf(el);
+    if (el.closest(PRESSED) && wasOneLine.has(el) && linesOf(el) > 1) return `"${name}" breaks into two lines`;
+    // Three dots at the end are an honest way to be too long.
+    if (getComputedStyle(el).textOverflow === 'ellipsis') return undefined;
+    if (isCut(el)) return `"${name}" is cut`;
+    return sticksOut(el) ? `"${name}" sticks out of its box` : undefined;
+  };
+  /** Words that are cut, that stick out of their box, or that make a button two lines high. */
+  const cutWords = () => textBoxes().map(cutFault).filter(Boolean);
+  /** Words that lie on other words. */
+  const LAYER = '[role="dialog"], [role="menu"], [data-layer]';
+  const isOn = (a, b) => {
+    if (a.el.contains(b.el) || b.el.contains(a.el) || a.el.closest(LAYER) !== b.el.closest(LAYER)) return false;
+    const wide = Math.min(a.rect.right, b.rect.right) - Math.max(a.rect.left, b.rect.left);
+    const high = Math.min(a.rect.bottom, b.rect.bottom) - Math.max(a.rect.top, b.rect.top);
+    return wide > 2 && high > 4;
+  };
+  const wordsOnWords = () => {
+    const boxes = textBoxes().map((el) => ({ el, rect: textRect(el) }));
+    return boxes.flatMap((a, i) =>
+      boxes
+        .slice(i + 1)
+        .filter((b) => isOn(a, b))
+        .map((b) => `"${nameOf(a.el)}" lies on "${nameOf(b.el)}"`),
+    );
+  };
+  Object.assign(window.measure, { corners, stretch, cutWords, wordsOnWords });
+})();

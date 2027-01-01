@@ -14,6 +14,7 @@ Copy this folder to `packages/protocol/src/` unchanged (packet F02). It has type
 | `models.ts`, `ports.ts` | Models, and the rest of the outside world. One small interface each |
 | `services.ts` | The doors between our own packages, each with its packet and its `create...()` function. `Doors` is what `compose/` puts together |
 | `block.ts`, `client.ts` | What a block is, and what its screens use: `useRead`, `useCommand`, `useWire`, `useConnection` |
+| `drawn.ts` | How a package shows its parts, movements and screens to the picture check |
 | `companion.ts` | The line to a person's own computer, and to the Chrome extension |
 | `args-hash.example.json` | The argument hash, worked out |
 

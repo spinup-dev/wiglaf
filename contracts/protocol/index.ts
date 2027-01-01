@@ -18,4 +18,5 @@ export * from './ports.ts';
 export * from './services.ts';
 export * from './block.ts';
 export * from './client.ts';
+export * from './drawn.ts';
 export * from './companion.ts';
