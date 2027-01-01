@@ -4,7 +4,8 @@ import { command, files, listed, read, readJson, run, there } from './run.ts';
 type Known = { most: number; places: { file: string; what: string; reason: string }[] };
 const OFF =
   /(biome-ignore(?:-all|-start)?\s+[\w/]+|@ts-(?:ignore|nocheck|expect-error)|eslint-disable|#!?\[\s*(?:cfg_attr\([^\]]*?\b)?(?:allow|expect)\([^)]*\)|#\[\s*(?:cfg_attr\([^\]]*?,\s*)?ignore\b[^\]]*\]|\b(?:describe|it|test)\.(?:skip|todo|fixme|only)\b|jscpd:ignore-start|(?<![\w/])@(?:public|beta|alias)\b|noqa)/g;
-const LOOK_IN = /^(apps|services|packages|products|crates|tests|tools|contracts)\/.+\.(ts|tsx|mts|js|jsx|mjs|rs|css|py)$/;
+const LOOK_IN =
+  /^(apps|services|packages|products|crates|tests|tools|contracts)\/.+\.(ts|tsx|mts|js|jsx|mjs|rs|css|py)$/;
 /** The checks themselves, and the tests with planted faults, have to name what they look for. */
 const MAY_NAME = /^(tools\/repo\/ignores\.ts|tests\/packets\/(F01|F19)\/)/;
 
@@ -48,8 +49,7 @@ export const ignoreFaults = (): string[] => {
   const added = known.places.filter((p) => !old.places.some((k) => k.file === p.file && k.what === p.what));
   const already = added.filter((p) => atBase(p.file).includes(p.what));
   const grew =
-    old.most < Number.POSITIVE_INFINITY &&
-    (known.most > old.most + already.length || added.length > already.length);
+    old.most < Number.POSITIVE_INFINITY && (known.most > old.most + already.length || added.length > already.length);
   return [
     ...settingFaults(),
     ...unseenFaults(),
