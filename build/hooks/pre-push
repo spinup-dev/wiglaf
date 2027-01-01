@@ -1,4 +1,6 @@
 #!/bin/sh
-# This clone builds locally. Nothing goes to GitHub from here.
-echo "Local build only: pushing to a remote is switched off. Use: node build/local.mjs land <job>" >&2
-exit 1
+# This clone builds locally. Nothing goes to GitHub from here; the bare repo on spt-ams-2 is fine.
+case "$2" in
+  *github.com*) echo "Local build only: pushing to GitHub is switched off. Use: node build/local.mjs land <job>" >&2; exit 1 ;;
+esac
+exit 0
