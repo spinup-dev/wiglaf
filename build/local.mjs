@@ -27,11 +27,22 @@ const current = () => tryPlain(['branch', '--show-current']) ?? '';
 const dirty = () => plain(['status', '--porcelain', '--untracked-files=no']);
 const isMade = () =>
   new RegExp(readFileSync(join(ROOT, 'build/rules/made.txt'), 'utf8').trim().split('\n').join('|'));
-const ledger = () => json('build/ledger.json', { merged: [] });
-const saveLedger = (next) => {
-  writeFileSync(join(ROOT, 'build/ledger.json'), `${JSON.stringify(next, null, 1)}\n`);
-  plain(['add', '-f', '--', 'build/ledger.json']);
-  plain(['commit', '-q', '-m', next.message]);
+/** The primary checkout, where main lives. A job runs in a linked worktree, whose main can't be checked out. */
+const primary = () => plain(['worktree', 'list', '--porcelain']).split('\n')[0].replace(/^worktree /, '');
+const at = (args, cwd) => execFileSync('git', args, { cwd, encoding: 'utf8', env: { ...process.env, GIT_EDITOR: 'true' } }).trim();
+const tryAt = (args, cwd) => {
+  try {
+    return at(args, cwd);
+  } catch {
+    return null;
+  }
+};
+const ledger = (where) => json(join(where, 'build/ledger.json'), { merged: [] });
+const saveLedger = (where, next) => {
+  const { message, ...kept } = next;
+  writeFileSync(join(where, 'build/ledger.json'), `${JSON.stringify(kept, null, 1)}\n`);
+  at(['add', '-f', '--', 'build/ledger.json'], where);
+  at(['commit', '-q', '-m', message], where);
 };
 
 const take = (job) => {
@@ -66,14 +77,25 @@ const land = (job) => {
   const changed = plain(['diff', '--name-only', 'HEAD']).split('\n').filter(Boolean);
   if (changed.some((p) => !made.test(p))) stop('You have changes that are not committed. Commit them first.');
   if (changed.length) plain(['restore', '--staged', '--worktree', '--', ...changed]);
-  const code = gate(job);
-  if (code !== 0) stop(`${job} is not green against main. Mend it, then land again.`);
+  // Everything the job has, including its last commit: gate the branch against the newest local main.
+  if (tryAt(['merge', '-q', '--no-edit', 'main'], ROOT) === null) {
+    tryAt(['merge', '--abort'], ROOT);
+    stop(`${job} and main change the same lines. Merge main into job/${job}, settle it, then land again.`);
+  }
+  if (gate(job) !== 0) stop(`${job} is not green against main. Mend it, then land again.`);
   const [id, kind] = job.split('-');
   const { packets } = json('build/packets.json');
   const packet = packets.find((p) => p.id === id) ?? stop(`There's no packet ${id}.`);
-  plain(['checkout', '-q', 'main']);
-  plain(['merge', '-q', '--no-ff', '--no-edit', `job/${job}`, '-m', `${job}: ${packet.title}`]);
-  const next = ledger();
+  const home = primary();
+  const head = plain(['rev-parse', 'job/' + job]);
+  at(['checkout', '-q', 'main'], home);
+  // main may have moved since the gate ran; a merge that changes anything gets the gate again, home.
+  if (tryAt(['merge', '-q', '--no-ff', '--no-edit', '-m', `${job}: ${packet.title}`, head], home) === null) {
+    at(['merge', '--abort'], home);
+    stop(`${job} and main change the same lines. Merge main into job/${job} in its own folder, settle it, gate, land again.`);
+  }
+  if (current() === `job/${job}`) plain(['checkout', '-q', '--detach']);
+  const next = ledger(home);
   const merged = new Set(next.merged ?? []);
   const mending = new Set(next.mending ?? []);
   merged.add(job);
@@ -82,22 +104,21 @@ const land = (job) => {
   if (mending.size) next.mending = [...mending].sort();
   else delete next.mending;
   next.message = `${job} is in`;
-  saveLedger(next);
-  plain(['branch', '-D', `job/${job}`]);
+  saveLedger(home, next);
+  tryAt(['branch', '-D', `job/${job}`], home);
   console.log(`${job} is on main. The ledger says so.`);
   if (kind === 'check') {
     // A checker's failing test is meant to land and open the packet again for a builder.
-    const ran = spawnSync('node', ['tools/gate/main.ts', job], { cwd: ROOT, stdio: 'pipe', env: { ...process.env, GATE_BASE: 'main' } });
-    const failed = ran.status !== 0;
-    if (failed) {
-      const after = ledger();
+    const ran = spawnSync('node', ['tools/gate/main.ts', job], { cwd: home, stdio: 'pipe', env: { ...process.env, GATE_BASE: 'HEAD' } });
+    if (ran.status !== 0) {
+      const after = ledger(home);
       const m = new Set(after.mending ?? []);
       const done = new Set((after.merged ?? []).filter((j) => j !== `${id}-build` && j !== `${id}-check`));
       m.add(id);
       after.merged = [...done].sort();
       after.mending = [...m].sort();
       after.message = `${id} is open again: its checker found a fault`;
-      saveLedger(after);
+      saveLedger(home, after);
       console.log(`${id} is open again for a builder (mending).`);
     }
   }
@@ -105,20 +126,22 @@ const land = (job) => {
 
 const reopen = (id) => {
   if (!id) stop('Say which packet: node build/local.mjs reopen K05');
-  const next = ledger();
+  const home = primary();
+  const next = ledger(home);
   const merged = new Set((next.merged ?? []).filter((j) => j !== `${id}-build` && j !== `${id}-check`));
   const mending = new Set([...(next.mending ?? []), id]);
   next.merged = [...merged].sort();
   next.mending = [...mending].sort();
   next.message = `${id} is open again`;
-  saveLedger(next);
+  saveLedger(home, next);
   console.log(`${id} is open again.`);
 };
 
 const state = () => {
-  const { packets } = json('build/packets.json');
+  const home = primary();
+  const { packets } = json(join(home, 'build/packets.json'));
   const { rules } = readRules();
-  const l = ledger();
+  const l = ledger(home);
   const done = new Set(l.merged ?? []);
   const busy = new Set(
     plain(['for-each-ref', '--format=%(refname:short)', 'refs/heads/job'])
