@@ -1,1 +1,10 @@
-{ "most": 0, "places": [] }
+{
+  "most": 1,
+  "places": [
+    {
+      "file": "contracts/protocol/block.ts",
+      "what": "biome-ignore lint/suspicious/noExplicitAny",
+      "reason": "The only two any in the code base, and F02 copies contracts unchanged."
+    }
+  ]
+}
