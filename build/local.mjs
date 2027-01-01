@@ -37,7 +37,10 @@ const tryAt = (args, cwd) => {
     return null;
   }
 };
-const ledger = (where) => json(join(where, 'build/ledger.json'), { merged: [] });
+const ledger = (where) => {
+  const path = join(where, 'build/ledger.json');
+  return JSON.parse(readFileSync(path, 'utf8'));
+};
 const saveLedger = (where, next) => {
   const { message, ...kept } = next;
   writeFileSync(join(where, 'build/ledger.json'), `${JSON.stringify(kept, null, 1)}\n`);
