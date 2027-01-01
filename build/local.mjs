@@ -7,7 +7,7 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { git, jobsOf, json, readRules, ROOT } from './lib.mjs';
+import { git, jobsOf, json, readRules, ROOT, waitsFor } from './lib.mjs';
 
 const [, , action, name = ''] = process.argv;
 const stop = (why) => {
@@ -76,6 +76,10 @@ const gate = (job) => {
 const land = (job) => {
   if (!job) stop('Say which job: node build/local.mjs land K05-build');
   if (current() !== `job/${job}`) stop(`You're not on job/${job}. Run: node build/local.mjs take ${job}`);
+  // An old copy of this script on the branch would write the ledger the old way.
+  if (tryAt(['diff', '--name-only', 'main', '--', 'build/local.mjs'], ROOT)) {
+    stop('build/local.mjs here is older than main\'s. Run `git merge main`, then land again.');
+  }
   const made = isMade();
   const changed = plain(['diff', '--name-only', 'HEAD']).split('\n').filter(Boolean);
   if (changed.some((p) => !made.test(p))) stop('You have changes that are not committed. Commit them first.');
@@ -142,7 +146,7 @@ const reopen = (id) => {
 
 const state = () => {
   const home = primary();
-  const { packets } = json(join(home, 'build/packets.json'));
+  const { packets } = JSON.parse(readFileSync(join(home, 'build/packets.json'), 'utf8'));
   const { rules } = readRules();
   const l = ledger(home);
   const done = new Set(l.merged ?? []);
@@ -162,6 +166,32 @@ const state = () => {
   console.log([...rows, `${done.size} done, ${busy.size} taken, ${rows.length} next`].join('\n'));
 };
 
-const ACTIONS = { take, gate, land, reopen, state };
+/** Jobs whose waits are all merged (or usable as mending), and nobody has taken. */
+const ready = () => {
+  const home = primary();
+  const { packets } = JSON.parse(readFileSync(join(home, 'build/packets.json'), 'utf8'));
+  const { rules } = readRules();
+  const l = ledger(home);
+  const done = new Set(l.merged ?? []);
+  const usable = new Set((l.mending ?? []).map((id) => `${id}-check`));
+  const busy = new Set(
+    plain(['for-each-ref', '--format=%(refname:lstrip=2)', 'refs/heads/job'])
+      .split('\n')
+      .filter(Boolean)
+      .map((b) => b.replace(/^job\//, '')),
+  );
+  const out = [];
+  for (const p of packets) {
+    const kinds = jobsOf(p, rules);
+    for (const k of kinds) {
+      const job = `${p.id}-${k}`;
+      if (done.has(job) || busy.has(job)) continue;
+      if (waitsFor(p, k, kinds).every((a) => done.has(a) || usable.has(a))) out.push(job);
+    }
+  }
+  console.log(out.length ? out.join('\n') : 'none ready');
+};
+
+const ACTIONS = { take, gate, land, reopen, state, ready };
 if (!ACTIONS[action]) stop(`Use: ${Object.keys(ACTIONS).join(', ')}  (e.g. node build/local.mjs take F02-build)`);
 ACTIONS[action](name);
