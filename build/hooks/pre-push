@@ -1,0 +1,4 @@
+#!/bin/sh
+# This clone builds locally. Nothing goes to GitHub from here.
+echo "Local build only: pushing to a remote is switched off. Use: node build/local.mjs land <job>" >&2
+exit 1
