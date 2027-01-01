@@ -20,7 +20,8 @@
     "vite",
     "dependency-cruiser",
     "jscpd",
-    "@fontsource.*"
+    "@fontsource.*",
+    "@stryker-mutator/.*"
   ],
   "workspaces": {
     ".": {

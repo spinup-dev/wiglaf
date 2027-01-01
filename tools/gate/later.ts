@@ -57,11 +57,25 @@ export const pictureResults = (): Result[] => {
     : [];
 };
 
+/** Stryker plants its faults in the files themselves, and puts them back. Killed in the middle it can't, and then only what git has is safe. */
+const unsafe = (rules: string[]): string[] =>
+  process.env.CI || !rules.length
+    ? []
+    : run('git', ['status', '--porcelain', '--', ...rules])
+        .data.split('\n')
+        .filter(Boolean);
+const changedRules = (job: Job): string[] => {
+  const changed = new Set(changedFiles(job.base).map((c) => c.path));
+  return files(/\/domain\/.+\.ts$/).filter((path) => changed.has(path) && !/\.test\.ts$/.test(path));
+};
+export const mutationNotes = (job: Job): string[] =>
+  unsafe(changedRules(job)).length
+    ? ['Not looked at: domain/ has changes that are not in a commit. Commit, and run it again']
+    : [];
 /** At least 70% of the faults that Stryker plants in the rules (domain/) must be caught. Only the files this job changed. */
 export const mutationFaults = (job: Job): string[] => {
-  const changed = new Set(changedFiles(job.base).map((c) => c.path));
-  const rules = files(/\/domain\/.+\.ts$/).filter((path) => changed.has(path) && !/\.test\.ts$/.test(path));
-  if (!rules.length || !there('build/rules/stryker.json')) return [];
+  const rules = changedRules(job);
+  if (!rules.length || unsafe(rules).length) return [];
   const ran = run('stryker', ['run', 'build/rules/stryker.json', '--mutate', rules.join(',')]);
   return ran.ok ? [] : [ran.out.slice(-4000)];
 };

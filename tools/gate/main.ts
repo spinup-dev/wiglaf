@@ -12,7 +12,7 @@ import { secretFaults, secretNotes } from '../repo/secrets.ts';
 import { sizeFaults } from '../repo/sizes.ts';
 import { stackFaults } from '../repo/stack.ts';
 import { baseOf, findJob, type Job } from './job.ts';
-import { mutationFaults, pictureFaults, pictureNotes, pictureResults, unitFaults } from './later.ts';
+import { mutationFaults, mutationNotes, pictureFaults, pictureNotes, pictureResults, unitFaults } from './later.ts';
 import { scopeFaults } from './scope.ts';
 import { missingTests, type Result, runVitest, tooEarly, writeResults } from './tests.ts';
 
@@ -124,7 +124,11 @@ const forCode = (job: Job): Stage[] => [
     },
     notes: () => pictureNotes(job),
   },
-  { name: 'Broken on purpose', checks: { mutations: () => mutationFaults(job) } },
+  {
+    name: 'Broken on purpose',
+    checks: { mutations: () => mutationFaults(job) },
+    notes: () => mutationNotes(job),
+  },
 ];
 const LEAST_TRIED = 8;
 const lookFaults = ({ packet }: Job): string[] => {

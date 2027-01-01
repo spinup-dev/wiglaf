@@ -1,0 +1,40 @@
+{
+  "$schema": "../../node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "packageManager": "pnpm",
+  "testRunner": "vitest",
+  "plugins": [
+    "@stryker-mutator/vitest-runner"
+  ],
+  "vitest": {
+    "configFile": "vitest.config.ts",
+    "related": true
+  },
+  "coverageAnalysis": "perTest",
+  "ignoreStatic": true,
+  "disableTypeChecks": false,
+  "inPlace": true,
+  "ignorePatterns": [
+    "/design/screens",
+    "/design/parts",
+    "/design/motion/strips",
+    "/test-results",
+    "/target"
+  ],
+  "tempDirName": "node_modules/.cache/stryker",
+  "allowEmpty": true,
+  "reporters": [
+    "clear-text"
+  ],
+  "clearTextReporter": {
+    "allowColor": false,
+    "logTests": false,
+    "reportScoreTable": true
+  },
+  "thresholds": {
+    "high": 90,
+    "low": 70,
+    "break": 70
+  },
+  "concurrency": 3,
+  "timeoutMS": 10000
+}

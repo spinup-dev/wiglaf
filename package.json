@@ -23,6 +23,8 @@
   },
   "devDependencies": {
     "@biomejs/biome": "catalog:tools",
+    "@stryker-mutator/core": "catalog:tools",
+    "@stryker-mutator/vitest-runner": "catalog:tools",
     "@types/node": "catalog:tools",
     "dependency-cruiser": "catalog:tools",
     "jscpd": "catalog:tools",
