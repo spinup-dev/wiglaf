@@ -4,16 +4,16 @@ This repo builds Wiglaf with a swarm of agents, by itself, and shows how far it 
 
 ## 1. What you do, once
 
-1. The repo is `https://github.com/zeishdev/wiglaf`, private. Its organization needs a paid plan (Team or Enterprise). Without one nobody can protect `main` in a private repo.
+1. There are two remotes with one history. `https://github.com/zeishdev/wiglaf` is the home, and private. `https://github.com/spinup-dev/wiglaf` is public, so CI costs nothing there: the agents work in that one for now, and `main` is pushed home from time to time. When the work moves home for good, its organization needs a paid plan (Team or Enterprise), or nobody can protect `main`.
 2. Make a GitHub App for the merge bot, which may write contents, pull requests and checks, and install it on this repo only. Give the repo a variable `BOT_APP_ID` and a secret `BOT_PRIVATE_KEY`. Until `main` is protected the bot works without it.
 3. Make an environment named `signing` in the repo's settings, open only to `main`, with one secret: `RESULTS_KEY`, a long random text. So no agent can write its own score.
-4. Have machines ready for CI and for the agents. `build/setup.sh ci` says what's missing on one. It installs nothing. Count on about 500 merges with a full check each, far past GitHub's free minutes. A machine of your own as a runner costs none: give the repo a variable `RUNNER` with its label.
+4. Have machines ready for CI and for the agents. `build/setup.sh ci` says what's missing on one. It installs nothing. Count on about 500 merges with a full check each, far past the free minutes of a private repo. In the public one GitHub's own machines are free. In the private one a machine of your own costs none: give the repo a variable `RUNNER` with its label. Don't connect one to the public repo, where a stranger's code could reach it.
 5. Decide how many agents may run at once and what the whole may cost. 20 to 50 is a good number. The plan has room for about 109, but past 50 the wait is for the longest chain, not for hands.
 
 On your own machine, and on every one that an agent works on:
 
 ```
-git clone https://github.com/zeishdev/wiglaf.git && cd wiglaf
+git clone https://github.com/spinup-dev/wiglaf.git && cd wiglaf
 git config core.hooksPath build/hooks
 git config user.name "Your name" && git config user.email "you@example.com"
 ```
@@ -27,7 +27,7 @@ Everything else, such as domains and keys, can come later. `HUMAN.md` lists it i
 ## 2. What the coordinator gets
 
 ```
-You run the build of Wiglaf in https://github.com/zeishdev/wiglaf, from this plan to a finished product, without asking me along the way.
+You run the build of Wiglaf in https://github.com/spinup-dev/wiglaf, from this plan to a finished product, without asking me along the way.
 Read AGENTS.md, START.md part 3, and SPEC.md sections 1, 3, 16 and 17. Then begin.
 
 Limits: at most [20] agents at once, at most [$ amount] in total, stop and report at [date].

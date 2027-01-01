@@ -6,11 +6,12 @@ In the order it's needed. CI and the merge bot work already, so agents can start
 
 | | What | Good to know | Goes into |
 | --- | --- | --- | --- |
-| [ ] | A paid GitHub plan for the organization `zeishdev`: Team or Enterprise | The repo is `https://github.com/zeishdev/wiglaf`, and it's private. Only these plans can protect `main` in one | |
+| [x] | A place where CI is free | `https://github.com/spinup-dev/wiglaf` is public and has the same history as the private `zeishdev/wiglaf`. The agents work there for now | |
+| [ ] | Before the work moves home: a paid GitHub plan for the organization `zeishdev`, Team or Enterprise | Only these plans can protect `main` in a private repo | |
 | [ ] | Your name and mail address in git, on every machine an agent works on | Commits are under your name, and none names an AI. An address GitHub knows as yours, or its `noreply` one, links them to you | `git config user.name`, `user.email` |
 | [ ] | A GitHub App for the merge bot, installed on this repo only | It may read and write contents, pull requests and checks. It's the one that may pass the protection of `main`. Until then the bot uses GitHub's own token | Variable `BOT_APP_ID`, secret `BOT_PRIVATE_KEY` |
 | [ ] | `RESULTS_KEY`, a long random text | In a GitHub environment named `signing`, open only to `main`. No agent and no branch ever sees it | That environment |
-| [ ] | Machines for CI, and for the agents | About 500 merges with a full check each, far more than the free minutes. Your own machine as a runner is the cheapest. One of them needs Linux with `/dev/kvm`, for the Android emulator. `build/setup.sh ci` says what's missing | Variable `RUNNER`, the label of your runner |
+| [ ] | Machines for CI, and for the agents | Free in the public repo. In the private one about 500 merges are far more than the free minutes, and a machine of your own is the cheapest. Never connect your own to the public repo. One of them needs Linux with `/dev/kvm`, for the Android emulator. `build/setup.sh ci` says what's missing | Variable `RUNNER`, the label of your runner |
 | [ ] | Two numbers: how many agents at once, and what the whole may cost | 20 to 50 agents. START.md has room for both | The prompt in START.md |
 
 ## In the first days

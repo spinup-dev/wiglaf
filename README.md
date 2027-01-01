@@ -71,7 +71,7 @@ The exact versions are in `build/stack.json`. Section 3 of [SPEC.md](SPEC.md) sh
 Read [AGENTS.md](AGENTS.md) first. It's for people too. How code is written here is in [.claude/skills/writing-code](.claude/skills/writing-code/SKILL.md).
 
 ```
-git clone https://github.com/zeishdev/wiglaf.git && cd wiglaf
+git clone https://github.com/spinup-dev/wiglaf.git && cd wiglaf
 git config core.hooksPath build/hooks    # checks each commit's author and message
 build/setup.sh                           # says what your machine lacks. It installs nothing
 pnpm install                             # the packages, at their exact versions
