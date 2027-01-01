@@ -1,16 +1,5 @@
 {
  "merged": [
-  "F01-tests",
-  "F02-tests",
-  "F05-tests",
-  "F06-build",
-  "F06-tests",
-  "F10-tests",
-  "F19-build",
-  "F19-tests"
- ],
- "mending": [
-  "F01",
-  "F05"
+  "F06-check"
  ]
 }
