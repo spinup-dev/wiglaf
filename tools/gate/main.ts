@@ -1,0 +1,155 @@
+// pnpm gate K05-build   every check for this kind of job, in the same order as CI. The first stage with a fault stops it
+// pnpm gate             the checks for the whole repo, as the merge bot runs them
+import { rangeFaults } from '../../build/commits.mjs';
+import { madeFiles } from '../gen/main.ts';
+import { ignoreFaults } from '../repo/ignores.ts';
+import { layerFaults } from '../repo/layers.ts';
+import { licenceFaults } from '../repo/licences.ts';
+import { shapeFaults } from '../repo/packages.ts';
+import { type Check, read, run, there } from '../repo/run.ts';
+import { secretFaults } from '../repo/secrets.ts';
+import { stackFaults } from '../repo/stack.ts';
+import { baseOf, findJob, type Job } from './job.ts';
+import { mutationFaults, pictureFaults, pictureResults, unitFaults } from './later.ts';
+import { scopeFaults } from './scope.ts';
+import { missingTests, type Result, runVitest, tooEarly, writeResults } from './tests.ts';
+
+type Stage = { name: string; checks: Record<string, Check> };
+/** A program that says itself what's wrong. Its last lines are enough to find it. */
+const program =
+  (name: string, ...args: string[]): Check =>
+  () => {
+    const ran = run(name, args);
+    return ran.ok ? [] : [ran.out.slice(-6000)];
+  };
+const hasRust = (): boolean => /^ {2}"/m.test(read('Cargo.toml').split('[workspace.package]')[0] ?? '');
+const rust =
+  (...args: string[]): Check =>
+  () =>
+    hasRust() ? program('cargo', ...args)() : [];
+const oldFiles: Check = async () =>
+  Object.entries(await madeFiles()).flatMap(([path, body]) =>
+    there(path) && read(path) === body ? [] : [`${path} is old. Run pnpm gen`],
+  );
+
+const CODE = ['apps', 'services', 'packages', 'products', 'crates', 'tools'];
+
+const shape: Stage = {
+  name: 'Types, lint, format',
+  checks: {
+    types: program('tsc', '--noEmit', '-p', 'tsconfig.json'),
+    lint: program('biome', 'check', '--error-on-warnings', '--max-diagnostics=40', '.'),
+    clippy: rust('clippy', '--workspace', '--all-targets', '--locked', '--', '-D', 'warnings'),
+    rustfmt: rust('fmt', '--all', '--check'),
+  },
+};
+const order: Stage = {
+  name: 'Layers, copies, unused code, licences, secrets, commits',
+  checks: {
+    'made files': oldFiles,
+    versions: stackFaults,
+    layers: layerFaults,
+    packages: shapeFaults,
+    ignores: ignoreFaults,
+    copies: () => program('jscpd', '--config', 'build/rules/jscpd.json', ...CODE.filter(there))(),
+    unused: program('knip', '--config', 'build/rules/knip.json', '--no-progress'),
+    'unused crates': rust('shear'),
+    licences: licenceFaults,
+    secrets: secretFaults,
+    commits: () => rangeFaults(`${baseOf()}..HEAD`),
+  },
+};
+
+const forTests = (job: Job): Stage[] => {
+  let results: Result[] = [];
+  return [
+    {
+      name: 'Only tests, and all of them',
+      checks: { scope: () => scopeFaults(job), 'every rule has its test': () => missingTests(job) },
+    },
+    shape,
+    order,
+    {
+      name: 'Each test fails now, and for the right reason',
+      checks: {
+        tests: () => {
+          results = runVitest(job.packet.tests);
+          return tooEarly(job, results);
+        },
+      },
+    },
+  ];
+};
+const failed = (results: Result[]): string[] =>
+  results.filter((r) => r.status === 'fail').map((r) => `${r.id}: ${(r.why ?? '').slice(0, 1500)}`);
+const forCode = (job: Job): Stage[] => [
+  shape,
+  order,
+  { name: 'Only your folders', checks: { scope: () => scopeFaults(job) } },
+  { name: 'Unit tests of what changed, and of what uses it', checks: { units: () => unitFaults(job) } },
+  {
+    name: `The tests of ${job.packet.id}`,
+    checks: {
+      rules: () => {
+        const results = runVitest(job.packet.tests);
+        writeResults(job, results);
+        return [...missingTests(job), ...(job.kind === 'check' ? [] : failed(results))];
+      },
+      'second look': () => (job.kind === 'check' ? lookFaults(job) : []),
+    },
+  },
+  {
+    name: 'Pictures and movements',
+    checks: {
+      pictures: () => {
+        const faults = pictureFaults(job);
+        writeResults(job, pictureResults());
+        return faults;
+      },
+    },
+  },
+  { name: 'Broken on purpose', checks: { mutations: () => mutationFaults(job) } },
+];
+const LEAST_TRIED = 8;
+const lookFaults = ({ packet }: Job): string[] => {
+  const path = `${packet.tests}/found/LOOK.md`;
+  if (!there(path)) return [`${path} is missing. Write what you tried, with the command`];
+  const tried = read(path)
+    .split('\n')
+    .filter((l) => /^(-|\d+\.) .*`[^`]+`/.test(l)).length;
+  return tried >= LEAST_TRIED
+    ? []
+    : [`${path} names ${tried} things you tried with their command. ${LEAST_TRIED} are the least`];
+};
+
+const runStage = async ({ name, checks }: Stage): Promise<boolean> => {
+  const from = performance.now();
+  const ran = await Promise.all(
+    Object.entries(checks).map(async ([label, check]) => ({ label, faults: await check() })),
+  );
+  const bad = ran.filter((r) => r.faults.length);
+  process.stdout.write(`${bad.length ? 'NO  ' : 'ok  '}${name}  ${((performance.now() - from) / 1000).toFixed(1)} s\n`);
+  for (const { label, faults } of bad) process.stdout.write(`\n  ${label}\n  - ${faults.join('\n  - ')}\n`);
+  return !bad.length;
+};
+
+const stagesFor = (name: string | undefined): Stage[] => {
+  if (!name)
+    return [
+      shape,
+      order,
+      { name: 'Unit tests', checks: { units: program('vitest', 'run', 'packages', 'services', 'apps', 'products') } },
+    ];
+  const job = findJob(name);
+  return job.kind === 'tests' ? forTests(job) : forCode(job);
+};
+const name = process.argv[2];
+let isGood = true;
+for (const stage of stagesFor(name)) {
+  isGood = await runStage(stage);
+  if (!isGood) break;
+}
+process.stdout.write(
+  isGood ? `\n${name ?? 'The repo'} is green.\n` : '\nStopped. Mend that first, then run it again.\n',
+);
+process.exitCode = isGood ? 0 : 1;

@@ -1,0 +1,34 @@
+{
+  "name": "wiglaf",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.31.0",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "gate": "node tools/gate/main.ts",
+    "gen": "node tools/gen/main.ts",
+    "find": "node tools/find.ts",
+    "fix": "biome check --write --no-errors-on-unmatched .",
+    "test": "vitest run",
+    "check:types": "tsc --noEmit -p tsconfig.json",
+    "check:stack": "node tools/repo/stack.ts",
+    "check:licences": "node tools/repo/licences.ts",
+    "check:holes": "node tools/repo/holes.ts",
+    "check:layers": "node tools/repo/layers.ts",
+    "check:packages": "node tools/repo/packages.ts",
+    "check:ignores": "node tools/repo/ignores.ts",
+    "check:secrets": "node tools/repo/secrets.ts"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "catalog:tools",
+    "@types/node": "catalog:tools",
+    "dependency-cruiser": "catalog:tools",
+    "jscpd": "catalog:tools",
+    "knip": "catalog:tools",
+    "typescript": "catalog:web",
+    "vite": "catalog:web",
+    "vitest": "catalog:tools"
+  }
+}

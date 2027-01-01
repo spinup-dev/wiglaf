@@ -1,0 +1,35 @@
+// COD-14: each place that switches a check off is in build/rules/ignores.json with its reason. The list may only get shorter.
+import { command, files, read, readJson, run, there } from './run.ts';
+
+type Known = { most: number; places: { file: string; what: string; reason: string }[] };
+const OFF =
+  /(biome-ignore(?:-all|-start)?\s+[\w/]+|@ts-(?:ignore|nocheck|expect-error)|eslint-disable|#\[allow\([^)]*\)|#!\[allow\([^)]*\)|\b(?:describe|it|test)\.(?:skip|todo|fixme|only)\b|jscpd:ignore-start|noqa)/g;
+const LOOK_IN = /^(apps|services|packages|products|crates|tests|tools)\/.+\.(ts|tsx|mts|js|jsx|mjs|rs|css|py)$/;
+/** The checks themselves, and the tests with planted faults, have to name what they look for. */
+const MAY_NAME = /^(tools\/repo\/ignores\.ts|tests\/packets\/(F01|F19)\/)/;
+
+export const places = (): { file: string; what: string }[] =>
+  files(LOOK_IN)
+    .filter((file) => !MAY_NAME.test(file))
+    .flatMap((file) => [...read(file).matchAll(OFF)].map((m) => ({ file, what: m[0].replace(/\s+/g, ' ') })));
+
+const before = (): number => {
+  const old = run('git', ['show', 'origin/main:build/rules/ignores.json']);
+  return old.ok ? (JSON.parse(old.out) as Known).most : Number.POSITIVE_INFINITY;
+};
+export const ignoreFaults = (): string[] => {
+  const known: Known = there('build/rules/ignores.json')
+    ? readJson<Known>('build/rules/ignores.json')
+    : { most: 0, places: [] };
+  const found = places();
+  const has = (p: { file: string; what: string }) =>
+    known.places.some((k) => k.file === p.file && k.what === p.what && k.reason.trim().length > 15);
+  return [
+    ...found.filter((p) => !has(p)).map((p) => `${p.file} switches a check off: ${p.what}. Mend the code instead`),
+    ...(found.length > known.most ? [`${found.length} places switch a check off, and at most ${known.most} may`] : []),
+    ...(known.most > before()
+      ? ['build/rules/ignores.json allows more than it did on main. It may only get shorter']
+      : []),
+  ];
+};
+await command(import.meta.url, ignoreFaults, 'No check is switched off without a reason.');
