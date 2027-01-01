@@ -1,6 +1,6 @@
 // Which way imports may go. Packet F01 runs it in CI: depcruise --config build/rules/layers.cjs apps services packages products
 const pkg = '^packages/(?!blocks/)([^/]+)/';
-const low = '^packages/(protocol|tokens|brand|i18n)/';
+const low = '^packages/(protocol|db|tokens|brand|i18n)/';
 module.exports = {
   forbidden: [
     { name: 'no-circles', severity: 'error', comment: 'Two files that need each other are one file, or need a port between them.', from: {}, to: { circular: true } },
@@ -17,5 +17,5 @@ module.exports = {
     { name: 'no-react-on-the-server', severity: 'error', from: { path: '^(services/|packages/(protocol|db|policy|vault|budget|audit|tools|model-router|screen-maker)/|packages/parts/catalog/|packages/blocks/[^/]+/(manifest|domain|application|adapters))' }, to: { path: 'node_modules/(react|react-dom|react-native)/' } },
     { name: 'only-db-opens-postgres', severity: 'error', comment: 'Use withWorkspace() from packages/db.', from: { pathNot: '^(packages/db|packages/testkit|tests)/' }, to: { path: 'node_modules/(pg|postgres|@neondatabase)/' } },
   ],
-  options: { tsPreCompilationDeps: true, doNotFollow: { path: 'node_modules' }, exclude: { path: '(dist|generated|\\.test\\.)' }, tsConfig: { fileName: 'tsconfig.json' }, enhancedResolveOptions: { exportsFields: ['exports'], conditionNames: ['import', 'types'] } },
+  options: { tsPreCompilationDeps: true, doNotFollow: { path: 'node_modules' }, exclude: { path: '(^|/)dist/|\\.test\\.' }, tsConfig: { fileName: 'tsconfig.json' }, enhancedResolveOptions: { exportsFields: ['exports'], conditionNames: ['import', 'types'] } },
 };

@@ -1,5 +1,5 @@
 // STK-2: every package has an allowed licence, or is on the named list with its proof. STK-3: copied code keeps its licence and its source.
-import { command, files, read, readJson, run, there } from './run.ts';
+import { command, files, read, readJson, run } from './run.ts';
 
 type Rules = {
   allowed: string[];
@@ -25,7 +25,10 @@ export const packageFaults = (packages: Package[], rules: Rules): string[] =>
   packages.flatMap(({ name, license, versions }) => {
     const left = Object.entries(rules.leftOut).find(([pattern]) => matches(pattern, name));
     if (left) return [`${name} must stay out: ${left[1]}`];
-    const named = Object.keys(rules.named).some((pattern) => matches(pattern, name));
+    const named = Object.entries(rules.named).some(
+      ([pattern, { licence, proof }]) =>
+        matches(pattern, name) && proof.trim().length > 15 && [licence, 'Unknown', ''].includes(license ?? ''),
+    );
     return named || allows(license, rules.allowed)
       ? []
       : [`${name} ${versions.join(', ')} has the licence "${license}", which isn't allowed`];
@@ -35,15 +38,19 @@ const COMMIT = /\b[0-9a-f]{40}\b/;
 /** A folder with copied code says so with a file UPSTREAM.md: where from, which commit, which licence. */
 export const copiedFaults = (): string[] => {
   const notes = files(/(^|\/)UPSTREAM\.md$/).filter((path) => path.includes('/'));
-  const marked = files(/\.(ts|tsx|rs|css)$/).filter((path) => read(path).slice(0, 400).includes('copied-from:'));
+  const marked = files(/^(?!tests\/packets\/).*\.(tsx?|mts|jsx?|mjs|cjs|rs|css|sql|py|sh|html|svg|yaml|yml)$/).filter(
+    (path) => read(path).slice(0, 400).includes('copied-from:'),
+  );
   const lost = marked.filter((path) => !notes.some((note) => path.startsWith(note.slice(0, -'UPSTREAM.md'.length))));
   const thin = notes.flatMap((path) => {
     const folder = path.slice(0, -'UPSTREAM.md'.length);
     const text = read(path);
-    const licence = ['LICENSE', 'LICENSE.md', 'LICENSES', 'LICENCE'].some((name) => there(folder + name));
+    const licence = ['LICENSE', 'LICENSE.md', 'LICENSES', 'LICENCE'].some((name) =>
+      files(new RegExp(`^${folder}${name}(/|$)`)).some((file) => read(file).trim().length > 100),
+    );
     return [
       ...(COMMIT.test(text) ? [] : [`${path} doesn't name the commit, all 40 letters of it`]),
-      ...(licence ? [] : [`${folder} has copied code and no licence file`]),
+      ...(licence ? [] : [`${folder} has copied code and no licence file with text in it`]),
     ];
   });
   return [...lost.map((path) => `${path} is copied, and no UPSTREAM.md beside it says from where`), ...thin];

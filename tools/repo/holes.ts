@@ -16,7 +16,11 @@ const SERIOUS = new Set(['high', 'critical']);
 export const holeFaults = (advisories: Advisory[], accepted: Record<string, string>): string[] =>
   advisories
     .filter((a) => SERIOUS.has(a.severity))
-    .filter((a) => !(a.findings ?? []).every((f) => `${a.module_name} ${f.version}` in accepted) || !a.findings?.length)
+    .filter(
+      (a) =>
+        !(a.findings ?? []).every((f) => (accepted[`${a.module_name} ${f.version}`] ?? '').trim().length > 15) ||
+        !a.findings?.length,
+    )
     .map(
       (a) =>
         `${a.module_name} ${a.vulnerable_versions}: ${a.title} (${a.severity}${a.github_advisory_id ? `, ${a.github_advisory_id}` : ''})`,
@@ -36,6 +40,9 @@ const fromNpm = (): string[] => {
 const fromRust = (): string[] => {
   if (!there('Cargo.lock')) return [];
   const asked = run('cargo', ['deny', '--config', 'build/rules/deny.toml', 'check']);
+  if (/no such command/.test(asked.out)) return process.env.CI ? ['cargo deny is missing here, and CI needs it'] : [];
   return asked.ok ? [] : [`cargo deny: ${asked.out.slice(0, 2000)}`];
 };
-await command(import.meta.url, () => [...fromNpm(), ...fromRust()], 'No serious hole is known in any package.');
+export const knownHoles = (): string[] => [...fromNpm(), ...fromRust()];
+
+await command(import.meta.url, knownHoles, 'No serious hole is known in any package.');

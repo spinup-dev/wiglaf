@@ -27,14 +27,21 @@ export const findJob = (name: string): Job => {
   const { packets } = readJson<{ packets: Packet[] }>('build/packets.json');
   const { screens } = readJson<{ screens: unknown[] }>('design/screens.json');
   const { motions } = readJson<{ motions: unknown[] }>('design/motion.json');
+  const { parts } = readJson<{ parts: unknown[] }>('design/parts.json');
   const [id = '', kind = ''] = name.split('-');
   const packet = packets.find((p) => p.id === id);
   if (!packet) throw new Error(`There's no packet ${id}. See: node build/next.mjs`);
   const { rules } = readRules();
   const kinds = jobsOf(packet, rules) as string[];
   if (!kinds.includes(kind)) throw new Error(`${id} has these jobs: ${kinds.join(', ')}`);
-  const all = makeTests(rules, packets, screens, motions) as Test[];
+  const all = makeTests(rules, packets, screens, motions, parts) as Test[];
   return { name, packet, kind: kind as Kind, packets, tests: all.filter((t) => t.packet === id), base: baseOf() };
+};
+
+/** What this branch committed, and nothing that only lies in the folder. */
+export const isCommitted = (base: string): ((path: string) => boolean) => {
+  const paths = new Set(run('git', ['diff', '--name-only', '--no-renames', base, 'HEAD']).data.split('\n'));
+  return (path) => paths.has(path);
 };
 
 /** Every file this branch changed, also the ones nobody has committed yet. */

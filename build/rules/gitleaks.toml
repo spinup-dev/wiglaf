@@ -6,7 +6,3 @@ useDefault = true
 id = "wiglaf-key"
 description = "A key of Wiglaf's own API"
 regex = '''\bwk_(live|test)_[A-Za-z0-9]{24,}\b'''
-
-[allowlist]
-description = "The example of the settings file has names and no values"
-paths = ['''^deploy/\.env\.example$''']

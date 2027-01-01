@@ -1,13 +1,15 @@
 // pnpm gate K05-build   every check for this kind of job, in the same order as CI. The first stage with a fault stops it
 // pnpm gate             the checks for the whole repo, as the merge bot runs them
 import { rangeFaults } from '../../build/commits.mjs';
-import { madeFiles } from '../gen/main.ts';
+import { madeFiles, makeAll } from '../gen/main.ts';
+import { knownHoles } from '../repo/holes.ts';
 import { ignoreFaults } from '../repo/ignores.ts';
 import { layerFaults } from '../repo/layers.ts';
 import { licenceFaults } from '../repo/licences.ts';
 import { shapeFaults } from '../repo/packages.ts';
 import { type Check, read, run, there } from '../repo/run.ts';
 import { secretFaults } from '../repo/secrets.ts';
+import { sizeFaults } from '../repo/sizes.ts';
 import { stackFaults } from '../repo/stack.ts';
 import { baseOf, findJob, type Job } from './job.ts';
 import { mutationFaults, pictureFaults, pictureResults, unitFaults } from './later.ts';
@@ -51,10 +53,12 @@ const order: Stage = {
     layers: layerFaults,
     packages: shapeFaults,
     ignores: ignoreFaults,
+    'long components': sizeFaults,
     copies: () => program('jscpd', '--config', 'build/rules/jscpd.json', ...CODE.filter(there))(),
     unused: program('knip', '--config', 'build/rules/knip.json', '--no-progress'),
     'unused crates': rust('shear'),
     licences: licenceFaults,
+    'known holes': knownHoles,
     secrets: secretFaults,
     commits: () => rangeFaults(`${baseOf()}..HEAD`),
   },
@@ -144,6 +148,8 @@ const stagesFor = (name: string | undefined): Stage[] => {
   return job.kind === 'tests' ? forTests(job) : forCode(job);
 };
 const name = process.argv[2];
+// A job's branch never holds made files, so the gate makes them for itself first. Main must hold them, and the gate for main looks.
+if (name) await makeAll();
 let isGood = true;
 for (const stage of stagesFor(name)) {
   isGood = await runStage(stage);

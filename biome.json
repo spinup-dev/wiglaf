@@ -102,6 +102,10 @@
   },
   "overrides": [
     {
+      "includes": ["tests/packets/**"],
+      "linter": { "rules": { "style": { "useFilenamingConvention": "off" } } }
+    },
+    {
       "includes": ["packages/protocol/src/**"],
       "formatter": {
         "enabled": false
@@ -115,7 +119,7 @@
       }
     },
     {
-      "includes": ["**/web/**", "**/mobile/**", "apps/**"],
+      "includes": ["**/*.tsx"],
       "linter": {
         "rules": {
           "complexity": {

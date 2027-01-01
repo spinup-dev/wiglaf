@@ -1,11 +1,13 @@
 // What a job may change: GAT-1. A test writer only tests, a builder only the packet's folders, a checker only what it found.
 import { ownerOf } from '../../build/lib.mjs';
-import { run } from '../repo/run.ts';
-import { changedFiles, type Job } from './job.ts';
+import { read as readText, run } from '../repo/run.ts';
+import { changedFiles, isCommitted, type Job } from './job.ts';
 
 const inside = (path: string, folder: string): boolean => path === folder || path.startsWith(`${folder}/`);
-const MADE =
-  /(^|\/)generated(\/|\.)|^(pnpm-lock\.yaml|Cargo\.lock|UPSTREAM\.md|build\/(ledger\.json|results\.jsonl|PROGRESS\.md))$/;
+/** Whole files that pnpm gen, pnpm install or the merge bot writes. build/hooks/pre-commit keeps the same ones out of a commit. */
+const MADE = new RegExp(readText('build/rules/made.txt').trim().split('\n').join('|'));
+/** Files with a part that pnpm gen writes, and a part written by hand. */
+const PARTLY = new Set(['Cargo.toml', 'tests/package.json', 'deploy/.env.example']);
 const FROZEN = /^(design|contracts|spec|build)\/|^(SPEC|AGENTS|START|CLAUDE)\.md$|^\.claude\//;
 const MANIFEST = /(^|\/)(package\.json|Cargo\.toml)$/;
 
@@ -49,5 +51,9 @@ const faultOf = (path: string, job: Job): string | undefined => {
   if (mayChange(path, job) || (MANIFEST.test(path) && onlyAddsPackages(path, job))) return undefined;
   return `${path} isn't yours: it belongs to ${path.startsWith('tests/') ? 'the test writer or the checker' : ownerOf(path, job.packets)}`;
 };
-export const scopeFaults = (job: Job, changed = changedFiles(job.base)): string[] =>
-  changed.flatMap(({ path }) => faultOf(path, job) ?? []);
+export const scopeFaults = (job: Job): string[] => {
+  const inCommit = isCommitted(job.base);
+  return changedFiles(job.base)
+    .filter(({ path }) => inCommit(path) || !(MADE.test(path) || PARTLY.has(path)))
+    .flatMap(({ path }) => faultOf(path, job) ?? []);
+};

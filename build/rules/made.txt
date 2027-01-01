@@ -1,0 +1,7 @@
+(^|/)generated(/|\.)
+^pnpm-lock\.yaml$
+^Cargo\.lock$
+^UPSTREAM\.md$
+^design/tokens\.css$
+^packages/tokens/(web|phone)\.css$
+^build/(ledger\.json|results\.jsonl|PROGRESS\.md)$

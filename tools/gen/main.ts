@@ -26,22 +26,30 @@ export const madeFiles = async (): Promise<Made> => {
   return made;
 };
 
-const main = async () => {
-  const made = await madeFiles();
-  const old = Object.entries(made).filter(([path, body]) => !there(path) || read(path) !== body);
-  if (process.argv.includes('--check')) {
-    process.stdout.write(
-      old.length
-        ? `NO\n- ${old.map(([path]) => `${path} is old. Run pnpm gen`).join('\n- ')}\n`
-        : `${Object.keys(made).length} made files, all new.\n`,
-    );
-    process.exitCode = old.length ? 1 : 0;
-    return;
-  }
-  for (const [path, body] of old) {
+const oldFiles = (made: Made): [string, string][] =>
+  Object.entries(made).filter(([path, body]) => !there(path) || read(path) !== body);
+const write = (made: Made): string[] =>
+  oldFiles(made).map(([path, body]) => {
     mkdirSync(dirname(join(ROOT, path)), { recursive: true });
     writeFileSync(join(ROOT, path), body);
+    return path;
+  });
+/** Makes every old file anew, and says which. */
+export const makeAll = async (): Promise<string[]> => write(await madeFiles());
+
+const main = async () => {
+  const made = await madeFiles();
+  if (!process.argv.includes('--check')) {
+    const fresh = write(made);
+    process.stdout.write(fresh.length ? `${fresh.map((path) => `made ${path}`).join('\n')}\n` : 'Nothing was old.\n');
+    return;
   }
-  process.stdout.write(old.length ? `${old.map(([path]) => `made ${path}`).join('\n')}\n` : 'Nothing was old.\n');
+  const old = oldFiles(made);
+  process.stdout.write(
+    old.length
+      ? `NO\n- ${old.map(([path]) => `${path} is old. Run pnpm gen`).join('\n- ')}\n`
+      : `${Object.keys(made).length} made files, all new.\n`,
+  );
+  process.exitCode = old.length ? 1 : 0;
 };
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) await main();

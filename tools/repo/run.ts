@@ -33,7 +33,7 @@ export const run = (program: string, args: string[], env: Record<string, string>
     cwd: ROOT,
     encoding: 'utf8',
     maxBuffer: 1e9,
-    env: { ...process.env, NO_COLOR: '1', ...env },
+    env: { ...process.env, NO_COLOR: '1', CLIPPY_CONF_DIR: join(ROOT, 'build/rules'), ...env },
   });
   return {
     ok: done.status === 0,

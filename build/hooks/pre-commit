@@ -1,0 +1,6 @@
+#!/bin/sh
+# On a job's branch, files that pnpm gen or the merge bot makes stay out of the commit by themselves. `git add -A` is safe.
+case "$(git branch --show-current)" in job/*) ;; *) exit 0 ;; esac
+top="$(git rev-parse --show-toplevel)"
+made="$(git diff --cached --name-only | grep -Ef "$top/build/rules/made.txt")" || exit 0
+printf '%s\n' "$made" | git restore --staged --pathspec-from-file=-
