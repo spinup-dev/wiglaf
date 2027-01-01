@@ -30,14 +30,16 @@ const Field = () => (
   </div>
 );
 
-const Page = () => (
-  <div
-    style={{ display: 'contents' }}
-    ref={(el) => {
-      if (el) el.innerHTML = window.samplePage ?? '';
-    }}
-  />
-);
+/** Tailwind lets no picture be wider than its box. The mockups' pictures say their size as an attribute, and may hang over the edge. */
+const drawInto = (el: HTMLDivElement | null): void => {
+  if (!el) return;
+  el.innerHTML = window.samplePage ?? '';
+  for (const picture of el.querySelectorAll('img')) {
+    const { width, height } = { width: picture.getAttribute('width'), height: picture.getAttribute('height') };
+    picture.style.cssText += `;max-width:none;width:${width}px;height:${height}px`;
+  }
+};
+const Page = () => <div style={{ display: 'contents' }} ref={drawInto} />;
 
 export const parts: Record<string, Record<string, ComponentType>> = {
   'sample Button': { 'plain.rest': Button },
