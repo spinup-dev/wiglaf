@@ -1,0 +1,45 @@
+{
+  "hour": {
+    "morning": "{{clock}} {{period}}",
+    "afternoon": "{{clock}} {{period}}",
+    "evening": "{{clock}} {{period}}",
+    "night": "{{clock}} {{period}}"
+  },
+  "error": {
+    "BAD_INPUT": "That didn't work. Please check what you entered.",
+    "NOT_SIGNED_IN": "Please sign in to continue.",
+    "NOT_ALLOWED": "You don't have permission to do that.",
+    "NOT_ALLOWED_HERE": "That isn't available here on your plan or in this workspace.",
+    "NOT_FOUND": "We couldn't find that.",
+    "CONFLICT": "Someone changed this before you saved, so please look again.",
+    "EXPIRED": "This is no longer valid.",
+    "NEEDS_YES": "This needs your yes before it can go ahead.",
+    "APPROVAL_ARGS_MISMATCH": "What this asks for changed, so please look at it again.",
+    "APPROVAL_ALREADY_DECIDED": "This was already answered.",
+    "KEY_REUSED": "That request was sent twice with different details.",
+    "RATE_LIMITED": "Too many asks at once. Please wait a moment.",
+    "BUDGET_CAP_REACHED": "The spend limit has been reached.",
+    "LIMIT_DAY": "That's all for today. It starts again tomorrow.",
+    "LIMIT_MESSAGES": "You've used all your messages for this month.",
+    "LIMIT_SANDBOX": "You've used all your computer time for this month.",
+    "LIMIT_BROWSER": "You've used all your browser time for this month.",
+    "LIMIT_STORAGE": "Your space is full. Remove some files to make room.",
+    "LIMIT_APPS": "You've made all the apps your plan allows.",
+    "LIMIT_STEPS": "This took too many steps, so it stopped.",
+    "LIMIT_TIME": "This took too long, so it stopped.",
+    "SSRF_BLOCKED": "That address isn't allowed.",
+    "SLUG_TAKEN": "That web address is already used. Try another.",
+    "CONNECTION_SIGNED_OUT": "This connection needs you to sign in again.",
+    "NO_MODEL_AVAILABLE": "No model can answer right now. Please try again later.",
+    "PROVIDER_DOWN": "The model service is down right now. Please try again soon.",
+    "STALE_LEASE": "That computer is no longer yours to use.",
+    "UNCLEAR_OUTCOME": "We're not sure whether that went through. Please check before trying again.",
+    "INTERNAL": "Something went wrong on our side.",
+    "BUDGET_CAP": {
+      "task": "This task has reached its spend limit.",
+      "person": "You've reached your spend limit for now.",
+      "month": "This workspace has reached this month's spend limit.",
+      "house": "Wiglaf has reached its spend limit for today."
+    }
+  }
+}

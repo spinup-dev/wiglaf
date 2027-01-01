@@ -37,7 +37,10 @@ const tryAt = (args, cwd) => {
     return null;
   }
 };
-const ledger = (where) => json(join(where, 'build/ledger.json'), { merged: [] });
+const ledger = (where) => {
+  const path = join(where, 'build/ledger.json');
+  return JSON.parse(readFileSync(path, 'utf8'));
+};
 const saveLedger = (where, next) => {
   const { message, ...kept } = next;
   writeFileSync(join(where, 'build/ledger.json'), `${JSON.stringify(kept, null, 1)}\n`);
@@ -73,6 +76,10 @@ const gate = (job) => {
 const land = (job) => {
   if (!job) stop('Say which job: node build/local.mjs land K05-build');
   if (current() !== `job/${job}`) stop(`You're not on job/${job}. Run: node build/local.mjs take ${job}`);
+  // An old copy of this script on the branch would write the ledger the old way.
+  if (tryAt(['diff', '--name-only', 'main', '--', 'build/local.mjs'], ROOT)) {
+    stop('build/local.mjs here is older than main\'s. Run `git merge main`, then land again.');
+  }
   const made = isMade();
   const changed = plain(['diff', '--name-only', 'HEAD']).split('\n').filter(Boolean);
   if (changed.some((p) => !made.test(p))) stop('You have changes that are not committed. Commit them first.');
@@ -139,7 +146,7 @@ const reopen = (id) => {
 
 const state = () => {
   const home = primary();
-  const { packets } = json(join(home, 'build/packets.json'));
+  const { packets } = JSON.parse(readFileSync(join(home, 'build/packets.json'), 'utf8'));
   const { rules } = readRules();
   const l = ledger(home);
   const done = new Set(l.merged ?? []);
