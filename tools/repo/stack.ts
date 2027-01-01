@@ -3,6 +3,8 @@
 //   pnpm check:stack --write   writes the versions into pnpm-workspace.yaml and Cargo.toml
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { cratesIn } from './cargo.ts';
+import { imagesIn } from './images.ts';
 import { command, files, ROOT, read, readJson, there } from './run.ts';
 
 type Versions = Record<string, string>;
@@ -67,37 +69,22 @@ const manifestFaults = (path: string, stack: Stack): string[] => {
     return known ? [] : [`${path}: ${name} isn't in build/stack.json under ${catalog}. Ask for it first`];
   });
 };
-/** Each crate that a Cargo.toml asks for with a version of its own, in one word, between braces or as a table. */
-const ownVersions = (text: string): string[] =>
-  text.split(/^(?=\[)/m).flatMap((table) => {
-    const title = /^\[([^\]]+)\]/.exec(table)?.[1] ?? '';
-    const single = /(?:^|\.)(?:workspace\.)?(?:dev-|build-)?dependencies\.([\w-]+)$/.exec(title)?.[1];
-    if (single) return /^version\s*=/m.test(table) ? [single] : [];
-    if (!/dependencies$/.test(title)) return [];
-    return [...table.matchAll(/^([\w-]+)\s*=\s*(.+)$/gm)]
-      .filter(([, , value = '']) => /^"|\bversion\s*=/.test(value))
-      .map(([, name = '']) => name);
-  });
 const crateFaults = (path: string): string[] =>
-  ownVersions(path === 'Cargo.toml' ? read(path).replace(CRATES, '') : read(path)).map(
-    (name) =>
-      `${path}: ${name} has a version of its own. Write ${name}.workspace = true, and the version in stack.json`,
-  );
+  cratesIn(path === 'Cargo.toml' ? read(path).replace(CRATES, '') : read(path))
+    .filter((c) => c.hasVersion)
+    .map(
+      ({ crate }) =>
+        `${path}: ${crate} has a version of its own. Write ${crate}.workspace = true, and the version in stack.json`,
+    );
 
-const IMAGE = /^\s*(?:image:\s*|FROM\s+(?:--\S+\s+)*)["']?([^\s"'#]+)["']?/gim;
-/** Images of ours have no version here: they carry the one of the release. A name from "AS build" is no image. */
-const imageFaults = (path: string, stack: Stack): string[] => {
-  const text = read(path);
-  const steps = new Set([...text.matchAll(/\sAS\s+(\S+)/gi)].map((m) => m[1]));
-  return [...text.matchAll(IMAGE)].flatMap(([, whole = '']) => {
-    if (whole.startsWith('$') || whole === 'scratch' || steps.has(whole)) return [];
-    const bare = (whole.split('@')[0] ?? whole).replace(/^docker\.io\/(library\/)?/, '');
-    const [, image = bare, tag] = /^(.+?)(?::([^:/]+))?$/.exec(bare) ?? [];
-    const known = stack.images[image];
-    if (!known) return [`${path}: the image ${image} isn't in build/stack.json. Ask for it first`];
-    return known === tag ? [] : [`${path}: ${image} is ${tag ?? 'without a version'}, and stack.json says ${known}`];
+const imageFaults = (path: string, stack: Stack): string[] =>
+  imagesIn(read(path)).flatMap(({ image, tag }) => {
+    const version = stack.images[image];
+    if (!version) return [`${path}: the image ${image} isn't in build/stack.json. Ask for it first`];
+    return version === tag
+      ? []
+      : [`${path}: ${image} is ${tag ?? 'without a version'}, and stack.json says ${version}`];
   });
-};
 
 const lockFaults = (stack: Stack): string[] => {
   if (!there('pnpm-lock.yaml')) return ['pnpm-lock.yaml is missing'];
@@ -117,11 +104,9 @@ const crateLockFaults = (stack: Stack): string[] => {
   const locked = [...read('Cargo.lock').matchAll(/^name = "([^"]+)"\nversion = "([^"]+)"/gm)].map(
     (m) => `${m[1]} ${m[2]}`,
   );
-  const asked = files(/.\/Cargo\.toml$/)
-    .map(read)
-    .join('\n');
+  const asked = new Set(files(/.\/Cargo\.toml$/).flatMap((path) => cratesIn(read(path)).map((c) => c.crate)));
   return Object.entries(stack.rust)
-    .filter(([name]) => new RegExp(`^${name}(\\.workspace|\\s*=)|dependencies\\.${name}\\]`, 'm').test(asked))
+    .filter(([name]) => asked.has(name))
     .filter(([name, version]) => !locked.includes(`${name} ${version}`))
     .map(([name, version]) => `Cargo.lock: ${name} isn't ${version}. Run cargo update -p ${name}`);
 };

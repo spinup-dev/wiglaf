@@ -2,21 +2,22 @@
 // pnpm gate             the checks for the whole repo, as the merge bot runs them
 import { rangeFaults } from '../../build/commits.mjs';
 import { madeFiles, makeAll } from '../gen/main.ts';
-import { knownHoles } from '../repo/holes.ts';
+import { holeNotes, knownHoles } from '../repo/holes.ts';
 import { ignoreFaults } from '../repo/ignores.ts';
 import { layerFaults } from '../repo/layers.ts';
 import { licenceFaults } from '../repo/licences.ts';
 import { shapeFaults } from '../repo/packages.ts';
 import { type Check, read, run, there } from '../repo/run.ts';
-import { secretFaults } from '../repo/secrets.ts';
+import { secretFaults, secretNotes } from '../repo/secrets.ts';
 import { sizeFaults } from '../repo/sizes.ts';
 import { stackFaults } from '../repo/stack.ts';
 import { baseOf, findJob, type Job } from './job.ts';
-import { mutationFaults, pictureFaults, pictureResults, unitFaults } from './later.ts';
+import { mutationFaults, pictureFaults, pictureNotes, pictureResults, unitFaults } from './later.ts';
 import { scopeFaults } from './scope.ts';
 import { missingTests, type Result, runVitest, tooEarly, writeResults } from './tests.ts';
 
-type Stage = { name: string; checks: Record<string, Check> };
+/** Notes stop nobody. They're asked for after the checks, and say what a bare "ok" would hide. */
+type Stage = { name: string; checks: Record<string, Check>; notes?: () => string[] };
 /** A program that says itself what's wrong. Its last lines are enough to find it. */
 const program =
   (name: string, ...args: string[]): Check =>
@@ -53,7 +54,7 @@ const order: Stage = {
     layers: layerFaults,
     packages: shapeFaults,
     ignores: ignoreFaults,
-    'long components': sizeFaults,
+    sizes: sizeFaults,
     copies: () => program('jscpd', '--config', 'build/rules/jscpd.json', ...CODE.filter(there))(),
     unused: program('knip', '--config', 'build/rules/knip.json', '--no-progress'),
     'unused crates': rust('shear'),
@@ -62,6 +63,7 @@ const order: Stage = {
     secrets: secretFaults,
     commits: () => rangeFaults(`${baseOf()}..HEAD`),
   },
+  notes: () => [...secretNotes(), ...holeNotes()],
 };
 
 const forTests = (job: Job): Stage[] => {
@@ -86,22 +88,31 @@ const forTests = (job: Job): Stage[] => {
 };
 const failed = (results: Result[]): string[] =>
   results.filter((r) => r.status === 'fail').map((r) => `${r.id}: ${(r.why ?? '').slice(0, 1500)}`);
-const forCode = (job: Job): Stage[] => [
-  shape,
-  order,
-  { name: 'Only your folders', checks: { scope: () => scopeFaults(job) } },
-  { name: 'Unit tests of what changed, and of what uses it', checks: { units: () => unitFaults(job) } },
-  {
+/** What a checker finds stops no checker, but it opens the packet again. So the gate names each one. */
+const testsOf = (job: Job): Stage => {
+  let results: Result[] = [];
+  return {
     name: `The tests of ${job.packet.id}`,
     checks: {
       rules: () => {
-        const results = runVitest(job.packet.tests);
+        results = runVitest(job.packet.tests);
         writeResults(job, results);
         return [...missingTests(job), ...(job.kind === 'check' ? [] : failed(results))];
       },
       'second look': () => (job.kind === 'check' ? lookFaults(job) : []),
     },
-  },
+    notes: () =>
+      job.kind === 'check'
+        ? results.flatMap((r) => r.failing ?? []).map((test) => `fails, so ${job.packet.id} opens again: ${test}`)
+        : [],
+  };
+};
+const forCode = (job: Job): Stage[] => [
+  shape,
+  order,
+  { name: 'Only your folders', checks: { scope: () => scopeFaults(job) } },
+  { name: 'Unit tests of what changed, and of what uses it', checks: { units: () => unitFaults(job) } },
+  testsOf(job),
   {
     name: 'Pictures and movements',
     checks: {
@@ -111,6 +122,7 @@ const forCode = (job: Job): Stage[] => [
         return faults;
       },
     },
+    notes: () => pictureNotes(job),
   },
   { name: 'Broken on purpose', checks: { mutations: () => mutationFaults(job) } },
 ];
@@ -126,13 +138,16 @@ const lookFaults = ({ packet }: Job): string[] => {
     : [`${path} names ${tried} things you tried with their command. ${LEAST_TRIED} are the least`];
 };
 
-const runStage = async ({ name, checks }: Stage): Promise<boolean> => {
+const runStage = async ({ name, checks, notes }: Stage): Promise<boolean> => {
   const from = performance.now();
   const ran = await Promise.all(
     Object.entries(checks).map(async ([label, check]) => ({ label, faults: await check() })),
   );
   const bad = ran.filter((r) => r.faults.length);
-  process.stdout.write(`${bad.length ? 'NO  ' : 'ok  '}${name}  ${((performance.now() - from) / 1000).toFixed(1)} s\n`);
+  const time = `${((performance.now() - from) / 1000).toFixed(1)} s`;
+  const said = notes?.() ?? [];
+  process.stdout.write(`${bad.length ? 'NO  ' : 'ok  '}${name}  ${time}${said.length ? ', but' : ''}\n`);
+  for (const note of said) process.stdout.write(`    ${note}\n`);
   for (const { label, faults } of bad) process.stdout.write(`\n  ${label}\n  - ${faults.join('\n  - ')}\n`);
   return !bad.length;
 };

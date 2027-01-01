@@ -2,7 +2,7 @@
 import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { files, ROOT, run, there } from '../repo/run.ts';
+import { files, passedOver, ROOT, run, there } from '../repo/run.ts';
 import { changedFiles, type Job, type Test } from './job.ts';
 import type { Result } from './tests.ts';
 
@@ -24,9 +24,14 @@ const notLookedAt = (wanted: Test[]): string[] => {
   const passed = new Set(pictureResults().flatMap((r) => (r.status === 'pass' ? [r.id] : [])));
   return wanted.filter((t) => DRAWN.has(t.from) && !passed.has(t.id)).map((t) => `${t.id} was never looked at`);
 };
+const wantedOf = (job: Job): Test[] => job.tests.filter((t) => DRAWN.has(t.from) || IN_A_BROWSER.has(t.kind));
+export const pictureNotes = (job: Job): string[] =>
+  wantedOf(job).some((t) => t.on !== 'phone') && !hasBrowser()
+    ? passedOver('pictures and movements', 'Chromium for Playwright')
+    : [];
 /** Every picture, part and movement of the packet, and its own .spec.ts files. */
 export const pictureFaults = (job: Job): string[] => {
-  const wanted = job.tests.filter((t) => DRAWN.has(t.from) || IN_A_BROWSER.has(t.kind));
+  const wanted = wantedOf(job);
   const ofPhone = wanted.filter((t) => t.on === 'phone');
   const ofWeb = wanted.filter((t) => t.on !== 'phone');
   const phone = ofPhone.length && !there(CONFIG.phone) ? [`${CONFIG.phone} isn't there yet. F18 makes it`] : [];

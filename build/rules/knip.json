@@ -8,7 +8,8 @@
     "tests"
   ],
   "ignore": [
-    "**/generated*",
+    "**/generated/**",
+    "**/generated.*",
     "design/**",
     "contracts/**",
     "build/**",

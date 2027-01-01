@@ -4,7 +4,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { files, ROOT, read, there } from '../repo/run.ts';
+import { files, isStarted, ROOT, read, there } from '../repo/run.ts';
 import type { Made, Maker } from './made.ts';
 import { crateMembers, settings, testPackage, upstream } from './shared.ts';
 
@@ -56,4 +56,4 @@ const main = async () => {
   );
   process.exitCode = old.length ? 1 : 0;
 };
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) await main();
+if (isStarted(import.meta.url)) await main();

@@ -56,10 +56,9 @@ const faultOf = (path: string, job: Job): string | undefined => {
 };
 /** A link could lead out of a folder, and the merge bot would write through it. Nobody needs one. */
 const linkFaults = (job: Job): string[] =>
-  run('git', ['diff', '--raw', '--no-renames', job.base])
-    .data.split('\n')
-    .filter((line) => /^:\d+ 120000 /.test(line))
-    .map((line) => `${line.split('\t')[1]} is a link to another file. Put the file itself there`);
+  changedFiles(job.base)
+    .filter((file) => file.isLink)
+    .map(({ path }) => `${path} is a link to another file. Put the file itself there`);
 
 export const scopeFaults = (job: Job): string[] => {
   const inCommit = isCommitted(job.base);

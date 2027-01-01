@@ -1,12 +1,19 @@
 // The tests of a packet: is each one there, does it run, and what does it say?
 import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 import { files, ROOT, read, run, there } from '../repo/run.ts';
 import type { Job, Test } from './job.ts';
 
-export type Result = { id: string; status: 'pass' | 'fail' | 'waiting'; why?: string; whys?: string[] };
+export type Result = {
+  id: string;
+  status: 'pass' | 'fail' | 'waiting';
+  why?: string;
+  whys?: string[];
+  failing?: string[];
+};
+type Assertion = { fullName: string; status: string; failureMessages?: string[] };
 type Report = {
-  testResults: { name: string; message?: string; assertionResults: { status: string; failureMessages?: string[] }[] }[];
+  testResults: { name: string; message?: string; assertionResults: Assertion[] }[];
 };
 const ENDINGS = ['.test.ts', '.spec.ts', '.flow.yaml', '.sql', '.rs'];
 const WITH_A_FILE = new Set(['rule', 'suite']);
@@ -61,7 +68,9 @@ export const runVitest = (folder: string): Result[] => {
         .split('/')
         .at(-1)
         ?.replace(/\.test\.ts$/, '') ?? file.name;
-    return isGood ? { id, status: 'pass' } : { id, status: 'fail', why: whys.join('\n'), whys };
+    const path = relative(ROOT, file.name);
+    const failing = bad.length ? bad.map((a) => `${path}: ${a.fullName}`) : [path];
+    return isGood ? { id, status: 'pass' } : { id, status: 'fail', why: whys.join('\n'), whys, failing };
   });
 };
 

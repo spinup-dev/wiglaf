@@ -1,1 +1,1 @@
-{ "threshold": 2, "minTokens": 60, "minLines": 6, "reporters": ["console"], "format": ["typescript", "tsx", "rust", "sql"], "ignore": ["**/generated*", "**/node_modules/**", "**/*.test.*", "design/**", "contracts/**"] }
+{ "threshold": 2, "minTokens": 60, "minLines": 6, "reporters": ["console"], "format": ["typescript", "tsx", "rust", "sql"], "ignore": ["**/generated/**", "**/generated.*", "**/node_modules/**", "**/*.test.ts", "**/*.test.tsx", "design/**", "contracts/**"] }
