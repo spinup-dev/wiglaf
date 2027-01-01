@@ -122,7 +122,8 @@ const allThings = (want: Thing[], got: Thing[], most: number): string[] => {
   return want.flatMap((thing) => {
     const same = [...free].filter((g) => g.name === thing.name).sort((a, b) => apart(a, thing) - apart(b, thing));
     const [mine] = same;
-    if (!mine) return thing.size === undefined ? [`${thing.name} is missing`] : [];
+    if (!mine)
+      return thing.size === undefined ? [`${thing.name} is missing. Ours says data-icon with the same meaning`] : [];
     free.delete(mine);
     const name = thing.size === undefined ? thing.name : `"${thing.name}"`;
     return thingFaults(thing, mine, most).map((fault) => `${name} ${fault}`);

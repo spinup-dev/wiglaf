@@ -2,7 +2,7 @@
 import type { Browser, Locator, Page } from '@playwright/test';
 import type { DrawnStep } from '../../../contracts/protocol/drawn.ts';
 import type { Motion, Theme } from './drawings.ts';
-import { momentFaults } from './movement.ts';
+import { momentFaults, type Seen, withAbsent } from './movement.ts';
 import { addHold, openStage } from './pages.ts';
 
 type Act = { at: number; do(): Promise<void> };
@@ -34,19 +34,20 @@ const LEAD = 40;
 export const playAndLook = async (page: Page, motion: Motion, theme: Theme, steps: DrawnStep[]): Promise<string[]> => {
   const acts = steps.flatMap((step, i) => actsOf(page, step, i));
   const zero = LEAD - Math.min(0, ...acts.map((a) => a.at), ...motion.shots);
-  const looks: Act[] = motion.shots.map((ms) => ({
+  const shots = [...motion.shots].sort((a, b) => a - b);
+  const looks: Act[] = shots.map((ms) => ({
     at: ms,
     do: async () => {
-      faults.push(...momentFaults(motion, ms, theme, await page.evaluate(() => window.measure.moving())));
+      seen.push(await page.evaluate(() => window.measure.moving()));
     },
   }));
-  const faults: string[] = [];
+  const seen: Seen[] = [];
   const all = [...acts.map((a) => ({ ...a, first: 0 })), ...looks.map((a) => ({ ...a, first: 1 }))];
   for (const { at, do: run } of all.sort((a, b) => a.at - b.at || a.first - b.first)) {
     await page.evaluate((ms) => window.hold.to(ms), zero + at);
     await run();
   }
-  return faults;
+  return withAbsent(seen).flatMap((now, i) => momentFaults(motion, shots[i] ?? 0, theme, now));
 };
 
 export const movementFaults = async (browser: Browser, motion: Motion, theme: Theme): Promise<string[]> => {

@@ -167,7 +167,11 @@
       const shown = style.display !== 'none' && style.visibility !== 'hidden' && el.checkVisibility();
       const name = el.getAttribute(attribute);
       out[name] ??= [];
+      const inside = [];
+      for (let at = el.parentElement?.closest(`[${attribute}]`); at; at = at.parentElement?.closest(`[${attribute}]`))
+        inside.push(at.getAttribute(attribute));
       out[name].push({
+        inside,
         shown,
         opacity: Number(style.opacity),
         ...numbers(style),

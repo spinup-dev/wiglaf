@@ -1,14 +1,14 @@
 # Start here
 
-This repo builds Wiglaf with a swarm of agents, by itself, and shows how far it is. You do part 1 once. Then paste part 2 into the agent that runs the swarm.
+This repo builds Wiglaf with a swarm of agents, by itself, and shows how far it is. The workshop stands: the checks, the merge bot and the picture check are in, and the first jobs went through them. You do part 1 once. Then paste part 2 into the agent that runs the swarm.
 
 ## 1. What you do, once
 
-1. The repo is `https://github.com/zeishdev/wiglaf`, private, and this plan is its first commit. Its organization needs a paid plan (Team or Enterprise). Without one nobody can protect `main` in a private repo.
+1. The repo is `https://github.com/zeishdev/wiglaf`, private. Its organization needs a paid plan (Team or Enterprise). Without one nobody can protect `main` in a private repo.
 2. Make a GitHub App for the merge bot, which may write contents, pull requests and checks, and install it on this repo only. Give the repo a variable `BOT_APP_ID` and a secret `BOT_PRIVATE_KEY`. Until `main` is protected the bot works without it.
 3. Make an environment named `signing` in the repo's settings, open only to `main`, with one secret: `RESULTS_KEY`, a long random text. So no agent can write its own score.
-4. Have machines ready for CI and for the agents. `build/setup.sh ci` says what's missing on one. It installs nothing. Count on about 500 merges with a full check each, far past GitHub's free minutes.
-5. Decide how many agents may run at once and what the whole may cost. 20 to 50 is a good number. The plan has room for about 108, but past 50 the wait is for the longest chain, not for hands.
+4. Have machines ready for CI and for the agents. `build/setup.sh ci` says what's missing on one. It installs nothing. Count on about 500 merges with a full check each, far past GitHub's free minutes. A machine of your own as a runner costs none: give the repo a variable `RUNNER` with its label.
+5. Decide how many agents may run at once and what the whole may cost. 20 to 50 is a good number. The plan has room for about 109, but past 50 the wait is for the longest chain, not for hands.
 
 On your own machine, and on every one that an agent works on:
 
@@ -20,7 +20,7 @@ git config user.name "Your name" && git config user.email "you@example.com"
 
 The name and address are yours everywhere. No commit here names an AI as author or co-author, and `build/setup.sh`, the hook, the gate and the merge bot each refuse one that does.
 
-Once, a few days later, the coordinator asks you to protect `main`, so that only the merge bot may push. It's one setting, and nobody but you can press it.
+Points 2 and 3 can wait a little. Without them everything merges all the same, with GitHub's own token, and only the score stays at nothing, since nobody can sign it. When both are there, protect `main`, so that only the merge bot may push. It's one setting, and nobody but you can press it.
 
 Everything else, such as domains and keys, can come later. `HUMAN.md` lists it in the order it's needed, and nothing waits for it that could use a fake.
 
@@ -42,20 +42,14 @@ what's stuck, what it cost, and what you need from me.
 
 ## 3. How the coordinator works
 
-### The first days, by hand
+### What's there already
 
-`F01` goes first and alone. It makes the gate, so it's the one packet that can't use it. Nothing else shows in `next.mjs` until it's checked.
+`F01` (the repo and its checks), `F05` (tokens and brand), `F06` (the picture check) and `F19` (CI and the merge bot) were built first, since everything else is measured with them. `node build/next.mjs` shows what's left of them and what's open beside them.
 
-1. One agent writes its tests in `tests/packets/F01/`, as plain Node scripts that plant a fault and expect the check to fail. A second agent builds it: workspaces, the exact versions of `build/stack.json`, `pnpm gate`, `pnpm gen`, `pnpm find`, and every check. A third tries the planted faults of its rules, which are in sections 2, 3, 15 and 17.
-2. Merge each of the three into `main` yourself and write it down. Without the push nobody else sees it:
-
-```
-node build/ledger.mjs merged F01-tests && git add build/ledger.json && git commit -m "F01-tests is in" && git push
-```
-
-3. Then `F19` (CI, the merge bot, signing) together with `F02`, `F05` and `F10`. Until `F19` is in, you do what the bot does later: run `pnpm gate <job>` on the branch with the newest `main`, merge, write the ledger, delete the branch.
-4. When `F19-check` is in, ask the person to protect `main`. From here on only the bot writes there, and you use plan branches (below).
-5. `F04` and `F16`, the fakes and the sample data, come next. Once they're in, nearly everything can start.
+1. Start with what it lists first. `F02` (the shapes), `F10` (words) and `F12` open most of the rest. After `F10` come the parts: `F22` and `F23` for the web, `F24` and `F25` for the phone.
+2. `F04` and `F16`, the fakes and the sample data, come next. Once they're in, nearly everything can start.
+3. A packet that a checker opened again stands in the ledger under `mending`. Its code is there, so whoever needs it goes on, and a builder mends it meanwhile.
+4. When `BOT_APP_ID` and `RESULTS_KEY` are there, ask the person to protect `main`. From then on only the bot writes there, and you use plan branches (below). Until then the coordinator may push to `main`, after `pnpm gate`. A red `main` sends nobody back: the gate says that it's `main` itself, and the work goes in once it's mended.
 
 ### The loop, every few minutes
 
@@ -122,7 +116,7 @@ It can't be faked for good: a model key (then `K18` at once: 50 real tasks), a Z
 
 `build/PROGRESS.md` has one number for the whole, one for each gate, and one for each packet. It counts only tests that CI ran and signed for a commit on `main`, on the code as it is now: change a packet's own files, and its old results no longer count. An agent's word is never in it.
 
-There are 177 packets, 524 rules, 112 screens, 48 movements and 1,060 tests.
+There are 181 packets, 524 rules, 112 screens, 42 parts, 48 movements and 1,140 tests.
 
 | Gate | What you can do then |
 | --- | --- |

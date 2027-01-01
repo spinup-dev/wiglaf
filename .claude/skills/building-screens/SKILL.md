@@ -34,6 +34,8 @@ Everything a person sees is already drawn. Your work is to build that, not to de
 
 ## 3. Style
 
+`packages/ui-web/controls/button.tsx` is the first part, and it passes the check. Start yours the same way, with its `drawn.tsx` beside it: that file is how the check gets to see it.
+
 ```tsx
 import { Icon } from '@app/ui-web';
 
@@ -45,7 +47,7 @@ import { Icon } from '@app/ui-web';
 - A text of one line has the height of its font. One of several lines says its own: `leading-140`.
 - Every box of a drawing is `flex relative shrink-0`. Say so where it matters, above all `shrink-0` and `min-w-0`.
 - Dark and light come from the same class. Write `dark:` only where `look.mjs` shows two names.
-- Mark each box that the drawing names: `data-part="header"` on the web, `testID="header"` on the phone. Mark each state on a part's own page: `data-state="yes.hover"`.
+- Mark each box that the drawing names: `data-part="header"` on the web, `testID="header"` on the phone. Each icon says what it means: `data-icon="share"`. The kit's `Icon` does that by itself.
 
 ## 4. Movement
 

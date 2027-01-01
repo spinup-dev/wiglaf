@@ -13,8 +13,23 @@ Its shape stays: agents on Rivet with Pi Durable, Bifrost, Zeish behind a driver
 | `vaul` for sheets | Base UI, and True Sheet on the phone | No release for over a year |
 | Names with `wimp` and the old domain in code and tables | Neutral names, and the brand in one package | The name can change again without touching code |
 | A screen for every feature | Screens that form around the person and the moment, beside the fixed ones | You asked for it on January 1. Section 14.4 |
-| 12 weeks, by one team | 177 pieces with few ties | So many agents can work side by side |
+| 12 weeks, by one team | 181 pieces with few ties | So many agents can work side by side |
 | A list of acceptance tests | 524 rules with a check each, 112 screens in two themes, 48 movements, and a score only CI can write | So progress is measured, not claimed |
+
+## From building the workshop
+
+On January 1 the plan became a real project, and the first jobs went from taken to merged by themselves. What that showed:
+
+| Was | Is | Why |
+| --- | --- | --- |
+| A branch with work on it starts CI | `next.mjs done` and `wait`: only what's handed in is checked | Half-finished pushes would have cost most of the machine time |
+| Movement times as each scene needed them | Seven lengths for all 48, as names | One rhythm, and nothing to guess |
+| Parts described in words | 42 parts drawn in 355 states, and `build/look.mjs` prints any of them as the classes that build it | Agents copy, and don't measure pictures |
+| Pictures compared as a whole | Each box, word and icon by itself, its place, color and letters, and each movement with the clock held | A whole picture hides a wrong button, and a slow machine shifts a movement |
+| The checker's fault closes a packet for everyone behind it | It's being mended, and the others go on | One fault in F01 would have stopped all of them |
+| A red `main` was blamed on whoever handed in next | The gate says it's `main`, and nobody goes back | It happened on the first day |
+| A busy button drawn 88 wide | As wide as its words | Its own rule says that its width stays. The first real button showed it |
+| Hindi lines at 1.2 to 1.4 in the drawings | At least 1.5 | The rule said so, and the drawings didn't |
 
 ## From the last review
 

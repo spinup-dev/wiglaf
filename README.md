@@ -9,7 +9,7 @@ A crew of AI helpers that works while you don't. You watch them live, and nothin
   <img src="design/screens/web/light/Main.png" alt="Today in Wiglaf: the chat, and the helpers at work in their live windows">
 </picture>
 
-> **Where it stands:** the plan is done, and the code isn't started. The pictures here are designs. There's nothing to run yet.
+> **Where it stands:** the plan, the drawings and the workshop are done: agents can take a job, and what passes every check merges by itself. The product has just begun, so the pictures here are still designs. `node build/next.mjs` says what's next.
 
 ## What it does
 
@@ -49,11 +49,13 @@ The exact versions are in `build/stack.json`. Section 3 of [SPEC.md](SPEC.md) sh
 
 | Folder | What |
 | --- | --- |
-| `apps/` `services/` `packages/` `crates/` `products/` | The product. Empty for now, apart from the prices in `packages/billing/plans.json` |
+| `apps/` `services/` `packages/` `crates/` `products/` | The product. So far `packages/tokens` (every color, size, icon and time), `packages/brand` (the name and the characters) and the prices |
 | `contracts/` | The database, and every shape that the parts share. They only grow |
-| `design/` | The look: [112 screens](build/SCREENS.md) in dark and light, each as a page and a picture, [48 movements](build/MOTIONS.md) to play in `design/motion/index.html`, colors, icons and the logo. The app has to match them |
+| `design/` | The look: [112 screens](build/SCREENS.md) in dark and light, each as a page and a picture, 42 parts in every state (`design/parts/`), [48 movements](build/MOTIONS.md) to play in `design/motion/index.html`, colors, icons and the logo. The app has to match them, and a program measures it |
+| `tests/` | The tests of each piece of work, and `tests/visual/`, which holds the app against the drawings |
+| `tools/` `.github/` | The checks, `pnpm gate` and `pnpm gen`, and the bot that merges |
 | `deploy/` | One server, ready to fill in |
-| `build/` | The work in 177 pieces, its 1,060 tests, and the scripts that hand it out and keep score |
+| `build/` | The work in 181 pieces, its 1,140 tests, and the scripts that hand it out and keep score |
 
 ### The plan
 
@@ -72,6 +74,8 @@ Read [AGENTS.md](AGENTS.md) first. It's for people too. How code is written here
 git clone https://github.com/zeishdev/wiglaf.git && cd wiglaf
 git config core.hooksPath build/hooks    # checks each commit's author and message
 build/setup.sh                           # says what your machine lacks. It installs nothing
+pnpm install                             # the packages, at their exact versions
+pnpm gate                                # every check, in a few seconds
 node build/next.mjs                      # what can be worked on now
 ```
 

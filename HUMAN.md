@@ -1,6 +1,6 @@
 # What only you can do
 
-In the order it's needed. The swarm goes on with fakes meanwhile, and nothing here stops it before the gate that's named. What it finds later shows with `node build/next.mjs notes`. Settings go into `deploy/.env` on the server, never into the repo.
+In the order it's needed. CI and the merge bot work already, so agents can start now. The app, the key and the protection of `main` make it safe from a mistake, and make the score count. The swarm goes on with fakes meanwhile, and nothing here stops it before the gate that's named. What it finds later shows with `node build/next.mjs notes`. Settings go into `deploy/.env` on the server, never into the repo.
 
 ## Before the first agent starts
 
@@ -8,16 +8,16 @@ In the order it's needed. The swarm goes on with fakes meanwhile, and nothing he
 | --- | --- | --- | --- |
 | [ ] | A paid GitHub plan for the organization `zeishdev`: Team or Enterprise | The repo is `https://github.com/zeishdev/wiglaf`, and it's private. Only these plans can protect `main` in one | |
 | [ ] | Your name and mail address in git, on every machine an agent works on | Commits are under your name, and none names an AI. An address GitHub knows as yours, or its `noreply` one, links them to you | `git config user.name`, `user.email` |
-| [ ] | A GitHub App for the merge bot, installed on this repo only | It may read and write contents, pull requests and checks. It's the one that may pass the protection of `main` | Variable `BOT_APP_ID`, secret `BOT_PRIVATE_KEY` |
+| [ ] | A GitHub App for the merge bot, installed on this repo only | It may read and write contents, pull requests and checks. It's the one that may pass the protection of `main`. Until then the bot uses GitHub's own token | Variable `BOT_APP_ID`, secret `BOT_PRIVATE_KEY` |
 | [ ] | `RESULTS_KEY`, a long random text | In a GitHub environment named `signing`, open only to `main`. No agent and no branch ever sees it | That environment |
-| [ ] | Machines for CI, and for the agents | About 500 merges with a full check each, far more than the free minutes. Your own machine as a runner is the cheapest. One of them needs Linux with `/dev/kvm`, for the Android emulator. `build/setup.sh ci` says what's missing | |
+| [ ] | Machines for CI, and for the agents | About 500 merges with a full check each, far more than the free minutes. Your own machine as a runner is the cheapest. One of them needs Linux with `/dev/kvm`, for the Android emulator. `build/setup.sh ci` says what's missing | Variable `RUNNER`, the label of your runner |
 | [ ] | Two numbers: how many agents at once, and what the whole may cost | 20 to 50 agents. START.md has room for both | The prompt in START.md |
 
 ## In the first days
 
 | | What | Good to know | Goes into | Needed for |
 | --- | --- | --- | --- | --- |
-| [ ] | Protect `main`, when the coordinator says that F19 is in | After that only the merge bot writes there | | The end of the first days |
+| [ ] | Protect `main`, as soon as the bot's app and `RESULTS_KEY` are there | After that only the merge bot writes there | | Before many agents run at once |
 | [ ] | A key for one open-weight model, with a limit of about $20 | The provider's terms must say that it doesn't train on what it gets. The engine proves itself on 50 real tasks (K18). If it fails, better early | `PRIVATE_MODEL_PROVIDER`, `PRIVATE_MODEL_URL`, `PRIVATE_MODEL_KEY` | Right after G1 |
 | [ ] | Have "Wiglaf" looked at by someone who knows trademarks | Wiglaf Software and Wiglaf Pricing already sell to businesses. The name is in one place, so it can still change | | Before you buy domains |
 | [ ] | Two domains: one for the app, one for what people make | They must not share cookies. Pay the second for more than 2 years ahead, or the Public Suffix List won't take it later. It wants thousands of users first | `APP_DOMAIN`, `SITES_DOMAIN` | The privacy page |

@@ -1,7 +1,7 @@
 // MOV-2: the web's movement check can tell right from wrong. drawn/ is a small sample that really moves, in each of the three ways a page can.
 import { expect, test } from '@playwright/test';
 import { type Motion, motions, THEMES } from '../../visual/lib/drawings.ts';
-import { type Moving, momentFaults } from '../../visual/lib/movement.ts';
+import { type Moving, momentFaults, withAbsent } from '../../visual/lib/movement.ts';
 import { addHold } from '../../visual/lib/pages.ts';
 import { movementFaults } from '../../visual/lib/play.ts';
 import {
@@ -101,6 +101,23 @@ test.describe('MOV-2, how far away a part may be', () => {
       'new-page': [there, { ...there, y: 6 }],
     });
     expect(faults).toEqual([expect.stringContaining('new-page')]);
+  });
+  test('what stands in something unseen may be away, and only then', () => {
+    const all = motionOf('button');
+    const button = { ...all, tracks: all.tracks.filter(({ el }) => el === 'busy' || el === 'ring') };
+    const ring = (inside: string[]): Moving => ({ ...there, turn: 200 / 3.6, inside });
+    const atRest = {
+      button: [there],
+      label: [there],
+      busy: [{ ...there, opacity: 0 }],
+      done: [{ ...there, opacity: 0 }],
+    };
+    const ofRing = (inside: string[]): string[] => {
+      const [now = {}] = withAbsent([atRest, { ...atRest, ring: [ring(inside)] }]);
+      return momentFaults(button, 2400, 'dark', now).filter((fault) => fault.includes('ring'));
+    };
+    expect(ofRing(['busy', 'button'])).toEqual([]);
+    expect(ofRing(['button'])).toEqual([expect.stringContaining("ring isn't there")]);
   });
   test('a ring that went round more than once and a half is where it should be', () => {
     const ring: Motion = {

@@ -8,7 +8,9 @@ export type Moving = {
   shown: boolean;
   opacity: number;
   text: string;
-  [prop: string]: number | number[] | string | boolean;
+  /** The parts around it that move too. */
+  inside?: string[];
+  [prop: string]: number | number[] | string | string[] | boolean | undefined;
 };
 export type Seen = Record<string, Moving[]>;
 
@@ -52,11 +54,14 @@ const isOff = (prop: string, want: Values, got: Moving): string | undefined => {
 };
 const isGone = (want: Values): boolean => Number(want.show ?? 1) < 0.5 || Number(want.opacity ?? 1) < ALMOST_GONE;
 
-const partFaults = (name: string, want: Values, got: Moving[] | undefined): string[] => {
+const partFaults = (name: string, all: Record<string, Values>, got: Moving[] | undefined): string[] => {
+  const want = all[name] ?? {};
+  // What stands in something unseen, such as the ring of a button at rest, needn't be there.
+  const isOuterGone = got?.some((g) => g.inside?.some((outer) => all[outer] && isGone(all[outer]))) ?? false;
   const seen = got?.filter((g) => g.shown) ?? [];
   if (isGone(want))
     return seen.every((g) => g.opacity < ALMOST_GONE + LIMITS.share) ? [] : [`${name} shows, and shouldn't yet`];
-  if (!seen.length) return [`${name} isn't there. Does it carry data-move="${name}"?`];
+  if (!seen.length) return isOuterGone ? [] : [`${name} isn't there. Does it carry data-move="${name}"?`];
   return Object.keys(want)
     .filter((prop) => prop !== 'show')
     .flatMap((prop) => {
@@ -67,6 +72,13 @@ const partFaults = (name: string, want: Values, got: Moving[] | undefined): stri
 /** The tracks of things that belong to the app. The hand and the finger of the demo don't. */
 const ours = (motion: Motion): Track[] => motion.tracks.filter((t) => !t.el.startsWith('demo-'));
 
+/** A part that's only there at another moment is named at each, as not shown. Or nobody would miss it, and nobody would know where it belongs. */
+export const withAbsent = (moments: Seen[]): Seen[] => {
+  const known: Seen = Object.assign({}, ...moments);
+  const absent = Object.entries(known).map(([name, all]) => [name, all.map((one) => ({ ...one, shown: false }))]);
+  return moments.map((seen) => ({ ...Object.fromEntries(absent), ...seen }));
+};
+
 /** Names with a * stand for as many parts as ours has, but never for none. */
 export const momentFaults = (motion: Motion, ms: number, theme: Theme, seen: Seen): string[] => {
   const names = Object.keys(seen);
@@ -75,7 +87,7 @@ export const momentFaults = (motion: Motion, ms: number, theme: Theme, seen: See
     .filter((el) => el.endsWith('*') && !names.some((n) => n.startsWith(el.slice(0, -1))))
     .map((el) => `nothing is marked data-move="${el.slice(0, -1)}0"`);
   const want = look(spread(tracks, names), ms, colorIn(theme)) as Record<string, Values>;
-  return [...none, ...Object.entries(want).flatMap(([name, values]) => partFaults(name, values, seen[name]))].map(
+  return [...none, ...Object.keys(want).flatMap((name) => partFaults(name, want, seen[name]))].map(
     (fault) => `at ${ms} ms ${fault}`,
   );
 };

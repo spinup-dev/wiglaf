@@ -40,7 +40,8 @@
         "src/index.{ts,tsx}",
         "gen.ts",
         "*/index.{ts,tsx}",
-        "*.css"
+        "*.css",
+        "**/drawn.tsx"
       ],
       "project": [
         "**/*.{ts,tsx}"
@@ -51,7 +52,8 @@
         "manifest.ts",
         "web/index.tsx",
         "mobile/index.tsx",
-        "mobile/pages/index.tsx"
+        "mobile/pages/index.tsx",
+        "**/drawn.tsx"
       ],
       "project": [
         "**/*.{ts,tsx}"
