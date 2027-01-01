@@ -159,6 +159,12 @@ const done = (name) => {
   if (git('branch', '--show-current') !== `job/${name}`) stop(`You're not on job/${name}.`);
   if (git('status', '--porcelain', '--untracked-files=no')) stop('You have changes that are not committed. Commit them first.');
   if (git('rev-parse', 'HEAD^{tree}') === git('rev-parse', `${git('merge-base', 'HEAD', 'origin/main')}^{tree}`)) stop('Nothing has changed yet.');
+  // GitHub runs the workflow as it stands on the branch, so an old branch would be looked at in the old way.
+  git('fetch', '-q', 'origin', '+refs/heads/main:refs/remotes/origin/main');
+  if (tryGit('merge', '--no-edit', '-q', 'origin/main') === null) {
+    tryGit('merge', '--abort');
+    stop('Your work and the newest main change the same lines. Run `git merge origin/main`, settle it, run the gate, and hand it in again.');
+  }
   git('push', '-q', '--force-with-lease', 'origin', `HEAD:refs/heads/job/${name}`, `+HEAD:refs/heads/ready/${name}`);
   console.log(`Handed in. CI runs the gate with the newest main, then the bot merges it.\nNext: node build/next.mjs wait ${name}`);
 };
@@ -179,7 +185,7 @@ const wait = (name) => {
     if (said) return said;
     if (!isStillThere) {
       const last = readNotes().filter((n) => n.kind === 'gate' && n.id === p.id).at(-1);
-      stop(`${name} came back.\n${last?.line ?? 'It has no reason with it. Hand it in again.'}\nMend it, then: node build/next.mjs done ${name}`);
+      stop(`${name} came back.\n${last?.line ?? 'It has no reason with it. Hand it in again.'}\nIf that's your work, mend it, then: node build/next.mjs done ${name}\nIf it's CI itself, or a file that isn't yours: node build/next.mjs ask ${p.id} "what and why"`);
     }
     pause(30_000);
   }

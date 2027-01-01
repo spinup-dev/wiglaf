@@ -12,6 +12,7 @@ dist/
 .expo/
 coverage/
 test-results/
+gate.txt
 __pycache__/
 .claude/settings.local.json
 .DS_Store
