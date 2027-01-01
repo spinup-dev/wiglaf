@@ -49,7 +49,7 @@ The exact versions are in `build/stack.json`. Section 3 of [SPEC.md](SPEC.md) sh
 
 | Folder | What |
 | --- | --- |
-| `apps/` `services/` `packages/` `crates/` `products/` | The product. So far `packages/tokens` (every color, size, icon and time), `packages/brand` (the name and the characters) and the prices |
+| `apps/` `services/` `packages/` `crates/` `products/` | The product. So far `packages/tokens` (every color, size, icon and time), `packages/brand` (the name and the characters), `packages/ui-web` (the first part, a button) and the prices |
 | `contracts/` | The database, and every shape that the parts share. They only grow |
 | `design/` | The look: [112 screens](build/SCREENS.md) in dark and light, each as a page and a picture, 42 parts in every state (`design/parts/`), [48 movements](build/MOTIONS.md) to play in `design/motion/index.html`, colors, icons and the logo. The app has to match them, and a program measures it |
 | `tests/` | The tests of each piece of work, and `tests/visual/`, which holds the app against the drawings |
