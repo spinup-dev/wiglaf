@@ -14,7 +14,17 @@ const INSIDE = [
   '    at Pool.query (/srv/app/node_modules/pg/lib/pool.js:45:11)',
   `SELECT enc_secret FROM connections WHERE token = '${PLANTED_KEY}'`,
 ].join('\n');
-const MARKS = ['node_modules', '/srv/', 'pool.js', 'at Pool', 'SELECT', 'enc_secret', 'relation', PLANTED_KEY, 'sk-or'];
+const MARKS = [
+  'node_modules',
+  '/srv/',
+  'pool.js',
+  'at Pool',
+  'SELECT',
+  'enc_secret',
+  'does not exist',
+  PLANTED_KEY,
+  'sk-or',
+];
 const MAY_SAY = ['code', 'retryAt', 'current', 'approvalId', 'replacedBy', 'cap'];
 const leaks = (answer: Answer): string[] => {
   const all = `${JSON.stringify(answer.headers)}\n${answer.text}`;

@@ -60,8 +60,13 @@ class DoneCommands {
   }
 }
 
+const waiting = (made: Approval): Approval => {
+  const { replaces: _, replacedBy: __, decidedBy: ___, decidedAt: ____, decidedOn: _____, act: ______, ...rest } = made;
+  return rest;
+};
+/** A card that waits: nobody has decided it, and none stands in its place. */
 const card = (n: number, caller: Caller, act: { tool: string; args: unknown; version: string }): Approval => ({
-  ...(outputFor('approvals.get', chanceFrom(n)) as Approval),
+  ...waiting(outputFor('approvals.get', chanceFrom(n)) as Approval),
   id: `01KX00000000000000000CARD${n}` as ApprovalId,
   askedBy: { kind: 'person', id: caller.onBehalfOf },
   tool: act.tool,
@@ -99,9 +104,8 @@ export class FakeActors implements Pick<Doors['actors'], 'run' | 'send'> {
   }
 
   private async answer(caller: Caller, command: string, input: unknown, to: ActorKey): Promise<Result<CommandAnswer>> {
-    if (command === 'approvals.get') return this.look(input);
     const entry = this.commands.find(({ id }) => id === command);
-    if (!entry) return fail('NOT_FOUND');
+    if (!entry) return command === 'approvals.get' ? this.look(input) : fail('NOT_FOUND');
     if (!entry.fits(input)) return fail('BAD_INPUT');
     const may = await accessOf().require(caller, entry.right, to);
     if (!may.ok) return may;

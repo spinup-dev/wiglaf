@@ -87,14 +87,18 @@ const collected = async (incoming: IncomingMessage): Promise<Answer> => {
 
 const isPieces = (body: unknown): body is AsyncIterable<Uint8Array> =>
   typeof body === 'object' && body !== null && Symbol.asyncIterator in body;
-const encoded = (body: unknown): string | Uint8Array =>
-  typeof body === 'string' || body instanceof Uint8Array ? body : JSON.stringify(body);
+const encoded = (body: unknown): Uint8Array => {
+  if (body === undefined) return new Uint8Array();
+  return body instanceof Uint8Array ? body : Buffer.from(typeof body === 'string' ? body : JSON.stringify(body));
+};
 
 /** One request. Its answer may come while the body is still going out, and then the rest stays here. */
 const askOnce = (agent: Agent, port: number, sent: Sent & { method: string; path: string }): Promise<Answer> =>
   new Promise((resolve, reject) => {
     const { method, path, body } = sent;
-    const out = request({ host: HOST, port, method, path, agent, headers: { ...sent.headers } });
+    const whole = isPieces(body) ? null : encoded(body);
+    const length = whole?.length ? { 'content-length': String(whole.length) } : {};
+    const out = request({ host: HOST, port, method, path, agent, headers: { ...sent.headers, ...length } });
     let isAnswered = false;
     out.on('response', (incoming) => {
       isAnswered = true;
@@ -106,8 +110,7 @@ const askOnce = (agent: Agent, port: number, sent: Sent & { method: string; path
       out.on('response', () => pieces.destroy());
       pieces.on('error', () => out.destroy());
       pieces.pipe(out);
-    } else if (body === undefined) out.end();
-    else out.end(encoded(body));
+    } else out.end(whole);
   });
 
 export const openLine = async (api: Api): Promise<Line> => {
