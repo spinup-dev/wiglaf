@@ -1,3 +1,4 @@
+import { brand, type Trade } from '@app/brand';
 import type { ComponentType } from 'react';
 import { View } from 'react-native';
 import type { Drawn } from '../../../contracts/protocol/drawn.ts';
@@ -77,9 +78,9 @@ const IconRow = ({ strong }: { strong?: boolean }) => {
   );
 };
 
-const BigFace = ({ helper }: { helper: 'wiglaf' | 'web' | 'code' | 'numbers' | 'writing' | 'people' }) => (
-  <Face helper={helper} size={M.faceBig} tile={false} />
-);
+const BOSS = brand.name.toLowerCase() as Trade;
+
+const BigFace = ({ helper }: { helper: Trade }) => <Face helper={helper} size={M.faceBig} tile={false} />;
 
 export const drawn: Drawn<ComponentType> = {
   parts: {
@@ -145,7 +146,7 @@ export const drawn: Drawn<ComponentType> = {
       notLooking: box(() => <Face helper="web" state="notLooking" />),
       resting: box(() => <Face helper="web" state="resting" />),
       'small.here': box(() => <Face helper="web" size={M.faceSmall} />),
-      'wiglaf.here': box(() => <BigFace helper="wiglaf" />),
+      [`${BOSS}.here`]: box(() => <BigFace helper={BOSS} />),
       'web.here': box(() => <BigFace helper="web" />),
       'code.here': box(() => <BigFace helper="code" />),
       'numbers.here': box(() => <BigFace helper="numbers" />),

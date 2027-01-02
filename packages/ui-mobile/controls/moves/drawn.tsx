@@ -1,3 +1,4 @@
+import { brand, type Trade } from '@app/brand';
 import type { ComponentType } from 'react';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
@@ -13,6 +14,7 @@ import { Segments } from '../segments.tsx';
 import { Switch } from '../switch.tsx';
 
 const noop = () => undefined;
+const BOSS = brand.name.toLowerCase() as Trade;
 const VIEWS = [
   { id: 'list', label: 'List' },
   { id: 'board', label: 'Board' },
@@ -113,7 +115,7 @@ const FacesScene = () => (
     <Face helper="numbers" state="notSure" />
     <Face helper="writing" state="notLooking" />
     <Face helper="people" state="resting" />
-    <Face helper="wiglaf" state="here" />
+    <Face helper={BOSS} state="here" />
   </View>
 );
 

@@ -1,9 +1,9 @@
-import { figure, svgText, type Trade } from '@app/brand';
+import { brand, figure, svgText, type Trade } from '@app/brand';
 import { useId } from 'react';
 import { View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 import { M } from './metrics.ts';
-import { type Tone, useTone, useToneName } from './tokens.ts';
+import { type Palette, type Tone, useTone, useToneName } from './tokens.ts';
 
 export type FaceState = 'here' | 'working' | 'needsYou' | 'notSure' | 'notLooking' | 'resting';
 
@@ -15,14 +15,16 @@ export type FaceProps = {
   toneName?: Tone;
 };
 
-const BG: Record<Trade, keyof ReturnType<typeof useTone>> = {
-  wiglaf: 'coral-tint',
+const BOSS = brand.name.toLowerCase() as Trade;
+
+const BG = {
+  [BOSS]: 'coral-tint',
   web: 'sky-tint',
   code: 'mint-tint',
   numbers: 'amber-tint',
   writing: 'pink-tint',
   people: 'violet-tint',
-};
+} as Record<Trade, keyof Palette>;
 
 const poseOf = (state: FaceState): { look?: readonly [number, number]; shut?: boolean } => {
   if (state === 'working') return { look: [-2, 2] };
@@ -32,7 +34,7 @@ const poseOf = (state: FaceState): { look?: readonly [number, number]; shut?: bo
   return {};
 };
 
-/** Wiglaf or a helper. */
+/** The lead helper or another. */
 export const Face = ({ helper, size = M.faceSize, state = 'here', tile = true, toneName }: FaceProps) => {
   const t = useTone(toneName);
   const theme = useToneName(toneName);
