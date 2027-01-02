@@ -1,0 +1,21 @@
+{
+  "name": "@app/client",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./index.ts",
+    "./web": "./web/index.ts",
+    "./phone": "./phone/index.ts"
+  },
+  "dependencies": {
+    "react": "catalog:web",
+    "zod": "catalog:server"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "catalog:tools",
+    "@testing-library/react": "catalog:tools",
+    "@types/react": "catalog:tools",
+    "happy-dom": "catalog:tools"
+  }
+}

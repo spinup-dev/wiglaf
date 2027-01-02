@@ -247,8 +247,20 @@ ignoredOptionalDependencies:
   - 'node-liblzma'
 # Whose install scripts stay off. This list stands in tools/repo/stack.ts.
 allowBuilds:
+  # It only tells its makers about the install, over the network
+  '@openuidev/lang-core': false
+  # It tries its ready program, and compiles one when that fails. cbor-x reads in plain JavaScript without either
+  'cbor-extract': false
+  # It compiles a look at the processor, with which ssh2 picks its fastest cipher. ssh2 works without it
+  'cpu-features': false
   # It only swaps its starter for the machine's own program, which arrives as a package of its own
   'esbuild': false
+  # It only prints a warning about how the package.json above it writes the version of protobufjs
+  'protobufjs': false
+  # It compiles faster ciphers. Without them ssh2 takes Node's own
+  'ssh2': false
+  # It only swaps its starter for the machine's own program, which arrives as a package of its own
+  'workerd': false
 catalogMode: strict
 linkWorkspacePackages: true
 saveExact: true
