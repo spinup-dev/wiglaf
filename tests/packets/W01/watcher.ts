@@ -1,7 +1,5 @@
 // Runs in the page before the app does, and sees each frame: what it says, where the signs of the left bar are, and how long it took.
 
-/** A frame that comes from one thing that happened: 0 is the moment the page heard of it. */
-export type Beat = { at: number; took: number };
 export type Place = { at: number; bar: string; to: string; y: number };
 declare global {
   interface Window {
@@ -11,13 +9,15 @@ declare global {
       /** From the next press or key on: what of `pattern` was still seen in each frame, until `collected` is asked for. */
       wordsAfterPress(pattern: string): void;
       wordsSeen(): { frames: number; seen: string[] };
-      /** The frames of `ms` milliseconds after the next event of this kind. */
-      beats(event: string, ms: number): Promise<Beat[]>;
+      /** Writes down in the browser's own record (trace.ts) the next event of this kind, and each frame of `ms` milliseconds after it. */
+      recordNext(event: string, ms: number): void;
+      /** When those frames are over. */
+      recorded(): Promise<void>;
       /** Where each sign of the left bar is, frame by frame, until `places` is asked for. */
       followSigns(): void;
       places(): Place[];
-      /** When the page first showed what `selector` names, in ms since it was asked for. */
-      shownAt(selector: string): Promise<number>;
+      /** Writes down in the record when the page first showed all that `selectors` name. */
+      recordShown(selectors: string[]): Promise<void>;
     };
   }
 }
@@ -66,23 +66,22 @@ export const watcher = (): void => {
     return { frames: after.frames, seen: [...after.seen] };
   };
 
-  const beats = (event: string, ms: number): Promise<Beat[]> =>
-    new Promise((done) => {
-      const found: Beat[] = [];
-      let heard = Number.POSITIVE_INFINITY;
-      let last = 0;
-      const hear = (): void => {
-        heard = performance.now();
+  let over = Promise.resolve();
+  const recordNext = (event: string, ms: number): void => {
+    over = new Promise((done) => {
+      const begin = (): void => {
+        const from = performance.now();
+        performance.mark('w01:begin');
+        const frame = (): void => {
+          performance.mark('w01:frame');
+          if (performance.now() - from < ms) requestAnimationFrame(frame);
+          else done();
+        };
+        requestAnimationFrame(frame);
       };
-      window.addEventListener(event, hear, { capture: true, once: true });
-      const frame = (time: number): void => {
-        if (time > heard) found.push({ at: time - heard, took: time - last });
-        last = time;
-        if (time - heard > ms) done(found);
-        else requestAnimationFrame(frame);
-      };
-      requestAnimationFrame(frame);
+      window.addEventListener(event, begin, { capture: true, once: true });
     });
+  };
 
   let follows = { isOn: false, places: [] as Place[] };
   const signs = (time: number): Place[] =>
@@ -106,15 +105,24 @@ export const watcher = (): void => {
     return follows.places;
   };
 
-  const shownAt = (selector: string): Promise<number> =>
+  const recordShown = (selectors: string[]): Promise<void> =>
     new Promise((done) => {
-      const isThere = (): boolean =>
-        selector.split(' && ').every((one) => [...document.querySelectorAll(one)].some(isSeen));
+      const isThere = (one: string): boolean => [...document.querySelectorAll(one)].some(isSeen);
       eachFrame(() => {
-        if (!isThere()) return true;
-        done(performance.now());
+        if (!selectors.every(isThere)) return true;
+        performance.mark('w01:shown');
+        done();
         return false;
       });
     });
-  window.see = { words, wordsAfterPress, wordsSeen, beats, followSigns, places, shownAt };
+  window.see = {
+    words,
+    wordsAfterPress,
+    wordsSeen,
+    recordNext,
+    recorded: () => over,
+    followSigns,
+    places,
+    recordShown,
+  };
 };

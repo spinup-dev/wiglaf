@@ -1,23 +1,32 @@
 // What MOV-7 looks at in a movement: how long its frames take, and what changes from one frame to the next.
 import type { Page } from '@playwright/test';
-import type { Beat } from './watcher.ts';
+import { type Noted, SLOWER, workBetween } from './trace.ts';
 
-/** A frame is 16.7 ms: one beat of a screen with 60 in a second. One that isn't ready in time waits for the next beat, so a frame takes
- *  1 beat, or 2, or 3, and never something between. Counting them leaves out the tenths by which a busy clock is off. */
-const BEAT_MS = 1000 / 60;
-export const beatsOf = ({ took }: Beat): number => Math.max(1, Math.round(took / BEAT_MS));
-/** 50 ms are 3 beats. */
-const MOST_BEATS = 3;
+const IN_TIME_MS = 16.7;
+const MOST_MS = 50;
 /** 95 of 100. */
 const IN_TIME = 0.95;
 
-export type Smooth = { share: number; worst: number; frames: number };
-export const smoothness = (beats: Beat[]): Smooth => {
-  const all = beats.map(beatsOf);
+/** What the frames of one movement cost the slower computer, in ms: everything that the page's thread does from one frame to the next, which is
+ *  the app's own code, styles, layout and painting. */
+export type Costs = { first: number; moving: number[] };
+/** The first frame is the press itself: what the app does with it, and the new page that is laid out, once. Then it moves. */
+export const costsOf = (notes: Noted[]): Costs => {
+  const begin = notes.find(({ name }) => name === 'w01:begin');
+  const frames = notes.filter(({ name }) => name === 'w01:frame');
+  const [, second] = frames;
+  if (!begin || !second) throw new Error('The record of the browser has no two frames after the press');
+  const moving = frames.slice(1, -1).map((frame, i) => workBetween(frame, frames[i + 2] ?? frame) * SLOWER);
+  return { first: workBetween(begin, second) * SLOWER, moving };
+};
+export type Smooth = { frames: number; share: number; worst: number };
+/** 95 of 100 are of the frames in which it moves. None over 50 is of all of them, so the press too. */
+export const smoothness = (changes: Costs[]): Smooth => {
+  const moving = changes.flatMap((change) => change.moving);
   return {
-    frames: all.length,
-    share: all.filter((beat) => beat === 1).length / all.length,
-    worst: Math.max(...all),
+    frames: moving.length,
+    share: moving.filter((ms) => ms <= IN_TIME_MS).length / moving.length,
+    worst: Math.max(...moving, ...changes.map((change) => change.first)),
   };
 };
 const middle = (values: number[]): number => values.sort((a, b) => a - b)[Math.floor(values.length / 2)] ?? Number.NaN;
@@ -27,7 +36,7 @@ export const middleOf = (rounds: Smooth[]): Smooth => ({
   share: middle(rounds.map((round) => round.share)),
   worst: middle(rounds.map((round) => round.worst)),
 });
-export const isSmooth = ({ share, worst }: Smooth): boolean => share >= IN_TIME && worst <= MOST_BEATS;
+export const isSmooth = ({ share, worst }: Smooth): boolean => share >= IN_TIME && worst <= MOST_MS;
 
 type Look = { part: string; place: string; style: Record<string, string> };
 type Kept = Map<Element, Look>;

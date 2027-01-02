@@ -3,18 +3,18 @@
 // Size: every file the page asks for until Today is there, as it comes over the line: page, scripts, styles, fonts and pictures.
 // With FAKES=on without the files of the fakes, and with FAKES=off all of them. So nothing can hide among the fakes.
 // Time: from the address to Today with its live window, with nothing kept from before. The spec names no number for "mid-range", so it's
-// the slower computer that MOV-7 names: this one, slowed 4 times. The middle one of 5 runs counts, since other work on the machine
-// makes a run slower and never quicker.
+// the slower computer that MOV-7 names, slowed 4 times (trace.ts): what the page waits for, and 4 times what it works. The line is that
+// of this machine, since the rule names none. The middle one of 5 runs counts.
 import { readdirSync } from 'node:fs';
 import type { Page } from '@playwright/test';
-import { type App, atRest, expect, test, WINDOW } from './app.ts';
+import { type App, atRest, expect, TODAY, test, WINDOW } from './app.ts';
 import { buildApp, type Mode } from './serve.ts';
+import { type Noted, SLOWER, traced, waitedBetween, workBetween } from './trace.ts';
 
 const MOST_BYTES = 250_000;
 const MOST_MS = 1500;
-const SLOWER = 4;
 const RUNS = 5;
-const TODAY_IS_THERE = `main h1 && ${WINDOW}`;
+const TODAY_IS_THERE = ['main h1', WINDOW];
 
 const isFake = (address: string): boolean => /^fakes/.test(new URL(address).pathname.split('/').at(-1) ?? '');
 const filesIn = (folder: string): string[] =>
@@ -63,21 +63,32 @@ test('SHL-1: under 250 KB zipped, with the real pieces and none of the fakes', a
 
 declare global {
   interface Window {
-    todayAt?: Promise<number>;
+    todayIsThere?: Promise<void>;
   }
 }
-const slowed = async (page: Page): Promise<void> => {
-  await page.addInitScript((what) => {
-    window.todayAt = window.see.shownAt(what);
+const noteToday = (page: Page): Promise<unknown> =>
+  page.addInitScript((what) => {
+    performance.mark('w01:asked');
+    window.todayIsThere = window.see.recordShown(what);
   }, TODAY_IS_THERE);
-  const session = await page.context().newCDPSession(page);
-  await session.send('Emulation.setCPUThrottlingRate', { rate: SLOWER });
+/** From the moment the browser was asked for the page. Its first note on the page's thread comes when the answer is there. */
+const timeOf = (notes: Noted[]): number => {
+  const shown = notes.find(({ name }) => name === 'w01:shown');
+  const first = notes.findLast(({ name, ts }) => name === 'w01:asked' && ts < (shown?.ts ?? 0));
+  const asked = notes.find(({ name, ts }) => name === 'navigationStart' && ts < (shown?.ts ?? 0));
+  if (!shown || !first || !asked)
+    throw new Error(`The record of the browser lacks a note: ${!shown} ${!first} ${!asked}`);
+  return (first.ts - asked.ts) / 1000 + waitedBetween(first, shown) + workBetween(first, shown) * SLOWER;
 };
 test('SHL-1: shows Today in under 1.5 seconds on a slower computer', async ({ app }) => {
   const times: number[] = [];
   for (let run = 0; run < RUNS; run += 1) {
-    const page = await app.open({ before: slowed });
-    times.push(await page.evaluate(() => window.todayAt ?? Number.POSITIVE_INFINITY));
+    const page = await app.open({ path: 'about:blank', before: noteToday });
+    const notes = await traced(page, async () => {
+      await page.goto(TODAY);
+      await page.evaluate(() => window.todayIsThere);
+    });
+    times.push(timeOf(notes));
   }
   const middle = times.sort((a, b) => a - b)[Math.floor(RUNS / 2)];
   expect(middle, `ms until Today was there, in ${RUNS} runs: ${times.map(Math.round).join(', ')}`).toBeLessThan(

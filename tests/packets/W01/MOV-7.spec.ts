@@ -3,16 +3,25 @@
 //
 // The page changes are those of design/motion.json that the shell makes: page-change, window-opens, task-closes, panel-opens both ways,
 // and bar-folds both ways. Where the parts are at each moment is for I02. Here they only have to move.
-// The times are counted in 3 rounds of at least 100 frames, and the middle round counts. Before each round the page stands still, and a
-// machine that can't even draw that in time is waited for: it would say nothing about the app.
+// The frames are counted in 3 rounds of at least 100, and the middle round counts. trace.ts says how this machine becomes the slower one.
+// That counts the page's own thread. What the graphics chip does after it, only a real slow computer shows.
 import type { Page } from '@playwright/test';
 import { addHold } from '../../visual/lib/pages.ts';
 import { type App, atRest, expect, type Given, shows, TASK, TODAY, test, WINDOW } from './app.ts';
-import { type Change, changesSinceLast, isSmooth, mayChange, middleOf, type Smooth, smoothness } from './frames.ts';
-import type { Beat } from './watcher.ts';
+import {
+  type Change,
+  type Costs,
+  changesSinceLast,
+  costsOf,
+  isSmooth,
+  mayChange,
+  middleOf,
+  type Smooth,
+  smoothness,
+} from './frames.ts';
+import { traced } from './trace.ts';
 import { given } from './worlds.ts';
 
-const SLOWER = 4;
 const ROUNDS = 3;
 const FRAMES = 100;
 
@@ -140,31 +149,21 @@ const MOVES: Move[] = [
 const openAt = (app: App, { from, picks = given() }: Move, before?: (page: Page) => Promise<unknown>): Promise<Page> =>
   app.open({ path: from, given: picks, ...(before ? { before } : {}) });
 
-const STILL_MS = 500;
-const WAIT_MS = 120_000;
-/** Until this machine draws a page that stands still in time. */
-const quiet = async (page: Page): Promise<void> => {
-  const until = Date.now() + WAIT_MS;
-  while (Date.now() < until) {
-    const beats = page.evaluate((ms) => window.see.beats('still', ms), STILL_MS);
-    await page.evaluate(() => window.dispatchEvent(new Event('still')));
-    if (isSmooth(smoothness(await beats))) return;
-    await page.waitForTimeout(1000);
-  }
-  throw new Error(`This machine is too busy to measure: it can't draw a page that stands still. Run it again alone`);
-};
-/** At least 100 frames of one movement, done again and again. */
-const round = async (page: Page, move: Move): Promise<Beat[]> => {
-  const found: Beat[] = [];
-  while (found.length < FRAMES) {
+/** At least 100 frames of one movement, done again and again. The first time is one of them. */
+const round = async (page: Page, move: Move): Promise<Costs[]> => {
+  const changes: Costs[] = [];
+  while (changes.reduce((sum, { moving }) => sum + moving.length, 0) < FRAMES) {
     await move.ready(page);
     await page.waitForTimeout(move.ms + 100);
-    const beats = page.evaluate(([event, ms]) => window.see.beats(event, ms), [move.event, move.ms] as const);
-    await move.go(page);
-    found.push(...(await beats));
+    const notes = await traced(page, async () => {
+      await page.evaluate(([event, ms]) => window.see.recordNext(event, ms), [move.event, move.ms] as const);
+      await move.go(page);
+      await page.evaluate(() => window.see.recorded());
+    });
+    changes.push(costsOf(notes));
     await move.there(page);
   }
-  return found;
+  return changes;
 };
 for (const move of MOVES)
   test(`MOV-7: ${move.id}, 95 of 100 frames in time and none over 50 ms`, async ({ app }) => {
@@ -172,15 +171,12 @@ for (const move of MOVES)
     const rounds: Smooth[] = [];
     for (let i = 0; i < ROUNDS; i += 1) {
       const page = await openAt(app, move);
-      const session = await page.context().newCDPSession(page);
-      await session.send('Emulation.setCPUThrottlingRate', { rate: SLOWER });
-      await quiet(page);
       rounds.push(smoothness(await round(page, move)));
       await page.close();
     }
     const middle = middleOf(rounds);
     expect(middle.frames).toBeGreaterThanOrEqual(FRAMES);
-    expect(isSmooth(middle), `in time, and the longest in beats of 16.7 ms: ${JSON.stringify(rounds)}`).toBe(true);
+    expect(isSmooth(middle), `the share in time, and the longest in ms: ${JSON.stringify(rounds)}`).toBe(true);
   });
 
 const STEP_MS = 16;

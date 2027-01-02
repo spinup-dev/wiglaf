@@ -6,13 +6,12 @@
 //    The tests serve those files on localhost with the headers of that Caddyfile. With FAKES=on the app asks no server for anything.
 //
 // 2. WHO, WHEN AND WHERE. With FAKES=on the app starts from `window.fakes` (`Given`, below):
-//        const given = (window.fakes ??= { world: lanternWorld });
+//        const given = (window.fakes ??= { world: makeLanternWorld() });
 //        given.client = fakeClient(given.world, given.with);
 //        for (const [command, answer] of Object.entries(given.answers ?? {})) given.client.answer(command, answer);
-//    A test sets window.fakes before the page starts. Opened by hand nobody does, and the app shows Lantern Events, as Meera, at 9:10.
-//    makeLanternWorld() reads design/story.json from the disk, so it can't run in a browser: vite.config.ts makes that world, and the
-//    app gets it as data. The person and the time are in the world, the other workspaces in `with.others`, the language in `with.me`
-//    and, like the theme, in the answer to `settings.get`.
+//    So opened by hand it shows Lantern Events, as Meera, at 9:10. A test sets window.fakes before the page starts. The person and
+//    the time are in the world, the other workspaces in `with.others`, the language in `with.me` and, like the theme, in the answer
+//    to `settings.get`. An answer that the app needs and the world doesn't have (`blocks.list`) it gives by itself, before these.
 //
 // 3. THE TWO SAMPLE PAGES (SPEC.md 14.5). Each has its title in an h1, in <main>.
 //    /                              Today. It holds the live window of the photographers' task: a link to the other page, which shows
@@ -27,15 +26,19 @@
 //    The button that turns notices on is [data-part="notices"], on Today or in that menu.
 import { type BrowserContextOptions, test as base, expect, type Page } from '@playwright/test';
 import type { Me } from '../../../contracts/protocol/client.ts';
-import type { ServerEvent } from '../../../contracts/protocol/wire.ts';
+import type { ClientCommand, ServerEvent } from '../../../contracts/protocol/wire.ts';
 import type { LanternWorld } from '../../../packages/testkit/world/index.ts';
 import { type Mode, serveApp } from './serve.ts';
 import { onlyOne } from './turn.ts';
 import { watcher } from './watcher.ts';
 import { lantern } from './worlds.ts';
 
-/** The part of fakeClient() that the tests press. */
-type FakeClient = { emit(event: ServerEvent): void; setLine(line: 'online' | 'offline' | 'behind'): void };
+/** The part of fakeClient() that the tests use. */
+type FakeClient = {
+  emit(event: ServerEvent): void;
+  setLine(line: 'online' | 'offline' | 'behind'): void;
+  readonly sent: readonly ClientCommand[];
+};
 export type Given = {
   world: LanternWorld;
   with?: { others?: readonly LanternWorld[]; me?: Partial<Me> };

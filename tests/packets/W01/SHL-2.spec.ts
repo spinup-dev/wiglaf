@@ -184,4 +184,11 @@ test('SHL-2: nobody is asked about notices before they press', async ({ app }) =
   await expect.poll(asked).toEqual([{ inPress: true }]);
   // Without this promise to show each one, Chrome, Edge and Safari all refuse.
   await expect.poll(() => page.evaluate(() => window.subscribed)).toEqual([true]);
+  // And the server is told where to send them: devices.set_push, in contracts/protocol/commands-settings.ts.
+  const sent = () => page.evaluate(() => window.fakes?.client?.sent.filter((one) => one.type === 'run_command') ?? []);
+  await expect
+    .poll(sent)
+    .toContainEqual(
+      expect.objectContaining({ command: 'devices.set_push', input: expect.objectContaining({ kind: 'browser' }) }),
+    );
 });

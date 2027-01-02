@@ -64,6 +64,9 @@ export type Pick = { theme?: Settings['theme']; language?: Language; live?: bool
 export const given = ({ theme = 'dark', language = 'en', live = false }: Pick = {}, world = lantern()): Given => ({
   world,
   with: { me: { language } satisfies Partial<Me> },
-  answers: { 'settings.get': { kind: 'done', output: settings(theme, language) } },
+  answers: {
+    'settings.get': { kind: 'done', output: settings(theme, language) },
+    'devices.set_push': { kind: 'done', output: { id: 'device_browser' } },
+  },
   live,
 });
