@@ -30,7 +30,7 @@ export const dayItem = (m: Mode): ZodType =>
 export const helperPlan = (m: Mode): ZodType =>
   o(m, {
     helper: omitSchema(m, helper(m), ['id', 'owner', 'paused']),
-    why: z.record(z.string(), z.string()),
+    why: record(z.string()),
     when: omitSchema(m, watch(m), ['id', 'enabled']).optional(),
   });
 
@@ -85,9 +85,12 @@ export const cellValue = (): ZodType => u([z.string(), z.number(), z.boolean(), 
 // NodeOp.put.node is `{ id: string } & Record<string, unknown>`: an id is required, other keys are open data.
 const isNode = (value: Record<string, unknown>): boolean => Object.hasOwn(value, 'id') && typeof value.id === 'string';
 
+// A refinement says nothing in JSON Schema, so the id is named there beside it.
+const node = (): ZodType => record().refine(isNode).meta({ properties: { id: { type: 'string' } }, required: ['id'] });
+
 export const nodeOp = (m: Mode): ZodType =>
   u([
-    o(m, { op: z.literal('put'), node: record().refine(isNode) }),
+    o(m, { op: z.literal('put'), node: node() }),
     o(m, { op: z.literal('remove'), id: z.string() }),
   ]);
 
@@ -250,7 +253,7 @@ export const company = (m: Mode): ZodType =>
     }).optional(),
     directory: o(m, {
       lastSyncAt: z.number().optional(),
-      groupRoles: z.record(z.string(), z.enum(['admin', 'member'])),
+      groupRoles: record(z.enum(['admin', 'member'])),
     }).optional(),
     keep: z.array(o(m, { channel: id<'agent'>().optional(), of: z.enum(['chats', 'log']), days: z.number().nullable() })),
     holds: z.array(o(m, { id: z.string(), name: z.string(), people: z.array(id<'user'>()), since: z.number() })),
