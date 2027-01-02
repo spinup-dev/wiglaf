@@ -2,6 +2,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Locator, Page } from '@playwright/test';
+import { STAGE } from '../stage/port.ts';
 import type { Look, Shot } from './compare.ts';
 import { addressOf, ROOT, type Screen, type Theme } from './drawings.ts';
 import type { Seen } from './movement.ts';
@@ -95,8 +96,11 @@ export const aloneInMockup = async (page: Page, state: string): Promise<Locator>
 /** Our own page. Nothing it asks for may come from anywhere but the stage. */
 export const openStage = async (page: Page, theme: Theme): Promise<void> => {
   await addMeasure(page);
-  await page.route(/^https?:\/\/(?!localhost:4180)/, (route) => route.abort());
-  await page.goto('http://localhost:4180/');
+  await page.route(
+    (url) => url.protocol.startsWith('http') && url.origin !== new URL(STAGE).origin,
+    (route) => route.abort(),
+  );
+  await page.goto(STAGE);
   await page.evaluate((t) => window.stage.theme(t), theme);
 };
 /** The mockup without its page: the left bar stays, and an empty place is where ours goes. Search lies over a whole page, so there everything stays. */

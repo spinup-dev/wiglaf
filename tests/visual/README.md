@@ -6,7 +6,7 @@ Compares what we built with `design/`: screens, parts in every state, and moveme
 | --- | --- |
 | Your packet checked | `PACKET=F22 npx playwright test -c tests/visual/playwright.config.ts`. `pnpm gate F22-build` does it too |
 | One of them | The same, with `-g PART-Button-web` at the end |
-| To see yours while you work | `npx vite -c tests/visual/stage/vite.config.ts`, then in the browser's console `stage.part('Button', 'yes.rest')`, `stage.theme('light')` or `stage.screen('Tasks', '')` |
+| To see yours while you work | `npx vite -c tests/visual/stage/vite.config.ts`, which says its address (each checkout has a port of its own), then in the browser's console `stage.part('Button', 'yes.rest')`, `stage.theme('light')` or `stage.screen('Tasks', '')` |
 | To know why it failed | `test-results/pictures/`: the drawing, yours, and where they differ |
 
 **How yours gets here.** Your folder has a `drawn.tsx` with `export const drawn: Drawn<ComponentType>` (`contracts/protocol/drawn.ts`). The stage finds it by itself. It shows the real thing with made-up data, never a copy of the drawing.
