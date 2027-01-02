@@ -11,6 +11,7 @@
   "F08-tests",
   "F10-build",
   "F10-tests",
+  "F12-tests",
   "F19-tests"
  ],
  "mending": [
