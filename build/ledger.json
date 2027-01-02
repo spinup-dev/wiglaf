@@ -32,8 +32,6 @@
   "F22-build",
   "F23-build",
   "F24-build",
-  "F25-build",
-  "F25-check",
   "K01-tests",
   "K02-tests",
   "K03-tests",
@@ -50,6 +48,7 @@
   "F10",
   "F16",
   "F19",
-  "F23"
+  "F23",
+  "F25"
  ]
 }
