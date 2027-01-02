@@ -1,7 +1,7 @@
 // What the tests of the packet leave to the builder: what the database keeps, and who can't make the gateway do anything.
 
-import type { WorkspaceId } from '@app/protocol';
 import { expect, test } from 'vitest';
+import type { WorkspaceId } from '../../../../contracts/protocol/ids.ts';
 import { APP_URL, Browser } from '../../../../tests/packets/K03/browser.ts';
 import { countAll, invite, onePersonAt } from '../../../../tests/packets/K03/rows.ts';
 import {
