@@ -1,34 +1,31 @@
-import { channelAdapterSuite, exporterSuite, sitesSuite } from './channels.ts';
+import { accessSuite } from './access.ts';
+import { browserDriverSuite } from './browser.ts';
+import { budgetSuite } from './budget.ts';
+import { channelAdapterSuite } from './channels.ts';
 import { clockSuite, idSourceSuite } from './clock.ts';
 import { actorDoorSuite, commandBusSuite } from './commands-actors.ts';
-import { mailerSuite, netGuardSuite, notifierSuite, redactorSuite, speechWriterSuite } from './comms.ts';
-import { browserDriverSuite, modelRouterSuite } from './drivers.ts';
+import { auditSuite, mailerSuite, notifierSuite, speechWriterSuite } from './comms.ts';
+import { controlSuite, picturesSuite } from './control.ts';
 import { filesSuite } from './files.ts';
-import { controlSuite, handsSuite, picturesSuite } from './hands-control.ts';
-import { memorySuite, sharedStoreSuite, workStoreSuite } from './memory-work.ts';
-import {
-  plansSuite,
-  pluginsSuite,
-  portabilitySuite,
-  retentionSuite,
-  scannerSuite,
-  screenCheckerSuite,
-  screenMakerSuite,
-} from './platform.ts';
-import {
-  accessSuite,
-  connectorSuite,
-  modelCatalogSuite,
-  policyGateSuite,
-  promptBuilderSuite,
-  sessionsSuite,
-  toolboxSuite,
-  toolSuite,
-} from './roles-models.ts';
-import { quotaSuite, runsSuite, swarmSuite, watchesSuite, workflowEngineSuite } from './runs-workflow.ts';
-import { sandboxDriverSuite } from './sandbox.ts';
-import { auditSuite, fileStoreSuite, searchIndexSuite } from './storage.ts';
-import { budgetSuite, paymentsSuite, vaultSuite } from './vault-budget.ts';
+import { handsSuite } from './hands.ts';
+import { memorySuite } from './memory.ts';
+import { modelCatalogSuite, modelRouterSuite, policyGateSuite, promptBuilderSuite } from './models.ts';
+import { netGuardSuite } from './net-guard.ts';
+import { paymentsSuite } from './payments.ts';
+import { plansSuite } from './plans.ts';
+import { pluginsSuite, portabilitySuite, retentionSuite, scannerSuite } from './platform.ts';
+import { redactorSuite } from './redactor.ts';
+import { quotaSuite, runsSuite, swarmSuite, watchesSuite } from './runs.ts';
+import { sandboxDriverSuite } from './sandbox-suite.ts';
+import { screenCheckerSuite, screenMakerSuite } from './screens.ts';
+import { searchIndexSuite } from './search.ts';
+import { sessionsSuite } from './sessions.ts';
+import { exporterSuite, sitesSuite } from './sites.ts';
+import { fileStoreSuite } from './storage.ts';
+import { connectorSuite, toolboxSuite, toolSuite } from './tools.ts';
+import { vaultSuite } from './vault.ts';
+import { sharedStoreSuite, workStoreSuite } from './work-store.ts';
+import { workflowEngineSuite } from './workflow.ts';
 
 export const portSuites = {
   Clock: clockSuite,
