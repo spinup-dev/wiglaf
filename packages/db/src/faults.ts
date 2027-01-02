@@ -38,7 +38,7 @@ const withoutQuoted = (message: string, names: ReadonlySet<string>): string => {
 };
 
 /** A fault that Postgres gave, with everything that helps to find it and no value. */
-export class StatementFault extends pg.DatabaseError {
+class StatementFault extends pg.DatabaseError {
   readonly statement: string;
 
   constructor(message: string, statement: string) {
