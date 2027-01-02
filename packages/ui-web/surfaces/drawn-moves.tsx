@@ -4,11 +4,11 @@ import { type ComponentType, useEffect, useState } from 'react';
 import type { DrawnMove } from '../../../contracts/protocol/drawn.ts';
 import { Dialog } from './dialog.tsx';
 import { COPY, formatLimitSum, noop } from './drawn-data.ts';
-import { FOCUS_RING } from './focus.ts';
 import { ofMotion, useDriven } from './motion.ts';
 import { Row } from './row.tsx';
 import { Skeleton } from './skeleton.tsx';
-import { type ToastEntry, ToastStack } from './toast.tsx';
+import type { ToastEntry } from './toast-slots.ts';
+import { ToastStack } from './toast-stack.tsx';
 
 const STILL = { duration: 0 } as const;
 
@@ -33,7 +33,7 @@ const DialogScene = () => {
               data-part="button"
               data-safe
               onClick={() => setIsOpen(false)}
-              className={`relative flex h-36 shrink-0 items-center justify-center rounded-button bg-fill-strong px-14 text-ui font-semibold text-ink ${FOCUS_RING}`}
+              className="relative flex h-36 shrink-0 items-center justify-center rounded-button bg-fill-strong px-14 text-ui font-semibold text-ink focus-visible:focus-ring"
             >
               {COPY.keepIt}
             </button>
@@ -41,7 +41,7 @@ const DialogScene = () => {
               type="button"
               data-part="button"
               onClick={() => setIsOpen(false)}
-              className={`relative flex h-36 shrink-0 items-center justify-center rounded-button bg-bad-fill px-14 text-ui font-semibold text-bad ${FOCUS_RING}`}
+              className="relative flex h-36 shrink-0 items-center justify-center rounded-button bg-bad-fill px-14 text-ui font-semibold text-bad focus-visible:focus-ring"
             >
               {COPY.del}
             </button>
