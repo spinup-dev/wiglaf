@@ -73,7 +73,7 @@ export const Segments = <T extends string = string>({
   const mark = useMark(
     bar,
     items.findIndex((item) => item.id === value),
-    items.map((item) => item.id).join(),
+    JSON.stringify(items.map((item) => item.id)),
   );
   const walk = (event: KeyboardEvent<HTMLDivElement>) => {
     const tabs = [...event.currentTarget.querySelectorAll<HTMLElement>('[role=tab]')];
