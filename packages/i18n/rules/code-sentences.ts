@@ -104,7 +104,8 @@ function joinElements(ctx: FileCtx, element: JsxElement): void {
 const pathExempt = (path: string): boolean =>
   /^packages\/i18n\//.test(path) ||
   /\.(test|spec)\.(tsx?|mts|mjs|jsx?)$/.test(path) ||
-  /(^|\/)generated(\.|\/)/.test(path);
+  /(^|\/)generated(\.|\/)/.test(path) ||
+  /(^|\/)drawn(?:-[^/]+)?\.(tsx?|jsx?)$/.test(path);
 
 const codeFile = (path: string): boolean => /\.(tsx?|mts|jsx?|mjs)$/.test(path) && !pathExempt(path);
 
