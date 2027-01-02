@@ -173,8 +173,6 @@ const placesOf = (diff: PNG): string => {
   const most = [...cells].sort(([, a], [, b]) => b - a).slice(0, MOST_PLACES);
   return most.map(([cell, count]) => `${count} near ${cell}`).join(', ');
 };
-/** In a very small box a few pixels of a letter's edge are already more than the share. */
-const FEW = 24;
 export const pixelFaults = (want: Buffer, got: Buffer, { px, pixels }: Limits): { faults: string[]; diff?: Buffer } => {
   const [a, b] = [PNG.sync.read(want), PNG.sync.read(got)];
   if (Math.abs(a.width - b.width) > px || Math.abs(a.height - b.height) > px)
@@ -184,7 +182,7 @@ export const pixelFaults = (want: Buffer, got: Buffer, { px, pixels }: Limits): 
   const [one, two] = [sameSize(a, width, height), sameSize(b, width, height)];
   const count = pixelmatch(one.data, two.data, diff.data, width, height, { threshold: 0 });
   const share = count / (width * height);
-  return count <= FEW || share <= pixels
+  return share <= pixels
     ? { faults: [] }
     : {
         faults: [

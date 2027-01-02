@@ -1,7 +1,7 @@
 import type { ZodType } from 'zod';
 import { z } from 'zod';
 import { anchor, approval, artifactKind, cardModel, helper, helperRun, line, privacyTier, recipient, risk, role, task, taskCounts, taskStep, watch } from './schemas-core.ts';
-import { id, type Mode, o, omitSchema, pageSchema, ref, u } from './schemas-kit.ts';
+import { id, type Mode, o, omitSchema, pageSchema, record, ref, u } from './schemas-kit.ts';
 
 export const chat = (m: Mode): ZodType =>
   o(m, { id: id<'channel'>(), agentId: id<'agent'>(), kind: z.enum(['main', 'temporary']), title: z.string(), endsAt: z.number().optional() });
@@ -30,7 +30,7 @@ export const dayItem = (m: Mode): ZodType =>
 export const helperPlan = (m: Mode): ZodType =>
   o(m, {
     helper: omitSchema(m, helper(m), ['id', 'owner', 'paused']),
-    why: z.record(z.string(), z.string()),
+    why: record(z.string()),
     when: omitSchema(m, watch(m), ['id', 'enabled']).optional(),
   });
 
@@ -82,9 +82,15 @@ export const docOp = (m: Mode): ZodType =>
 
 export const cellValue = (): ZodType => u([z.string(), z.number(), z.boolean(), z.null()]);
 
+// NodeOp.put.node is `{ id: string } & Record<string, unknown>`: an id is required, other keys are open data.
+const isNode = (value: Record<string, unknown>): boolean => Object.hasOwn(value, 'id') && typeof value.id === 'string';
+
+// A refinement says nothing in JSON Schema, so the id is named there beside it.
+const node = (): ZodType => record().refine(isNode).meta({ properties: { id: { type: 'string' } }, required: ['id'] });
+
 export const nodeOp = (m: Mode): ZodType =>
   u([
-    o(m, { op: z.literal('put'), node: z.record(z.string(), z.unknown()) }),
+    o(m, { op: z.literal('put'), node: node() }),
     o(m, { op: z.literal('remove'), id: z.string() }),
   ]);
 
@@ -120,7 +126,7 @@ export const recordView = (m: Mode): ZodType =>
 
 export const recordRow = (m: Mode): ZodType =>
   o(m, {
-    id: id<'record'>(), ref: ref(), values: z.record(z.string(), z.unknown()), revision: z.number(), updatedAt: z.number(),
+    id: id<'record'>(), ref: ref(), values: record(), revision: z.number(), updatedAt: z.number(),
   });
 
 export const base = (m: Mode): ZodType =>
@@ -247,7 +253,7 @@ export const company = (m: Mode): ZodType =>
     }).optional(),
     directory: o(m, {
       lastSyncAt: z.number().optional(),
-      groupRoles: z.record(z.string(), z.enum(['admin', 'member'])),
+      groupRoles: record(z.enum(['admin', 'member'])),
     }).optional(),
     keep: z.array(o(m, { channel: id<'agent'>().optional(), of: z.enum(['chats', 'log']), days: z.number().nullable() })),
     holds: z.array(o(m, { id: z.string(), name: z.string(), people: z.array(id<'user'>()), since: z.number() })),
@@ -309,7 +315,7 @@ export const workflowStep = (m: Mode): ZodType => {
   const nextKey = 'then';
   const base = { id: z.string(), title: z.string(), line: z.string().optional(), [nextKey]: z.string().nullable() };
   return u([
-    o(m, { ...base, kind: z.literal('command'), command: z.string().regex(/^[^.]+\.[^.]+$/), args: z.record(z.string(), z.unknown()) }),
+    o(m, { ...base, kind: z.literal('command'), command: z.string().regex(/^[^.]+\.[^.]+$/), args: record() }),
     o(m, {
       ...base, kind: z.literal('helper'), helperId: id<'helper'>(), instruction: z.string(),
       howItSounds: z.string().optional(), uses: z.array(u([ref(), id<'connection'>()])),
