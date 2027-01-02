@@ -79,6 +79,42 @@ export const CLOCK_HELD: Case[] = [
       { at: 240, opacity: 1 },
     ]),
   },
+  {
+    what: 'a transition in CSS that starts when a style changes',
+    should: 'pass',
+    run: held(
+      [
+        { at: 40, do: () => ((document.getElementById('box') as HTMLElement).style.opacity = '1') },
+        { at: 140, opacity: 0.5 },
+        { at: 240, opacity: 1 },
+      ],
+      '#box { transition: opacity 200ms linear }',
+    ),
+  },
+  {
+    what: 'an animation in CSS that runs backwards',
+    should: 'pass',
+    run: held(
+      [
+        { at: 40, do: () => document.getElementById('box')?.classList.add('backwards') },
+        { at: 140, opacity: 0.5 },
+        { at: 240, opacity: 0 },
+      ],
+      '.backwards { animation: come 200ms linear reverse both }',
+    ),
+  },
+  {
+    what: 'an animation in CSS that begins 100 ms in',
+    should: 'pass',
+    run: held(
+      [
+        { at: 40, do: () => document.getElementById('box')?.classList.add('early') },
+        { at: 90, opacity: 0.75 },
+        { at: 140, opacity: 1 },
+      ],
+      '.early { animation: come 200ms linear -100ms both }',
+    ),
+  },
 ];
 
 export const CLOCK_MISSED: Case[] = [
@@ -99,6 +135,15 @@ export const CLOCK_MISSED: Case[] = [
       { at: 40, do: COMES },
       { at: 340, opacity: 1, do: () => (document.getElementById('box') as Coming).comes.play() },
       { at: 440, opacity: 0.5 },
+    ]),
+  },
+  {
+    what: 'an animation that the page pauses stands still',
+    should: 'pass',
+    run: held([
+      { at: 40, do: COMES },
+      { at: 140, opacity: 0.5, do: () => (document.getElementById('box') as Coming).comes.pause() },
+      { at: 240, opacity: 0.5 },
     ]),
   },
   {

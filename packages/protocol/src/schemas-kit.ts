@@ -1,6 +1,7 @@
 import type { ZodObject, ZodRawShape, ZodType } from 'zod';
 import { z } from 'zod';
 import type { Id, Line, Ref } from './ids.ts';
+import { record } from './schemas-record.ts';
 
 export type Mode = 'server' | 'client';
 
@@ -10,6 +11,8 @@ export const o = <S extends ZodRawShape>(m: Mode, shape: S): ZodObject<S> =>
 
 export const u = (parts: readonly ZodType[]): ZodType =>
   z.union(parts as unknown as readonly [ZodType, ...ZodType[]]);
+
+export { record };
 
 export const id = <K extends string>(): ZodType<Id<K>> =>
   z.string().min(1) as unknown as ZodType<Id<K>>;
@@ -25,17 +28,14 @@ export const line = (m: Mode): ZodType<Line> =>
     z.string(),
     o(m, {
       say: z.string(),
-      with: z
-        .record(
+      with: record(
+        u([
           z.string(),
-          u([
-            z.string(),
-            z.number(),
-            o(m, { at: z.number() }),
-            o(m, { amount: z.number(), currency: z.string() }),
-          ]),
-        )
-        .optional(),
+          z.number(),
+          o(m, { at: z.number() }),
+          o(m, { amount: z.number(), currency: z.string() }),
+        ]),
+      ).optional(),
     }),
   ]) as unknown as ZodType<Line>;
 

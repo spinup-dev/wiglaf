@@ -6,6 +6,15 @@ import { files, passedOver, ROOT, run, there } from '../repo/run.ts';
 import { changedFiles, type Job, type Test } from './job.ts';
 import type { Result } from './tests.ts';
 
+export const rustTests = (folders: string[]): string[] =>
+  folders
+    .map((folder) => `${folder}/Cargo.toml`)
+    .filter(there)
+    .flatMap((path) => {
+      const ran = run('cargo', ['test', '--locked', '--manifest-path', path]);
+      return ran.ok ? [] : [`${path}: ${ran.out.slice(-6000)}`];
+    });
+
 /** Vitest follows the imports: a test runs when anything below it changed. */
 export const unitFaults = ({ base }: Job): string[] => {
   const ran = run('vitest', ['run', 'packages', 'services', 'apps', 'products', '--changed', base]);
@@ -29,20 +38,49 @@ export const pictureNotes = (job: Job): string[] =>
   wantedOf(job).some((t) => t.on !== 'phone') && !hasBrowser()
     ? passedOver('pictures and movements', 'Chromium for Playwright')
     : [];
-/** Every picture, part and movement of the packet, and its own .spec.ts files. */
-export const pictureFaults = (job: Job): string[] => {
-  const wanted = wantedOf(job);
-  const ofPhone = wanted.filter((t) => t.on === 'phone');
-  const ofWeb = wanted.filter((t) => t.on !== 'phone');
-  const phone = ofPhone.length && !there(CONFIG.phone) ? [`${CONFIG.phone} isn't there yet. F18 makes it`] : [];
-  if (!ofWeb.length) return phone;
-  if (!there(CONFIG.web)) return [...phone, `${CONFIG.web} isn't there yet. F06 makes it`];
-  if (!hasBrowser()) return [...phone, ...(process.env.CI ? ['This machine has no Chromium for Playwright'] : [])];
-  rmSync(join(ROOT, PICTURES), { force: true });
+const webFaults = (job: Job, ofWeb: Test[], specs: string[]): string[] => {
+  if (!ofWeb.length && !specs.length) return [];
+  if (!there(CONFIG.web)) return [`${CONFIG.web} isn't there yet. F06 makes it`];
+  if (!hasBrowser()) return process.env.CI ? ['This machine has no Chromium for Playwright'] : [];
   const ran = run('tests/node_modules/.bin/playwright', ['test', '-c', CONFIG.web, '--pass-with-no-tests'], {
     PACKET: job.packet.id,
   });
-  return [...phone, ...(ran.ok ? notLookedAt(ofWeb) : [ran.out.slice(-6000)])];
+  if (ran.ok || onlyFoundFailed(job, specs)) return notLookedAt(ofWeb);
+  return [ran.out.slice(-6000)];
+};
+const phoneFaults = (job: Job, ofPhone: Test[]): string[] => {
+  if (!ofPhone.length) return [];
+  const ran = run(CONFIG.phone, [], { PACKET: job.packet.id });
+  if (!ran.ok) return [ran.out.slice(-6000)];
+  return notLookedAt(ofPhone);
+};
+/** Every picture, part and movement of the packet, and its own .spec.ts files. */
+export const pictureFaults = (job: Job): string[] => {
+  rmSync(join(ROOT, PICTURES), { force: true });
+  const wanted = wantedOf(job);
+  const specs = files(/\.spec\.ts$/).filter((path) => path.startsWith(`${job.packet.tests}/`));
+  const ofPhone = wanted.filter((t) => t.on === 'phone');
+  const ofWeb = wanted.filter((t) => t.on !== 'phone');
+  const phone = ofPhone.length && !there(CONFIG.phone) ? [`${CONFIG.phone} isn't there yet. F18 makes it`] : [];
+  // Web first, then the phone, so each is judged by the results it wrote.
+  const web = webFaults(job, ofWeb, specs);
+  const handset = phone.length ? [] : phoneFaults(job, ofPhone);
+  return [...phone, ...web, ...handset];
+};
+const onlyFoundFailed = (job: Job, specs: string[]): boolean => {
+  if (job.kind !== 'check') return false;
+  const found = new Set(
+    specs
+      .filter((path) => path.startsWith(`${job.packet.tests}/found/`))
+      .map((path) =>
+        path
+          .split('/')
+          .at(-1)
+          ?.replace(/\.spec\.ts$/, ''),
+      ),
+  );
+  const failed = pictureResults().filter((r) => r.status === 'fail');
+  return failed.length > 0 && failed.every((r) => found.has(r.id) && !job.tests.some((t) => t.id === r.id));
 };
 const PICTURES = 'test-results/pictures.jsonl';
 

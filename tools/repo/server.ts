@@ -5,7 +5,7 @@ import { relative } from 'node:path';
 import type { Plugin } from 'vite';
 import { files, ROOT } from './run.ts';
 
-const STARTS = /^(services\/|packages\/protocol\/).*(?<!\.test|\.config|\.d)\.tsx?$/;
+const STARTS = /^(services\/|packages\/protocol\/).*(?<!\.test|\.config|\.d)\.(?:tsx?|mts|mjs|js)$/;
 const REACT = /(^|\/)node_modules\/(react|react-dom|react-native)\//;
 /** Files that aren't JavaScript: a program in machine code, WebAssembly, a picture. Nothing behind them is an import. */
 const NO_CODE = /\.(node|wasm|css|svg|png|sql|md|txt|html)$/;

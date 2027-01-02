@@ -44,16 +44,39 @@ const partnersOf = (root: unknown, variants: unknown[]): { keyed: Map<string, un
   return { keyed, plain };
 };
 
+const trialFaults = (ctx: Ctx, last: unknown, now: unknown, path: string): string[] => {
+  const trial: Ctx = { lastRoot: ctx.lastRoot, nowRoot: ctx.nowRoot, faults: [] };
+  compare(trial, follow(ctx.lastRoot, last), follow(ctx.nowRoot, now), path);
+  return trial.faults;
+};
+
+const bestPartner = (
+  ctx: Ctx,
+  variant: unknown,
+  remaining: unknown[],
+  path: string,
+): { index: number; faults: string[] } => {
+  let best = { index: 0, faults: trialFaults(ctx, variant, remaining[0], path) };
+  for (let index = 1; index < remaining.length && best.faults.length > 0; index += 1) {
+    const faults = trialFaults(ctx, variant, remaining[index], path);
+    if (faults.length < best.faults.length) best = { index, faults };
+  }
+  return best;
+};
+
 const compareChoices = (ctx: Ctx, last: unknown[], now: unknown[], path: string): void => {
   const { keyed, plain } = partnersOf(ctx.nowRoot, now);
-  let beside = 0;
+  const remaining = [...plain];
   for (const variant of last) {
     const key = keyOf(ctx.lastRoot, variant);
     if (key === undefined) {
-      const partner = plain[beside];
-      beside += 1;
-      if (partner === undefined) ctx.faults.push(`${path} is shorter and says nothing which one went`);
-      else compare(ctx, follow(ctx.lastRoot, variant), follow(ctx.nowRoot, partner), path);
+      if (remaining.length === 0) {
+        ctx.faults.push(`${path} is shorter and says nothing which one went`);
+        continue;
+      }
+      const { index, faults } = bestPartner(ctx, variant, remaining, path);
+      remaining.splice(index, 1);
+      ctx.faults.push(...faults);
       continue;
     }
     const partner = keyed.get(key);
@@ -91,9 +114,22 @@ const compareNames = (ctx: Ctx, last: Json, now: Json, path: string): void => {
 const restrictions = new Set([
   'type', 'const', 'enum', 'pattern', 'format', 'minLength', 'maxLength',
   'minimum', 'maximum', 'exclusiveMinimum', 'exclusiveMaximum', 'multipleOf',
-  'minItems', 'maxItems', 'items', 'contains', 'minProperties', 'maxProperties',
+  'minItems', 'maxItems', 'items', 'prefixItems', 'contains', 'uniqueItems', 'minProperties', 'maxProperties',
   'propertyNames', 'allOf', 'anyOf', 'oneOf', 'not',
 ]);
+
+// Prefix items constrain positions, so a new position or a tighter one can reject older data.
+const compareTuple = (ctx: Ctx, last: unknown, now: unknown, path: string): void => {
+  if (!Array.isArray(last) || !Array.isArray(now)) {
+    compare(ctx, last, now, path);
+    return;
+  }
+  if (now.length > last.length) ctx.faults.push(`${path} now restricts prefixItems`);
+  if (now.length < last.length) ctx.faults.push(`${path} is shorter`);
+  for (let index = 0; index < Math.min(last.length, now.length); index += 1) {
+    compare(ctx, last[index], now[index], `${path}/${index}`);
+  }
+};
 
 const checkRestrictions = (last: Json, now: Json, path: string, faults: string[]): void => {
   for (const key of Object.keys(now)) {
@@ -109,18 +145,22 @@ const compareExtras = (ctx: Ctx, last: Json, now: Json, path: string): void => {
   if (before !== after) compare(ctx, before, after, `${path}/additionalProperties`);
 };
 
+const compareField = (ctx: Ctx, key: string, docs: { last: Json; now: Json }, at: string): void => {
+  const last = docs.last[key];
+  const now = docs.now[key];
+  if (!Object.hasOwn(docs.now, key)) ctx.faults.push(`${at} is gone`);
+  else if (maps.has(key) && isObject(last) && isObject(now)) compareNames(ctx, last, now, at);
+  else if (key === 'prefixItems') compareTuple(ctx, last, now, at);
+  else compare(ctx, last, now, at);
+};
+
 const compareFields = (ctx: Ctx, last: Json, now: Json, path: string): void => {
   compareExtras(ctx, last, now, path);
   checkRestrictions(last, now, path, ctx.faults);
   compareRequired(last.required, now.required, path, ctx.faults);
   if (last.enum !== undefined) compareWords(last.enum, now.enum, path, ctx.faults);
-  for (const [key, value] of Object.entries(last)) {
-    if (skipKey(key)) continue;
-    const next = now[key];
-    const at = `${path}/${key}`;
-    if (!Object.hasOwn(now, key)) ctx.faults.push(`${at} is gone`);
-    else if (maps.has(key) && isObject(value) && isObject(next)) compareNames(ctx, value, next, at);
-    else compare(ctx, value, next, at);
+  for (const key of Object.keys(last)) {
+    if (!skipKey(key)) compareField(ctx, key, { last, now }, `${path}/${key}`);
   }
 };
 

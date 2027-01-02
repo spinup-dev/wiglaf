@@ -280,6 +280,21 @@ const NAME_MAY_STAND =
   /^(packages\/(brand|tokens)\/|design\/|apps\/landing\/|deploy\/\.env\.example$)|\.md$|(^|\/)generated/;
 /** Read, not imported: a check uses no package of ours. */
 const ourName = (): string => /name: '(\w+)'/.exec(read('packages/brand/domain/name.ts'))?.[1] ?? 'no name';
+/** A key that names a trade from @app/brand, as in a Record<Trade, Hue>, is that package's name and not the product's in copy. */
+const withoutTradeKeys = (path: string, text: string): string => {
+  if (!/\.[cm]?[jt]sx?$/.test(path)) return text;
+  const keys: [number, number][] = [];
+  new Visitor({
+    Property: (node) => {
+      if (!node.computed && node.key.type === 'Identifier' && node.key.name.toLowerCase() === ourName().toLowerCase())
+        keys.push([node.key.start, node.key.end]);
+    },
+  }).visit(parseSync(path, text).program);
+  return keys.reduce(
+    (left, [start, end]) => left.slice(0, start) + blank(left.slice(start, end)) + left.slice(end),
+    text,
+  );
+};
 export const brandFaults = (all: Files): string[] => {
   const rules: Rule[] = [
     [new RegExp(ourName(), 'gi'), 'the name of the product. Use brand of @app/brand'],
@@ -288,7 +303,7 @@ export const brandFaults = (all: Files): string[] => {
   return look(
     all,
     (path) => !NAME_MAY_STAND.test(path),
-    (path, text) => inText(rules, withoutComments(path, text)),
+    (path, text) => inText(rules, withoutTradeKeys(path, withoutComments(path, text))),
   );
 };
 

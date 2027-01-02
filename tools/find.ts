@@ -1,16 +1,41 @@
 // pnpm find <word>: what already exists. It looks through the front door of every package, the shared shapes, the parts and the icons.
+import { existsSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { parseSync } from 'vite';
-import { files, read, readJson, run } from './repo/run.ts';
+import { files, ROOT, read, readJson, run } from './repo/run.ts';
 
 const word = (process.argv[2] ?? '').toLowerCase();
 const DOOR = /^(packages\/.+\/(index|manifest)\.tsx?|contracts\/protocol\/[\w-]+\.ts)$/;
+type ExportEntry = ReturnType<typeof parseSync>['module']['staticExports'][number]['entries'][number];
+
+const resolveModule = (from: string, request: string): string => {
+  if (!request.startsWith('.')) return '';
+  const base = join(dirname(from), request);
+  const tries = [base, `${base}.ts`, `${base}.tsx`, `${base}/index.ts`, `${base}/index.tsx`];
+  return tries.find((path) => existsSync(join(ROOT, path))) ?? '';
+};
+
+function namesOfEntry(from: string, entry: ExportEntry, seen: Set<string>): string[] {
+  const exported = entry.exportName.name;
+  if (exported !== null) return [exported];
+  if (entry.importName.kind !== 'AllButDefault' || !entry.moduleRequest) return [];
+  const next = resolveModule(from, entry.moduleRequest.value);
+  return next ? namesIn(next, seen) : [];
+}
+
+function namesIn(from: string, seen: Set<string>): string[] {
+  if (seen.has(from)) return [];
+  seen.add(from);
+  return parseSync(from, read(from)).module.staticExports.flatMap(({ entries }) =>
+    entries.flatMap((entry) => namesOfEntry(from, entry, seen)),
+  );
+}
 
 const inCode = (): string[] =>
   files(DOOR).flatMap((path) => {
-    const { staticExports } = parseSync(path, read(path)).module;
-    return staticExports
-      .flatMap(({ entries }) => entries.map(({ exportName }) => exportName.name))
-      .filter((name): name is string => name !== null && `${name} ${path}`.toLowerCase().includes(word))
+    const names = [...new Set(namesIn(path, new Set<string>()))];
+    return names
+      .filter((name) => `${name} ${path}`.toLowerCase().includes(word))
       .map((name) => `${name.padEnd(28)} ${path}`);
   });
 const inDesign = (): string[] => {
