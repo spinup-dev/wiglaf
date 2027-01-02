@@ -17,7 +17,7 @@ export type MenuProps = {
   label: string;
   isOpen?: boolean;
   onClose?: () => void;
-  /** Where it stands, from the box that holds it and its button. */
+  /** Where it stands and how wide it is, from the box that holds it and its button: 'absolute end-0 top-full mt-6 w-210'. The button comes before it. Without a place it lies in the page. */
   className?: string;
   move?: string;
 };
@@ -43,7 +43,8 @@ export const Menu = ({ items, label, isOpen = true, onClose, className = 'w-210'
       onPointerLeave={leave}
       onBlur={leave}
       onKeyDown={walkLines}
-      className={`relative shrink-0 origin-top-right rtl:origin-top-left ${className}`}
+      place={className}
+      className="origin-top-right rtl:origin-top-left data-up:origin-bottom-right rtl:data-up:origin-bottom-left"
     >
       <span
         aria-hidden

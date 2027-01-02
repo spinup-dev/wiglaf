@@ -75,7 +75,8 @@ export const Picker = <T extends string = string>({
         role="listbox"
         aria-labelledby={`${id}-label`}
         onKeyDown={walkLines}
-        className="absolute inset-x-0 top-full z-10 mt-6 origin-top"
+        place="absolute inset-x-0 top-full z-10 mt-6"
+        className="origin-top data-up:origin-bottom"
       >
         {items.map((item) => (
           <button
