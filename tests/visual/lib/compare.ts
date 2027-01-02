@@ -12,6 +12,8 @@ export type Box = {
   corners: number[];
   ground: Color;
   isPicture: boolean;
+  gradient?: string;
+  opacity?: number;
   lines: number[][];
   ink: Color | null;
   type: { size: number; weight: number; family: string } | null;
@@ -62,9 +64,9 @@ const styleFaults = (want: Box, got: Box): string[] => [
   ...(far(want.corners, got.corners, CORNER)
     ? [`corners are ${got.corners.join(' ')}, drawn ${want.corners.join(' ')}`]
     : []),
-  ...(!want.isPicture && !got.isPicture && far(want.ground, got.ground, COLOR)
-    ? [`ground is ${hex(got.ground)}, drawn ${hex(want.ground)}`]
-    : []),
+  ...(want.isPicture !== got.isPicture || want.gradient !== got.gradient ? ['background image differs'] : []),
+  ...((want.opacity ?? 1) !== (got.opacity ?? 1) ? ['opacity differs'] : []),
+  ...(far(want.ground, got.ground, COLOR) ? [`ground is ${hex(got.ground)}, drawn ${hex(want.ground)}`] : []),
   ...want.lines.flatMap((line, i) => {
     const mine = got.lines[i] ?? [];
     if (Math.abs((line[0] ?? 0) - (mine[0] ?? 0)) > 0.5)
@@ -111,6 +113,9 @@ const thingFaults = (want: Thing, got: Thing, most: number): string[] => {
     ...(Math.abs(x1 - x2) > most || Math.abs(y1 - y2) > most
       ? [`stands ${round(x2 - x1)} px to the side and ${round(y2 - y1)} px below its place`]
       : []),
+    ...(want.size === undefined && far([want.width, want.height], [got.width, got.height], most)
+      ? ['has a different size']
+      : []),
     ...(want.size === got.size ? [] : [`is ${got.size} px, drawn ${want.size}`]),
     ...(want.weight === got.weight ? [] : [`weighs ${got.weight}, drawn ${want.weight}`]),
     ...(far(want.ink, got.ink, COLOR) ? [`is ${hex(got.ink)}, drawn ${hex(want.ink)}`] : []),
@@ -119,15 +124,18 @@ const thingFaults = (want: Thing, got: Thing, most: number): string[] => {
 /** Each word and icon of the drawing beside the nearest one of ours that says the same. */
 const allThings = (want: Thing[], got: Thing[], most: number): string[] => {
   const free = new Set(got);
-  return want.flatMap((thing) => {
+  const faults = want.flatMap((thing) => {
     const same = [...free].filter((g) => g.name === thing.name).sort((a, b) => apart(a, thing) - apart(b, thing));
     const [mine] = same;
     if (!mine)
-      return thing.size === undefined ? [`${thing.name} is missing. Ours says data-icon with the same meaning`] : [];
+      return thing.size === undefined
+        ? [`${thing.name} is missing. Ours says data-icon with the same meaning`]
+        : [`"${thing.name}" was not measured`];
     free.delete(mine);
     const name = thing.size === undefined ? thing.name : `"${thing.name}"`;
     return thingFaults(thing, mine, most).map((fault) => `${name} ${fault}`);
   });
+  return faults.concat([...free].map((thing) => `${thing.name} is extra`));
 };
 const MOST_SAID = 12;
 const cut = (faults: string[]): string[] =>
@@ -174,7 +182,7 @@ export const pixelFaults = (want: Buffer, got: Buffer, { px, pixels }: Limits): 
   const [width, height] = [Math.max(a.width, b.width), Math.max(a.height, b.height)];
   const diff = new PNG({ width, height });
   const [one, two] = [sameSize(a, width, height), sameSize(b, width, height)];
-  const count = pixelmatch(one.data, two.data, diff.data, width, height, { threshold: 0.1 });
+  const count = pixelmatch(one.data, two.data, diff.data, width, height, { threshold: 0 });
   const share = count / (width * height);
   return count <= FEW || share <= pixels
     ? { faults: [] }
