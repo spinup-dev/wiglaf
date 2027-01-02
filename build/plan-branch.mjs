@@ -7,13 +7,13 @@ import { git, ROOT } from './lib.mjs';
 
 const MAY_CHANGE = /^(build\/(packets\.json|make-packets\.mjs|stack\.json|ledger\.json|tests\.json|SCREENS\.md|MOTIONS\.md|REPORT\.md)|pnpm-workspace\.yaml|Cargo\.toml|SPEC\.md|README\.md|spec\/.+|contracts\/.+|packages\/billing\/plans\.json)$/;
 const base = git('merge-base', process.argv[2] ?? 'origin/main', 'HEAD');
-const changed = git('diff', '--name-only', base, 'HEAD').split('\n').filter(Boolean);
+const changed = git('diff', '--no-renames', '--name-only', '-z', base, 'HEAD').split('\0').filter(Boolean);
 const faults = changed.filter((f) => !MAY_CHANGE.test(f)).map((f) => `${f} isn't part of the plan. A packet changes it.`);
 faults.push(...rangeFaults(`${base}..HEAD`));
 
 /** Shared shapes only grow: no word of the old file may be gone. */
 for (const file of changed.filter((f) => f.startsWith('contracts/'))) {
-  const gone = git('diff', '--word-diff=porcelain', '--word-diff-regex=[A-Za-z0-9_]+|[^[:space:]]', base, 'HEAD', '--', file).split('\n').filter((l) => /^-(?!--)/.test(l));
+  const gone = git('diff', '--no-renames', '--word-diff=porcelain', '--word-diff-regex=[A-Za-z0-9_]+|[^[:space:]]', base, 'HEAD', '--', file).split('\n').filter((l) => /^-(?!--)/.test(l));
   if (gone.length) faults.push(`${file} loses something: ${gone.slice(0, 3).join(' ')}. Shared shapes only grow.`);
 }
 /** A plan may open jobs again. Only the bot closes them. */
