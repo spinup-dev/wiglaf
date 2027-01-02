@@ -15,3 +15,20 @@ Run from the checkout root. On macOS first run `export TMPDIR="$(realpath "$TMPD
 - Exclude all 64-character hashes, `pnpm exec vitest run tests/packets/F02/found -t 'length restriction'` — the comparison missed a new minimum of 65.
 - Replace the answer alternatives with a string, `pnpm exec vitest run tests/packets/F02/found -t 'answer union'` — the comparison missed the lost alternatives.
 - Add a future field to a reload event, `pnpm exec vitest run tests/packets/F02/found -t 'future field'` — the client accepted it, but the exported schema forbids extras. Confirmed with Ajv 2020.
+
+## After the four repairs
+
+- Replay the four previous failures, `pnpm exec vitest run tests/packets/F02/found/release.test.ts` — all four passed.
+- Clear a choice with null across JSON transport, `pnpm exec vitest run tests/packets/F02/found -t 'null choice'` — both sides preserved it.
+- Compare required input in JSON Schema and both parsers, `pnpm exec vitest run tests/packets/F02/found -t 'requires input'` — missing failed and explicit null passed.
+- Omit optional mentions then send null, `pnpm exec vitest run tests/packets/F02/found -t 'absent mentions'` — only omission passed.
+- Nest integer-like keys two lists deep, `pnpm exec vitest run tests/packets/F02/found -t 'integer-like'` — 10 sorted before 2.
+- Hash a Hindi tool name, emoji key, decomposed accent and negative zero, `pnpm exec vitest run tests/packets/F02/found -t 'decomposed Unicode'` — matched the hand-written UTF-8 input.
+- Exchange a run id for a hand id in a live actor key, `pnpm exec vitest run tests/packets/F02/found -t 'hand id'` — only the run id compiled.
+- Call the unfinished access door twice at once, `node --input-type=module -e "import {createAccess} from './packages/access/src/index.ts'; const a=createAccess({}); console.log(await Promise.all([a.require(),a.require()]))"` — both returned “not built: K21”.
+- Ban duplicates in send_turn.mentions, `pnpm exec vitest run tests/packets/F02/found -t 'repeated mentions'` — missed the new uniqueItems restriction, so a previously accepted turn could fail.
+- Reverse answer_question.answer.anyOf, `pnpm exec vitest run tests/packets/F02/found -t 'reordered answer'` — four false alarms even though the same two answers remain valid.
+
+## Before handing in
+
+- Type-check what the checker wrote, `pnpm exec tsc --noEmit -p tsconfig.json` — the earlier copy of edges.test.ts did not compile (TS18048 on six reads of an index signature). Narrowed the reads with helpers, no assertion changed.
