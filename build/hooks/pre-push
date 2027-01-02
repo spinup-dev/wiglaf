@@ -1,6 +1,15 @@
 #!/bin/sh
-# This clone builds locally. Nothing goes to GitHub from here; the bare repo on spt-ams-2 is fine.
-case "$2" in
-  *github.com*) echo "Local build only: pushing to GitHub is switched off. Use: node build/local.mjs land <job>" >&2; exit 1 ;;
-esac
+# Only main goes to GitHub, and only forward. A job's branch stays on this machine: node build/local.mjs land <job> brings it into main.
+case "$2" in *github.com*) ;; *) exit 0 ;; esac
+none=0000000000000000000000000000000000000000
+while read -r _ new to old; do
+  if [ "$to" != refs/heads/main ]; then
+    echo "Only main goes to GitHub, and this is $to. Land it first: node build/local.mjs land <job>" >&2
+    exit 1
+  fi
+  if [ "$new" = "$none" ] || { [ "$old" != "$none" ] && ! git merge-base --is-ancestor "$old" "$new" 2>/dev/null; }; then
+    echo "GitHub's main has work that isn't in this one. Fetch and merge it first: nothing there is ever overwritten" >&2
+    exit 1
+  fi
+done
 exit 0
