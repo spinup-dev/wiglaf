@@ -1,6 +1,8 @@
 {
  "merged": [
+  "F01-build",
   "F01-tests",
+  "F02-build",
   "F02-tests",
   "F03-build",
   "F03-tests",

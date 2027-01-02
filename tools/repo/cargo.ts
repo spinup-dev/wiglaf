@@ -40,12 +40,13 @@ export const settingsOf = (toml: string): Setting[] =>
   });
 
 const DEPENDENCY = /(?:^|\.)(?:dev-|build-)?dependencies\.([\w-]+)(\.[\w-]+)?$/;
-/** Each crate that a Cargo.toml asks for, and whether it does so with a version of its own. */
-export const cratesIn = (toml: string): { crate: string; hasVersion: boolean }[] =>
+type Crate = { crate: string; hasVersion: boolean; isFromGit: boolean };
+/** Each crate that a Cargo.toml asks for, and whether it does so with a version of its own or straight from git. */
+export const cratesIn = (toml: string): Crate[] =>
   settingsOf(toml).flatMap(({ name, value }) => {
     const [, crate, part] = DEPENDENCY.exec(name) ?? [];
     const hasVersion = part ? part === '.version' : /^["']|\bversion["']?\s*=/.test(value);
-    return crate ? [{ crate, hasVersion }] : [];
+    return crate ? [{ crate, hasVersion, isFromGit: part === '.git' }] : [];
   });
 
 /** The limits stand in Cargo.toml at the top, and clippy holds only those crates to them that say so. */
