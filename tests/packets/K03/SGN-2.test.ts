@@ -2,6 +2,7 @@
 import { expect, test } from 'vitest';
 import { Browser } from './browser.ts';
 import type { Note } from './built.ts';
+import type { Provider } from './provider.ts';
 import { countAll, onePersonAt } from './rows.ts';
 import {
   accountOf,
@@ -32,14 +33,8 @@ const tryByLink = async (w: World, browser: Browser, email: string, note: Partia
   const link = answer.ok ? await w.mailbox.link(email, 0, 1000) : undefined;
   if (link) await openLink(browser, link);
 };
-const tryBy = async (
-  w: World,
-  name: 'google' | 'apple',
-  browser: Browser,
-  email: string,
-  note: Partial<Note>,
-): Promise<void> => {
-  const back = await pressProvider(browser, w[name], accountOf(email), note);
+const tryBy = async (provider: Provider, browser: Browser, email: string, note: Partial<Note>): Promise<void> => {
+  const back = await pressProvider(browser, provider, accountOf(email), note);
   if (back) await goBack(browser, back);
 };
 
@@ -47,8 +42,8 @@ test.each(WITHOUT)('with %s nothing is made, by any way in', async (_, note) => 
   const w = await world();
   const ways = {
     link: (browser: Browser, email: string) => tryByLink(w, browser, email, note),
-    google: (browser: Browser, email: string) => tryBy(w, 'google', browser, email, note),
-    apple: (browser: Browser, email: string) => tryBy(w, 'apple', browser, email, note),
+    google: (browser: Browser, email: string) => tryBy(w.google, browser, email, note),
+    apple: (browser: Browser, email: string) => tryBy(w.apple, browser, email, note),
   };
   for (const [name, way] of Object.entries(ways)) {
     const before = countAll(w);
