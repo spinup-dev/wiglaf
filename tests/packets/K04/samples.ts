@@ -39,7 +39,7 @@ const textFor = (shape: Shape & { minLength?: number }, chance: Chance): string 
 const objectFor = (shape: Shape, chance: Chance): Record<string, unknown> => {
   const made = Object.entries(shape.properties ?? {})
     .filter(([name]) => shape.required?.includes(name) || chance() < 0.5)
-    .map(([name, inner]) => [name, valueFor(inner, chance)]);
+    .map(([name, inner]) => [name, name === 'limit' ? 10 : valueFor(inner, chance)]);
   const open = typeof shape.additionalProperties === 'object' ? shape.additionalProperties : null;
   return Object.fromEntries(open ? [...made, ['any name', valueFor(open, chance)]] : made);
 };

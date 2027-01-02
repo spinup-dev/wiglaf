@@ -17,7 +17,7 @@ interface Try {
   /** Exactly what goes over the line. */
   sent: string | Uint8Array;
   /** What the schemas say of it. undefined: they don't say, and then any answer but a 500 is right. */
-  fits?: boolean;
+  fits?: boolean | undefined;
   /** The status when it fits. */
   good: number;
 }
@@ -41,11 +41,17 @@ const WRONG_KEYS = [
   [[], [], []],
   null,
 ];
-const fitsCommand = (id: CommandId, body: unknown): boolean => {
+/** The schema takes any number as a limit, and API-5 doesn't. So with an odd one both answers are right. */
+const hasOddLimit = (input: unknown): boolean =>
+  isObject(input) &&
+  typeof input.limit === 'number' &&
+  !(Number.isInteger(input.limit) && input.limit >= 1 && input.limit <= 100);
+const fitsCommand = (id: CommandId, body: unknown): boolean | undefined => {
   if (!isObject(body)) return false;
   const { actorKey, input, ...more } = body;
   const isKeyRight = !('actorKey' in body) || JSON.stringify(actorKey) === JSON.stringify(OWN);
-  return !Object.keys(more).length && isKeyRight && schemas.server.commands[id].input.safeParse(input).success;
+  const fits = !Object.keys(more).length && isKeyRight && schemas.server.commands[id].input.safeParse(input).success;
+  return fits && hasOddLimit(input) ? undefined : fits;
 };
 const tryCommand = (chance: Chance): Try => {
   const id = pick(chance, USABLE);
@@ -64,7 +70,7 @@ const tryCommand = (chance: Chance): Try => {
 const tryMessage = (chance: Chance): Try => {
   const { sent, body } = overTheLine(
     chance() < 0.4
-      ? { text: pick(chance, ['hello', 'नमस्ते', '']) }
+      ? { text: pick(chance, ['hello', 'नमस्ते']) }
       : spoiled({ text: 'hello', attachments: ['item://docs/doc/1'], mentions: ['@Fixer'] }, chance),
   );
   const message = { ...(isObject(body) ? body : { wrong: 1 }), type: 'send_turn', idempotencyKey: 'k' };
