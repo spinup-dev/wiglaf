@@ -15,17 +15,15 @@ export type RowProps = {
   className?: string;
 };
 
-const normalTone = (isChosen: boolean, isDisabled: boolean, isInteractive: boolean): string => {
+const normalTone = (isChosen: boolean, isInteractive: boolean): string => {
   if (isChosen) return 'border-transparent bg-fill-strong';
-  if (isDisabled) return 'border-line pointer-events-none';
   if (isInteractive)
     return 'border-line hover:bg-fill hover:border-transparent active:bg-fill-strong active:border-transparent cursor-pointer';
   return 'border-line';
 };
 
-const smallTone = (isChosen: boolean, isDisabled: boolean, isInteractive: boolean): string => {
+const smallTone = (isChosen: boolean, isInteractive: boolean): string => {
   if (isChosen) return 'bg-fill-strong';
-  if (isDisabled) return 'pointer-events-none';
   return isInteractive ? 'hover:bg-fill active:bg-fill-strong cursor-pointer' : '';
 };
 
@@ -118,14 +116,12 @@ export const Row = ({
   className = '',
 }: RowProps) => {
   const isSmall = size === 'small';
-  const isInteractive = Boolean(href || onPress);
+  const isInteractive = Boolean(href || onPress) && !isDisabled;
   const base = isSmall
     ? `relative flex h-34 shrink-0 items-center gap-10 rounded-chip px-10 text-start text-ink transition-colors time-leave ease-press ${FOCUS_RING}`
     : `relative flex min-h-58 min-w-0 flex-1 shrink-0 items-center gap-12 rounded-chip border-b px-10 py-9 text-start text-ink transition-colors time-leave ease-press ${FOCUS_RING}`;
-  const tone = isSmall
-    ? smallTone(isChosen, isDisabled, isInteractive)
-    : normalTone(isChosen, isDisabled, isInteractive);
-  const classes = `${base} ${tone} ${className}`.trim();
+  const tone = isSmall ? smallTone(isChosen, isInteractive) : normalTone(isChosen, isInteractive);
+  const classes = `${base} ${tone} ${isDisabled ? 'pointer-events-none opacity-50' : ''} ${className}`.trim();
 
   return (
     <RowElement href={href} isChosen={isChosen} isDisabled={isDisabled} onPress={onPress} classes={classes}>

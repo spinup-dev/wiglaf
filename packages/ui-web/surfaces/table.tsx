@@ -33,9 +33,11 @@ export type TableProps = {
 
 const LOADING_WIDTHS = ['w-140', 'w-110', 'w-126'] as const;
 
+const isWide = (column: TableColumn, index: number): boolean => index === 0 || column.kind === 'primary';
+
 const cellClass = (column: TableColumn, index: number): string => {
   const hideNarrow = index >= 2 ? 'max-narrow:hidden' : '';
-  if (index === 0 || column.kind === 'primary') {
+  if (isWide(column, index)) {
     return `min-w-0 flex-1 truncate text-ui leading-140 text-ink ${hideNarrow}`.trim();
   }
   if (column.kind === 'money' || column.kind === 'mono') {
@@ -44,8 +46,8 @@ const cellClass = (column: TableColumn, index: number): string => {
   return `w-90 shrink-0 truncate text-ui font-normal leading-140 text-ink-quiet ${hideNarrow}`.trim();
 };
 
-const headClass = (index: number, isSorted: boolean): string => {
-  const width = index === 0 ? 'min-w-0 flex-1' : 'w-90 shrink-0';
+const headClass = (column: TableColumn, index: number, isSorted: boolean): string => {
+  const width = isWide(column, index) ? 'min-w-0 flex-1' : 'w-90 shrink-0';
   const hideNarrow = index >= 2 ? 'max-narrow:hidden' : '';
   const color = isSorted ? 'text-ink' : 'text-ink-quiet';
   return `relative flex items-center gap-5 p-0 text-start text-small font-medium ${width} ${color} ${hideNarrow}`.trim();
@@ -76,7 +78,7 @@ const TableHeaderCell = ({
     </>
   );
   return (
-    <th scope="col" aria-sort={sortAttr(isSorted, sort)} className={headClass(index, isSorted)}>
+    <th scope="col" aria-sort={sortAttr(isSorted, sort)} className={headClass(column, index, isSorted)}>
       {onSort ? (
         <button
           type="button"
@@ -174,7 +176,7 @@ export const Table = ({
           ? LOADING_WIDTHS.map((width) => (
               <tr key={width} className="relative flex h-44 shrink-0 items-center gap-12 border-t border-line px-14">
                 <td className="min-w-0 flex-1 p-0">
-                  <div className={`h-12 rounded-full bg-fill-strong ${width}`} />
+                  <div className={`h-12 animate-wait rounded-full bg-fill-strong ${width}`} />
                 </td>
               </tr>
             ))

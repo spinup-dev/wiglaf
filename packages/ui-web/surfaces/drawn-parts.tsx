@@ -34,7 +34,7 @@ const RowSample = ({
   isChosen?: boolean;
   isUnread?: boolean;
 }) => (
-  <div className={`relative flex w-420 shrink-0 ${isDisabled ? 'opacity-50' : ''}`.trim()}>
+  <div className="relative flex w-420 shrink-0">
     <Row
       lead={<HelperTile trade="writing" size="normal" />}
       title={COPY.rowTitle}
@@ -153,7 +153,9 @@ export const layoutParts: Record<string, Record<string, ComponentType>> = {
         here="/"
         items={NAV_ITEMS}
         channels={CHANNELS}
+        channelsLabel={COPY.channels}
         helpers={HELPERS}
+        helpersLabel={COPY.workingNow}
         account={ACCOUNT}
         navLabel={COPY.mainNav}
         className="h-900"
