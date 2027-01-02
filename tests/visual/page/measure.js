@@ -114,12 +114,12 @@
     mirror.remove();
     return words;
   };
+  /** The colors a gradient runs through. A browser writes each as a function: rgb() for a plain one, oklab() or color() for a mixed one. */
+  const stopsOf = (image) => image.match(/\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\([^)]*\)/g) ?? [];
   const paints = (layer) => {
     const style = getComputedStyle(layer);
     if (colorOf(style.backgroundColor)[3] === 255) return true;
-    if (!style.backgroundImage || style.backgroundImage === 'none') return false;
-    const stops =
-      style.backgroundImage.match(/rgba?\([^)]*\)|#[0-9a-f]{3,8}\b|\b(?:white|black|transparent)\b/gi) ?? [];
+    const stops = stopsOf(style.backgroundImage);
     return stops.length > 0 && stops.every((stop) => colorOf(stop)[3] === 255);
   };
   const covered = (el, rect) => {
@@ -274,5 +274,5 @@
   };
   window.measure = { look, lookAt, moving };
   // For rules.js, which comes after this file.
-  window.read = { ABSENT, SIDES, fieldsOf, fieldWords, boxOf, colorOf, hasOwnWords, isShown, px };
+  window.read = { ABSENT, SIDES, fieldsOf, fieldWords, boxOf, colorOf, hasOwnWords, isShown, px, stopsOf };
 })();

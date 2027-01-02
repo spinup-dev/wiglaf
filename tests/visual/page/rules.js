@@ -1,6 +1,6 @@
 // Runs in the page after measure.js. Rules that hold for every page, whatever it shows: corners, and room for longer words.
 (() => {
-  const { ABSENT, SIDES, fieldsOf, fieldWords, boxOf, colorOf, hasOwnWords, isShown, px } = window.read;
+  const { ABSENT, SIDES, fieldsOf, fieldWords, boxOf, colorOf, hasOwnWords, isShown, px, stopsOf } = window.read;
   const isSurface = (el) => {
     const style = getComputedStyle(el);
     const hasLine = SIDES.some(
@@ -90,9 +90,10 @@
       (text.right > box.right + 1 || text.left < box.left - 1 || text.bottom > box.bottom + 1 || text.top < box.top - 1)
     );
   };
+  const breaksNow = (el) => wasOneLine.has(el) && linesOf(el) > 1;
   const cutFault = (el) => {
     const name = nameOf(el);
-    if (el.closest(PRESSED) && wasOneLine.has(el) && linesOf(el) > 1) return `"${name}" breaks into two lines`;
+    if (el.closest(PRESSED) && breaksNow(el)) return `"${name}" breaks into two lines`;
     // Three dots at the end are an honest way to be too long.
     if (getComputedStyle(el).textOverflow === 'ellipsis') return undefined;
     if (isCut(el) || clippedByParent(el, textRect(el))) return `"${name}" is cut`;
@@ -108,6 +109,11 @@
       (word) => word.left < left - 1 || word.left + word.width > right + 1 || word.top + word.height > box.bottom + 1,
     );
   };
+  /** Words in boxes of their own that no longer stand in one row. A box that breaks by itself is named by cutFault. */
+  const brokenRows = () =>
+    pressedBoxes().filter(
+      (el) => !hasOwnWords(el) && breaksNow(el) && !textBoxes().some((inner) => el.contains(inner) && breaksNow(inner)),
+    );
   const cutWords = () =>
     fieldsOf(document.body)
       .filter(fieldCut)
@@ -117,9 +123,7 @@
           const says = cutFault(el);
           return says ? [{ key: keyOf(el), says }] : [];
         }),
-        pressedBoxes()
-          .filter((el) => !hasOwnWords(el) && wasOneLine.has(el) && linesOf(el) > 1)
-          .map((el) => ({ key: keyOf(el), says: `"${nameOf(el)}" breaks into two lines` })),
+        brokenRows().map((el) => ({ key: keyOf(el), says: `"${nameOf(el)}" breaks into two lines` })),
       );
   const keys = new Map();
   const keyOf = (el) => {
@@ -152,7 +156,7 @@
     const coral = (el) => {
       const { backgroundColor, backgroundImage } = getComputedStyle(el);
       if (matches(backgroundColor)) return true;
-      const stops = backgroundImage.match(/rgba?\([^)]+\)/g) ?? [];
+      const stops = stopsOf(backgroundImage);
       return stops.length > 0 && stops.every(matches);
     };
     const isPainted = (el) => {
