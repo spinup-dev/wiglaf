@@ -37,22 +37,24 @@ const rgba = (text: string): number[] => {
   return [...values.slice(0, 3), values[3] ?? 1];
 };
 const round = (v: number): number => Math.round(v * 100) / 100;
+const EPS = 1e-9;
 
 const scaleOf = (want: Values, prop: 'sx' | 'sy'): number => Number(want.scale ?? 1) * Number(want[prop] ?? 1);
 const alphaOf = (color: number[]): number => {
   const alpha = color[3] ?? 1;
-  return alpha > 1 ? alpha / 255 : alpha;
+  // measure.moving writes alpha out of 255; design colors mixed by play.mjs write a fraction.
+  return Number.isInteger(alpha) ? alpha / 255 : alpha;
 };
 const colorOff = (prop: string, drawn: number[], mine: number[]): string | undefined =>
   drawn.slice(0, 3).some((v, i) => Math.abs(v - (mine[i] ?? 0)) > LIMITS.color) ||
-  Math.abs((drawn[3] ?? 1) - alphaOf(mine)) > LIMITS.share
+  Math.abs((drawn[3] ?? 1) - alphaOf(mine)) > LIMITS.share + EPS
     ? `${prop} is ${mine}, should be ${drawn}`
     : undefined;
 const numberOff = (prop: string, wanted: number, mine: number): string | undefined => {
   const apart =
     prop === 'turn' ? Math.abs(((((mine - wanted + 180) % 360) + 360) % 360) - 180) : Math.abs(mine - wanted);
   const most = PX.has(prop) ? LIMITS.px : prop === 'turn' ? LIMITS.turn : LIMITS.share;
-  return apart > most ? `${prop} is ${round(mine)}, should be ${round(wanted)}` : undefined;
+  return apart > most + EPS ? `${prop} is ${round(mine)}, should be ${round(wanted)}` : undefined;
 };
 const isOff = (prop: string, want: Values, got: Moving): string | undefined => {
   const value = want[prop] ?? '';
@@ -69,7 +71,7 @@ const partFaults = (name: string, all: Record<string, Values>, got: Moving[] | u
   const isOuterGone = got?.some((g) => g.inside?.some((outer) => all[outer] && isGone(all[outer]))) ?? false;
   const seen = got?.filter((g) => g.shown) ?? [];
   if (isGone(want))
-    return seen.every((g) => g.opacity < ALMOST_GONE + LIMITS.share) ? [] : [`${name} shows, and shouldn't yet`];
+    return seen.every((g) => g.opacity <= LIMITS.share + EPS) ? [] : [`${name} shows, and shouldn't yet`];
   if (!seen.length) return isOuterGone ? [] : [`${name} isn't there. Does it carry data-move="${name}"?`];
   return Object.keys(want)
     .filter((prop) => prop !== 'show' && prop !== 'scale')

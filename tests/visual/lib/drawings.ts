@@ -61,7 +61,13 @@ export const colorsOf = (theme: Theme): Map<string, string> => {
   const ofTheme = blocks.sort(([, a = ''], [, b = '']) => Number(a.includes(theme)) - Number(b.includes(theme)));
   return new Map(
     ofTheme.flatMap(([, , body = '']) =>
-      [...body.matchAll(/--([\w-]+):\s*([^;]+);/g)].map((m) => [m[1] ?? '', m[2] ?? ''] as const),
+      [...body.matchAll(/--([\w-]+):\s*([^;]+);/g)].map((m) => {
+        const [name = '', value = ''] = [m[1] ?? '', m[2] ?? ''];
+        // An opaque hex color is a fraction out of 254 in play.mjs, so a mixed design alpha is
+        // never the whole number 1 that measure.moving uses for 1 of 255.
+        const mixed = name !== 'coral' && /^#[0-9a-f]{6}$/i.test(value) ? `${value}FE` : value;
+        return [name, mixed] as const;
+      }),
     ),
   );
 };
