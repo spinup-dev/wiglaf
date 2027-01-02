@@ -15,11 +15,14 @@ const fieldsOf = (names: string): string => names.replaceAll(/(\w+)\s+as\s+(\w+)
 const toBody = (code: string): string => {
   const names: string[] = [];
   const body = code
-    .replaceAll(/^import\s+(?:(\w+)\s*,?\s*)?(?:\{([^}]*)\})?\s*from\s+["']([^"']+)["'];?/gm, (_all, one, many, from) => {
-      const whole = `need(${JSON.stringify(from)})`;
-      const first = one ? `const ${one} = ${whole}.default ?? ${whole};` : '';
-      return many ? `${first} const { ${fieldsOf(many)} } = ${whole};` : first;
-    })
+    .replaceAll(
+      /^import\s+(?:(\w+)\s*,?\s*)?(?:\{([^}]*)\})?\s*from\s+["']([^"']+)["'];?/gm,
+      (_all, one, many, from) => {
+        const whole = `need(${JSON.stringify(from)})`;
+        const first = one ? `const ${one} = ${whole}.default ?? ${whole};` : '';
+        return many ? `${first} const { ${fieldsOf(many)} } = ${whole};` : first;
+      },
+    )
     .replaceAll(/^import\s+\*\s+as\s+(\w+)\s+from\s+["']([^"']+)["'];?/gm, 'const $1 = need("$2");')
     .replaceAll(/^export\s+(const|let|function|class)\s+(\w+)/gm, (_all, kind: string, name: string) => {
       names.push(name);

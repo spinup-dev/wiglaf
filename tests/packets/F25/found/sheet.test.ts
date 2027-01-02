@@ -100,3 +100,12 @@ it('goes back up when the system takes the finger away', async () => {
   expect(onClose).not.toHaveBeenCalled();
   expect(moveOf(mover(stage), 'translateY')).toBe(0);
 });
+
+it('keeps a screen reader in it, and away from the page behind', async () => {
+  const { stage } = await page();
+  const isModal = (host: Host): boolean =>
+    host.type === 'Modal' || host.props.accessibilityViewIsModal === true || host.props['aria-modal'] === true;
+  // On an iPhone the flag hides only what stands beside the box that has it. The page stands beside the outermost one.
+  const outermost = stage.hosts.filter((host) => host.parent?.type === 'root');
+  expect(outermost.some(isModal), outermost.map((host) => String(host.props.testID)).join()).toBe(true);
+});

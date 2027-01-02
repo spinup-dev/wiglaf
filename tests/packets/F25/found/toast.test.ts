@@ -67,7 +67,8 @@ it('stands in the middle of the page', async () => {
   stage.show('toast.tsx', 'ToastStack', { items: [SAVED] }).pass(400);
   const slot = stage.hosts.find((host) => moveOf(host, 'translateY') !== undefined) as Host;
   const around = classesOf(slot.parent as Host);
-  const isSpread = ['start-0', 'end-0'].every((one) => classesOf(slot).includes(one)) || classesOf(slot).includes('inset-x-0');
+  const isSpread =
+    ['start-0', 'end-0'].every((one) => classesOf(slot).includes(one)) || classesOf(slot).includes('inset-x-0');
   // A box of React Native is a column until flex-row says otherwise, so across is items-*.
   const across = around.includes('flex-row') ? 'justify-center' : 'items-center';
   expect(isSpread || around.includes(across), around.join(' ')).toBe(true);

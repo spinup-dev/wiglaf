@@ -1,9 +1,10 @@
 // A stage for one phone part: a small React, a clock that the test moves, and stand-ins for React Native,
 // Reanimated, Uniwind and the safe area. What a stand-in does is what the real package does, and no more.
-import * as brand from '@app/brand';
-import * as tokens from '@app/tokens';
+
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import * as brand from '@app/brand';
+import * as tokens from '@app/tokens';
 import { createElement } from 'react';
 import * as jsxRuntime from 'react/jsx-runtime';
 import { Clock, Shared } from './clock.ts';
@@ -11,6 +12,7 @@ import { type Exports, openSurfaces, SURFACES } from './load.ts';
 import { type Host, Mounted } from './react.ts';
 
 export type { Host };
+
 type Props = Record<string, unknown>;
 type Gesture = { dx: number; dy: number; vx: number; vy: number };
 type Pan = Record<string, ((event: unknown, gesture: Gesture) => unknown) | undefined>;
@@ -24,7 +26,10 @@ const hostsOf = (known: Exports): Exports =>
   new Proxy(known, { get: (all, name) => (name in all ? all[String(name)] : String(name)) });
 
 const words = Object.fromEntries(
-  ['en', 'hi'].map((language) => [language, JSON.parse(readFileSync(join(SURFACES, `words/${language}.json`), 'utf8'))]),
+  ['en', 'hi'].map((language) => [
+    language,
+    JSON.parse(readFileSync(join(SURFACES, `words/${language}.json`), 'utf8')),
+  ]),
 ) as Record<string, unknown>;
 
 const say = ({ say: key }: { say: string }, reader: { language: string }): string => {
@@ -61,7 +66,9 @@ export class Stage {
       'react/jsx-runtime': jsxRuntime,
       'react-native': this.native(),
       'react-native-reanimated': this.reanimated(),
-      'react-native-worklets': { scheduleOnRN: (run: (...with_: unknown[]) => void, ...given: unknown[]) => run(...given) },
+      'react-native-worklets': {
+        scheduleOnRN: (run: (...with_: unknown[]) => void, ...given: unknown[]) => run(...given),
+      },
       'react-native-safe-area-context': hostsOf({ useSafeAreaInsets: () => INSETS }),
       'react-native-svg': hostsOf({ default: 'Svg' }),
       uniwind: { useCSSVariable: (name: string) => name, useUniwind: () => ({ theme: 'dark' }) },
@@ -105,11 +112,18 @@ export class Stage {
     const clock = this.clock;
     const moving = (type: string): string => `Animated.${type}`;
     return hostsOf({
-      default: new Proxy({}, { get: (_all, name) => (name === 'createAnimatedComponent' ? moving : moving(String(name))) }),
+      default: new Proxy(
+        {},
+        { get: (_all, name) => (name === 'createAnimatedComponent' ? moving : moving(String(name))) },
+      ),
       ...clock.moves,
       useSharedValue: (first: number) => react.useRef(new Shared(clock, first)).current,
       useAnimatedStyle: (style: () => unknown) => style,
-      useDerivedValue: (make: () => unknown) => ({ get value(): unknown { return make(); } }),
+      useDerivedValue: (make: () => unknown) => ({
+        get value(): unknown {
+          return make();
+        },
+      }),
       useAnimatedReaction: (look: () => unknown, act: (seen: unknown) => void) =>
         react.useEffect(() => clock.watch(() => act(look())), []),
       useReducedMotion: () => this.options.hasLessMotion ?? false,
@@ -129,7 +143,15 @@ export class Stage {
 
   /** Draws a part, or draws it again with other props. */
   show(file: string, part: string, props: Props = {}): this {
-    this.mounted.show(createElement(this.open(file)[part] as () => null, props));
+    const drawn = this.open(file)[part];
+    if (typeof drawn !== 'function') throw new Error(`${file} exports no ${part}`);
+    this.mounted.show(createElement(drawn as () => null, props));
+    return this;
+  }
+
+  /** Draws a component that is already there, such as a state or a scene of drawn.tsx. */
+  draw(component: () => unknown): this {
+    this.mounted.show(createElement(component as () => null));
     return this;
   }
 
@@ -141,7 +163,10 @@ export class Stage {
   }
 
   get hosts(): Host[] {
-    const all = (host: Host): Host[] => [host, ...host.kids.flatMap((kid) => (typeof kid === 'string' ? [] : all(kid)))];
+    const all = (host: Host): Host[] => [
+      host,
+      ...host.kids.flatMap((kid) => (typeof kid === 'string' ? [] : all(kid))),
+    ];
     return all(this.mounted.root).slice(1);
   }
 

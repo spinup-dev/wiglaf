@@ -32,7 +32,9 @@ it('gives each thing that can be pressed a name', async () => {
     props.importantForAccessibility === 'no-hide-descendants' ||
     props['aria-hidden'] === true;
   const pressed = stage.hosts.filter((host) => host.type === 'Pressable' && !isHidden(host));
-  const nameless = pressed.filter((host) => !host.props.accessibilityLabel && !host.props['aria-label'] && !textOf(host));
+  const nameless = pressed.filter(
+    (host) => !host.props.accessibilityLabel && !host.props['aria-label'] && !textOf(host),
+  );
   expect(nameless.map((host) => `${String(host.props.testID)} ${heard(host)}`)).toEqual([]);
 });
 

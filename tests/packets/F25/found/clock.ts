@@ -10,16 +10,19 @@ const FRAME = 4;
 const isAnim = (x: unknown): x is Anim => typeof x === 'object' && x !== null && 'play' in x;
 
 /** The curve of Easing.bezier, by halving. */
-const bezier = (x1: number, y1: number, x2: number, y2: number) => (p: number): number => {
-  const along = (a: number, b: number, s: number): number => 3 * a * s * (1 - s) ** 2 + 3 * b * s * s * (1 - s) + s ** 3;
-  let [low, high] = [0, 1];
-  for (let round = 0; round < 30; round += 1) {
-    const middle = (low + high) / 2;
-    if (along(x1, x2, middle) < p) low = middle;
-    else high = middle;
-  }
-  return p <= 0 ? 0 : p >= 1 ? 1 : along(y1, y2, low);
-};
+const bezier =
+  (x1: number, y1: number, x2: number, y2: number) =>
+  (p: number): number => {
+    const along = (a: number, b: number, s: number): number =>
+      3 * a * s * (1 - s) ** 2 + 3 * b * s * s * (1 - s) + s ** 3;
+    let [low, high] = [0, 1];
+    for (let round = 0; round < 30; round += 1) {
+      const middle = (low + high) / 2;
+      if (along(x1, x2, middle) < p) low = middle;
+      else high = middle;
+    }
+    return p <= 0 ? 0 : p >= 1 ? 1 : along(y1, y2, low);
+  };
 
 export class Clock {
   now = 0;
@@ -98,7 +101,10 @@ export class Clock {
     withRepeat: (anim: Anim, times = 2): Anim => ({
       play: (from) => {
         const once = anim.play(from);
-        return { length: times < 0 ? Number.POSITIVE_INFINITY : once.length * times, at: (ms) => once.at(ms % once.length) };
+        return {
+          length: times < 0 ? Number.POSITIVE_INFINITY : once.length * times,
+          at: (ms) => once.at(ms % once.length),
+        };
       },
     }),
     Easing: { bezier, linear: (p: number) => p },
