@@ -16,5 +16,8 @@
     "@app/protocol": "workspace:*",
     "hono": "catalog:server",
     "zod": "catalog:server"
+  },
+  "devDependencies": {
+    "@app/testkit": "workspace:*"
   }
 }

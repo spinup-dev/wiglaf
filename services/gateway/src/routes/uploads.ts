@@ -2,15 +2,13 @@
 import { readFile } from '../middleware/bodies.ts';
 import type { KeptAnswer, Once } from '../middleware/once.ts';
 import { type Answer, badInput, ok, wrongType } from '../middleware/refusals.ts';
-import { Turnstile } from '../middleware/turnstile.ts';
+import type { Turnstile } from '../middleware/turnstile.ts';
 import type { Asked, Entrance, Rules, Visit } from './entrance.ts';
 import { typeOf } from './file-kinds.ts';
 import { keptOnce, sha256 } from './kept.ts';
 import type { ApiNeeds } from './needs.ts';
 
 const RULES: Rules<undefined> = { may: { right: 'use', on: 'workspace' }, limit: 'uploads' };
-/** A file is in memory while it's looked at. So one person can take 120 MB of it and no more. */
-const AT_ONCE = 4;
 const LONGEST_NAME = 255;
 /** Slashes lead to other folders, control signs to nowhere, and the signs that turn the direction around can hide an ending. */
 const NOT_IN_A_NAME = /[/\\\p{Cc}\u202A-\u202E\u2066-\u2069]/u;
@@ -25,6 +23,12 @@ const nameIn = (header: string | undefined): Answer<string> => {
   }
 };
 
+/** What the routes that take a whole file share. */
+export interface FileParts {
+  readonly entrance: Entrance;
+  readonly once: Once;
+  readonly turnstile: Turnstile;
+}
 interface Sent extends Pick<Asked<undefined>, 'caller' | 'key'> {
   readonly name: string;
   readonly type: string;
@@ -34,12 +38,13 @@ export class UploadDoor {
   readonly #needs: ApiNeeds;
   readonly #entrance: Entrance;
   readonly #once: Once;
-  readonly #turnstile = new Turnstile(AT_ONCE);
+  readonly #turnstile: Turnstile;
 
-  constructor(needs: ApiNeeds, entrance: Entrance, once: Once) {
+  constructor(needs: ApiNeeds, { entrance, once, turnstile }: FileParts) {
     this.#needs = needs;
     this.#entrance = entrance;
     this.#once = once;
+    this.#turnstile = turnstile;
   }
 
   async run(visit: Visit): Promise<Answer<Response>> {

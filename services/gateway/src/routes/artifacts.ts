@@ -3,9 +3,11 @@ import type { Artifact, ArtifactId, Ref } from '@app/protocol';
 import { readFile } from '../middleware/bodies.ts';
 import type { KeptAnswer, Once } from '../middleware/once.ts';
 import { type Answer, badInput, ok } from '../middleware/refusals.ts';
+import type { Turnstile } from '../middleware/turnstile.ts';
 import type { Asked, Entrance, Rules, Visit } from './entrance.ts';
 import { keptOnce, sha256 } from './kept.ts';
 import type { ApiNeeds } from './needs.ts';
+import type { FileParts } from './uploads.ts';
 
 const USE = { right: 'use', on: 'agent' } as const;
 const READ: Rules<undefined> = { may: USE, limit: 'reads' };
@@ -33,11 +35,13 @@ export class ArtifactDoor {
   readonly #needs: ApiNeeds;
   readonly #entrance: Entrance;
   readonly #once: Once;
+  readonly #turnstile: Turnstile;
 
-  constructor(needs: ApiNeeds, entrance: Entrance, once: Once) {
+  constructor(needs: ApiNeeds, { entrance, once, turnstile }: FileParts) {
     this.#needs = needs;
     this.#entrance = entrance;
     this.#once = once;
+    this.#turnstile = turnstile;
   }
 
   async read(visit: Visit): Promise<Answer<Response>> {
@@ -64,12 +68,18 @@ export class ArtifactDoor {
     const files = this.#filesOf(asked.value);
     const artifact = await files.get(id.value as ArtifactId);
     if (!artifact.ok) return artifact;
+    const from = { files, artifact: artifact.value, baseHash };
+    const kept = await this.#turnstile.through(asked.value.caller.onBehalfOf, () =>
+      this.#take(visit, asked.value, from),
+    );
+    return kept.ok ? ok(Response.json(kept.value.body, { status: kept.value.status })) : kept;
+  }
+
+  async #take(visit: Visit, asked: Asked<undefined>, from: Omit<Saving, 'body'>): Promise<Answer<KeptAnswer>> {
     const body = await readFile(visit.c.req.raw);
     if (!body.ok) return body;
-    const content = [asked.value.agent, id.value, baseHash, sha256(body.value)];
-    const saving = { files, artifact: artifact.value, baseHash, body: body.value };
-    const kept = await keptOnce(this.#once, visit, { ...asked.value, content }, () => saved(saving));
-    return kept.ok ? ok(Response.json(kept.value.body, { status: kept.value.status })) : kept;
+    const content = [asked.agent, from.artifact.id, from.baseHash, sha256(body.value)];
+    return keptOnce(this.#once, visit, { ...asked, content }, () => saved({ ...from, body: body.value }));
   }
 
   #filesOf({ caller, agent }: Asked<undefined>): Files {

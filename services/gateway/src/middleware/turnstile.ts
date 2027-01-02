@@ -1,4 +1,9 @@
 // Only so many at the same time for one person. The others wait their turn.
+// A file is in memory while it's looked at, so without this 50 copies of one would take 1.5 GB of a server that has 8.
+
+/** One person's files can take 120 MB, and no more. */
+export const FILES_AT_ONCE = 4;
+
 export class Turnstile {
   readonly #most: number;
   readonly #inside = new Map<string, number>();

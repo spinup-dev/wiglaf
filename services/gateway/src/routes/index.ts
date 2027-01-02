@@ -6,6 +6,7 @@ import { Once } from '../middleware/once.ts';
 import { Presses } from '../middleware/presses.ts';
 import { type Answer, ok, refusalOf } from '../middleware/refusals.ts';
 import { secured } from '../middleware/security-headers.ts';
+import { FILES_AT_ONCE, Turnstile } from '../middleware/turnstile.ts';
 import { TokenDoor } from './actor-token.ts';
 import { ArtifactDoor } from './artifacts.ts';
 import { CommandDoor } from './commands.ts';
@@ -29,12 +30,13 @@ const PUBLIC = { 'cache-control': 'public, max-age=300' };
 const routesOf = (needs: ApiNeeds, journal: Journal): Routes => {
   const entrance = new Entrance(needs, new Presses(needs.limits ?? createLimits(needs), needs.clock));
   const once = new Once(needs.keys, journal);
+  const files = { entrance, once, turnstile: new Turnstile(FILES_AT_ONCE) };
   const messages = new MessageDoor(needs, entrance);
-  const artifacts = new ArtifactDoor(needs, entrance, once);
+  const artifacts = new ArtifactDoor(needs, files);
   const connections = new ConnectionDoor(needs, { entrance, once, journal });
   const commands = new CommandDoor(needs, entrance);
   const tokens = new TokenDoor(needs, entrance);
-  const uploads = new UploadDoor(needs, entrance, once);
+  const uploads = new UploadDoor(needs, files);
   return {
     [`POST ${IN}/commands/:id`]: (visit) => commands.run(visit),
     [`POST ${IN}/actor-token`]: (visit) => tokens.run(visit),
