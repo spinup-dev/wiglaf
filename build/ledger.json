@@ -18,6 +18,7 @@
   "F14-tests",
   "F15-tests",
   "F16-build",
+  "F16-check",
   "F16-tests",
   "F17-tests",
   "F18-tests",
@@ -34,7 +35,6 @@
   "F05",
   "F06",
   "F10",
-  "F16",
   "F19",
   "F23"
  ]
