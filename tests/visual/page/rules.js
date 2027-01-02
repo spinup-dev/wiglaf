@@ -1,6 +1,7 @@
 // Runs in the page after measure.js. Rules that hold for every page, whatever it shows: corners, and room for longer words.
 (() => {
-  const { ABSENT, SIDES, fieldsOf, fieldWords, roomOf, boxOf, colorOf, hasOwnWords, isShown, px, stopsOf } = window.read;
+  const { ABSENT, SIDES, fieldsOf, fieldWords, roomOf, boxOf, colorOf, hasOwnWords, isShown, px, stopsOf } =
+    window.read;
   const isSurface = (el) => {
     const style = getComputedStyle(el);
     const hasLine = SIDES.some(
