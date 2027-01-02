@@ -6,13 +6,12 @@ What was tried on the live connection. Each fault has a failing test in `faults.
 
 ## Faults
 
-- **Serious.** A document of 100 KB, asked for right after the resume: `pnpm exec vitest run $F/faults.test.ts -t "a document of 100 KB"`. The line closes with 1013 at each of 5 tries. The answer comes while the door reads the events, and only 64 KB may be kept then.
-- **Serious.** A second person opens the same document while a phone still reads it: `pnpm exec vitest run $F/faults.test.ts -t "someone else who opens"`. The second answer goes to the phone too, and ends its line in the middle of its own document.
-- **Serious.** A page that asks for a long log and two small things: `pnpm exec vitest run $F/faults.test.ts -t "a long log"`. The next answer finds over 1 MB waiting and the line is closed, with all three lost. Asked again with the same keys, the same happens, for ever, also on localhost.
+- **Serious.** A second person opens the same document while a phone still reads it: `pnpm exec vitest run $F/faults.test.ts -t "someone else who opens"`. The second answer goes to the phone too, is longer than the 64 KB that may be kept for it, and ends its line in the middle of its own document.
+- **Serious.** A page that asks for a long log and two small things: `pnpm exec vitest run $F/faults.test.ts -t "a long log"`. The next answer finds over 1 MB waiting and the line is closed, with all three lost. Asked again with the same keys, the same happens each time, also on localhost. W02's client asks again just like that (`look()` in `packages/client/application/workspace.ts`).
 - **Serious, and a gap in the contract.** The picture while one person has control: `pnpm exec vitest run $F/faults.test.ts -t "the picture goes only"`. `computer.ts` says that only they get it. `tell()` reaches everyone, and an actor has no other way to speak. See "For one device" below.
 - **Small.** A phone that sleeps when its token ends: `pnpm exec vitest run $F/faults.test.ts -t "a phone that sleeps"`. The door says `close()` and looks no more, so the socket stays up to 30 seconds. WIR-2 gives it 2. Nothing is said on it any more.
 
-All but the fourth were seen to pass with larger limits and a `terminate()` 1.5 seconds after `close()`, put in for a moment and taken out again. So the tests can be met. Larger limits alone aren't the answer: WIR-6 wants a bound.
+All but the third were seen to pass with larger limits and a `terminate()` 1.5 seconds after `close()`, put in for a moment and taken out again. So the tests can be met. Larger limits alone aren't the answer: WIR-6 wants a bound.
 
 ## What held
 
@@ -51,16 +50,17 @@ It needs a decision before S04, S09 and A01: `LiveActor.send` must know the line
 
 ## The builder's numbers against the rules
 
-- 64 KB waiting, at most 1,000 devices at 64 MB: fits WIR-6. For what's kept and can't be told again it's too little: see the first two faults.
+- 64 KB waiting, at most 1,000 devices at 64 MB: fits WIR-6. For what's kept and can't be told again it's too little: see the first fault.
 - 250 ms between two looks: longer than the 200 ms of WIR-6. A healthy device on 10 Mbit that gets an answer of 100 KB has its text 250 ms late, once, and as a snapshot. WIR-6 speaks of a slow client holding back others, so this is no fault.
 - Pictures of 120 KB, 10 a second: all come at 10 Mbit, and 40 of 100 at 5 Mbit. "A slow line gets fewer pictures" holds.
-- The codes 4401, 4403, 4404, 1011 and 1013 may all be sent by a server, and W02's tests read 4401 the same way. A device with unread bytes hears 1006 in place of 4401 or 4403, and learns the reason when it comes back.
+- The codes 4401, 4403, 4404, 1011 and 1013 may all be sent by a server, and W02's client looks at none of them: it asks for a new token after any close. A device with unread bytes hears 1006 in place of 4401 or 4403.
 
 ## Known limits, without a failing test
 
-Seen in throwaway tests, apart from the last three, which were read in the code. No rule settles them, or only a broken contract leads there.
+Seen in throwaway tests, apart from the last four, which were read in the code. No rule settles them, or only a broken contract leads there.
 
-- A row that is saved and never told is lost for good once the next one is told: a device hears 1 and 3, and comes back with 3. An engine that dies between the two and wakes in the same program does that. The hole in the seq is there to be seen.
+- A document over 48 KB that's asked for together with the `resume`, and not after `replay_done`: its answer comes while the door still reads the events, is too long to be kept, and the line closes with 1013, at each of 5 tries. W02's client sends nothing before `replay_done`, so A01 must go through it.
+- A row that is saved and never told isn't noticed by the door: a device hears 1 and 3. W02's client sees the hole and asks again. A client that doesn't has lost it, since it comes back with 3.
 - A row told before it's saved is lost for a device that catches up in that moment. Of two rows told in the wrong order the lower one is lost.
 - `actor(key)` is asked once for each line. When an agent is woken again with a new engine in the same program, old lines go on speaking to the old one. `compose/` must give something that finds the newest, or call `destroy`. The README doesn't say so.
 - Between the loss of access and `drop()`, an open line goes on: the door asks `access.require` only when it opens. So the actor must ask for each command (ACC-1).
@@ -68,6 +68,7 @@ Seen in throwaway tests, apart from the last three, which were read in the code.
 - An output with a BigInt, or one that JSON can't write, is an unhandled rejection, which ends a Node program and all its lines. Every other error of an actor is caught.
 - More than 100 messages before a line is open close it, and a device that sends them all again is closed again. W02's client waits for `replay_done`, so it doesn't meet this.
 - Rows that come faster than they can be read: nothing goes out until they stop, apart from one `reload_needed` for each 500.
+- W02's client hangs up after about 30 seconds of silence while it waits for something, and one large answer is silence until its last byte. Its question after 15 seconds is a `resume`, which the door answers only once 8 KB are left. So 5 MB at 1 Mbit never arrive.
 - `#held` counts messages and not bytes, so whoever accepts the socket must limit a message's size.
 - A caller whose role differs from the token's is let in with the caller's role, and a change of role reaches no open line.
 - `send`, `run` and `request` of the door reject when an actor throws, in place of a `Result`. And `request` can't check the customer, since `ActRequest` names no workspace.

@@ -29,27 +29,9 @@ const openDoc = (bytes: number): { world: World; whole: ServerEvent } => {
 const ASKS = { type: 'doc_sync', artifactId: ARTIFACT, state: 'AAA=' };
 
 // wire.ts, doc_sync: "this is what I have". The other side answers with what's missing. And SPEC.md 9, "Writing together".
-// The device asks right after its resume. The answer comes while the door still reads the events, is kept for later, is longer than the 64 KB
-// that may be kept, and the line is closed. So it goes at each try: a document over 48 KB never opens. A device that waits for replay_done
-// before it asks is fine, but no rule tells it to.
-it('a document of 100 KB opens', async () => {
-  const { world, whole } = openDoc(100 * KB);
-  const device = world.opens({ to: DOC, isSilent: true });
-  const closes: unknown[] = [];
-  for (let time = 0; time < 5 && !device.all('doc_sync').length; time += 1) {
-    if (time) device.comesBack();
-    await world.settle();
-    device.resumes(0);
-    device.line.say(ASKS);
-    await world.advance(1000);
-    if (device.line.closed) closes.push(device.line.closed.code);
-  }
-  expect(closes, 'the codes its lines were closed with').toEqual([]);
-  expect(device.all('doc_sync')).toEqual([whole]);
-});
-
-// The same rule, and FIL-4 behind it. Arjun's phone is still reading the document when Maya opens it too. Her answer also goes to him, finds
-// him behind, and ends his line in the middle of his own. His phone did nothing wrong, and starts from nothing again.
+// Arjun's phone is still reading the document when Maya opens it too. Her answer also goes to him, and finds him behind. It's longer than the
+// 64 KB that may be kept for him, so his line ends in the middle of his own. His phone did nothing wrong, and starts from nothing again.
+// That's every document over 48 KB, since base64 makes it a third longer.
 it('someone else who opens the same document doesn’t end the line of a phone that is still reading it', async () => {
   const { world } = openDoc(300 * KB);
   const arjun = await world.open({ to: DOC, who: ARJUN });
