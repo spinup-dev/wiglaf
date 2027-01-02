@@ -39,6 +39,7 @@
   "K03-tests",
   "K04-tests",
   "W01-tests",
+  "W02-build",
   "W02-tests"
  ],
  "mending": [
