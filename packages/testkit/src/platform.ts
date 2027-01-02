@@ -1,57 +1,42 @@
-import type {
-  PlanLimits,
-  Plans,
-  Plugins,
-  Portability,
-  Retention,
-  Scanner,
-  ScreenChecker,
-  ScreenMaker,
-} from '../../protocol/src/index.ts';
+import type { Plugins, Portability, Retention, Scanner } from '../../protocol/src/index.ts';
 import type { PortSuite } from './clock.ts';
-import { assert, expectOk, fail, ok, okVoid } from './core.ts';
-import { APPROVAL, REF, sampleMoment, sampleScreen, USER, WS } from './samples.ts';
-
-export const fakeScreenChecker = (): ScreenChecker => ({
-  check: () => ({ screen: null, faults: [] }),
-});
-
-export const screenCheckerSuite: PortSuite<ScreenChecker> = async (make) => {
-  const checker = await make();
-  const checked = checker.check(sampleScreen(), sampleMoment());
-  assert(Array.isArray(checked.faults), 'ScreenChecker.check must return faults');
-  assert(checked.screen === null || typeof checked.screen === 'object', 'ScreenChecker.check shape');
-};
+import { fail, ok, okVoid } from './core.ts';
+import { assert, expectErr, expectOk } from './expect.ts';
+import { YesOnce } from './once.ts';
+import { APPROVAL, REF, USER, WS } from './samples.ts';
 
 export const fakePlugins = (): Plugins => {
   const installed = new Map<string, string>();
+  const yeses = new YesOnce();
   return {
-    install: async (p) => {
-      installed.set(p.id, p.version);
+    install: async ({ id, version, by, approvalId }) => {
+      const claimed = yeses.claim(approvalId, [id, version, by]);
+      if (!claimed.ok) return claimed;
+      if (claimed.value === 'again' && !installed.has(id)) return fail('APPROVAL_ALREADY_DECIDED', 'the yes was used');
+      installed.set(id, version);
       return ok({ needsSignIn: false });
     },
-    update: async (id, version) => {
+    update: async (id, version, approvalId) => {
       if (!installed.has(id)) return fail('NOT_FOUND', 'plugin not installed');
+      const claimed = approvalId === undefined ? undefined : yeses.claim(approvalId, [id, version]);
+      if (claimed?.ok === false) return claimed;
       installed.set(id, version);
       return ok({ asksForMore: [] });
     },
-    remove: async (id) => {
-      if (!installed.delete(id)) return fail('NOT_FOUND', 'plugin not installed');
-      return okVoid();
-    },
+    remove: async (id) => (installed.delete(id) ? okVoid() : fail('NOT_FOUND', 'plugin not installed')),
   };
 };
 
 export const pluginsSuite: PortSuite<Plugins> = async (make) => {
   const plugins = await make();
-  const installed = expectOk(
-    await plugins.install({ id: 'fake-plugin', version: '1.0.0', by: USER, approvalId: APPROVAL }),
-    'Plugins.install',
-  );
+  const wanted = { id: 'fake-plugin', version: '1.0.0', by: USER, approvalId: APPROVAL };
+  const installed = expectOk(await plugins.install(wanted), 'Plugins.install');
+  assert(!(await plugins.install({ ...wanted, id: 'other' })).ok, 'Plugins.install must refuse a yes for another one');
   assert(typeof installed.needsSignIn === 'boolean', 'Plugins.install must report sign-in need');
   const updated = expectOk(await plugins.update('fake-plugin', '1.1.0'), 'Plugins.update');
   assert(Array.isArray(updated.asksForMore), 'Plugins.update must list new permissions');
   expectOk(await plugins.remove('fake-plugin'), 'Plugins.remove');
+  expectErr(await plugins.update('fake-plugin', '1.2.0'), 'NOT_FOUND', 'Plugins.update after remove');
 };
 
 export const fakeScanner = (): Scanner => ({
@@ -81,34 +66,6 @@ export const retentionSuite: PortSuite<Retention> = async (make) => {
   expectOk(await retention.deletePerson(USER, {}), 'Retention.deletePerson');
 };
 
-const sampleLimits = (): PlanLimits => ({
-  plan: 'free',
-  usdAMonth: 0,
-  aPerson: false,
-  people: 1,
-  privateMessages: 50,
-  computerMs: 0,
-  browserMs: 0,
-  storageBytes: 1000,
-  madeApps: 0,
-  monthUsd: null,
-  dayUsd: null,
-  taskUsd: null,
-  has: [],
-});
-
-export const fakePlans = (): Plans => ({
-  limits: async () => sampleLimits(),
-  changed: async () => {},
-});
-
-export const plansSuite: PortSuite<Plans> = async (make) => {
-  const plans = await make();
-  const limits = await plans.limits(WS);
-  assert(typeof limits.plan === 'string', 'Plans.limits must return a plan');
-  await plans.changed(WS);
-};
-
 export const fakePortability = (): Portability => ({
   exportAll: async () => ok({ jobId: 'job-export' }),
   bringIn: async () => ok({ jobId: 'job-import' }),
@@ -120,17 +77,4 @@ export const portabilitySuite: PortSuite<Portability> = async (make) => {
   assert(exported.jobId.length > 0, 'Portability.exportAll must return a job id');
   const brought = expectOk(await portability.bringIn(USER, REF, 'ours'), 'Portability.bringIn');
   assert(brought.jobId.length > 0, 'Portability.bringIn must return a job id');
-};
-
-export const fakeScreenMaker = (): ScreenMaker => ({
-  make: async () => ok(null),
-  change: async (screen) => ok(screen),
-});
-
-export const screenMakerSuite: PortSuite<ScreenMaker> = async (make) => {
-  const maker = await make();
-  const made = expectOk(await maker.make(sampleMoment(), () => {}), 'ScreenMaker.make');
-  assert(made === null || typeof made === 'object', 'ScreenMaker.make must return a screen or null');
-  const changed = expectOk(await maker.change(made ?? sampleScreen(), 'change it'), 'ScreenMaker.change');
-  assert(changed.title.length > 0, 'ScreenMaker.change must return a screen');
 };
