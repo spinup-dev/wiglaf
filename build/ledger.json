@@ -41,8 +41,6 @@
   "K04-build",
   "K04-tests",
   "W01-tests",
-  "W02-build",
-  "W02-check",
   "W02-tests"
  ],
  "mending": [
@@ -59,6 +57,7 @@
   "F23",
   "F24",
   "F25",
-  "K02"
+  "K02",
+  "W02"
  ]
 }
