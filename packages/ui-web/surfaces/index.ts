@@ -30,4 +30,6 @@ export { Spent, type SpentProps, type SpentState } from './spent.tsx';
 export { Step, type StepProps, type StepState } from './step.tsx';
 export { StepBar, type StepBarProps, type StepBarState } from './step-bar.tsx';
 export { Table, type TableColumn, type TableProps, type TableRow, type TableSort } from './table.tsx';
-export { Toast, type ToastEntry, type ToastProps, ToastStack } from './toast.tsx';
+export { Toast, type ToastProps } from './toast.tsx';
+export type { ToastEntry } from './toast-slots.ts';
+export { ToastStack } from './toast-stack.tsx';
