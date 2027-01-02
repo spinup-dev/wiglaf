@@ -1,3 +1,4 @@
+import { brand } from '@app/brand';
 import type { ComponentType, ReactNode } from 'react';
 import type { Drawn } from '../../../contracts/protocol/drawn.ts';
 import { StepBar } from '../surfaces/index.ts';
@@ -16,7 +17,7 @@ const write = (props: Partial<ComposerProps>) =>
   box(
     'w-520',
     <Composer
-      placeholder="Ask Wiglaf, or @ a helper"
+      placeholder={`Ask ${brand.name}, or @ a helper`}
       add={act('Add something')}
       send={{ label: 'Send', onPress: () => undefined }}
       {...props}
@@ -51,7 +52,10 @@ export const drawn: Drawn<ComponentType> = {
       listening: write({
         state: { kind: 'listening', label: 'Listening', heard: HEARD, time: '0:07', cancel: act('Throw it away') },
       }),
-      answering: write({ placeholder: 'Tell Wiglaf something', state: { kind: 'answering', stop: act('Stop') } }),
+      answering: write({
+        placeholder: `Tell ${brand.name} something`,
+        state: { kind: 'answering', stop: act('Stop') },
+      }),
       offline: write({ state: { kind: 'offline', label: 'Goes out when you’re back' } }),
       limit: write({ state: { kind: 'limit', label: 'Today’s $5 is used up', change: act('Change') } }),
     },

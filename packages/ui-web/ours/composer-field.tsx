@@ -34,6 +34,8 @@ const LINE =
   'outline-(length:--border-width-picked) -outline-offset-1 outline-transparent transition-[outline-color] time-tap ease-press focus:outline-ink';
 /** About ten lines. Then the words scroll in the box. */
 const MOST = 'max-h-210';
+/** A line break at the end has no height by itself. A space behind it has. */
+const AFTER_BREAK = ' ';
 const HINT = transition('messageGoes', 'hint', 'opacity');
 
 export type ComposerFieldProps = {
@@ -71,9 +73,9 @@ export const ComposerField = (props: ComposerFieldProps) => {
         ) : null}
       </AnimatePresence>
       {text === '' ? null : (
-        // A line break at the end has no height by itself. The space behind it has.
         <span aria-hidden className={`invisible overflow-hidden ${MOST} ${copy}`}>
-          {`${text} `}
+          {text}
+          {AFTER_BREAK}
         </span>
       )}
       <textarea

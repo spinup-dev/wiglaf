@@ -66,6 +66,7 @@ const Head = ({ ask, titleId, isNew }: Pick<AskProps, 'ask' | 'titleId' | 'isNew
   );
 };
 
+/** An address may hold letters that turn a line around. Each value is a `bdi`, so they stay in their own. */
 const Rows = ({ rows }: { rows: readonly ApprovalRow[] }) => (
   <dl className="relative grid shrink-0 grid-cols-[auto_minmax(0,1fr)] gap-x-10 gap-y-6 text-small">
     {rows.map(({ label, values }) => (
@@ -73,7 +74,6 @@ const Rows = ({ rows }: { rows: readonly ApprovalRow[] }) => (
         <dt className="min-w-44 max-w-120 leading-140 wrap-anywhere text-ink-quiet">{label}</dt>
         <dd className="flex min-w-0 flex-col gap-1">
           {values.map((value, index) => (
-            // An address may hold letters that turn the line around. They stay in their own line.
             <bdi key={`${value}-${index}`} className={`${WORDS} text-ink-soft`}>
               {value}
             </bdi>

@@ -93,7 +93,7 @@ export const Said = ({ by, state = { kind: 'sent' }, children }: SaidProps) => {
       <div className="relative flex max-w-full shrink-0 flex-col items-end gap-4 self-end text-ink">
         <div
           data-part="said"
-          className={`relative flex max-w-[min(400px,100%)] shrink-0 flex-col rounded-button rounded-ee-mark bg-bubble px-15 py-10 leading-145 transition-opacity time-leave ease-press text-body ${state.kind === 'sending' ? 'opacity-70' : ''}`}
+          className={`relative flex max-w-400 shrink-0 flex-col rounded-button rounded-ee-mark bg-bubble px-15 py-10 leading-145 transition-opacity time-leave ease-press text-body ${state.kind === 'sending' ? 'opacity-70' : ''}`}
         >
           {words}
         </div>
