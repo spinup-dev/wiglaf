@@ -1,9 +1,11 @@
 import { transition } from '@app/tokens';
 import type { IconName } from '@app/tokens/web';
 import { motion, useReducedMotion } from 'motion/react';
+import { useLayoutEffect, useRef } from 'react';
 import { FOCUS, PRESS } from './focus.ts';
 import { Icon } from './icon.tsx';
 import { ofMotion, orInstant } from './motion.ts';
+import { onlyWhileSeen } from './seen.ts';
 
 export type ButtonProps = {
   /** Also when only the icon shows: a screen reader says it. */
@@ -49,28 +51,33 @@ const MOVES = {
 };
 /** Work that's done before this shows no ring at all. */
 const TURN = transition('button', 'ring', 'turn').delay;
-const Ring = () => (
-  <svg
-    width="16"
-    height="16"
-    viewBox="0 0 16 16"
-    aria-hidden
-    data-move="ring"
-    className="animate-turn"
-    style={{ animationDelay: `${TURN}ms` }}
-  >
-    <circle
-      cx="8"
-      cy="8"
-      r="6"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.4"
-      strokeDasharray="25.6 12.8"
-      strokeLinecap="round"
-    />
-  </svg>
-);
+const Ring = () => {
+  const ring = useRef<SVGSVGElement>(null);
+  useLayoutEffect(() => (ring.current ? onlyWhileSeen(ring.current, ring.current.getAnimations()) : undefined), []);
+  return (
+    <svg
+      ref={ring}
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      aria-hidden
+      data-move="ring"
+      className="animate-turn"
+      style={{ animationDelay: `${TURN}ms` }}
+    >
+      <circle
+        cx="8"
+        cy="8"
+        r="6"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.4"
+        strokeDasharray="25.6 12.8"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+};
 
 /** Anything you press. While it works, its words give way to a ring, and its width stays. */
 export const Button = ({
