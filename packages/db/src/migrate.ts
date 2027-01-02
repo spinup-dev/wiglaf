@@ -1,6 +1,7 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import pg from 'pg';
+import { withoutValues } from './faults.ts';
 
 export type MigrateOptions = {
   readonly connectionString: string;
@@ -31,9 +32,11 @@ const apply = async (client: pg.Client, dir: string, name: string): Promise<void
     await client.query(body);
     await client.query('INSERT INTO migrations.applied (name) VALUES ($1)', [name]);
     await client.query('COMMIT');
-  } catch (cause) {
+  } catch (thrown) {
     await client.query('ROLLBACK');
-    throw new Error(`${name} could not be applied, and nothing of it was kept`, { cause });
+    throw new Error(`${name} could not be applied, and nothing of it was kept`, {
+      cause: withoutValues(thrown, body),
+    });
   }
 };
 
