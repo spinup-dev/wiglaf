@@ -3,21 +3,22 @@ import { type CSSProperties, useId, useRef } from 'react';
 import { Icon } from './icon.tsx';
 
 export type FieldKind = 'text' | 'number' | 'date' | 'secret';
-export type FieldProps = {
+type Common = {
   label: string;
   value?: string;
   placeholder?: string;
   hint?: string;
   /** What's wrong, said once the person has left the field or pressed the button, and never while they type. It takes the place of the hint. */
   error?: string;
-  lines?: number;
-  kind?: FieldKind;
   size?: 'normal' | 'main';
   isDisabled?: boolean;
   className?: string;
   onChange?: (value: string) => void;
   onBlur?: () => void;
 };
+/** Only words have several lines. A box of several lines can't hide what's in it, so a secret never gets one. */
+export type FieldProps = Common &
+  ({ kind?: 'text'; lines?: number } | { kind: Exclude<FieldKind, 'text'>; lines?: never });
 
 const KINDS = {
   text: { type: 'text' },
@@ -106,7 +107,7 @@ export const Field = ({
       <label htmlFor={id} className="mb-7 shrink-0 font-medium leading-140 text-ui">
         {label}
       </label>
-      {lines > 1 ? (
+      {kind === 'text' && lines > 1 ? (
         <textarea {...field} rows={lines} className={`${field.className} resize-none py-8 text-ui`} />
       ) : (
         <input {...field} {...KINDS[kind]} className={`${field.className} ${FILLED_IN} ${SIZES[size]}`} />
