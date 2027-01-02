@@ -5,11 +5,13 @@ export type WordFile = {
   language: string;
   raw: string;
   entries: Record<string, string>;
+  parseError?: string;
 };
 export type WordGroup = { folder: string; byLanguage: Map<string, WordFile> };
 
 const WORD_PATH = /^(.*)\/words\/([^/]+)\.json$/;
 const PLURAL_SUFFIX = /_(zero|one|two|few|many|other)$/;
+const HAS_COUNT = /\{\{\s*-?\s*count\b/;
 
 const flatten = (value: unknown, before: string, out: Record<string, string>): void => {
   if (typeof value === 'string') {
@@ -25,13 +27,20 @@ const flatten = (value: unknown, before: string, out: Record<string, string>): v
 export const readWordFile = (path: string, raw: string): WordFile | undefined => {
   const match = WORD_PATH.exec(path);
   if (!match) return undefined;
+  const folder = match[1] ?? '';
+  const language = match[2] ?? '';
   const entries: Record<string, string> = {};
+  let parsed: unknown;
   try {
-    flatten(JSON.parse(raw) as unknown, '', entries);
+    parsed = JSON.parse(raw) as unknown;
   } catch {
-    return { path, folder: match[1] ?? '', language: match[2] ?? '', raw, entries };
+    return { path, folder, language, raw, entries, parseError: 'invalid JSON in word file' };
   }
-  return { path, folder: match[1] ?? '', language: match[2] ?? '', raw, entries };
+  if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    return { path, folder, language, raw, entries, parseError: 'word file must be a JSON object' };
+  }
+  flatten(parsed, '', entries);
+  return { path, folder, language, raw, entries };
 };
 
 export const wordGroups = (files: Files): WordGroup[] => {
@@ -64,11 +73,20 @@ export const isPluralPath = (path: string): boolean => PLURAL_SUFFIX.test(path);
 
 export const baseOfPluralPath = (path: string): string => path.replace(PLURAL_SUFFIX, '');
 
+export const hasCountPlace = (value: string): boolean => HAS_COUNT.test(value);
+
 export const pluralBases = (entries: Record<string, string>): string[] => {
   const found = new Set<string>();
+  const formsByBase = new Map<string, number>();
   for (const [path, value] of Object.entries(entries)) {
-    if (isPluralPath(path)) found.add(baseOfPluralPath(path));
-    else if (/\{\{\s*-?\s*count\b/.test(value)) found.add(path);
+    if (isPluralPath(path)) {
+      const base = baseOfPluralPath(path);
+      const count = (formsByBase.get(base) ?? 0) + 1;
+      formsByBase.set(base, count);
+      if (hasCountPlace(value) || count >= 2) found.add(base);
+    } else if (hasCountPlace(value)) {
+      found.add(path);
+    }
   }
   return [...found];
 };
