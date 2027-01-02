@@ -12,8 +12,7 @@ test.each(MOMENTS.flatMap((time) => ['Meera', 'Dev', null].map((as) => [time, as
     const ids = new Set(approvals.map(({ id }) => id));
     const asked = world.tasks.filter(({ approvalId }) => approvalId && !ids.has(approvalId));
     expect([...refsIn(world), ...Object.keys(phones)].filter((ref) => !(ref in items))).toEqual([]);
-    // Dev's sign-up task asks Meera at 9:35, and the card is hers alone.
-    expect(as === 'Meera' ? asked.filter(({ approvalId }) => approvalId !== 'approval_put_live') : []).toEqual([]);
+    expect(asked).toEqual([]);
   },
 );
 
@@ -41,24 +40,40 @@ test('a person is known by the first name or the whole one', () => {
   expect(makeLanternWorld({ as: 'Dev Shah' })).toEqual(makeLanternWorld({ as: 'Dev' }));
 });
 
-test('the sign-up fix goes its way through the day', () => {
-  const statusAt = (time: string) =>
-    makeLanternWorld({ at: momentOf(time) }).tasks.find(({ id }) => id === 'task_sign_up')?.status;
-  expect(['08:14', '08:15', '09:10', '09:35', '10:20', '11:40', '12:00'].map(statusAt)).toEqual([
-    undefined,
-    'working',
-    'working',
-    'needs_input',
-    'working',
-    'needs_input',
-    'resolved',
-  ]);
+test('the sign-up fix goes its way through the day, for each of the two', () => {
+  const statusFor = (as: string) =>
+    ['08:14', '08:15', '09:10', '09:35', '09:41', '10:20', '11:40', '12:00'].map(
+      (time) => makeLanternWorld({ at: momentOf(time), as }).tasks.find(({ id }) => id === 'task_sign_up')?.status,
+    );
+  const [before, works, asks, done] = [undefined, 'working', 'needs_input', 'resolved'];
+  expect(statusFor('Meera')).toEqual([before, works, works, asks, asks, works, works, done]);
+  const looks = 'ready_for_review';
+  expect(statusFor('Dev')).toEqual([before, before, before, before, before, looks, asks, done]);
+});
+
+test('no line of the sign-up fix tells of a yes while its card still waits', () => {
+  const at = (time: string, as: string) => {
+    const { tasks, approvals } = makeLanternWorld({ at: momentOf(time), as });
+    const line = tasks.find(({ id }) => id === 'task_sign_up')?.line;
+    return [line, approvals.some(({ status }) => status === 'pending')];
+  };
+  expect(at('09:41', 'Meera')).toEqual(['Meera tries it on Fixer’s computer', true]);
+  expect(at('11:45', 'Dev')).toEqual(['Dev is asked to put it live', true]);
+  expect(at('11:46', 'Dev')).toEqual(['Dev puts it live as version 8', false]);
+});
+
+test('in the evening Scout reads no portfolios, neither in his task nor in his browser', () => {
+  const words = (time: string) => JSON.stringify(makeLanternWorld({ at: momentOf(time) }));
+  expect(words('14:15')).toContain('4 of 9');
+  expect(words('21:40')).not.toContain('4 of 9');
+  const scout = makeLanternWorld({ at: momentOf('21:40') }).tasks.find(({ id }) => id === 'task_photographers');
+  expect(scout?.steps.map(({ state }) => state)).toEqual(['done', 'done', 'done', 'done', 'now']);
 });
 
 test('going back at 17:52 puts version 8 online again', () => {
   const versionAt = (time: string) =>
     makeLanternWorld({ at: momentOf(time), as: 'Dev' }).files.find(({ id }) => id === 'file_guest-sign-up')?.version;
-  expect(['09:10', '11:45', '17:43', '21:40'].map(versionAt)).toEqual([7, 8, 9, 8]);
+  expect(['09:10', '11:45', '11:46', '17:44', '17:52', '17:53'].map(versionAt)).toEqual([7, 7, 8, 9, 9, 8]);
 });
 
 test('a phone number in the world is nobody’s', () => {

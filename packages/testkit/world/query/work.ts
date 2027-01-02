@@ -38,7 +38,7 @@ export const workAnswers: Answers = {
       unclear: asks.filter((task) => task.unclear !== undefined),
       toDecide: asks.filter((task) => task.unclear === undefined && task.approvalId === undefined),
       runs: live.slice(0, WINDOWS),
-      moreRuns: Math.max(0, live.length - WINDOWS),
+      moreRuns: Math.max(0, live.length - WINDOWS) + world.moreRuns,
       counts: countsOf(world),
       spentToday: world.usage.today.usd,
       dayCap: world.usage.today.cap,

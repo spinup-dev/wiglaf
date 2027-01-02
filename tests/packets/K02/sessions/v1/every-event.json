@@ -1,0 +1,772 @@
+{
+  "protocol": 1,
+  "about": "Each event that a device can hear: the stored ones after a break and as they happen, and the live ones.",
+  "steps": [
+    {
+      "stored": {
+        "seq": 1,
+        "at": 1799120400000,
+        "type": "turn_started",
+        "turnId": "turn-1",
+        "channelId": "main",
+        "taint": "public",
+        "taskId": "task-1",
+        "runId": "run-1"
+      }
+    },
+    {
+      "stored": {
+        "seq": 2,
+        "at": 1799120401000,
+        "type": "turn_completed",
+        "turnId": "turn-1",
+        "outcome": "done",
+        "modelUsed": "sonnet"
+      }
+    },
+    {
+      "stored": {
+        "seq": 3,
+        "at": 1799120402000,
+        "type": "message_completed",
+        "messageId": "message-0",
+        "channelId": "main"
+      }
+    },
+    {
+      "stored": {
+        "seq": 4,
+        "at": 1799120403000,
+        "type": "message_removed",
+        "messageId": "message-0"
+      }
+    },
+    {
+      "stored": {
+        "seq": 5,
+        "at": 1799120404000,
+        "type": "reaction_changed",
+        "messageId": "message-0"
+      }
+    },
+    {
+      "stored": {
+        "seq": 6,
+        "at": 1799120405000,
+        "type": "members_changed",
+        "channel": "agent-gala"
+      }
+    },
+    {
+      "stored": {
+        "seq": 7,
+        "at": 1799120406000,
+        "type": "approval_required",
+        "approvalId": "approval-1",
+        "turnId": "turn-1",
+        "taskId": "task-1"
+      }
+    },
+    {
+      "stored": {
+        "seq": 8,
+        "at": 1799120407000,
+        "type": "approval_closed",
+        "approvalId": "approval-1",
+        "status": "invalidated",
+        "replacedBy": "approval-2"
+      }
+    },
+    {
+      "stored": {
+        "seq": 9,
+        "at": 1799120408000,
+        "type": "question_asked",
+        "questionId": "question-1",
+        "taskId": "task-1"
+      }
+    },
+    {
+      "stored": {
+        "seq": 10,
+        "at": 1799120409000,
+        "type": "question_answered",
+        "questionId": "question-1",
+        "taskId": "task-1"
+      }
+    },
+    {
+      "stored": {
+        "seq": 11,
+        "at": 1799120410000,
+        "type": "task_updated",
+        "taskId": "task-1",
+        "status": "ready_for_review"
+      }
+    },
+    {
+      "opens": true
+    },
+    {
+      "says": {
+        "type": "resume",
+        "lastSeq": 0
+      }
+    },
+    {
+      "hears": [
+        {
+          "type": "hello",
+          "seq": 11
+        },
+        {
+          "seq": 1,
+          "at": 1799120400000,
+          "type": "turn_started",
+          "turnId": "turn-1",
+          "channelId": "main",
+          "taint": "public",
+          "taskId": "task-1",
+          "runId": "run-1"
+        },
+        {
+          "seq": 2,
+          "at": 1799120401000,
+          "type": "turn_completed",
+          "turnId": "turn-1",
+          "outcome": "done",
+          "modelUsed": "sonnet"
+        },
+        {
+          "seq": 3,
+          "at": 1799120402000,
+          "type": "message_completed",
+          "messageId": "message-0",
+          "channelId": "main"
+        },
+        {
+          "seq": 4,
+          "at": 1799120403000,
+          "type": "message_removed",
+          "messageId": "message-0"
+        },
+        {
+          "seq": 5,
+          "at": 1799120404000,
+          "type": "reaction_changed",
+          "messageId": "message-0"
+        },
+        {
+          "seq": 6,
+          "at": 1799120405000,
+          "type": "members_changed",
+          "channel": "agent-gala"
+        },
+        {
+          "seq": 7,
+          "at": 1799120406000,
+          "type": "approval_required",
+          "approvalId": "approval-1",
+          "turnId": "turn-1",
+          "taskId": "task-1"
+        },
+        {
+          "seq": 8,
+          "at": 1799120407000,
+          "type": "approval_closed",
+          "approvalId": "approval-1",
+          "status": "invalidated",
+          "replacedBy": "approval-2"
+        },
+        {
+          "seq": 9,
+          "at": 1799120408000,
+          "type": "question_asked",
+          "questionId": "question-1",
+          "taskId": "task-1"
+        },
+        {
+          "seq": 10,
+          "at": 1799120409000,
+          "type": "question_answered",
+          "questionId": "question-1",
+          "taskId": "task-1"
+        },
+        {
+          "seq": 11,
+          "at": 1799120410000,
+          "type": "task_updated",
+          "taskId": "task-1",
+          "status": "ready_for_review"
+        },
+        {
+          "type": "replay_done",
+          "seq": 11
+        }
+      ]
+    },
+    {
+      "stored": {
+        "seq": 12,
+        "at": 1799120411000,
+        "type": "run_updated",
+        "run": {
+          "id": "run-1",
+          "helperId": "helper-1",
+          "taskId": "task-1",
+          "state": "working",
+          "line": {
+            "say": "runs.reading",
+            "with": {
+              "n": 4
+            }
+          },
+          "stepsDone": 3,
+          "stepsTotal": 9,
+          "viewKind": "steps",
+          "spentUsd": 0.12,
+          "capUsd": 1
+        }
+      }
+    },
+    {
+      "stored": {
+        "seq": 13,
+        "at": 1799120412000,
+        "type": "artifact_updated",
+        "artifactId": "artifact-1",
+        "hash": "abababababababababababababababababababababababababababababababab",
+        "kind": "doc"
+      }
+    },
+    {
+      "stored": {
+        "seq": 14,
+        "at": 1799120413000,
+        "type": "screen_ready",
+        "screenId": "screen-1",
+        "why": "event_soon"
+      }
+    },
+    {
+      "stored": {
+        "seq": 15,
+        "at": 1799120414000,
+        "type": "screen_changed",
+        "screenId": "screen-1",
+        "kept": true,
+        "route": "/live/gala"
+      }
+    },
+    {
+      "stored": {
+        "seq": 16,
+        "at": 1799120415000,
+        "type": "turn_unclear",
+        "turnId": "turn-2",
+        "taskId": "task-1",
+        "tool": "mail.send"
+      }
+    },
+    {
+      "stored": {
+        "seq": 17,
+        "at": 1799120416000,
+        "type": "hand_changed",
+        "handId": "hand-1",
+        "state": "away",
+        "paused": false
+      }
+    },
+    {
+      "stored": {
+        "seq": 18,
+        "at": 1799120417000,
+        "type": "takeover_changed",
+        "takeoverId": "takeover-1",
+        "handId": "hand-1",
+        "state": "active",
+        "by": "user-maya",
+        "expiresAt": 1799121000000
+      }
+    },
+    {
+      "stored": {
+        "seq": 19,
+        "at": 1799120418000,
+        "type": "connection_changed",
+        "connectionId": "connection-1",
+        "status": "signed_out"
+      }
+    },
+    {
+      "stored": {
+        "seq": 20,
+        "at": 1799120419000,
+        "type": "changed",
+        "event": "records.changed",
+        "ref": "item://records/person/kiran"
+      }
+    },
+    {
+      "stored": {
+        "seq": 21,
+        "at": 1799120420000,
+        "type": "error",
+        "code": "PROVIDER_DOWN",
+        "turnId": "turn-2",
+        "retryAt": 1799120460000
+      }
+    },
+    {
+      "hears": [
+        {
+          "seq": 12,
+          "at": 1799120411000,
+          "type": "run_updated",
+          "run": {
+            "id": "run-1",
+            "helperId": "helper-1",
+            "taskId": "task-1",
+            "state": "working",
+            "line": {
+              "say": "runs.reading",
+              "with": {
+                "n": 4
+              }
+            },
+            "stepsDone": 3,
+            "stepsTotal": 9,
+            "viewKind": "steps",
+            "spentUsd": 0.12,
+            "capUsd": 1
+          }
+        },
+        {
+          "seq": 13,
+          "at": 1799120412000,
+          "type": "artifact_updated",
+          "artifactId": "artifact-1",
+          "hash": "abababababababababababababababababababababababababababababababab",
+          "kind": "doc"
+        },
+        {
+          "seq": 14,
+          "at": 1799120413000,
+          "type": "screen_ready",
+          "screenId": "screen-1",
+          "why": "event_soon"
+        },
+        {
+          "seq": 15,
+          "at": 1799120414000,
+          "type": "screen_changed",
+          "screenId": "screen-1",
+          "kept": true,
+          "route": "/live/gala"
+        },
+        {
+          "seq": 16,
+          "at": 1799120415000,
+          "type": "turn_unclear",
+          "turnId": "turn-2",
+          "taskId": "task-1",
+          "tool": "mail.send"
+        },
+        {
+          "seq": 17,
+          "at": 1799120416000,
+          "type": "hand_changed",
+          "handId": "hand-1",
+          "state": "away",
+          "paused": false
+        },
+        {
+          "seq": 18,
+          "at": 1799120417000,
+          "type": "takeover_changed",
+          "takeoverId": "takeover-1",
+          "handId": "hand-1",
+          "state": "active",
+          "by": "user-maya",
+          "expiresAt": 1799121000000
+        },
+        {
+          "seq": 19,
+          "at": 1799120418000,
+          "type": "connection_changed",
+          "connectionId": "connection-1",
+          "status": "signed_out"
+        },
+        {
+          "seq": 20,
+          "at": 1799120419000,
+          "type": "changed",
+          "event": "records.changed",
+          "ref": "item://records/person/kiran"
+        },
+        {
+          "seq": 21,
+          "at": 1799120420000,
+          "type": "error",
+          "code": "PROVIDER_DOWN",
+          "turnId": "turn-2",
+          "retryAt": 1799120460000
+        }
+      ]
+    },
+    {
+      "live": {
+        "type": "token_delta",
+        "turnId": "turn-1",
+        "messageId": "message-1",
+        "delta": "Is there parking?",
+        "reasoning": true
+      }
+    },
+    {
+      "hears": [
+        {
+          "type": "token_delta",
+          "turnId": "turn-1",
+          "messageId": "message-1",
+          "delta": "Is there parking?",
+          "reasoning": true
+        }
+      ]
+    },
+    {
+      "live": {
+        "type": "text_restart",
+        "messageId": "message-1",
+        "keep": 0
+      }
+    },
+    {
+      "hears": [
+        {
+          "type": "text_restart",
+          "messageId": "message-1",
+          "keep": 0
+        }
+      ]
+    },
+    {
+      "live": {
+        "type": "tool_status",
+        "turnId": "turn-1",
+        "tool": "mail.search",
+        "status": "running",
+        "line": "Reading 2 emails"
+      }
+    },
+    {
+      "hears": [
+        {
+          "type": "tool_status",
+          "turnId": "turn-1",
+          "tool": "mail.search",
+          "status": "running",
+          "line": "Reading 2 emails"
+        }
+      ]
+    },
+    {
+      "live": {
+        "type": "screen_part",
+        "screenId": "screen-1",
+        "n": 1,
+        "part": {
+          "id": "part-1",
+          "size": "main",
+          "body": {
+            "part": "next",
+            "label": "Next",
+            "ref": "item://calendar/event/gala",
+            "text": "At 4 PM"
+          }
+        }
+      }
+    },
+    {
+      "hears": [
+        {
+          "type": "screen_part",
+          "screenId": "screen-1",
+          "n": 1,
+          "part": {
+            "id": "part-1",
+            "size": "main",
+            "body": {
+              "part": "next",
+              "label": "Next",
+              "ref": "item://calendar/event/gala",
+              "text": "At 4 PM"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "live": {
+        "type": "tile_frame",
+        "runId": "run-1",
+        "n": 1,
+        "frame": {
+          "kind": "doc",
+          "title": "Budget",
+          "tail": "Dinner for 120"
+        }
+      }
+    },
+    {
+      "hears": [
+        {
+          "type": "tile_frame",
+          "runId": "run-1",
+          "n": 1,
+          "frame": {
+            "kind": "doc",
+            "title": "Budget",
+            "tail": "Dinner for 120"
+          }
+        }
+      ]
+    },
+    {
+      "live": {
+        "type": "hand_frame",
+        "handId": "hand-1",
+        "frame": {
+          "kind": "stopped",
+          "at": 1799120400000
+        }
+      }
+    },
+    {
+      "hears": [
+        {
+          "type": "hand_frame",
+          "handId": "hand-1",
+          "frame": {
+            "kind": "stopped",
+            "at": 1799120400000
+          }
+        }
+      ]
+    },
+    {
+      "live": {
+        "type": "hand_signal",
+        "handId": "hand-1",
+        "signal": {
+          "kind": "answer",
+          "sdp": "v=0"
+        }
+      }
+    },
+    {
+      "hears": [
+        {
+          "type": "hand_signal",
+          "handId": "hand-1",
+          "signal": {
+            "kind": "answer",
+            "sdp": "v=0"
+          }
+        }
+      ]
+    },
+    {
+      "live": {
+        "type": "hand_terminal",
+        "handId": "hand-1",
+        "tab": "main",
+        "at": 0,
+        "text": "$ pnpm test"
+      }
+    },
+    {
+      "hears": [
+        {
+          "type": "hand_terminal",
+          "handId": "hand-1",
+          "tab": "main",
+          "at": 0,
+          "text": "$ pnpm test"
+        }
+      ]
+    },
+    {
+      "live": {
+        "type": "doc_sync",
+        "artifactId": "artifact-1",
+        "state": "AAA="
+      }
+    },
+    {
+      "hears": [
+        {
+          "type": "doc_sync",
+          "artifactId": "artifact-1",
+          "state": "AAA="
+        }
+      ]
+    },
+    {
+      "live": {
+        "type": "doc_update",
+        "artifactId": "artifact-1",
+        "update": "AQI="
+      }
+    },
+    {
+      "hears": [
+        {
+          "type": "doc_update",
+          "artifactId": "artifact-1",
+          "update": "AQI="
+        }
+      ]
+    },
+    {
+      "live": {
+        "type": "doc_here",
+        "artifactId": "artifact-1",
+        "who": "user-arjun",
+        "at": {
+          "line": 3
+        }
+      }
+    },
+    {
+      "hears": [
+        {
+          "type": "doc_here",
+          "artifactId": "artifact-1",
+          "who": "user-arjun",
+          "at": {
+            "line": 3
+          }
+        }
+      ]
+    },
+    {
+      "cuts": true
+    },
+    {
+      "opens": true
+    },
+    {
+      "says": {
+        "type": "resume",
+        "lastSeq": 11
+      }
+    },
+    {
+      "hears": [
+        {
+          "type": "hello",
+          "seq": 21
+        },
+        {
+          "seq": 12,
+          "at": 1799120411000,
+          "type": "run_updated",
+          "run": {
+            "id": "run-1",
+            "helperId": "helper-1",
+            "taskId": "task-1",
+            "state": "working",
+            "line": {
+              "say": "runs.reading",
+              "with": {
+                "n": 4
+              }
+            },
+            "stepsDone": 3,
+            "stepsTotal": 9,
+            "viewKind": "steps",
+            "spentUsd": 0.12,
+            "capUsd": 1
+          }
+        },
+        {
+          "seq": 13,
+          "at": 1799120412000,
+          "type": "artifact_updated",
+          "artifactId": "artifact-1",
+          "hash": "abababababababababababababababababababababababababababababababab",
+          "kind": "doc"
+        },
+        {
+          "seq": 14,
+          "at": 1799120413000,
+          "type": "screen_ready",
+          "screenId": "screen-1",
+          "why": "event_soon"
+        },
+        {
+          "seq": 15,
+          "at": 1799120414000,
+          "type": "screen_changed",
+          "screenId": "screen-1",
+          "kept": true,
+          "route": "/live/gala"
+        },
+        {
+          "seq": 16,
+          "at": 1799120415000,
+          "type": "turn_unclear",
+          "turnId": "turn-2",
+          "taskId": "task-1",
+          "tool": "mail.send"
+        },
+        {
+          "seq": 17,
+          "at": 1799120416000,
+          "type": "hand_changed",
+          "handId": "hand-1",
+          "state": "away",
+          "paused": false
+        },
+        {
+          "seq": 18,
+          "at": 1799120417000,
+          "type": "takeover_changed",
+          "takeoverId": "takeover-1",
+          "handId": "hand-1",
+          "state": "active",
+          "by": "user-maya",
+          "expiresAt": 1799121000000
+        },
+        {
+          "seq": 19,
+          "at": 1799120418000,
+          "type": "connection_changed",
+          "connectionId": "connection-1",
+          "status": "signed_out"
+        },
+        {
+          "seq": 20,
+          "at": 1799120419000,
+          "type": "changed",
+          "event": "records.changed",
+          "ref": "item://records/person/kiran"
+        },
+        {
+          "seq": 21,
+          "at": 1799120420000,
+          "type": "error",
+          "code": "PROVIDER_DOWN",
+          "turnId": "turn-2",
+          "retryAt": 1799120460000
+        },
+        {
+          "type": "replay_done",
+          "seq": 21
+        }
+      ]
+    }
+  ]
+}

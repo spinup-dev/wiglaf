@@ -16,13 +16,3 @@ export const cardOf = (ref: Ref, title: string, ...lines: readonly (string | und
   lines: lines.filter((line): line is string => Boolean(line)),
   buttons: [],
 });
-
-/** Puts a wrong address in the open at once, in place of a card that quietly draws something else. */
-export const byRef = (cards: readonly CardModel[]): Record<Ref, CardModel> => {
-  const items: Record<Ref, CardModel> = {};
-  for (const card of cards) {
-    if (items[card.ref]) throw new Error(`Two things in the world have the address ${card.ref}`);
-    items[card.ref] = card;
-  }
-  return items;
-};

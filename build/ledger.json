@@ -5,6 +5,7 @@
   "F02-build",
   "F02-tests",
   "F03-tests",
+  "F04-build",
   "F04-tests",
   "F05-build",
   "F05-tests",
@@ -21,17 +22,19 @@
   "F14-check",
   "F14-tests",
   "F15-tests",
+  "F16-build",
   "F16-tests",
   "F17-tests",
   "F18-tests",
   "F19-build",
   "F19-tests",
   "F21-tests",
-  "F22-build",
   "F23-build",
-  "F24-build",
-  "F25-build",
-  "K01-tests"
+  "K01-tests",
+  "K02-tests",
+  "K03-tests",
+  "K04-tests",
+  "W02-tests"
  ],
  "mending": [
   "F01",
@@ -43,6 +46,9 @@
   "F10",
   "F16",
   "F19",
-  "F23"
+  "F22",
+  "F23",
+  "F24",
+  "F25"
  ]
 }

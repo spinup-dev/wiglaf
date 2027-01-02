@@ -41,9 +41,10 @@ const received = (story: Story, at: Millis): MailLine[] =>
       unread: false,
     }));
 
-const sent = (story: Story): MailLine[] =>
+/** A letter leaves with a yes, so it's in Sent from the minute after. */
+const sent = (story: Story, at: Millis): MailLine[] =>
   story.sent.flatMap((letter) =>
-    letter.subject === undefined
+    letter.subject === undefined || !isOver(at, letter.at)
       ? []
       : {
           id: mailId(letter.subject, momentOf(letter.at)),
@@ -59,7 +60,7 @@ const sent = (story: Story): MailLine[] =>
 
 /** Meera's mailbox, what she sent included, newest first. */
 export const makeMail = (story: Story, at: Millis): MailLine[] =>
-  [...received(story, at), ...sent(story)].filter((line) => line.at <= at).sort((a, b) => b.at - a.at);
+  [...received(story, at).filter((line) => line.at <= at), ...sent(story, at)].sort((a, b) => b.at - a.at);
 
 /** Who else is there, and where, for the events of which the story says it in another place. */
 const MORE: Readonly<Record<string, { people?: readonly string[]; place?: string }>> = {

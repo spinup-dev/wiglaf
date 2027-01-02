@@ -11,6 +11,12 @@
         "baseId": "base_march_launch",
         "table": "sign_ups_last_hour"
       }
+    },
+    "page": {
+      "command": "library.list",
+      "args": {
+        "words": "Guest sign-up page"
+      }
     }
   },
   "parts": [
