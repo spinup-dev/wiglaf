@@ -1,0 +1,120 @@
+// What the line does wrong. Over each test stands the rule, and what a person would see of it.
+import { setTimeout as wait } from 'node:timers/promises';
+import { expect, it } from 'vitest';
+import type {
+  ActorKey,
+  ArtifactId,
+  HandId,
+  ServerEvent,
+  TakeoverId,
+  UserId,
+} from '../../../../packages/protocol/src/index.ts';
+import { ARJUN, MAYA, NOW, World, WS } from '../world.ts';
+import { listening, tellOnly } from './addressed.ts';
+import { RealWorld, until } from './real.ts';
+
+const KB = 1024;
+const ARTIFACT = 'artifact-1' as ArtifactId;
+const DOC: ActorKey = ['doc', WS, ARTIFACT];
+const HAND: ActorKey = ['hand', WS, 'hand-1' as HandId];
+/** A phone on an ordinary line, 10 Mbit a second. */
+const PHONE = 1250 * KB;
+
+/** A document of which nobody has anything yet. The actor answers each doc_sync with the whole of it, and means it for the line that asked. Today
+ *  the door passes over that, and it goes to everyone. */
+const openDoc = (bytes: number): World => {
+  const world = new World();
+  world.lets(MAYA, DOC);
+  world.lets(ARJUN, DOC);
+  const whole: ServerEvent = { type: 'doc_sync', artifactId: ARTIFACT, state: 'A'.repeat(bytes) };
+  listening(world.actor(DOC), (command, line) => {
+    if (command.type === 'doc_sync') tellOnly(world.door, DOC, whole, { line });
+  });
+  return world;
+};
+const ASKS = { type: 'doc_sync', artifactId: ARTIFACT, state: 'AAA=' };
+
+// wire.ts, doc_sync: "this is what I have". The other side answers with what's missing. And SPEC.md 9, "Writing together".
+// Arjun's phone is still reading the document when Maya opens it too. Her answer also goes to him, and finds him behind. It's longer than the
+// 64 KB that may be kept for him, so his line ends in the middle of his own. His phone did nothing wrong, and starts from nothing again.
+// That's every document over 48 KB, since base64 makes it a third longer.
+it('someone else who opens the same document doesn’t end the line of a phone that is still reading it', async () => {
+  const world = openDoc(300 * KB);
+  const arjun = await world.open({ to: DOC, who: ARJUN });
+  arjun.line.readAt(PHONE / 10);
+  arjun.line.say(ASKS);
+  await world.advance(1000);
+  const maya = await world.open({ to: DOC });
+  maya.line.say(ASKS);
+  await world.settle();
+  await world.advance(10_000);
+  expect(maya.all('doc_sync')).toHaveLength(1);
+  expect(arjun.line.closed).toBeUndefined();
+  expect(arjun.all('doc_sync').length).toBeGreaterThan(0);
+});
+
+// tests/packets/K02/door.ts: "Each message with an idempotencyKey gets a command_answer with that key, on the line that sent it".
+// The log of a build is longer than 1 MB. While it's on its way, the next answer finds more than 1 MB waiting, and the line is closed with
+// both in it. The client asks again with the same keys, as the door means it to, and the same happens. The page never fills, also on the
+// fastest line there is: what waits is what Node hasn't handed on in that moment.
+it('a page that reads a long log and two small things gets all three', async () => {
+  const world = await new RealWorld().start();
+  try {
+    const log = { at: 0, text: 'ok  packages/socket\n'.repeat(200_000) };
+    world.actor().runs = (command) => ({ kind: 'done', output: command === 'computers.output' ? log : {} });
+    const device = await world.device();
+    const asked = ['computers.output', 'computers.get', 'tasks.get'] as const;
+    for (let time = 0; time < 5 && device.answers.length < asked.length; time += 1) {
+      const had = new Set(device.answers.map(({ idempotencyKey }) => idempotencyKey));
+      const [breaks, opens] = [device.closes.length, device.opens];
+      for (const command of asked.filter((one) => !had.has(one)))
+        device.say({ type: 'run_command', command, input: {}, idempotencyKey: command });
+      await until(
+        () => device.answers.length === asked.length || (device.closes.length > breaks && device.opens > opens),
+      );
+    }
+    expect(device.closes.map(({ code }) => code)).toEqual([]);
+    expect(device.answers.map(({ idempotencyKey }) => idempotencyKey).sort()).toEqual([...asked].sort());
+  } finally {
+    world.stop();
+  }
+});
+
+// WIR-2: "a 5-second token's socket is gone within 2 seconds of its end". A phone that sleeps answers nothing, so it doesn't answer the
+// goodbye either, and a real socket then waits for it: 30 seconds with `ws`. The door says close() once and looks no more, though the socket
+// has terminate(). Nothing more is said on it, so nobody learns anything. But it still counts as one of the person's 20.
+it('the socket of a phone that sleeps is gone within 2 seconds of its token’s end', async () => {
+  const world = await new RealWorld().start();
+  try {
+    world.seconds = 1;
+    const device = await world.device();
+    device.comesBack = false;
+    device.road.holdStill();
+    await wait(1000 + 2000 + 500);
+    expect(world.sockets[0]?.readyState).toBe(3);
+  } finally {
+    world.stop();
+  }
+});
+
+/** How an actor shows one thing to one person. addressed.ts says how that was decided. */
+const showsOnlyTo = (world: World, person: UserId, event: ServerEvent): void =>
+  tellOnly(world.door, HAND, event, { user: person });
+
+// contracts/protocol/computer.ts, HandFrame: "While someone has control, only they get pictures. Everyone else gets this, with no picture
+// in it." Maya signs in on a helper's computer, and Arjun has the same page open. The actor means the picture for her, and the door gives it to both.
+it('the picture goes only to the one who has control', async () => {
+  const world = new World();
+  world.lets(MAYA, HAND);
+  world.lets(ARJUN, HAND);
+  const actor = world.actor(HAND);
+  const handId = HAND[2] as HandId;
+  const [maya, arjun] = [await world.open({ to: HAND }), await world.open({ to: HAND, who: ARJUN })];
+  const takeoverId = 'takeover-1' as TakeoverId;
+  actor.happens({ type: 'takeover_changed', takeoverId, handId, state: 'active', by: MAYA, expiresAt: NOW + 60_000 });
+  const picture = { n: 1, at: NOW, width: 1280, height: 800, data: 'TWF5YSdzIGJhbms=' };
+  showsOnlyTo(world, MAYA, { type: 'hand_frame', handId, frame: { kind: 'picture', picture } });
+  await world.quiet();
+  expect(maya.all('hand_frame')).toHaveLength(1);
+  expect(arjun.all('hand_frame').map(({ frame }) => frame.kind)).not.toContain('picture');
+});
