@@ -1,6 +1,6 @@
-import type { HelperRun, Millis, Task, TaskStep } from '../../../protocol/src/index.ts';
+import type { Millis, Task, TaskStep } from '../../../protocol/src/index.ts';
 import { hasCome, isOver, momentOf } from '../clock.ts';
-import { handId, helperId, taskId, userId } from '../ids.ts';
+import { helperId, taskId, userId } from '../ids.ts';
 import { refOf } from '../items.ts';
 import type { Story, StoryWorking } from '../story.ts';
 import { fileRef } from './files.ts';
@@ -78,55 +78,76 @@ const needsYou = (story: Story, at: Millis): Task[] =>
   });
 
 // ---------------------------------------------------------------- what the helpers do
-/** The one task whose whole day the story tells: 9:35 the checks are done, 9:41 Dev may look, 11:40 he's asked, 11:45 it's live. */
-const signUp = (at: Millis): Phase => {
+/** The one task whose whole day the story tells: 9:35 the checks are done, 9:41 Dev may look, 11:40 he's asked, 11:45 it's live.
+ *  Each of the two has it in the own agent. So a card counts for the one who is asked, and the other waits. */
+const meerasSignUp = (at: Millis): Phase => {
   if (isOver(at, '11:45')) return { status: 'resolved', now: 6 };
-  if (hasCome(at, '11:40')) return { status: 'needs_input', now: 6, approvalId: 'approval_put_live' as ApprovalOf };
   if (isOver(at, '09:41')) return { now: 6, waitingOn: { who: 'Dev Shah', since: momentOf('09:41') } };
   if (hasCome(at, '09:35')) return { status: 'needs_input', now: 5, approvalId: 'approval_pull_request' as ApprovalOf };
   if (hasCome(at, '09:04')) return { now: 4 };
   return { now: hasCome(at, '08:44') ? 3 : 1 };
 };
+const devsSignUp = (at: Millis): Phase => {
+  if (isOver(at, '11:45')) return { status: 'resolved', now: 6 };
+  if (hasCome(at, '11:40')) return { status: 'needs_input', now: 6, approvalId: 'approval_put_live' as ApprovalOf };
+  return { status: 'ready_for_review', now: 6 };
+};
+/** Lines that tell of a yes. They count from the minute after, like the yes itself. */
+const AFTER_A_YES = new Set(['09:41', '11:45']);
 
-const phaseOf = (work: StoryWorking, at: Millis): Phase => {
-  const phase = work.id === 'sign-up' ? signUp(at) : {};
-  const said = work.states?.findLast(([time]) => hasCome(at, time))?.[1];
-  return {
-    status: 'working',
-    now: work.now,
-    line: hasCome(at, FIRST_SEEN) ? work.line : (said ?? work.line),
-    ...phase,
-  };
+/** At 9:10 the story says it twice, and the line of the task is the one that the screens draw. */
+const lineOf = (work: StoryWorking, at: Millis): string => {
+  const last = work.states?.findLast(([time]) => (AFTER_A_YES.has(time) ? isOver : hasCome)(at, time));
+  return last === undefined || last[0] === FIRST_SEEN ? work.line : last[1];
 };
 
-/** Except for the sign-up form, the story knows one state of each: that of 9:10. */
+/** In the evening Scout has narrowed it to two. So the portfolios are read, and only the pick is left. */
+const narrowed = (work: StoryWorking, line: string): StoryWorking => ({
+  ...work,
+  line,
+  now: work.of,
+  steps: (work.steps ?? []).map(([title], i) => [title, i === work.of - 2 ? line : '']),
+});
+const asOf = (work: StoryWorking, { live: { night } }: Story, at: Millis): StoryWorking =>
+  work.id === 'photographers' && hasCome(at, night.at) ? narrowed(work, night.tomorrow[2]) : work;
+
+const makeWorking = (work: StoryWorking, at: Millis, { now = work.now, ...phase }: Phase): Task => {
+  const { note } = work;
+  const notes =
+    note && hasCome(at, note.at) ? [{ by: helperId(work.helper), at: momentOf(note.at), text: note.text }] : [];
+  return makeTask(
+    {
+      id: taskId(work.id),
+      title: work.title,
+      status: 'working',
+      line: lineOf(work, at),
+      helperId: helperId(work.helper),
+      steps: makeSteps(work.steps ?? [], now),
+      notes,
+      spentUsd: work.spent,
+      capUsd: work.cap,
+      ...(work.every ? { repeats: { watchId: 'watch_weekly_sales_page' as WatchOf, words: work.every } } : {}),
+      ...phase,
+    },
+    work.started,
+  );
+};
+/** Except for the sign-up form and the photographers, the story knows one state of each: that of 9:10. */
 const working = (story: Story, at: Millis): Task[] =>
-  story.tasks.working.map((work) => {
-    const { now = work.now, ...phase } = phaseOf(work, at);
-    const { note } = work;
-    const notes =
-      note && hasCome(at, note.at) ? [{ by: helperId(work.helper), at: momentOf(note.at), text: note.text }] : [];
-    return makeTask(
-      {
-        id: taskId(work.id),
-        title: work.title,
-        status: 'working',
-        helperId: helperId(work.helper),
-        steps: makeSteps(work.steps ?? [], now),
-        notes,
-        spentUsd: work.spent,
-        capUsd: work.cap,
-        ...(work.every ? { repeats: { watchId: 'watch_weekly_sales_page' as WatchOf, words: work.every } } : {}),
-        ...phase,
-      },
-      work.started,
-    );
-  });
+  story.tasks.working.map((work) =>
+    makeWorking(asOf(work, story, at), at, work.id === 'sign-up' ? meerasSignUp(at) : {}),
+  );
+
+/** What Dev has: the fix that Meera gave him to review, from her yes on. */
+export const makeDevsTasks = (story: Story, at: Millis): Task[] =>
+  story.tasks.working
+    .filter(({ id }) => id === 'sign-up' && isOver(at, '09:41'))
+    .map((work) => makeWorking(work, at, devsSignUp(at)));
 type WatchOf = NonNullable<Task['repeats']>['watchId'];
 
 /** Ledger fills the budget until 8:20. It's the sheet of the page Sheet, and it isn't one of the nine open tasks at 9:10. */
-const BUDGET_FROM = '08:14';
-const BUDGET_UNTIL = '08:20';
+export const BUDGET_FROM = '08:14';
+export const BUDGET_UNTIL = '08:20';
 const budget = (story: Story, at: Millis): Task => {
   const { helper, now, steps, spent } = story.budget.run;
   const done = isOver(at, BUDGET_UNTIL);
@@ -211,6 +232,7 @@ const yours = (story: Story, at: Millis): Task[] =>
     );
   });
 
+/** What Meera has. */
 export const makeTasks = (story: Story, at: Millis): Task[] =>
   [
     ...needsYou(story, at),
@@ -221,58 +243,3 @@ export const makeTasks = (story: Story, at: Millis): Task[] =>
     ...yours(story, at),
     budget(story, at),
   ].filter((task) => task.createdAt <= at);
-
-// ---------------------------------------------------------------- the live windows
-const VIEW: Readonly<Record<string, HelperRun['viewKind']>> = {
-  'weekly-sales': 'chart',
-  photographers: 'browser',
-  'sign-up': 'code',
-  'venue-comparison': 'doc',
-};
-const HAND: Readonly<Record<string, string>> = { photographers: 'scout', 'sign-up': 'fixer' };
-
-const runOf = (task: Task, work: StoryWorking): HelperRun => {
-  const hand = HAND[work.id];
-  const done = task.status === 'resolved';
-  return {
-    id: `run_${work.id.replaceAll('-', '_')}` as HelperRun['id'],
-    helperId: helperId(work.helper),
-    taskId: task.id,
-    state: done ? 'done' : task.status === 'needs_input' ? 'needs_you' : 'working',
-    line: task.line ?? work.line,
-    stepsDone: work.steps ? task.steps.filter((step) => step.state === 'done').length : work.now - 1,
-    stepsTotal: work.of,
-    viewKind: VIEW[work.id] ?? 'steps',
-    ...(hand ? { handId: handId(hand) } : {}),
-    spentUsd: work.spent,
-    capUsd: work.cap,
-    startedAt: momentOf(work.started),
-    ...(done ? { endedAt: momentOf('11:45') } : {}),
-  };
-};
-
-const budgetRun = (story: Story, task: Task): HelperRun => ({
-  id: 'run_budget' as HelperRun['id'],
-  helperId: helperId(story.budget.run.helper),
-  taskId: task.id,
-  state: task.status === 'resolved' ? 'done' : 'working',
-  line: task.steps.find((step) => step.state === 'now')?.title ?? task.title,
-  stepsDone: task.steps.filter((step) => step.state === 'done').length,
-  stepsTotal: story.budget.run.of,
-  viewKind: 'sheet',
-  viewRef: fileRef('march-launch-budget'),
-  spentUsd: task.spentUsd,
-  capUsd: story.spend.taskLimit,
-  startedAt: momentOf(BUDGET_FROM),
-  ...(task.status === 'resolved' ? { endedAt: momentOf(BUDGET_UNTIL) } : {}),
-});
-
-export const makeRuns = (story: Story, tasks: readonly Task[]): HelperRun[] => {
-  const find = (id: string): Task | undefined => tasks.find((task) => task.id === taskId(id));
-  const runs = story.tasks.working.flatMap((work) => {
-    const task = find(work.id);
-    return task ? runOf(task, work) : [];
-  });
-  const filling = find('budget');
-  return filling ? [...runs, budgetRun(story, filling)] : runs;
-};

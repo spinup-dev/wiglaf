@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { files, passedOver, ROOT, run, there } from '../repo/run.ts';
+import { isBeforeF18, PHONE, phoneNotes } from './before-f18.ts';
 import { changedFiles, type Job, type Test } from './job.ts';
 import type { Result } from './tests.ts';
 
@@ -27,17 +28,20 @@ const hasBrowser = (): boolean => {
 };
 const IN_A_BROWSER = new Set(['visual', 'e2e', 'a11y']);
 const DRAWN = new Set(['picture', 'part', 'motion']);
-const CONFIG = { web: 'tests/visual/playwright.config.ts', phone: 'tests/visual/phone/run.ts' };
+const CONFIG = { web: 'tests/visual/playwright.config.ts', phone: PHONE };
 /** Green isn't enough: each picture, part and movement has to be among the results, or nobody looked at it. */
 const notLookedAt = (wanted: Test[]): string[] => {
   const passed = new Set(pictureResults().flatMap((r) => (r.status === 'pass' ? [r.id] : [])));
   return wanted.filter((t) => DRAWN.has(t.from) && !passed.has(t.id)).map((t) => `${t.id} was never looked at`);
 };
 const wantedOf = (job: Job): Test[] => job.tests.filter((t) => DRAWN.has(t.from) || IN_A_BROWSER.has(t.kind));
-export const pictureNotes = (job: Job): string[] =>
-  wantedOf(job).some((t) => t.on !== 'phone') && !hasBrowser()
+const phoneOf = (job: Job): Test[] => wantedOf(job).filter((t) => t.on === 'phone');
+export const pictureNotes = (job: Job): string[] => [
+  ...(wantedOf(job).some((t) => t.on !== 'phone') && !hasBrowser()
     ? passedOver('pictures and movements', 'Chromium for Playwright')
-    : [];
+    : []),
+  ...phoneNotes(job, phoneOf(job)),
+];
 const webFaults = (job: Job, ofWeb: Test[], specs: string[]): string[] => {
   if (!ofWeb.length && !specs.length) return [];
   if (!there(CONFIG.web)) return [`${CONFIG.web} isn't there yet. F06 makes it`];
@@ -49,7 +53,7 @@ const webFaults = (job: Job, ofWeb: Test[], specs: string[]): string[] => {
   return [ran.out.slice(-6000)];
 };
 const phoneFaults = (job: Job, ofPhone: Test[]): string[] => {
-  if (!ofPhone.length) return [];
+  if (!ofPhone.length || isBeforeF18(job)) return [];
   const ran = run(CONFIG.phone, [], { PACKET: job.packet.id });
   if (!ran.ok) return [ran.out.slice(-6000)];
   return notLookedAt(ofPhone);
@@ -59,7 +63,7 @@ export const pictureFaults = (job: Job): string[] => {
   rmSync(join(ROOT, PICTURES), { force: true });
   const wanted = wantedOf(job);
   const specs = files(/\.spec\.ts$/).filter((path) => path.startsWith(`${job.packet.tests}/`));
-  const ofPhone = wanted.filter((t) => t.on === 'phone');
+  const ofPhone = phoneOf(job);
   const ofWeb = wanted.filter((t) => t.on !== 'phone');
   const phone = ofPhone.length && !there(CONFIG.phone) ? [`${CONFIG.phone} isn't there yet. F18 makes it`] : [];
   // Web first, then the phone, so each is judged by the results it wrote.

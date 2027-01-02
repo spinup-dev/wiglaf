@@ -1,7 +1,7 @@
 import type { ZodType } from 'zod';
 import { z } from 'zod';
 import { artifactKind, errorCode, handFrame, handInput, helperRun, messagePart, openScreenWhy, pictureSignal, privacyTier, screenPart, taskStatus, tileFrame } from './schemas-core.ts';
-import { id, type Mode, o, ref, u } from './schemas-kit.ts';
+import { given, id, type Mode, o, ref, u } from './schemas-kit.ts';
 
 const once = (shape: Record<string, z.ZodType>) => ({ idempotencyKey: z.string(), ...shape });
 const templateName = () => z.string().regex(/^[^.]+\.[^.]+$/);
@@ -92,7 +92,7 @@ const publicError = (m: Mode): ZodType =>
 
 export const commandAnswer = (m: Mode): ZodType =>
   u([
-    o(m, { kind: z.literal('done'), output: z.unknown() }),
+    o(m, { kind: z.literal('done'), output: given() }),
     o(m, { kind: z.literal('waiting'), approvalId: id<'approval'>() }),
     o(m, { kind: z.literal('failed'), error: publicError(m) }),
   ]);

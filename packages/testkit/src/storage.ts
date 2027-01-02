@@ -1,125 +1,59 @@
-import type { Audit, FileStore, Ref, SearchIndex, WorkspaceId } from '../../protocol/src/index.ts';
+import type { FileStore, WorkspaceId } from '../../protocol/src/index.ts';
 import type { PortSuite } from './clock.ts';
-import { expectErr, expectOk, fail, ok, sha256Hex } from './core.ts';
-import { AGENT, USER, WS, WS_B } from './samples.ts';
+import { encode, fail, ok, sha256Hex } from './core.ts';
+import { assert, expectBytes, expectErr, expectOk } from './expect.ts';
+import { WS, WS_B } from './samples.ts';
 
 export const fakeFileStore = (): FileStore => {
-  const stores = new Map<string, Map<string, Uint8Array>>();
-  const bucket = (ws: WorkspaceId): Map<string, Uint8Array> => {
-    const found = stores.get(ws);
-    if (found) return found;
-    const made = new Map<string, Uint8Array>();
-    stores.set(ws, made);
-    return made;
-  };
+  const stores = new Map<WorkspaceId, Map<string, Uint8Array>>();
   return {
     put: async (ws, body) => {
-      const hash = sha256Hex(body);
+      const own = body.slice();
+      const hash = await sha256Hex(own);
       const key = `${ws}/${hash}`;
-      bucket(ws).set(key, body.slice());
+      stores.set(ws, (stores.get(ws) ?? new Map()).set(key, own));
       return { key, hash };
     },
     get: async (ws, key) => {
       const body = stores.get(ws)?.get(key);
       return body === undefined ? fail('NOT_FOUND', `no file ${key}`) : ok(body.slice());
     },
-    signedUrl: async (ws, key, ttlSeconds) => `https://files.fake/${ws}/${key}?ttl=${ttlSeconds}`,
+    // The port has no Result here, so a link that may not be made is thrown.
+    signedUrl: async (ws, key, ttlSeconds) => {
+      if (!stores.get(ws)?.has(key)) throw new Error(`NOT_FOUND: no file ${key} in ${ws}`);
+      return `https://files.fake/${key}?ttl=${ttlSeconds}`;
+    },
     delete: async (ws, key) => {
       stores.get(ws)?.delete(key);
     },
     deleteAll: async (ws) => {
-      const count = stores.get(ws)?.size ?? 0;
+      const deleted = stores.get(ws)?.size ?? 0;
       stores.delete(ws);
-      return { deleted: count };
+      return { deleted };
     },
   };
 };
+
+const isRefused = (work: Promise<unknown>): Promise<boolean> =>
+  work.then(
+    () => false,
+    () => true,
+  );
 
 export const fileStoreSuite: PortSuite<FileStore> = async (make) => {
   const store = await make();
-  const saved = await store.put(WS, new TextEncoder().encode('hello'));
-  expectOk(await store.get(WS, saved.key), 'FileStore.get');
+  const body = encode('hello');
+  const saved = await store.put(WS, body);
+  expectBytes(expectOk(await store.get(WS, saved.key), 'FileStore.get'), body, 'FileStore.get');
   expectErr(await store.get(WS_B, saved.key), 'NOT_FOUND', 'FileStore.get other workspace');
-  const url = await store.signedUrl(WS, saved.key, 60);
-  if (url.length === 0) throw new Error('FileStore.signedUrl must return a url');
+  assert((await store.signedUrl(WS, saved.key, 60)).length > 0, 'FileStore.signedUrl must return a url');
+  assert(await isRefused(store.signedUrl(WS_B, saved.key, 60)), 'FileStore.signedUrl must refuse another workspace');
   await store.delete(WS, saved.key);
   expectErr(await store.get(WS, saved.key), 'NOT_FOUND', 'FileStore.get deleted');
-  const again = await store.put(WS, new TextEncoder().encode('again'));
-  await store.put(WS_B, new TextEncoder().encode('other'));
+  const again = await store.put(WS, encode('again'));
+  const other = await store.put(WS_B, encode('again'));
   const removed = await store.deleteAll(WS);
-  if (removed.deleted < 1) throw new Error('FileStore.deleteAll must report deleted rows');
+  assert(removed.deleted >= 1, 'FileStore.deleteAll must report deleted rows');
   expectErr(await store.get(WS, again.key), 'NOT_FOUND', 'FileStore.deleteAll removes');
-};
-
-export const fakeAudit = (): Audit => {
-  let seq = 0;
-  return {
-    append: async () => {
-      seq += 1;
-      return seq;
-    },
-  };
-};
-
-export const auditSuite: PortSuite<Audit> = async (make) => {
-  const audit = await make();
-  const one = await audit.append({ by: { type: 'person', id: 'user-1' }, action: 'suite.one' });
-  const two = await audit.append({ by: { type: 'person', id: 'user-1' }, action: 'suite.two' });
-  if (!(two > one)) throw new Error('Audit.append must give rising numbers');
-};
-
-type IndexedItem = Parameters<SearchIndex['put']>[0];
-
-const searchable = (item: IndexedItem): string => `${item.title} ${item.text ?? ''} ${item.line ?? ''}`.toLowerCase();
-
-const matchesWords = (item: IndexedItem, words: string): boolean =>
-  words
-    .toLowerCase()
-    .split(/\s+/)
-    .filter(Boolean)
-    .every((word) => searchable(item).includes(word));
-
-export const fakeSearchIndex = (): SearchIndex => {
-  const items = new Map<string, IndexedItem>();
-  return {
-    put: async (item) => {
-      items.set(`${item.workspaceId}\0${item.ref}`, item);
-    },
-    remove: async (ws, ref) => {
-      items.delete(`${ws}\0${ref}`);
-    },
-    find: async (who, words, page) => {
-      const found = [...items.values()]
-        .filter((item) => item.workspaceId === who.workspaceId && matchesWords(item, words))
-        .slice(0, page.limit)
-        .map((item) => ({
-          ref: item.ref,
-          title: item.title,
-          type: item.type,
-          ...(item.text === undefined ? {} : { snippet: item.text }),
-        }));
-      return { rows: found };
-    },
-  };
-};
-
-export const searchIndexSuite: PortSuite<SearchIndex> = async (make) => {
-  const search = await make();
-  const ref = 'item://docs/doc/search-suite' as Ref;
-  await search.put({
-    workspaceId: WS,
-    ref,
-    title: 'Glasshouse Venue Quote',
-    text: 'Sunlight hall',
-    blockId: 'docs',
-    type: 'doc',
-    updatedAt: 1,
-    agentId: AGENT,
-  });
-  const seen = { workspaceId: WS, userId: USER, role: 'owner' as const };
-  const found = await search.find(seen, 'Glasshouse', { limit: 10 });
-  if (!found.rows.some((row) => row.ref === ref)) throw new Error('SearchIndex.find must find what was put');
-  await search.remove(WS, ref);
-  const after = await search.find(seen, 'Glasshouse', { limit: 10 });
-  if (after.rows.some((row) => row.ref === ref)) throw new Error('SearchIndex.remove must remove');
+  expectOk(await store.get(WS_B, other.key), 'FileStore.deleteAll must leave the others alone');
 };
