@@ -32,7 +32,7 @@ const parsed = (text: string): Finding[] => {
 };
 
 const scan = (mode: 'git' | 'dir', extra: string[]): string[] => {
-  const folder = mkdtempSync(join(tmpdir(), 'wiglaf-secrets-'));
+  const folder = mkdtempSync(join(tmpdir(), 'secrets-'));
   const report = join(folder, 'report.json');
   try {
     const asked = run('gitleaks', [mode, ...ARGS, '--report-format', 'json', '--report-path', report, ...extra, '.']);

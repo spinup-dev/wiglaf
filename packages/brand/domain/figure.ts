@@ -114,7 +114,7 @@ const shield = (trade: Trade, { light, deep }: Paint, rim: string): Shape[] => [
       [8.6, deep],
     ] as const
   ).map(([r, fill]): Shape => ({ tag: 'circle', at: { cx: 46, cy: 53, r, fill }, layer: 'shield' })),
-  ...SIGN[trade],
+  ...SIGN[trade].map((shape) => ({ ...shape, at: { ...shape.at } })),
 ];
 
 export const figure = (f: Figure): Drawing => {
