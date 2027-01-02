@@ -23,6 +23,7 @@ const componentFile = (path: string): boolean => {
 const wordFileFaults = (path: string, raw: string): string[] => {
   const parsed = readWordFile(path, raw);
   if (!parsed) return [];
+  if (parsed.parseError) return [`${path}:1 ${parsed.parseError}`];
   const faults: string[] = [];
   for (const [entryPath, value] of Object.entries(parsed.entries)) {
     const clean = value.replace(/\{\{[^}]*\}\}/g, '');
