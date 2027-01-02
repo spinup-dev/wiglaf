@@ -26,7 +26,6 @@ type Workspace = {
 };
 export type Person = {
   id: string;
-  display_name: string;
   workspaces: Workspace[];
   memberships: { workspace_id: string; role: string }[];
   agents: { id: string; workspace_id: string }[];
@@ -34,7 +33,6 @@ export type Person = {
   settings: { workspace_id: string; language: string; time_zone: string }[];
   agreements: { document: string; version: string }[];
   sessions: { id: string }[];
-  providers: string[];
 };
 
 const list = (name: string, query: string): string =>
@@ -42,15 +40,15 @@ const list = (name: string, query: string): string =>
 
 /** Everyone with this address, however it's written, with all that is theirs. */
 export const peopleAt = (world: World, email: string): Person[] =>
-  world.look(`SELECT COALESCE(json_agg(json_build_object('id', u.id, 'display_name', u.display_name,
+  world.look(`SELECT COALESCE(json_agg(json_build_object('id', u.id,
     ${list('workspaces', 'SELECT w.* FROM workspaces w WHERE w.created_by = u.id')},
     ${list('memberships', 'SELECT m.* FROM memberships m WHERE m.user_id = u.id')},
     ${list('agents', "SELECT a.* FROM agents a WHERE a.owner_id = u.id AND a.owner_kind = 'person'")},
     ${list('helpers', 'SELECT h.* FROM helpers h JOIN workspaces w ON w.id = h.workspace_id WHERE w.created_by = u.id ORDER BY h.name')},
     ${list('settings', 'SELECT s.* FROM user_settings s WHERE s.user_id = u.id')},
     ${list('agreements', 'SELECT a.document, a.version FROM agreements a WHERE a.user_id = u.id ORDER BY a.document, a.version')},
-    ${list('sessions', 'SELECT s.id FROM auth_sessions s WHERE s.user_id = u.id ORDER BY s.created_at, s.id')},
-    'providers', (SELECT COALESCE(json_agg(a.provider_id ORDER BY a.provider_id), '[]') FROM auth_accounts a WHERE a.user_id = u.id))), '[]')
+    ${list('sessions', 'SELECT s.id FROM auth_sessions s WHERE s.user_id = u.id ORDER BY s.created_at, s.id')}
+    )), '[]')
     FROM users u WHERE lower(u.email) = lower('${email}');`);
 
 export const onePersonAt = (world: World, email: string): Person => {

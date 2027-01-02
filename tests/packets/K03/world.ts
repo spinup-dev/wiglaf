@@ -8,6 +8,9 @@ import { APP_URL } from './browser.ts';
 import { type Gateway, openAuth, type Paper } from './built.ts';
 import { Provider } from './provider.ts';
 
+// The first test of each file also waits for Postgres, and this Mac or CI may be busy with others.
+vi.setConfig({ testTimeout: 90_000 });
+
 export const SECOND = 1000;
 export const MINUTE = 60 * SECOND;
 export const HOUR = 60 * MINUTE;
