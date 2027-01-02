@@ -1,15 +1,15 @@
-import { createHash } from 'node:crypto';
 import {
   ARTIFACT_KINDS,
   type Artifact,
   type ArtifactKind,
-  canonicalize,
   type Millis,
   type Ref,
 } from '../../../protocol/src/index.ts';
 import { momentOf } from '../clock.ts';
+import { fileHashes } from '../generated.ts';
 import { refOf } from '../items.ts';
 import { loadStory, type Story, type StoryFile } from '../story.ts';
+import { onlyVersion, versionsOf } from './versions.ts';
 
 const KIND: Readonly<Record<string, ArtifactKind>> = { film: 'motion', pictures: 'file' };
 const kindOf = (word: string): ArtifactKind => {
@@ -37,16 +37,6 @@ export const fileRef = (key: string): Ref => {
   const file = loadStory().files[key];
   if (!file) throw new Error(`The story has no file "${key}"`);
   return placeOf(kindOf(file.kind), key);
-};
-
-type Version = { n: number; at: string };
-/** The venue comparison has times and no numbers, the sign-up page has both. Both lists are read into the order of time. */
-const versionsOf = (file: StoryFile): Version[] => {
-  const rows = file.versions ?? [];
-  if (rows.every(([first]) => typeof first === 'number')) {
-    return rows.map(([n, at]) => ({ n: Number(n), at: String(at) }));
-  }
-  return rows.toReversed().map(([at], i) => ({ n: i + 1, at: at === 'now' ? '09:10' : String(at) }));
 };
 
 const WORDS: Readonly<Record<string, string>> = { now: '09:10', yesterday: '2027-01-04' };
@@ -81,7 +71,13 @@ const stateAt = (key: string, file: StoryFile, at: Millis): { version: number; u
   }
   const changed = momentOf(changedAt(file));
   const born = momentOf(BORN[key] ?? changedAt(file));
-  return born > at ? undefined : { version: file.version ?? 1, updatedAt: changed <= at ? changed : born };
+  return born > at ? undefined : { version: onlyVersion(file), updatedAt: changed <= at ? changed : born };
+};
+
+const hashOf = (key: string, version: number): string => {
+  const hash = fileHashes[`${key} ${version}`];
+  if (!hash) throw new Error(`gen.ts made no hash for version ${version} of "${key}"`);
+  return hash;
 };
 
 const makeFile = (key: string, file: StoryFile, at: Millis): Artifact | undefined => {
@@ -93,9 +89,7 @@ const makeFile = (key: string, file: StoryFile, at: Millis): Artifact | undefine
     id: `${FILE_ID}${key}` as Artifact['id'],
     kind: kindOf(file.kind),
     title: file.title ?? loadStory().budget.file.title,
-    hash: createHash('sha256')
-      .update(canonicalize([key, state.version, file]))
-      .digest('hex'),
+    hash: hashOf(key, state.version),
     privacy: 'private_no_train',
     ...(PEOPLE.has(madeBy) ? {} : { producer }),
     madeBy,
