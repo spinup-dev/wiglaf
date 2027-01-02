@@ -100,18 +100,18 @@ export const openStage = async (page: Page, theme: Theme): Promise<void> => {
   await page.evaluate((t) => window.stage.theme(t), theme);
 };
 /** The mockup without its page: the left bar stays, and an empty place is where ours goes. Search lies over a whole page, so there everything stays. */
-export const frameOf = (page: Page): Promise<string> =>
-  page.evaluate(() => {
+export const frameOf = (page: Page, overlay = false): Promise<string> =>
+  page.evaluate((keepPage) => {
     const whole = document.body.firstElementChild?.cloneNode(true) as HTMLElement;
-    const bar = whole.querySelector('[data-part="sidebar"]');
+    const bar = whole.querySelector('[data-part="sidebar"], [data-part="rail"]');
     if (!bar) return '';
     const place = Object.assign(document.createElement('div'), { id: 'page' });
     place.style.display = 'contents';
     const first = [...whole.children].find((child) => child.contains(bar));
-    for (const child of [...whole.children]) if (child !== first) child.remove();
+    if (!keepPage) for (const child of [...whole.children]) if (child !== first) child.remove();
     whole.append(place);
     return whole.outerHTML;
-  });
+  }, overlay);
 
 /** What a person looks at after a picture failed: the drawing, ours, and where they differ. */
 export const keep = (id: string, pictures: Record<string, Buffer | undefined>): string => {
