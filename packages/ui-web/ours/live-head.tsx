@@ -19,7 +19,7 @@ export const LiveHead = ({ title, sub, at, why, keep }: LiveHeadProps) => (
   >
     <div className="relative flex min-w-0 flex-1 flex-col gap-6 max-narrow:basis-full">
       <h1 className="leading-110 wrap-anywhere text-display">{title}</h1>
-      {sub ? <p className="font-normal leading-145 wrap-anywhere text-ink-soft text-h3">{sub}</p> : null}
+      {sub ? <p className="font-normal leading-145 tracking-normal wrap-anywhere text-h3 text-ink-soft">{sub}</p> : null}
     </div>
     <span className="shrink-0 pt-9 font-mono leading-140 text-ink-quiet text-small">{at}</span>
     <Button label={why.label} kind={why.isOpen ? 'primary' : 'plain'} onPress={why.onPress} />

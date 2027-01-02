@@ -4,10 +4,11 @@ import type { ApprovalFull } from './approval-ask.tsx';
 /** A button of a drawing leads nowhere. */
 export const act = (label: string): Act => ({ label, onPress: () => undefined });
 
+export const WHY = 'Until noon, when the ₹140 price ends';
 export const EMAIL: ApprovalFull = {
   who: 'main',
   title: 'Send this email to 3 people?',
-  why: 'Until noon, when the ₹140 price ends',
+  why: WHY,
   rows: [
     { label: 'From', values: ['meera@lantern.example'] },
     { label: 'To', values: ['kiran@northgate.example'] },

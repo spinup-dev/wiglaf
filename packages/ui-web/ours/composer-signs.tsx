@@ -33,6 +33,8 @@ const GROWS = transition('messageGoes', 'stop', 'scale');
 /** The answer has ended, and the way back begins. */
 const STOP_LEAVES = transition('answerComes', 'stop', 'opacity', 1);
 const ENDED = STOP_LEAVES.delay;
+/** It fades at its full size. Only when nobody sees it does it become small again, for the next time. */
+const SMALL_AGAIN = { ...STOP_LEAVES, delay: ENDED + STOP_LEAVES.duration, duration: 0 };
 const ARROW_COMES = transition('answerComes', 'arrow', 'opacity', 1);
 const GROWS_BACK = transition('answerComes', 'arrow', 'scale', 1);
 const SMALL = Number(SHRINKS.to);
@@ -97,7 +99,7 @@ export const Send = ({ send, stop, layout, className = '' }: SendProps) => {
         times={
           isStop
             ? { opacity: STOP_COMES, scale: GROWS, since: 0 }
-            : { opacity: STOP_LEAVES, scale: STOP_LEAVES, since: ENDED }
+            : { opacity: STOP_LEAVES, scale: SMALL_AGAIN, since: ENDED }
         }
       >
         <span className="size-14 rounded-mark bg-ink" />

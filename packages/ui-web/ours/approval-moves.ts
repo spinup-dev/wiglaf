@@ -2,6 +2,7 @@ import { type Change, transition } from '@app/tokens';
 import { useReducedMotion } from 'motion/react';
 import { type RefObject, useLayoutEffect, useRef } from 'react';
 import type { ApprovalOutcome } from './approval-outcome.tsx';
+import { curveOf } from './curve.ts';
 
 /** In the drawing the answer of the other side comes this long after the press. Here the count begins with the answer. */
 export const NEWS = transition('yesPressed', 'all', 'opacity').delay;
@@ -35,11 +36,11 @@ export const useFold = (card: RefObject<HTMLElement | null>, kind: ApprovalOutco
     const height = el.offsetHeight;
     before.current = { kind, height };
     if (!last || last.kind === kind || isReduced) return;
-    const { delay, duration, ease } = foldOf(kind).height;
+    const change = foldOf(kind).height;
     el.animate([{ height: `${last.height}px` }, { height: `${height}px` }], {
-      delay,
-      duration,
-      easing: `cubic-bezier(${ease.join(', ')})`,
+      delay: change.delay,
+      duration: change.duration,
+      easing: curveOf(change),
       fill: 'backwards',
     });
   });

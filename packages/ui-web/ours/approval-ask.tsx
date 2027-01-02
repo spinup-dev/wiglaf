@@ -56,7 +56,7 @@ const Head = ({ ask, titleId, isNew }: Pick<AskProps, 'ask' | 'titleId' | 'isNew
       <div className="relative flex min-w-0 flex-1 flex-col gap-1">
         <h2
           id={titleId}
-          className={`rounded-mark leading-120 wrap-anywhere focus-visible:focus-ring ${isShort ? 'font-semibold text-lead' : 'text-h3'}`}
+          className={`rounded-mark leading-120 wrap-anywhere focus-visible:focus-ring ${isShort ? 'font-semibold tracking-(--text-h3--letter-spacing) text-lead' : 'text-h3'}`}
         >
           {ask.title}
         </h2>

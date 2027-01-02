@@ -1,4 +1,4 @@
-import { type ReactNode, useLayoutEffect, useRef, useState } from 'react';
+import { type ReactNode, type RefObject, useLayoutEffect, useRef, useState } from 'react';
 import { FOCUS, PRESS } from '../controls/focus.ts';
 import { Button, Chip, Icon } from '../controls/index.ts';
 import type { Act } from './act.ts';
@@ -47,13 +47,8 @@ const [LOUD, QUIET] = [28, 6];
 const LOW = { line: 'mb-6', tall: '' };
 
 /** Everything about the box that its pieces draw from. */
-type Shown = ComposerProps & {
-  state: ComposerState;
-  layout: Layout;
-  beside: Beside;
-  isFull: boolean;
-  sendIt: () => void;
-};
+type Shown = ReturnType<typeof useComposer>;
+type WrittenState = Exclude<ComposerState, { kind: 'listening' | 'limit' }>;
 
 const Listening = ({ state }: { state: Extract<ComposerState, { kind: 'listening' }> }) => {
   const last = state.heard.slice(-BARS);
@@ -128,7 +123,7 @@ const Tail = ({ state, talk, send, layout, beside, isFull, sendIt }: Shown) => {
 /** The line of the box goes on around the files while somebody writes below them. */
 const Files = ({ layout, children }: { layout: Layout; children: ReactNode }) => (
   <div
-    className={`relative z-1 -mx-1 -mt-1 flex flex-wrap gap-8 border-picked border-transparent border-b-0 p-13.5 pb-0 transition-[border-color] time-tap ease-press group-has-[textarea:focus]:border-ink ${layout === 'line' ? 'rounded-t-tile' : 'rounded-t-panel'}`}
+    className={`relative z-1 -mx-1 -mt-1 flex flex-wrap gap-8 border-picked border-transparent border-b-0 bg-composer p-13.5 pb-0 transition-[border-color] time-tap ease-press group-has-[textarea:focus]:border-ink ${layout === 'line' ? 'rounded-t-tile' : 'rounded-t-panel'}`}
   >
     {children}
   </div>
@@ -146,10 +141,6 @@ const AsksFirst = ({ act }: { act: Act }) => (
   </button>
 );
 
-const ROWS = {
-  line: 'flex min-h-46 gap-10 ps-12 pe-7',
-  tall: 'flex flex-col gap-12 ps-16 pe-12 pt-14 pb-12',
-};
 const CORNERS = { line: 'rounded-tile', tall: 'rounded-panel' };
 
 const besideOf = (isAnswering: boolean, isFull: boolean, canTalk: boolean): Beside => {
@@ -166,74 +157,97 @@ const useWords = ({ text, onWrite }: Pick<ComposerProps, 'text' | 'onWrite'>) =>
   return [text ?? own, write] as const;
 };
 
-/** The box you write in. It is the same everywhere. */
-export const Composer = (props: ComposerProps) => {
-  const { placeholder, state = { kind: 'ready' }, send, talk, asksFirst, chips = [], isTemporary, children } = props;
+const isForWriting = (state: ComposerState): state is WrittenState =>
+  state.kind !== 'listening' && state.kind !== 'limit';
+/** What was pressed while it listened is gone, and the words it heard stand in the field. So the cursor comes there. */
+const useCursorComesBack = (field: RefObject<HTMLTextAreaElement | null>, kind: ComposerState['kind']): void => {
+  const last = useRef(kind);
+  useLayoutEffect(() => {
+    if (last.current === 'listening') field.current?.focus();
+    last.current = kind;
+  }, [field, kind]);
+};
+
+const useComposer = (props: ComposerProps) => {
+  const { state = { kind: 'ready' }, send, talk, asksFirst } = props;
   const field = useRef<HTMLTextAreaElement>(null);
   const [text, write] = useWords(props);
-  const layout: Layout = asksFirst ? 'tall' : 'line';
+  useCursorComesBack(field, state.kind);
   const isFull = text.trim() !== '';
-  const isWritten = state.kind !== 'listening' && state.kind !== 'limit';
-  const isAnswering = state.kind === 'answering';
-  const beside = besideOf(isAnswering, isFull, talk !== undefined);
-
-  const wasListening = useRef(false);
-  useLayoutEffect(() => {
-    // What was pressed while it listened is gone, and the words it heard stand here.
-    if (wasListening.current && isWritten) field.current?.focus();
-    wasListening.current = state.kind === 'listening';
-  }, [state.kind, isWritten]);
-
   const sendIt = (): void => {
-    if (!isFull) {
-      field.current?.focus();
-      return;
-    }
+    field.current?.focus();
+    if (!isFull) return;
     write('');
     send.onPress(text.trim());
   };
+  const layout: Layout = asksFirst ? 'tall' : 'line';
+  const beside = besideOf(state.kind === 'answering', isFull, talk !== undefined);
+  return { ...props, state, field, text, write, layout, beside, isFull, sendIt };
+};
 
-  const shown: Shown = { ...props, state, layout, beside, isFull, sendIt };
-  const middle = isWritten ? (
+const Middle = ({ state, text, field, write, ...shown }: Shown) =>
+  isForWriting(state) ? (
     <ComposerField
       ref={field}
       text={text}
-      hint={state.kind === 'offline' ? state.label : placeholder}
-      layout={layout}
-      beside={beside}
-      isUnderFiles={Boolean(children)}
+      hint={state.kind === 'offline' ? state.label : shown.placeholder}
+      layout={shown.layout}
+      beside={shown.beside}
+      isUnderFiles={Boolean(shown.children)}
       onWrite={write}
-      onSend={sendIt}
+      onSend={shown.sendIt}
     />
   ) : (
     <Instead state={state} />
   );
+
+const Tall = ({ asksFirst, chips = [], ...shown }: Shown & { asksFirst: Act }) => (
+  <div className="flex flex-col gap-12 ps-16 pe-12 pt-14 pb-12">
+    <div className="flex min-w-0 items-center gap-10">
+      <Middle {...shown} />
+    </div>
+    <div className="relative flex min-w-0 items-center gap-8">
+      <Lead {...shown} />
+      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-8">
+        <AsksFirst act={asksFirst} />
+        {chips.map(({ label }) => (
+          <Chip key={label} label={label} />
+        ))}
+      </div>
+      <Tail {...shown} />
+    </div>
+  </div>
+);
+const Line = (shown: Shown) => (
+  <div className={`flex min-h-46 gap-10 ps-12 pe-7 ${isForWriting(shown.state) ? 'items-end' : 'items-center'}`}>
+    <Lead {...shown} />
+    <Middle {...shown} />
+    <Tail {...shown} />
+  </div>
+);
+
+const edgeOf = ({ state, isFull, isTemporary }: Shown): string =>
+  [
+    isTemporary ? 'border-dashed' : '',
+    isFull && isForWriting(state) ? 'border-ink-quiet' : 'border-line',
+    state.kind === 'listening' ? '' : 'shadow-rest',
+  ].join(' ');
+
+/** The box you write in. It is the same everywhere. */
+export const Composer = (props: ComposerProps) => {
+  const { asksFirst, children, ...shown } = useComposer(props);
   return (
     <div
       data-part="composer"
-      className={`group relative isolate flex w-full min-w-0 shrink-0 flex-col border bg-composer text-ink transition-colors time-tap ease-press ${CORNERS[layout]} ${isTemporary ? 'border-dashed' : ''} ${isWritten && isFull ? 'border-ink-quiet' : 'border-line'} ${state.kind === 'listening' ? '' : 'shadow-rest'}`}
+      className={`group relative isolate flex w-full min-w-0 shrink-0 flex-col border bg-composer text-ink transition-colors time-tap ease-press ${CORNERS[shown.layout]} ${edgeOf(shown)}`}
     >
-      {children ? <Files layout={layout}>{children}</Files> : null}
+      {children ? <Files layout={shown.layout}>{children}</Files> : null}
       {asksFirst ? (
-        <div className={ROWS.tall}>
-          <div className="flex min-w-0 items-center gap-10">{middle}</div>
-          <div className="relative flex min-w-0 items-center gap-8">
-            <Lead {...shown} />
-            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-8">
-              <AsksFirst act={asksFirst} />
-              {chips.map(({ label }) => (
-                <Chip key={label} label={label} />
-              ))}
-            </div>
-            <Tail {...shown} />
-          </div>
-        </div>
+        <Tall {...shown} asksFirst={asksFirst}>
+          {children}
+        </Tall>
       ) : (
-        <div className={`${ROWS.line} ${isWritten ? 'items-end' : 'items-center'}`}>
-          <Lead {...shown} />
-          {middle}
-          <Tail {...shown} />
-        </div>
+        <Line {...shown}>{children}</Line>
       )}
     </div>
   );

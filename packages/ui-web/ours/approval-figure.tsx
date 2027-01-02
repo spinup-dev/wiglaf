@@ -3,20 +3,20 @@ import { transition } from '@app/tokens';
 import { useReducedMotion } from 'motion/react';
 import { type RefObject, useLayoutEffect, useRef } from 'react';
 import { Figure } from '../controls/figure.tsx';
+import { curveOf } from './curve.ts';
 
 /** A figure measures itself in 64 parts. The movement is drawn with one of 46 px. */
 const [PARTS, DRAWN] = [64, 46];
 const RATIO = 62 / 64;
 const of = (part: string, prop: string, nth: number) => transition('yesCardComes', part, prop, nth);
 const [LOOKS_UP, SHUTS, OPENS] = [of('f-eyes', 'y', 1), of('f-open', 'sy', 0), of('f-open', 'sy', 1)];
-const curve = (ease: readonly number[]): string => `cubic-bezier(${ease.join(', ')})`;
 
 const lookUp = (eyes: Element): Animation => {
   const down = (Number(LOOKS_UP.from) * PARTS) / DRAWN;
   return eyes.animate([{ translate: `0px ${down}px` }, { translate: '0px 0px' }], {
     delay: LOOKS_UP.delay,
     duration: LOOKS_UP.duration,
-    easing: curve(LOOKS_UP.ease),
+    easing: curveOf(LOOKS_UP),
     fill: 'backwards',
   });
 };
@@ -24,9 +24,9 @@ const blink = (el: Element): Animation => {
   const length = OPENS.delay + OPENS.duration - SHUTS.delay;
   const [open, shut] = [`1 ${SHUTS.from}`, `1 ${SHUTS.to}`];
   const frames = [
-    { offset: 0, scale: open, easing: curve(SHUTS.ease) },
+    { offset: 0, scale: open, easing: curveOf(SHUTS) },
     { offset: SHUTS.duration / length, scale: shut },
-    { offset: (OPENS.delay - SHUTS.delay) / length, scale: shut, easing: curve(OPENS.ease) },
+    { offset: (OPENS.delay - SHUTS.delay) / length, scale: shut, easing: curveOf(OPENS) },
     { offset: 1, scale: open },
   ];
   return el.animate(frames, { delay: SHUTS.delay, duration: length });
@@ -56,7 +56,7 @@ export const ApprovalFigure = ({ who, size, isNew }: ApprovalFigureProps) => {
       ref={figure}
       trade={who === 'main' ? brand.written : who}
       width={size}
-      height={Math.round(size * RATIO)}
+      height={size * RATIO}
       mood="smile"
       shield
       move="f-"

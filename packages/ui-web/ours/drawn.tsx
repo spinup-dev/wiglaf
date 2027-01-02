@@ -3,7 +3,7 @@ import type { Drawn } from '../../../contracts/protocol/drawn.ts';
 import { StepBar } from '../surfaces/index.ts';
 import { ApprovalFrame, type ApprovalState } from './approval-frame.tsx';
 import { Composer, type ComposerProps } from './composer.tsx';
-import { act, EMAIL, HEARD, LATE, SAID } from './drawn-data.ts';
+import { act, EMAIL, HEARD, LATE, SAID, WHY } from './drawn-data.ts';
 import { LiveHead } from './live-head.tsx';
 import { LivePart, type LivePartState } from './live-part.tsx';
 import { Said, type SaidProps } from './said.tsx';
@@ -67,7 +67,7 @@ export const drawn: Drawn<ComponentType> = {
       'full.waiting': ask({ kind: 'waiting' }),
       'row.waiting': box(
         'w-560',
-        <ApprovalFrame size="row" who="main" title={EMAIL.title} why={EMAIL.why} yes={act('Read it and decide')} />,
+        <ApprovalFrame size="row" who="main" title={EMAIL.title} why={WHY} yes={act('Read it and decide')} />,
       ),
       sending: ask({ kind: 'sending', label: 'Sending' }),
       sent: ask({ kind: 'sent', label: 'Sent at 9:12 AM', detail: 'To Kiran, Dev and Lina' }),

@@ -12,22 +12,25 @@ export type Layout = 'line' | 'tall';
 const SPACE = {
   line: {
     copy: 'py-12.5',
-    field: 'ps-39.5 pb-12',
-    alone: 'rounded-tile pt-12',
-    under: 'rounded-b-tile pt-12.5',
-    end: { nothing: 'pe-50.5', talk: 'pe-78.5', stop: 'pe-94.5' },
+    field: 'rounded-tile ps-41 pb-13.5',
+    alone: 'pt-13.5',
+    under: 'pt-14.5',
+    end: { nothing: 'pe-52', talk: 'pe-80', stop: 'pe-96' },
   },
   tall: {
     copy: '',
-    field: 'ps-15.5 pe-11.5 pb-59.5',
-    alone: 'rounded-panel pt-13.5',
-    under: 'rounded-b-panel pt-14',
+    field: 'rounded-panel ps-17 pe-13 pb-61',
+    alone: 'pt-15',
+    under: 'pt-16',
     end: { nothing: '', talk: '', stop: '' },
   },
 } as const;
-/** Under files the line of the box goes on around those, and not between them and the words. */
+/** Under files the line goes on around those. The one above the words lies hidden behind them. */
 const ALONE = '-inset-1';
-const UNDER = '-inset-x-1 top-0 -bottom-1 border-t-0';
+const UNDER = '-inset-x-1 -top-2 -bottom-1 rounded-t-none';
+/** The same line as a field of the kit has. It's an outline, which takes no room: a browser rounds a border, and the words would move. */
+const LINE =
+  'outline-(length:--border-width-picked) -outline-offset-1 outline-transparent transition-[outline-color] time-tap ease-press focus:outline-ink';
 /** About ten lines. Then the words scroll in the box. */
 const MOST = 'max-h-210';
 const HINT = transition('messageGoes', 'hint', 'opacity');
@@ -90,7 +93,7 @@ export const ComposerField = (props: ComposerFieldProps) => {
           event.preventDefault();
           if (!event.repeat) onSend();
         }}
-        className={`absolute resize-none border-picked border-transparent bg-transparent leading-140 wrap-anywhere text-body text-ink outline-hidden transition-[border-color] time-tap ease-press focus:border-ink ${isUnderFiles ? `${UNDER} ${space.under}` : `${ALONE} ${space.alone}`} ${space.field} ${space.end[beside]}`}
+        className={`absolute resize-none bg-transparent leading-140 wrap-anywhere text-body text-ink ${LINE} ${isUnderFiles ? `${UNDER} ${space.under}` : `${ALONE} ${space.alone}`} ${space.field} ${space.end[beside]}`}
       />
     </div>
   );

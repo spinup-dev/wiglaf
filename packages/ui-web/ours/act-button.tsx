@@ -28,7 +28,7 @@ const [LABEL_GOES, SENDING_COMES, RING_TURNS, OTHERS_FADE] = [
   press('label', 'opacity'),
   press('sending', 'opacity'),
   press('ring', 'turn'),
-  press('other*', 'opacity'),
+  press('other0', 'opacity'),
 ];
 const ONE_TURN = `${(RING_TURNS.duration * 360) / Number(RING_TURNS.to)}ms`;
 const Ring = () => (
