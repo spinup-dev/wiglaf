@@ -1,6 +1,7 @@
+import { brand } from '../../../brand/index.ts';
 import type { LogLine, MemoryItem, Millis, UserId } from '../../../protocol/src/index.ts';
 import { momentOf, TODAY } from '../clock.ts';
-import { helperId, userId, WIGLAF } from '../ids.ts';
+import { helperId, MEERA_CHAT, userId } from '../ids.ts';
 import { refOf } from '../items.ts';
 import type { Story } from '../story.ts';
 
@@ -52,7 +53,7 @@ const whoDid = (what: string, story: Story, me: UserId): LogLine['by'] => {
   const [who = ''] = what.split(' ');
   if (who === 'You') return { type: 'person', id: me };
   if (story.channel.people.includes(who)) return { type: 'person', id: userId(who) };
-  return { type: 'agent', id: who === 'Wiglaf' ? WIGLAF : helperId(who) };
+  return { type: 'agent', id: who === brand.name ? MEERA_CHAT : helperId(who) };
 };
 
 /** The log as Meera reads it, newest first. The story has its lines up to 9:10 and no later ones. */
