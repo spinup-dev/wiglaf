@@ -23,7 +23,7 @@ const isEvent = (value: unknown): value is InboundEvent =>
   KINDS.has(String(Reflect.get(value, 'kind'))) &&
   typeof Reflect.get(value, 'externalMessageId') === 'string';
 
-const MONEY = /[₹$€£¥]\s?\d|\b(?:Rs\.?|INR|USD|EUR|GBP)\s?\d|\d\s?(?:INR|USD|EUR|GBP)\b/;
+const MONEY = /\p{Sc}\s?\d|\b(?:Rs\.?|INR|USD|EUR|GBP)\s?\d|\d\s?(?:INR|USD|EUR|GBP)\b/u;
 
 /** AD-22: the whole act, and both buttons with their own words. */
 const drawCard = ({ kind, threadId, yesLabel, noLabel, approvalId, argsHash, ...shown }: Card) => ({
@@ -106,7 +106,7 @@ const showsWholeCards = (adapter: ChannelAdapter): void => {
   }
   const unfit: Card[] = [
     { ...CARD, body: 'a'.repeat(100_000) },
-    { ...CARD, lines: [{ label: 'Amount', value: '₹4,20,000' }] },
+    { ...CARD, lines: [{ label: 'Amount', value: 'INR 420000' }] },
   ];
   for (const card of unfit) assert(!adapter.render(card).fits, 'ChannelAdapter.render must never shorten a card');
 };
