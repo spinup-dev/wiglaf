@@ -7,6 +7,7 @@ export const PROVIDER = '/api/auth/sign-in/social';
 export const PASSKEY_START = '/api/auth/passkey/generate-authenticate-options';
 export const PASSKEY_END = '/api/auth/passkey/verify-authentication';
 export const INVITATIONS = '/api/v1/invitations/';
+/** Made of words, so nobody and no scanner takes it for a real one. A page carries it as it is: signs, capital and all. */
 export const TOKEN = 'join-harbour-weddings_as-Tara';
 export const INVITATION = `${INVITATIONS}${TOKEN}`;
 
@@ -74,7 +75,7 @@ export class Server {
         return ok({ url: `https://${body.provider}.example/choose?state=s1`, redirect: true });
       case `GET ${PASSKEY_START}`:
         return ok({
-          challenge: 'Y2hhbGxlbmdlLW9mLUIxMw',
+          challenge: Buffer.from('a challenge of B13').toString('base64url'),
           rpId: 'wiglaf.example',
           allowCredentials: [],
           timeout: 60_000,
