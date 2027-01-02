@@ -21,7 +21,12 @@ import type { Bad, Group } from './group.ts';
 const MADE = new RegExp(readFileSync(join(ROOT, 'build/rules/made.txt'), 'utf8').trim().split('\n').join('|'));
 const PARTLY = new Set(['Cargo.toml', 'tests/package.json', 'deploy/.env.example']);
 /** What the first half may hand over. Anything else in its folder is left there. */
-const mayBeMade = (path: string): boolean => PARTLY.has(path) || (MADE.test(path) && !/^build\//.test(path));
+const mayBeMade = (path: string): boolean =>
+  PARTLY.has(path) ||
+  (MADE.test(path) &&
+    /^(packages|apps|services)\/[^/]+\/|^crates\/core\/src\/generated\.rs$|^(pnpm-lock\.yaml|Cargo\.lock|UPSTREAM\.md|design\/tokens\.css)$/.test(
+      path,
+    ));
 
 /** A clean copy of main as it was before anything went in. Only its files run here, and never one that a branch touched. */
 const CLEAN = mkdtempSync(join(tmpdir(), 'main-'));
