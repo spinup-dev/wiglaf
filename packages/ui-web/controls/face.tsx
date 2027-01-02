@@ -1,5 +1,5 @@
 import type { Mood, Trade } from '@app/brand';
-import { useRef } from 'react';
+import { type ComponentProps, useRef } from 'react';
 import { type FaceState, useFaceMoves } from './face-moves.ts';
 import { Figure } from './figure.tsx';
 import { HUE_TINT, type Hue } from './hues.ts';
@@ -48,44 +48,35 @@ const figureIn = (tile: number): { width: number; height: number } => {
   };
 };
 
+type BoxProps = ComponentProps<'span'> & { size: number; hue: Hue };
+const Tile = ({ size, hue, ...rest }: BoxProps) => (
+  <span
+    {...rest}
+    className={`relative flex shrink-0 items-end justify-center overflow-hidden ${size > SMALL ? 'rounded-button' : 'rounded-chip'} ${HUE_TINT[hue]}`}
+    style={{ width: size, height: size }}
+  />
+);
+const Free = ({ size: _, hue: __, ...rest }: BoxProps) => <span {...rest} className="relative flex shrink-0" />;
+
 /** Wiglaf or a helper. Its look says how it's going, and its eyes move only while somebody sees them. */
-export const Face = ({
-  trade,
-  helper,
-  state = 'here',
-  mood,
-  size = 40,
-  tile: hasTile = true,
-  label,
-  move = '',
-}: FaceProps) => {
+export const Face = ({ trade, helper, state = 'here', mood, size = 40, tile = true, label, move = '' }: FaceProps) => {
   const figure = useRef<SVGSVGElement>(null);
   const isAlive = useFaceMoves(figure, state, helper);
   const ofTrade = trade === 'main' ? 'wiglaf' : trade;
   const { look, shut } = LOOKS[state];
-  const drawn = (
-    <Figure
-      ref={figure}
-      trade={ofTrade}
-      shield={!hasTile}
-      move={move}
-      {...(hasTile ? figureIn(size) : { width: size, height: Math.round(size * RATIO) })}
-      {...(look && !isAlive ? { look } : {})}
-      {...(shut ? { shut } : {})}
-      {...(mood ? { mood } : {})}
-    />
-  );
-  const named = label ? ({ role: 'img', 'aria-label': label } as const) : {};
-  const box = hasTile
-    ? `items-end overflow-hidden ${size > SMALL ? 'rounded-button' : 'rounded-chip'} ${HUE_TINT[TRADE_HUE[ofTrade]]}`
-    : '';
+  const Box = tile ? Tile : Free;
   return (
-    <span
-      {...named}
-      className={`relative flex shrink-0 justify-center ${box}`}
-      style={hasTile ? { width: size, height: size } : undefined}
-    >
-      {drawn}
-    </span>
+    <Box size={size} hue={TRADE_HUE[ofTrade]} {...(label ? { role: 'img', 'aria-label': label } : {})}>
+      <Figure
+        ref={figure}
+        trade={ofTrade}
+        shield={!tile}
+        move={move}
+        {...(tile ? figureIn(size) : { width: size, height: Math.round(size * RATIO) })}
+        {...(isAlive ? {} : { look })}
+        shut={shut}
+        mood={mood}
+      />
+    </Box>
   );
 };

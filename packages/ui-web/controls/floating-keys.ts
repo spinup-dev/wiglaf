@@ -24,7 +24,8 @@ const useFocusInside = (box: RefObject<HTMLElement | null>, isOpen: boolean): Re
     wasOpen.current = isOpen;
     if (isOpen) {
       opener.current = document.activeElement;
-      const line = box.current?.querySelector<HTMLElement>('[aria-selected=true]') ?? box.current?.querySelector('button');
+      const line =
+        box.current?.querySelector<HTMLElement>('[aria-selected=true]') ?? box.current?.querySelector('button');
       line?.focus({ preventScroll: true });
       return;
     }
@@ -46,7 +47,7 @@ export const useFloating = (box: RefObject<HTMLElement | null>, isOpen: boolean,
     const leave = (event: Event) => {
       if (isOutside(event.target)) close.current?.();
     };
-    const escape = (event: globalThis.KeyboardEvent) => {
+    const closeByKey = (event: globalThis.KeyboardEvent) => {
       if (event.key !== 'Escape' || !close.current) return;
       // Only this window closes, not the sheet or the page it lies on.
       event.stopPropagation();
@@ -54,11 +55,11 @@ export const useFloating = (box: RefObject<HTMLElement | null>, isOpen: boolean,
     };
     document.addEventListener('pointerdown', leave, true);
     document.addEventListener('focusin', leave);
-    document.addEventListener('keydown', escape, true);
+    document.addEventListener('keydown', closeByKey, true);
     return () => {
       document.removeEventListener('pointerdown', leave, true);
       document.removeEventListener('focusin', leave);
-      document.removeEventListener('keydown', escape, true);
+      document.removeEventListener('keydown', closeByKey, true);
     };
   }, [box, isOpen, opener]);
 };

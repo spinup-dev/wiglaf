@@ -1,9 +1,9 @@
 import { transition } from '@app/tokens';
 import type { IconName } from '@app/tokens/web';
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { FOCUS, PRESS } from './focus.ts';
 import { Icon } from './icon.tsx';
-import { ofMotion } from './motion.ts';
+import { ofMotion, orInstant } from './motion.ts';
 
 export type ButtonProps = {
   /** Also when only the icon shows: a screen reader says it. */
@@ -81,11 +81,12 @@ export const Button = ({
   isDisabled = false,
   onPress,
 }: ButtonProps) => {
+  const isReduced = useReducedMotion();
   const fades = (part: keyof typeof MOVES, isSeen: boolean) => ({
     'data-move': part,
     initial: false,
     animate: { opacity: isSeen ? 1 : 0 },
-    transition: MOVES[part][state],
+    transition: orInstant(MOVES[part][state], isReduced),
   });
   const middle = 'absolute inset-0 flex items-center justify-center';
   return (

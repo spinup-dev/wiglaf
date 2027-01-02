@@ -9,7 +9,6 @@ export type SwitchProps = {
   value: boolean;
   onChange?: (next: boolean) => void;
   isDisabled?: boolean;
-  move?: string;
 };
 
 const DOT_CHANGE = transition('choose', 'switch-dot', 'x');
@@ -17,7 +16,7 @@ const DOT_TRAVEL = Number(DOT_CHANGE.to);
 const DOT_MOVE = ofMotion(DOT_CHANGE, DOT_CHANGE.delay);
 
 /** On or off, at once. */
-export const Switch = ({ label, value, onChange, isDisabled = false, move }: SwitchProps) => {
+export const Switch = ({ label, value, onChange, isDisabled = false }: SwitchProps) => {
   const isReduced = useReducedMotion();
   return (
     <button
@@ -26,7 +25,7 @@ export const Switch = ({ label, value, onChange, isDisabled = false, move }: Swi
       aria-checked={value}
       aria-label={label}
       data-part="switch"
-      data-move={move}
+      data-move="switch"
       disabled={isDisabled}
       onClick={() => onChange?.(!value)}
       className={`relative flex shrink-0 w-40 h-24 rounded-full border p-2 justify-start items-center transition-colors time-press ease-press disabled:pointer-events-none disabled:opacity-50 ${FOCUS} ${
@@ -35,7 +34,7 @@ export const Switch = ({ label, value, onChange, isDisabled = false, move }: Swi
     >
       <motion.span
         aria-hidden
-        data-move={move ? `${move}-dot` : undefined}
+        data-move="switch-dot"
         initial={false}
         animate={{ x: value ? DOT_TRAVEL : 0 }}
         transition={orInstant(DOT_MOVE, isReduced)}

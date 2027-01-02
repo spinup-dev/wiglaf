@@ -63,6 +63,7 @@ const play = (el: Element, prop: 'translate' | 'scale', turns: Turn[], timing: K
   return [el.animate(frames, { duration: LENGTH, fill: 'both', ...timing })];
 };
 
+const hold = (one: Animation, isHeld: boolean): void => (isHeld ? one.pause() : one.play());
 /** Nothing moves that nobody sees: off the screen, or in a tab in the back, it stands still until it's seen again. */
 const onlyWhileSeen = (el: Element, all: readonly Animation[]): (() => void) => {
   let isOnScreen = true;
@@ -71,7 +72,7 @@ const onlyWhileSeen = (el: Element, all: readonly Animation[]): (() => void) => 
     const isSeen = isOnScreen && !document.hidden;
     if (isSeen !== isHeld) return;
     isHeld = !isSeen;
-    for (const one of all) if (one.playState !== 'finished') isHeld ? one.pause() : one.play();
+    for (const one of all.filter((a) => a.playState !== 'finished')) hold(one, isHeld);
   };
   const watcher = new IntersectionObserver(([entry]) => {
     isOnScreen = entry?.isIntersecting ?? true;

@@ -1,24 +1,49 @@
-import { type KeyboardEvent, useLayoutEffect, useRef, useState } from 'react';
+import { transition } from '@app/tokens';
+import { motion, useReducedMotion } from 'motion/react';
+import { type KeyboardEvent, type RefObject, useLayoutEffect, useRef, useState } from 'react';
 import { FOCUS, PRESS } from './focus.ts';
+import { ofMotion, orInstant } from './motion.ts';
 
 export type SegmentItem<T extends string = string> = { id: T; label: string };
-
 export type SegmentsProps<T extends string = string> = {
   items: readonly SegmentItem<T>[];
   value: T;
   onChange?: (id: T) => void;
-  label?: string;
+  /** What the views are of. A screen reader says it. */
+  label: string;
   isDisabled?: boolean;
-  /** Equal-width tabs filling a full-width bar. */
+  /** All of one width, over the whole bar. */
   isEqual?: boolean;
-  /** Adds data-move names ("mark", "seg0", "seg1", ...) for motion verification. */
-  isTracked?: boolean;
 };
+type Mark = { x: number; width: number };
 
-const arrowStep = (key: string, isRtl: boolean): number => {
-  if (key === 'ArrowRight') return isRtl ? -1 : 1;
-  if (key === 'ArrowLeft') return isRtl ? 1 : -1;
-  return 0;
+const TRAVEL = transition('choose', 'mark', 'x');
+const MOVE = ofMotion(TRAVEL, TRAVEL.delay);
+
+/** Where the chosen one stands, counted from the first. It's measured again when words or fonts change its width. */
+const useMark = (bar: RefObject<HTMLElement | null>, chosen: number): Mark | undefined => {
+  const [mark, setMark] = useState<Mark>();
+  useLayoutEffect(() => {
+    const tabs = [...(bar.current?.querySelectorAll<HTMLElement>('[role=tab]') ?? [])];
+    const measure = () => {
+      const [first, now] = [tabs[0], tabs[chosen]];
+      if (!first || !now) return setMark(undefined);
+      const [x, width] = [now.offsetLeft - first.offsetLeft, now.offsetWidth];
+      return setMark((was) => (was?.x === x && was.width === width ? was : { x, width }));
+    };
+    measure();
+    const watcher = new ResizeObserver(measure);
+    for (const tab of tabs) watcher.observe(tab);
+    return () => watcher.disconnect();
+  }, [bar, chosen]);
+  return mark;
+};
+/** Where a key leads. In a language that's read from the right, the left arrow goes on. */
+const stepOf = (key: string, isFromRight: boolean, at: number, count: number): number | undefined => {
+  const on = isFromRight ? 'ArrowLeft' : 'ArrowRight';
+  const back = isFromRight ? 'ArrowRight' : 'ArrowLeft';
+  const steps: Record<string, number> = { [on]: (at + 1) % count, [back]: (at - 1 + count) % count };
+  return { ...steps, Home: 0, End: count - 1 }[key];
 };
 
 /** One of a few views of the same thing. */
@@ -29,74 +54,58 @@ export const Segments = <T extends string = string>({
   label,
   isDisabled = false,
   isEqual = false,
-  isTracked = false,
 }: SegmentsProps<T>) => {
-  const refs = useRef<(HTMLButtonElement | null)[]>([]);
-  const [mark, setMark] = useState<{ x: number; width: number }>({ x: 0, width: 0 });
-  const activeIndex = Math.max(
-    0,
+  const bar = useRef<HTMLDivElement>(null);
+  const isReduced = useReducedMotion();
+  const mark = useMark(
+    bar,
     items.findIndex((item) => item.id === value),
   );
-
-  useLayoutEffect(() => {
-    const first = refs.current[0];
-    const active = refs.current[activeIndex];
-    if (!first || !active) return;
-    setMark({ x: active.offsetLeft - first.offsetLeft, width: active.offsetWidth });
-  }, [activeIndex, items, isEqual]);
-
-  const onKeyDown = (index: number) => (event: KeyboardEvent<HTMLButtonElement>) => {
-    if (isDisabled || items.length < 2) return;
-    const step = arrowStep(event.key, getComputedStyle(event.currentTarget).direction === 'rtl');
-    if (!step) return;
+  const walk = (event: KeyboardEvent<HTMLDivElement>) => {
+    const tabs = [...event.currentTarget.querySelectorAll<HTMLElement>('[role=tab]')];
+    const at = tabs.indexOf(event.target as HTMLElement);
+    const isFromRight = getComputedStyle(event.currentTarget).direction === 'rtl';
+    const next = stepOf(event.key, isFromRight, at, tabs.length);
+    const item = next === undefined ? undefined : items[next];
+    if (next === undefined || !item) return;
     event.preventDefault();
-    const next = (index + step + items.length) % items.length;
-    refs.current[next]?.focus();
-    const item = items[next];
-    if (item) onChange?.(item.id);
+    tabs[next]?.focus();
+    onChange?.(item.id);
   };
-
   return (
     <div
+      ref={bar}
       role="tablist"
       aria-label={label}
-      aria-disabled={isDisabled || undefined}
       data-part="segments"
-      className={`relative flex shrink-0 h-36 p-3 rounded-button bg-fill ${isEqual ? 'w-full' : 'gap-2'} ${
-        isDisabled ? 'opacity-50' : ''
-      }`}
+      onKeyDown={walk}
+      className={`relative flex h-36 shrink-0 rounded-button bg-fill p-3 ${isEqual ? 'w-full' : 'gap-2'} ${isDisabled ? 'opacity-50' : ''}`}
     >
-      {mark.width > 0 ? (
-        <span
+      {mark ? (
+        <motion.span
           aria-hidden
-          data-move={isTracked ? 'mark' : undefined}
-          style={{ width: mark.width, transform: `translateX(${mark.x}px)` }}
-          className="pointer-events-none absolute top-3 bottom-3 start-3 rounded-chip bg-chosen transition-transform time-page ease-arrive"
+          data-move="mark"
+          initial={false}
+          animate={{ x: mark.x }}
+          transition={orInstant(MOVE, isReduced)}
+          style={{ width: mark.width }}
+          className="pointer-events-none absolute inset-y-3 start-3 rounded-chip bg-chosen"
         />
       ) : null}
-      {items.map((item, index) => {
-        const isSelected = item.id === value;
-        return (
-          <button
-            key={item.id}
-            ref={(el) => {
-              refs.current[index] = el;
-            }}
-            type="button"
-            role="tab"
-            aria-selected={isSelected}
-            disabled={isDisabled}
-            data-move={isTracked ? `seg${index}` : undefined}
-            onClick={() => onChange?.(item.id)}
-            onKeyDown={onKeyDown(index)}
-            className={`relative z-1 flex shrink-0 items-center justify-center rounded-chip text-ui font-medium transition-colors time-press ease-press active:scale-97 focus-visible:focus-ring disabled:pointer-events-none ${
-              isEqual ? 'flex-1 min-w-0' : 'px-13'
-            } ${isSelected ? 'text-ink' : 'text-ink-quiet hover:text-ink'}`}
-          >
-            {item.label}
-          </button>
-        );
-      })}
+      {items.map((item, index) => (
+        <button
+          key={item.id}
+          type="button"
+          role="tab"
+          aria-selected={item.id === value}
+          disabled={isDisabled}
+          data-move={`seg${index}`}
+          onClick={() => onChange?.(item.id)}
+          className={`relative flex shrink-0 items-center justify-center whitespace-nowrap rounded-chip text-ui disabled:pointer-events-none ${PRESS} ${FOCUS} ${isEqual ? 'min-w-0 flex-1' : 'px-13'} ${item.id === value ? 'text-ink' : 'text-ink-quiet hover:text-ink'}`}
+        >
+          {item.label}
+        </button>
+      ))}
     </div>
   );
 };

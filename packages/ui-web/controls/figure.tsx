@@ -5,10 +5,10 @@ export type FigureProps = {
   trade: Trade;
   width: number;
   height: number;
-  look?: readonly [number, number];
-  shut?: boolean;
-  mood?: Mood;
-  shield?: boolean;
+  look?: readonly [number, number] | undefined;
+  shut?: boolean | undefined;
+  mood?: Mood | undefined;
+  shield: boolean;
   /** Comes before the names of what moves: 'a-' makes 'a-eyes' and 'a-open'. */
   move?: string;
   ref?: Ref<SVGSVGElement>;
@@ -26,7 +26,7 @@ const Drawn = ({ shape, id }: { shape: Shape; id: string }) => {
   const drawn = isRim(shape) ? (
     <Tag {...at} className="fill-white dark:fill-on-hue" />
   ) : (
-    <Tag {...at} fill={fill === 'url(#body)' ? `url(#${id}-body)` : fill} />
+    <Tag {...at} {...(fill ? { fill: fill === 'url(#body)' ? `url(#${id}-body)` : String(fill) } : {})} />
   );
   return shape.clip ? <g clipPath={`url(#${id}-clip)`}>{drawn}</g> : drawn;
 };
@@ -42,9 +42,17 @@ const layersOf = (shapes: readonly Shape[]): { layer: Layer | undefined; shapes:
 };
 
 /** The drawn figure of Wiglaf or a helper. The theme changes one class and nothing else. */
-export const Figure = ({ width, height, move = '', ref, ...what }: FigureProps) => {
+export const Figure = ({ trade, width, height, look, shut, mood, shield, move = '', ref }: FigureProps) => {
   const id = useId();
-  const drawing = figureOf({ ...what, size: width, theme: 'dark' });
+  const drawing = figureOf({
+    trade,
+    shield,
+    size: width,
+    theme: 'dark',
+    ...(look ? { look } : {}),
+    ...(shut ? { shut } : {}),
+    ...(mood ? { mood } : {}),
+  });
   const [light, base] = drawing.gradient ?? [];
   return (
     <svg

@@ -1,11 +1,11 @@
 import { transition } from '@app/tokens';
-import { type CSSProperties, type FocusEvent, type PointerEvent, type ReactNode, useEffect, useRef, useState } from 'react';
+import { type CSSProperties, type ReactNode, type RefObject, useEffect, useRef, useState } from 'react';
 
 export type TipProps = {
   text: string;
   move?: string;
-  /** The sign it belongs to. The sign says its own name to a screen reader. */
-  children: ReactNode;
+  /** The sign it belongs to. The sign says its own name to a screen reader. Without one, the hint is simply there. */
+  children?: ReactNode;
 };
 
 const COMES = transition('tip', 'tip0', 'opacity', 0);
@@ -47,43 +47,43 @@ const Bubble = ({ text, move, style }: { text: string; move?: string | undefined
   </span>
 );
 
-/** The name of a sign, after 0.4 seconds. The next sign beside it answers at once. */
-export const Tip = ({ text, move, children }: TipProps) => {
+const useStand = (sign: RefObject<HTMLElement | null>): Stand => {
   const [stand, setStand] = useState<Stand>('out');
-  const since = useRef(0);
-  const come = (how: Stand) => {
-    since.current = performance.now();
-    setStand(how);
-  };
-  const go = () => {
-    const now = performance.now();
-    if (stand !== 'out' && (stand !== 'waiting' || now - since.current >= COMES.delay)) lastShown = now;
-    setStand('out');
-  };
-  const enter = (event: PointerEvent) => {
-    if (event.pointerType !== 'touch') come(performance.now() - lastShown <= COMES.delay ? 'next' : 'waiting');
-  };
-  const focus = (event: FocusEvent) => {
-    if (event.target.matches(':focus-visible')) come('focus');
-  };
   useEffect(() => {
-    if (stand === 'out') return undefined;
-    const escape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setStand('out');
+    const listening = new AbortController();
+    const { signal } = listening;
+    let [now, since]: [Stand, number] = ['out', 0];
+    const turn = (next: Stand) => {
+      [now, since] = [next, performance.now()];
+      setStand(next);
     };
-    document.addEventListener('keydown', escape);
-    return () => document.removeEventListener('keydown', escape);
-  }, [stand]);
+    const go = () => {
+      const isSeen = now === 'waiting' ? performance.now() - since >= COMES.delay : now !== 'out';
+      if (isSeen) lastShown = performance.now();
+      turn('out');
+    };
+    const enter = (event: PointerEvent) => {
+      if (event.pointerType === 'touch') return;
+      turn(performance.now() - lastShown <= COMES.delay ? 'next' : 'waiting');
+    };
+    const focus = () => {
+      if (sign.current?.querySelector(':focus-visible')) turn('focus');
+    };
+    sign.current?.addEventListener('pointerenter', enter, { signal });
+    sign.current?.addEventListener('focusin', focus, { signal });
+    for (const end of ['pointerleave', 'pointerdown', 'focusout'] as const)
+      sign.current?.addEventListener(end, go, { signal });
+    document.addEventListener('keydown', ({ key }) => key === 'Escape' && turn('out'), { signal });
+    return () => listening.abort();
+  }, [sign]);
+  return stand;
+};
+
+const Hint = ({ text, move, children }: TipProps) => {
+  const sign = useRef<HTMLSpanElement>(null);
+  const stand = useStand(sign);
   return (
-    <span
-      role="presentation"
-      className="relative flex shrink-0"
-      onPointerEnter={enter}
-      onPointerLeave={go}
-      onPointerDown={go}
-      onFocus={focus}
-      onBlur={go}
-    >
+    <span ref={sign} className="relative flex shrink-0">
       {children}
       <span
         aria-hidden={stand === 'out'}
@@ -94,3 +94,5 @@ export const Tip = ({ text, move, children }: TipProps) => {
     </span>
   );
 };
+/** The name of a sign, after 0.4 seconds. The next sign beside it answers at once. */
+export const Tip = (props: TipProps) => (props.children ? <Hint {...props} /> : <Bubble {...props} />);

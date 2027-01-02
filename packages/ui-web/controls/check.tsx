@@ -10,7 +10,6 @@ export type CheckProps = {
   value: boolean;
   onChange?: (next: boolean) => void;
   isDisabled?: boolean;
-  move?: string;
 };
 
 const SCALE = transition('choose', 'check', 'scale');
@@ -22,7 +21,7 @@ const CHECK_TRANSITION = {
 };
 
 /** A thing to tick. */
-export const Check = ({ label, value, onChange, isDisabled = false, move }: CheckProps) => {
+export const Check = ({ label, value, onChange, isDisabled = false }: CheckProps) => {
   const isReduced = useReducedMotion();
   return (
     <span
@@ -34,7 +33,6 @@ export const Check = ({ label, value, onChange, isDisabled = false, move }: Chec
       <input
         type="checkbox"
         aria-label={label}
-        value=""
         checked={value}
         disabled={isDisabled}
         onChange={(event) => onChange?.(event.target.checked)}
@@ -42,7 +40,7 @@ export const Check = ({ label, value, onChange, isDisabled = false, move }: Chec
       />
       <motion.span
         aria-hidden
-        data-move={move}
+        data-move="check"
         initial={false}
         animate={value ? { opacity: 1, scale: 1 } : { opacity: 0, scale: FROM_SCALE }}
         transition={orInstant(CHECK_TRANSITION, isReduced)}
