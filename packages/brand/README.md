@@ -7,7 +7,7 @@ import { brand, figure, mark } from '@app/brand';
 
 brand.name;                                        // for a title, an email, a notice
 mark({ ink, ground });                             // the helmet with the round shield
-figure({ trade: 'web', size: 40, look: [0, -3] }); // Scout, looking up at you
+figure({ trade: 'web', size: 40, theme: 'light', look: [0, -3] }); // Scout, looking up at you
 ```
 
 - Both drawings are lists of shapes, not markup: `{ tag, at }`. The web draws them with React, the phone with react-native-svg, an email as text with `svgText()`.

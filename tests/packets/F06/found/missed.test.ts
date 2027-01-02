@@ -1,7 +1,7 @@
 // What the check missed in a real browser. Each one is a fault named in LOOK.md, and fails until the check is mended.
 import { type Browser, chromium } from '@playwright/test';
 import { afterAll, beforeAll, expect, it } from 'vitest';
-import { LOOKS_MISSED, RULES_MISSED } from './cases.ts';
+import { LOOKS_MISSED, RULES_MISSED, SECOND_LOOK } from './cases.ts';
 import { CLOCK_MISSED } from './clock.ts';
 
 const ARGS = ['--font-render-hinting=none', '--force-color-profile=srgb', '--disable-lcd-text'];
@@ -15,7 +15,7 @@ afterAll(async () => {
   await browser?.close();
 });
 
-const CASES = [...LOOKS_MISSED, ...RULES_MISSED, ...CLOCK_MISSED];
+const CASES = [...LOOKS_MISSED, ...RULES_MISSED, ...CLOCK_MISSED, ...SECOND_LOOK];
 
 for (const { what, should, run } of CASES)
   it(`${what} should ${should}`, async () => {

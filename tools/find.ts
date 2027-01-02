@@ -1,16 +1,18 @@
 // pnpm find <word>: what already exists. It looks through the front door of every package, the shared shapes, the parts and the icons.
+import { parseSync } from 'vite';
 import { files, read, readJson, run } from './repo/run.ts';
 
 const word = (process.argv[2] ?? '').toLowerCase();
 const DOOR = /^(packages\/.+\/(index|manifest)\.tsx?|contracts\/protocol\/[\w-]+\.ts)$/;
-const EXPORT = /^export (?:declare )?(?:const|function|class|type|interface|enum|async function) (\w+)[^\n]*/gm;
 
 const inCode = (): string[] =>
-  files(DOOR).flatMap((path) =>
-    [...read(path).matchAll(EXPORT)]
-      .filter((m) => `${m[1]} ${path}`.toLowerCase().includes(word))
-      .map((m) => `${(m[1] ?? '').padEnd(28)} ${path}`),
-  );
+  files(DOOR).flatMap((path) => {
+    const { staticExports } = parseSync(path, read(path)).module;
+    return staticExports
+      .flatMap(({ entries }) => entries.map(({ exportName }) => exportName.name))
+      .filter((name): name is string => name !== null && `${name} ${path}`.toLowerCase().includes(word))
+      .map((name) => `${name.padEnd(28)} ${path}`);
+  });
 const inDesign = (): string[] => {
   const { parts } = readJson<{ parts: { name: string; what: string; on: string[] }[] }>('design/parts.json');
   const { motions } = readJson<{ motions: { id: string; title: string }[] }>('design/motion.json');

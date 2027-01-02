@@ -15,7 +15,7 @@ export type Moving = {
 export type Seen = Record<string, Moving[]>;
 
 /** SPEC.md 16.3. Nobody changes these to pass. */
-const LIMITS = { px: 2, share: 0.05, turn: 3, color: 13 };
+const LIMITS = { px: 2, share: 0.05, turn: 3, color: 3 };
 const PX = new Set(['x', 'y', 'w', 'h', 'left', 'top', 'corner']);
 const COLORS = new Set(['fill', 'ink', 'line']);
 const ALMOST_GONE = 0.06;
@@ -26,17 +26,27 @@ const colorIn =
   (value: string | Record<Theme, string>): string =>
     typeof value === 'object' ? value[theme] : (COLORS_OF[theme].get(value.slice(1)) ?? value);
 
-const rgb = (text: string): number[] => {
-  const found = /^#(..)(..)(..)/.exec(text);
-  if (found) return found.slice(1).map((v) => Number.parseInt(v, 16));
-  return (text.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number);
+const rgba = (text: string): number[] => {
+  const found = /^#(..)(..)(..)(..)?$/.exec(text);
+  if (found)
+    return found
+      .slice(1, 4)
+      .map((v) => Number.parseInt(v, 16))
+      .concat(Number.parseInt(found[4] ?? 'ff', 16) / 255);
+  const values = (text.match(/[\d.]+/g) ?? []).map(Number);
+  return [...values.slice(0, 3), values[3] ?? 1];
 };
 const round = (v: number): number => Math.round(v * 100) / 100;
 
 const scaleOf = (want: Values, prop: 'sx' | 'sy'): number => Number(want.scale ?? 1) * Number(want[prop] ?? 1);
+const alphaOf = (color: number[]): number => {
+  const alpha = color[3] ?? 1;
+  return alpha > 1 ? alpha / 255 : alpha;
+};
 const colorOff = (prop: string, drawn: number[], mine: number[]): string | undefined =>
-  drawn.some((v, i) => Math.abs(v - (mine[i] ?? 0)) > LIMITS.color)
-    ? `${prop} is ${mine.slice(0, 3)}, should be ${drawn}`
+  drawn.slice(0, 3).some((v, i) => Math.abs(v - (mine[i] ?? 0)) > LIMITS.color) ||
+  Math.abs((drawn[3] ?? 1) - alphaOf(mine)) > LIMITS.share
+    ? `${prop} is ${mine}, should be ${drawn}`
     : undefined;
 const numberOff = (prop: string, wanted: number, mine: number): string | undefined => {
   const apart =
@@ -47,15 +57,14 @@ const numberOff = (prop: string, wanted: number, mine: number): string | undefin
 const isOff = (prop: string, want: Values, got: Moving): string | undefined => {
   const value = want[prop] ?? '';
   if (prop === 'text') return got.text === value ? undefined : `says "${got.text}", should say "${value}"`;
-  if (COLORS.has(prop)) return colorOff(prop, rgb(String(value)), got[prop] as number[]);
-  if (prop === 'scale') return isOff('sx', want, got) ?? isOff('sy', want, got);
+  if (COLORS.has(prop)) return colorOff(prop, rgba(String(value)), got[prop] as number[]);
   const wanted = prop === 'sx' || prop === 'sy' ? scaleOf(want, prop) : Number(value);
   return numberOff(prop, wanted, Number(got[prop]));
 };
 const isGone = (want: Values): boolean => Number(want.show ?? 1) < 0.5 || Number(want.opacity ?? 1) < ALMOST_GONE;
 
 const partFaults = (name: string, all: Record<string, Values>, got: Moving[] | undefined): string[] => {
-  const want = all[name] ?? {};
+  const want: Values = { x: 0, y: 0, turn: 0, sx: 1, sy: 1, opacity: 1, ...all[name] };
   // What stands in something unseen, such as the ring of a button at rest, needn't be there.
   const isOuterGone = got?.some((g) => g.inside?.some((outer) => all[outer] && isGone(all[outer]))) ?? false;
   const seen = got?.filter((g) => g.shown) ?? [];
@@ -63,7 +72,7 @@ const partFaults = (name: string, all: Record<string, Values>, got: Moving[] | u
     return seen.every((g) => g.opacity < ALMOST_GONE + LIMITS.share) ? [] : [`${name} shows, and shouldn't yet`];
   if (!seen.length) return isOuterGone ? [] : [`${name} isn't there. Does it carry data-move="${name}"?`];
   return Object.keys(want)
-    .filter((prop) => prop !== 'show')
+    .filter((prop) => prop !== 'show' && prop !== 'scale')
     .flatMap((prop) => {
       const off = seen.map((g) => isOff(prop, want, g)).find(Boolean);
       return off ? [`${name}: ${off}`] : [];
@@ -83,10 +92,14 @@ export const withAbsent = (moments: Seen[]): Seen[] => {
 export const momentFaults = (motion: Motion, ms: number, theme: Theme, seen: Seen): string[] => {
   const names = Object.keys(seen);
   const tracks = ours(motion);
+  const expanded = spread(tracks, names);
   const none = [...new Set(tracks.map((t) => t.el))]
-    .filter((el) => el.endsWith('*') && !names.some((n) => n.startsWith(el.slice(0, -1))))
+    .filter(
+      (el) =>
+        el.endsWith('*') && !names.some((n) => n.startsWith(el.slice(0, -1)) && /^\d+$/.test(n.slice(el.length - 1))),
+    )
     .map((el) => `nothing is marked data-move="${el.slice(0, -1)}0"`);
-  const want = look(spread(tracks, names), ms, colorIn(theme)) as Record<string, Values>;
+  const want = look(expanded, ms, colorIn(theme)) as Record<string, Values>;
   return [...none, ...Object.keys(want).flatMap((name) => partFaults(name, want, seen[name]))].map(
     (fault) => `at ${ms} ms ${fault}`,
   );

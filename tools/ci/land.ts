@@ -21,7 +21,12 @@ import type { Bad, Group } from './group.ts';
 const MADE = new RegExp(readFileSync(join(ROOT, 'build/rules/made.txt'), 'utf8').trim().split('\n').join('|'));
 const PARTLY = new Set(['Cargo.toml', 'tests/package.json', 'deploy/.env.example']);
 /** What the first half may hand over. Anything else in its folder is left there. */
-const mayBeMade = (path: string): boolean => PARTLY.has(path) || (MADE.test(path) && !/^build\//.test(path));
+const mayBeMade = (path: string): boolean =>
+  PARTLY.has(path) ||
+  (MADE.test(path) &&
+    /^(packages|apps|services)\/[^/]+\/|^crates\/core\/src\/generated\.rs$|^(pnpm-lock\.yaml|Cargo\.lock|UPSTREAM\.md|design\/tokens\.css)$/.test(
+      path,
+    ));
 
 /** A clean copy of main as it was before anything went in. Only its files run here, and never one that a branch touched. */
 const CLEAN = mkdtempSync(join(tmpdir(), 'main-'));
@@ -81,8 +86,15 @@ const writeLedger = ({ good, reopen }: Group): void => {
   const now = { merged, ...(mending.length ? { mending } : {}) };
   writeFileSync(join(ROOT, 'build/ledger.json'), `${JSON.stringify(now, null, 1)}\n`);
 };
+const maySign = (jobs: Set<string>, reopen: string[], packet: string, id: string): boolean => {
+  const checked = jobs.has(`${packet}-check`);
+  if (id === `LOOK-${packet}`) return checked && !reopen.includes(packet);
+  return checked || jobs.has(`${packet}-build`);
+};
+
 /** The score counts only what is signed. Without the key everything is merged all the same, and the score stays where it is. */
-const signResults = (from: string): void => {
+const signResults = (from: string, group: Group): void => {
+  const jobs = new Set(group.good.filter((b) => !isPlan(b)).map(jobOf));
   const path = join(from, 'results.jsonl');
   const lines = existsSync(path) ? readFileSync(path, 'utf8').split('\n').filter(Boolean) : [];
   if (!process.env.RESULTS_KEY) {
@@ -93,8 +105,9 @@ const signResults = (from: string): void => {
   }
   for (const line of lines) {
     const { id, status, packet } = JSON.parse(line) as Record<string, string>;
+    if (!packet || !id || !status || !maySign(jobs, group.reopen, packet, id)) continue;
     try {
-      node('build/record.mjs', id ?? '', status ?? '', packet ?? '');
+      node('build/record.mjs', id, status, packet);
     } catch (error) {
       process.stdout.write(`One result doesn't count: ${String(error).slice(0, 200)}\n`);
     }
@@ -131,14 +144,14 @@ const main = async (from: string): Promise<void> => {
   addMade(from);
   writeLedger(group);
   commitRest('What pnpm gen makes, the lock files and the ledger');
-  signResults(from);
+  signResults(from, group);
   commitRest('The score');
   const faults = rangeFaults(`${group.main}..HEAD`);
   if (faults.length) throw new Error(faults.join('\n'));
   git('push', '-q', `--force-with-lease=refs/heads/main:${group.main}`, 'origin', 'HEAD:refs/heads/main');
   for (const branch of group.good) {
     deleteBranch(branch);
-    if (!isPlan(branch)) tryGit(['push', '-q', 'origin', `:refs/heads/job/${jobOf(branch)}`]);
+    if (!isPlan(branch)) deleteBranch({ name: `job/${jobOf(branch)}`, sha: branch.sha });
   }
   process.stdout.write(`In: ${group.good.map((b) => b.name).join(', ')}\n`);
 };

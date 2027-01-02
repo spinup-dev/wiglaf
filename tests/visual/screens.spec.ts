@@ -26,7 +26,7 @@ const faultsOf = async (
   const want = await shootPage(drawn);
   const under = UNDER[screen.id];
   if (under) await openMockup(drawn, 'screens', theme, under);
-  const frame = await frameOf(drawn);
+  const frame = await frameOf(drawn, Boolean(under));
   await ours.clock.setFixedTime(time);
   await openStage(ours, theme);
   const isThere = await ours.evaluate(([id, html]) => window.stage.screen(id, html), [screen.id, frame] as const);
