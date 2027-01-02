@@ -16,7 +16,8 @@
 // - Every POST and PUT that isn't a read takes `Idempotency-Key`. Without one it's 400, and nothing happens. Reads need none.
 //   A copy counts once toward the limits, and a request that was refused for its limit isn't kept: the same key works later.
 // - The body of a turn, a yes, an edit and a reconcile is its ClientCommand of wire.ts without `type`, the key and what the address says.
-//   So a yes is { decision, argsHash, dontAskAgain? }. What the actor gives back is the answer. GET .../approvals/:id gives the card itself.
+//   So a yes is { decision, argsHash, dontAskAgain? }. What the actor gives back is the answer. GET .../approvals/:id gives
+//   the card itself, which the command 'approvals.get' reads in the actor.
 // - An upload is the file itself as the body, its type in Content-Type and its name in `X-File-Name`, as encodeURIComponent(name).
 //   MB can be read in two ways: 30,000,000 bytes must go in, and one more than 30 * 1024 * 1024 must not.
 // - `If-Match` carries the file's hash between quotes.

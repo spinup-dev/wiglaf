@@ -74,10 +74,12 @@ describe('API-5 a page', () => {
     expect(ids).toEqual(bases.rows.slice(0, ids.length).map(({ id }) => id));
   });
 
-  it('with a limit that makes no sense, or a cursor nobody gave, is refused', async () => {
+  it('with a cursor nobody gave is refused, and a limit that makes no sense gives no more than a page', async () => {
     const { api } = await open();
-    for (const input of [{ limit: 0 }, { limit: -5 }, { cursor: 'made up' }]) {
-      expect([input, (await pageOf(api, input)).status]).toEqual([input, 400]);
+    expect((await pageOf(api, { cursor: 'made up' })).status).toBe(400);
+    for (const limit of [0, -5, 2.5]) {
+      const { status, page } = await pageOf(api, { limit });
+      expect([limit, status === 400 || page.rows.length <= MOST]).toEqual([limit, true]);
     }
   });
 

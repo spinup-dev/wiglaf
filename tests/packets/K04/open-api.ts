@@ -78,10 +78,14 @@ const plainField = (name: string, value: unknown): unknown => {
   if (name === 'prefixItems' && Array.isArray(value)) return value.map(plain);
   return isObject(value) ? plain(value) : value;
 };
+/** An empty list of what's required, and that the names in JSON are words. */
+const saysNothing = (name: string, value: unknown): boolean =>
+  (name === 'required' && Array.isArray(value) && !value.length) ||
+  (name === 'propertyNames' && isSame(value, { type: 'string' }));
 const fieldsOf = (shape: Json): Json =>
   Object.fromEntries(
     Object.entries(shape)
-      .filter(([name, value]) => !WORDS_ONLY.has(name) && !(name === 'required' && !(value as unknown[]).length))
+      .filter(([name, value]) => !WORDS_ONLY.has(name) && !saysNothing(name, value))
       .sort(([a], [b]) => (a < b ? -1 : 1))
       .map(([name, value]) => [name, plainField(name, value)]),
   );
@@ -121,6 +125,8 @@ const isEmpty = (body: Shape | undefined): boolean => {
   if (!output) return !body.required?.includes('output');
   return isSame(plain(output), plain({ type: 'null' }));
 };
+/** What a plugin's tool gives, nobody knows before. */
+const isAnything = (shape: Shape): boolean => Object.keys(shape).every((name) => WORDS_ONLY.has(name));
 const outputFaults = (id: CommandId, operation: Operation): string[] => {
   if (!operation.responses?.['200']) return [`${id} has no 200`];
   const body = jsonOf(operation.responses['200']);
@@ -131,7 +137,9 @@ const outputFaults = (id: CommandId, operation: Operation): string[] => {
     ...(isSame(open(plain(output)), open(plain(shapeOf(id, 'output'))))
       ? []
       : [`${id} gives something else than its schema`]),
-    ...(body.required?.includes('output') || id === 'tools.invoke' ? [] : [`${id} can leave out its output`]),
+    ...(body.required?.includes('output') || isAnything(shapeOf(id, 'output'))
+      ? []
+      : [`${id} can leave out its output`]),
   ];
 };
 const keyFaults = (name: string, operation: Operation): string[] => {
@@ -172,7 +180,9 @@ const isCommandRow = ({ path }: Row): boolean => path === `${COMMAND_PATH}{}`;
 const rowFaults = ({ method, path, answers }: Row, all: Map<string, Operation>): string[] => {
   const operation = all.get(`${method} ${path}`);
   if (!operation) return [`${method} ${path} isn't in it`];
-  const isMissing = (status: string): boolean => !operation.responses?.[status];
+  // 409 stands in the row of GET and PUT together, and only saving can meet someone else's change.
+  const isMissing = (status: string): boolean =>
+    !operation.responses?.[status] && !(method === 'GET' && status === '409');
   return answers.filter(isMissing).map((status) => `${method} ${path} doesn't say that it can answer ${status}`);
 };
 export const openApiFaults = (raw: Document): string[] => {

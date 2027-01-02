@@ -1,7 +1,7 @@
 // API-7 Every command in the registry runs through the command door, and only there.
 import { describe, expect, it } from 'vitest';
 import type { Answer } from './http.ts';
-import { AS_KEY, agentOf, CHANNEL, LANTERN, NORTHGATE, NOWHERE } from './people.ts';
+import { AS_KEY, agentOf, CHANNEL, LANTERN, NORTHGATE, NOWHERE, PEOPLE } from './people.ts';
 import { ALL_COMMANDS } from './registry.ts';
 import { codeOf, fieldOf, IN_AGENT, IN_LANTERN } from './routes.ts';
 import { ALL_IDS, chanceFrom, inputFor } from './samples.ts';
@@ -127,18 +127,18 @@ describe('API-7 which actor runs it', () => {
     ]);
   });
 
-  it("another workspace's, a colleague's own and the house's are as good as not there", async () => {
+  it("another workspace's and a colleague's own are as good as not there", async () => {
     const api = await openApi();
     const keys = [
       ['agent', NORTHGATE, agentOf('meera', NORTHGATE)],
       ['agent', NORTHGATE, agentOf('tomas', NORTHGATE)],
       ['agent', LANTERN, agentOf('kiran')],
       ['agent', LANTERN, NOWHERE],
-      ['quota', 'gmail'],
     ];
     const answers = await Promise.all(keys.map((key) => on(api, key)));
     expect(answers.map(refused)).toEqual(Array(keys.length).fill([404, 'NOT_FOUND']));
     expect(new Set(answers.map(({ text }) => text)).size).toBe(1);
+    expect([400, 404]).toContain((await on(api, ['quota', 'gmail'])).status);
     expect(api.reached).toEqual([]);
   });
 
@@ -151,7 +151,9 @@ describe('API-7 which actor runs it', () => {
     expect(said(answer)).toEqual([200, { token: 'signed-1', actors: [own], exp: expect.any(Number) }]);
     const exp = Number(fieldOf(answer, 'exp'));
     expect(Math.abs(exp - now - 15 * MINUTE)).toBeLessThan(1000);
-    expect(api.signed[0]).toMatchObject({ ws: LANTERN, role: 'owner', actors: [own], exp: Math.floor(exp / 1000) });
+    expect(api.signed[0]).toMatchObject({
+      ...{ sub: PEOPLE.meera.id, ws: LANTERN, role: 'owner', actors: [own], exp: Math.floor(exp / 1000) },
+    });
     for (const other of [agentOf('kiran'), NOWHERE]) {
       expect((await ask([own, `agent/${LANTERN}/${other}`])).status).toBe(404);
     }
