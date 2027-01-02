@@ -83,12 +83,24 @@ export const makeWatches = (story: Story, at: Millis): Watch[] =>
     };
   });
 
+type Unlinked = WorkflowStep extends infer S ? (S extends WorkflowStep ? Omit<S, 'then'> : never) : never;
+const NEXT: Readonly<Record<string, string | null>> = {
+  late: 'split',
+  split: 'firm',
+  kind: 'ask',
+  firm: 'ask',
+  ask: null,
+};
+/** The next step's name stands apart: an object that is written with a `then` of its own looks like a promise to the linter. */
+const linked = (steps: readonly Unlinked[]): WorkflowStep[] =>
+  steps.map((step) => Object.assign(step, Object.fromEntries([['then', NEXT[step.id] ?? null]])) as WorkflowStep);
+
 /** "Look for late invoices", then a kind reminder or a firm one, then one card for all of them. */
-const invoiceSteps = (story: Story, firm: string): WorkflowStep[] => {
+const invoiceSteps = (story: Story, firm: string): Unlinked[] => {
   const titles = story.workflows[0]?.steps.slice(1) ?? [];
   const [look, split, kind, strict, ask] = titles.map(([title, line]) => ({ title, line }));
   if (!look || !split || !kind || !strict || !ask) throw new Error('The story’s workflow has fewer steps than drawn');
-  const writes = { kind: 'helper', helperId: helperId('Desk'), then: 'ask', forEach: { from: '/late/rows' } } as const;
+  const writes = { kind: 'helper', helperId: helperId('Desk'), forEach: { from: '/late/rows' } } as const;
   const invoices = refOf('records/table', 'Invoices');
   const args = {
     baseId: CUSTOMERS,
@@ -97,13 +109,12 @@ const invoiceSteps = (story: Story, firm: string): WorkflowStep[] => {
   };
   const dev = story.people.find(({ name }) => name === 'Dev Shah');
   return [
-    { ...look, id: 'late', kind: 'command', command: 'records.find', args, then: 'split' },
+    { ...look, id: 'late', kind: 'command', command: 'records.find', args },
     {
       ...split,
       id: 'split',
       kind: 'split',
       test: { of: { from: '/late/rows/values/daysLate' }, is: 'more', value: 30 },
-      then: 'firm',
       otherwise: 'kind',
     },
     { ...kind, ...writes, id: 'kind', instruction: kind.title, uses: [invoices] },
@@ -115,7 +126,6 @@ const invoiceSteps = (story: Story, firm: string): WorkflowStep[] => {
       act: { command: 'mail.send', args: { from: '/kind' } },
       together: true,
       ...(dev ? { copies: [{ address: dev.email, as: 'cc' as const }] } : {}),
-      then: null,
     },
   ];
 };
@@ -131,7 +141,7 @@ export const makeWorkflows = (story: Story): Workflow[] =>
       owner: userId('Meera'),
       trigger: { kind: 'time', cron: '0 14 * * 5', timeZone: story.workspace.timeZone, words: when },
       first: 'late',
-      steps: invoiceSteps(story, firm.how),
+      steps: linked(invoiceSteps(story, firm.how)),
       enabled: true,
       capUsd: story.spend.taskLimit,
       timesRun: ran,

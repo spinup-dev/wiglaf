@@ -52,7 +52,8 @@ const nameOf = (story: Story, as: string | null): string | null =>
 const makeLists = (story: Story, at: number, as: string | null): Lists => {
   const helpers = makeHelpers(story);
   const files = makeFiles(story, at).map(({ file }) => file);
-  const tasks = makeTasks(story, at);
+  // A task without a helper is Meera's own: a letter of hers, a venue to pick, a call to make.
+  const tasks = makeTasks(story, at).filter((task) => as === 'Meera' || task.helperId !== undefined);
   const { id, name, timeZone, money } = { id: WORKSPACE, ...story.workspace };
   return {
     workspace: { id, name, timeZone, money, plan: planOf(story.billing.plan), at, as },
