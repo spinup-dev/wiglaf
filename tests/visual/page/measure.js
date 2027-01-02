@@ -18,17 +18,36 @@
   };
   const over = (top, below) => {
     const a = top[3] / 255;
-    return [0, 1, 2].map((i) => Math.round(top[i] * a + below[i] * (1 - a))).concat(255);
+    const b = below[3] / 255;
+    const out = a + b * (1 - a);
+    if (!out) return [0, 0, 0, 0];
+    return [0, 1, 2].map((i) => Math.round((top[i] * a + below[i] * b * (1 - a)) / out)).concat(Math.round(out * 255));
+  };
+  const opacityIn = (style) => {
+    let value = Number(style.opacity);
+    for (const found of style.filter.matchAll(/opacity\(([^)]+)\)/g)) {
+      const text = found[1].trim();
+      const amount = text.endsWith('%') ? Number.parseFloat(text) / 100 : Number.parseFloat(text);
+      if (Number.isFinite(amount)) value *= amount;
+    }
+    return value;
+  };
+  const effectiveOpacity = (el) => {
+    let value = 1;
+    for (let at = el; at; at = at.parentElement) value *= opacityIn(getComputedStyle(at));
+    return value;
   };
   /** The color you see behind the words of a box: its own, on top of what lies below it. */
   const groundOf = (el) => {
-    const layers = [];
-    for (let at = el; at; at = at.parentElement) {
-      const color = colorOf(getComputedStyle(at).backgroundColor);
-      if (color[3]) layers.push(color);
-      if (color[3] === 255) break;
+    const own = getComputedStyle(el);
+    const bg = colorOf(own.backgroundColor);
+    let layer = [bg[0], bg[1], bg[2], Math.round(bg[3] * opacityIn(own))];
+    for (let at = el.parentElement; at; at = at.parentElement) {
+      const style = getComputedStyle(at);
+      layer = over(layer, colorOf(style.backgroundColor));
+      layer = [layer[0], layer[1], layer[2], Math.round(layer[3] * opacityIn(style))];
     }
-    return layers.reverse().reduce((below, top) => over(top, below), [255, 255, 255, 255]);
+    return over(layer, [255, 255, 255, 255]);
   };
 
   const ABSENT = '[data-part="system"], [data-picture], script, style, template, noscript, svg title, textarea';
@@ -56,7 +75,7 @@
     [root, ...root.querySelectorAll('input, textarea')].filter(
       (el) =>
         el.matches(
-          'textarea, input:is([type="text"], [type="search"], [type="email"], [type="url"], [type="tel"], [type="number"], :not([type]))',
+          'textarea, input:is([type="text"], [type="search"], [type="email"], [type="url"], [type="tel"], [type="number"], [type="password"], [type="submit"], [type="button"], [type="reset"], :not([type]))',
         ) &&
         !el.closest('[data-picture], [data-part="system"]') &&
         isShown(el),
@@ -95,12 +114,20 @@
     mirror.remove();
     return words;
   };
+  /** The colors a gradient runs through. A browser writes each as a function: rgb() for a plain one, oklab() or color() for a mixed one. */
+  const stopsOf = (image) => image.match(/\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\([^)]*\)/g) ?? [];
+  const paints = (layer) => {
+    const style = getComputedStyle(layer);
+    if (colorOf(style.backgroundColor)[3] === 255) return true;
+    const stops = stopsOf(style.backgroundImage);
+    return stops.length > 0 && stops.every((stop) => colorOf(stop)[3] === 255);
+  };
   const covered = (el, rect) => {
     const x = rect.left + rect.width / 2;
     const y = rect.top + rect.height / 2;
     for (const layer of document.elementsFromPoint(x, y)) {
       if (layer === el || layer.contains(el)) break;
-      if (colorOf(getComputedStyle(layer).backgroundColor)[3] === 255 && isShown(layer)) return true;
+      if (paints(layer) && isShown(layer)) return true;
     }
     return false;
   };
@@ -159,7 +186,7 @@
       ground: groundOf(el),
       isPicture: style.backgroundImage !== 'none',
       gradient: style.backgroundImage.includes('gradient') ? style.backgroundImage : undefined,
-      opacity: Number(style.opacity),
+      opacity: effectiveOpacity(el),
       lines: line.map((l) =>
         l.wide && colorOf(l.color)[3] ? [l.wide, ...over(colorOf(l.color), groundOf(el)).slice(0, 3)] : [0, 0, 0, 0],
       ),
@@ -247,5 +274,5 @@
   };
   window.measure = { look, lookAt, moving };
   // For rules.js, which comes after this file.
-  window.read = { ABSENT, SIDES, fieldsOf, fieldWords, boxOf, colorOf, hasOwnWords, isShown, px };
+  window.read = { ABSENT, SIDES, fieldsOf, fieldWords, boxOf, colorOf, hasOwnWords, isShown, px, stopsOf };
 })();

@@ -1,6 +1,6 @@
 // Runs in the page after measure.js. Rules that hold for every page, whatever it shows: corners, and room for longer words.
 (() => {
-  const { ABSENT, SIDES, fieldsOf, fieldWords, boxOf, colorOf, hasOwnWords, isShown, px } = window.read;
+  const { ABSENT, SIDES, fieldsOf, fieldWords, boxOf, colorOf, hasOwnWords, isShown, px, stopsOf } = window.read;
   const isSurface = (el) => {
     const style = getComputedStyle(el);
     const hasLine = SIDES.some(
@@ -44,6 +44,12 @@
       return hasOwnWords(el) && !el.closest(ABSENT) && isShown(el) && width > 1.5 && height > 1.5;
     });
   const wasOneLine = new Set();
+  const PRESSED = 'button, a, [role="button"], [role="tab"], [role="menuitem"]';
+  const pressedBoxes = () =>
+    [...document.body.querySelectorAll(PRESSED)].filter((el) => {
+      const { width, height } = el.getBoundingClientRect();
+      return !el.closest(ABSENT) && isShown(el) && width > 1.5 && height > 1.5 && linesOf(el) > 0;
+    });
   /** Every word 40% longer, with tall and deep letters, as in a language that needs more room. */
   const longer = (text) => text.replace(/\S+/g, (word) => word + 'Åĝ'.repeat(Math.ceil(word.length / 5)));
   const stretch = () => {
@@ -52,11 +58,10 @@
       else field.placeholder = longer(field.placeholder);
     }
     const boxes = textBoxes();
-    for (const el of boxes) if (linesOf(el) === 1) wasOneLine.add(el);
+    for (const el of [...boxes, ...pressedBoxes()]) if (linesOf(el) === 1) wasOneLine.add(el);
     const texts = boxes.flatMap((el) => [...el.childNodes]).filter((node) => node.nodeType === 3);
     for (const text of texts) text.textContent = longer(text.textContent);
   };
-  const PRESSED = 'button, a, [role="button"], [role="tab"], [role="menuitem"]';
   const textRect = (el) => {
     const range = document.createRange();
     range.selectNodeContents(el);
@@ -85,9 +90,10 @@
       (text.right > box.right + 1 || text.left < box.left - 1 || text.bottom > box.bottom + 1 || text.top < box.top - 1)
     );
   };
+  const breaksNow = (el) => wasOneLine.has(el) && linesOf(el) > 1;
   const cutFault = (el) => {
     const name = nameOf(el);
-    if (el.closest(PRESSED) && wasOneLine.has(el) && linesOf(el) > 1) return `"${name}" breaks into two lines`;
+    if (el.closest(PRESSED) && breaksNow(el)) return `"${name}" breaks into two lines`;
     // Three dots at the end are an honest way to be too long.
     if (getComputedStyle(el).textOverflow === 'ellipsis') return undefined;
     if (isCut(el) || clippedByParent(el, textRect(el))) return `"${name}" is cut`;
@@ -103,6 +109,11 @@
       (word) => word.left < left - 1 || word.left + word.width > right + 1 || word.top + word.height > box.bottom + 1,
     );
   };
+  /** Words in boxes of their own that no longer stand in one row. A box that breaks by itself is named by cutFault. */
+  const brokenRows = () =>
+    pressedBoxes().filter(
+      (el) => !hasOwnWords(el) && breaksNow(el) && !textBoxes().some((inner) => el.contains(inner) && breaksNow(inner)),
+    );
   const cutWords = () =>
     fieldsOf(document.body)
       .filter(fieldCut)
@@ -112,6 +123,7 @@
           const says = cutFault(el);
           return says ? [{ key: keyOf(el), says }] : [];
         }),
+        brokenRows().map((el) => ({ key: keyOf(el), says: `"${nameOf(el)}" breaks into two lines` })),
       );
   const keys = new Map();
   const keyOf = (el) => {
@@ -138,13 +150,13 @@
   const painted = (color) => {
     const wanted = String(colorOf(color));
     const buttons = document.querySelectorAll(
-      `${PRESSED}, [data-part="button"], [data-part="primary"], [data-part="yes"]`,
+      `${PRESSED}, input:is([type="submit"], [type="button"], [type="reset"]), [data-part="button"], [data-part="primary"], [data-part="yes"]`,
     );
     const matches = (value) => String(colorOf(value)) === wanted;
     const coral = (el) => {
       const { backgroundColor, backgroundImage } = getComputedStyle(el);
       if (matches(backgroundColor)) return true;
-      const stops = backgroundImage.match(/rgba?\([^)]+\)/g) ?? [];
+      const stops = stopsOf(backgroundImage);
       return stops.length > 0 && stops.every(matches);
     };
     const isPainted = (el) => {
