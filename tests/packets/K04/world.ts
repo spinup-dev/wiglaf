@@ -24,7 +24,10 @@ const sha = (body: Uint8Array): string => createHash('sha256').update(body).dige
 
 /** The table idempotency_keys. It only keeps rows: what they mean is the API's work. */
 class FakeKeys implements KeptKeys {
-  readonly rows = new Map<string, KeyRow & { done: Promise<KeptAnswer | null>; end(answer: KeptAnswer | null): void }>();
+  readonly rows = new Map<
+    string,
+    KeyRow & { done: Promise<KeptAnswer | null>; end(answer: KeptAnswer | null): void }
+  >();
   private readonly at = (row: KeyRow): string => JSON.stringify([row.ws, row.user, row.key]);
 
   async claim(row: KeyRow): ReturnType<KeptKeys['claim']> {
@@ -59,7 +62,13 @@ export const PAGE = '01940000-0000-7000-8000-000000000077';
 class FakeFiles {
   readonly kept: KeptFile[] = [];
   readonly docs: Doc[] = [
-    { ws: LANTERN, agent: agentOf('meera'), ref: `item://docs/doc/${PAGE}`, body: Buffer.from('<h1>Plan</h1>'), version: 1 },
+    {
+      ws: LANTERN,
+      agent: agentOf('meera'),
+      ref: `item://docs/doc/${PAGE}`,
+      body: Buffer.from('<h1>Plan</h1>'),
+      version: 1,
+    },
   ];
 
   of(caller: Caller, agent?: AgentId): ReturnType<ApiNeeds['files']> {
@@ -92,7 +101,10 @@ class FakeFiles {
     };
   }
 
-  private async upload(caller: Caller, p: Parameters<Doors['files']['upload']>[0]): ReturnType<Doors['files']['upload']> {
+  private async upload(
+    caller: Caller,
+    p: Parameters<Doors['files']['upload']>[0],
+  ): ReturnType<Doors['files']['upload']> {
     const hash = createHash('sha256');
     let bytes = 0;
     for await (const piece of p.body) {
@@ -129,7 +141,11 @@ class FakeVault implements Pick<Doors['vault'], 'begin' | 'finish'> {
     if (found?.provider !== p.provider || found.until <= this.now()) return fail('EXPIRED');
     this.states.delete(p.state);
     this.made.push({ provider: p.provider, for: found.userId });
-    return ok({ id: `connection-${this.made.length}` as ConnectionId, accountLabel: 'x@lantern.example', back: this.back });
+    return ok({
+      id: `connection-${this.made.length}` as ConnectionId,
+      accountLabel: 'x@lantern.example',
+      back: this.back,
+    });
   }
 }
 

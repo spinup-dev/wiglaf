@@ -97,12 +97,7 @@ export class FakeActors implements Pick<Doors['actors'], 'run' | 'send'> {
     return { kind: 'failed', error };
   }
 
-  private async answer(
-    caller: Caller,
-    command: string,
-    input: unknown,
-    to: ActorKey,
-  ): Promise<Result<CommandAnswer>> {
+  private async answer(caller: Caller, command: string, input: unknown, to: ActorKey): Promise<Result<CommandAnswer>> {
     if (command === 'approvals.get') return this.look(input);
     const entry = this.commands.find(({ id }) => id === command);
     if (!entry) return fail('NOT_FOUND');

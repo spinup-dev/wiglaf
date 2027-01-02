@@ -91,14 +91,7 @@ export interface Api {
 
 /** What can be counted over a time. The names of these tests, one for each row of the table in 5.2. */
 export type Counted =
-  | 'messages'
-  | 'reads'
-  | 'changes'
-  | 'uploads'
-  | 'speech'
-  | 'api_key_calls'
-  | 'chat_app_messages'
-  | 'free_workspaces';
+  'messages' | 'reads' | 'changes' | 'uploads' | 'speech' | 'api_key_calls' | 'chat_app_messages' | 'free_workspaces';
 /** What may be there at the same time. */
 export type AtOnce = 'tasks_on_free' | 'tasks_on_paid' | 'sockets';
 export interface Limits {

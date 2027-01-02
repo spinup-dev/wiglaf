@@ -1,5 +1,5 @@
 // Made-up values for a schema: right ones, and ones with a fault. Always the same ones, from a number.
-import { type CommandId, COMMANDS, schemas } from '../../../packages/protocol/src/index.ts';
+import { COMMANDS, type CommandId, schemas } from '../../../packages/protocol/src/index.ts';
 
 export type Chance = () => number;
 /** mulberry32: small, and the same row of numbers each time. */
