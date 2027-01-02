@@ -31,6 +31,32 @@ const sameInGrey = (one: Picture, two: Picture): boolean => {
 const sameInColor = (one: Picture, two: Picture): boolean =>
   one.width === two.width && one.height === two.height && one.colors.equals(two.colors);
 
+/**
+ * The room's first thing. One that only holds others together (display: contents) has no box of its own, so then it's
+ * the piece of the page with every box in it. A box of one pixel, such as a guard of the focus, is nothing to look at.
+ */
+const shoot = async (page: Page): Promise<Buffer | undefined> => {
+  const first = page.locator('#room > *').first();
+  const still = { animations: 'disabled', caret: 'hide' } as const;
+  const clip = await first.evaluate((top) => {
+    const holds = (el: Element): boolean => getComputedStyle(el).display === 'contents';
+    const within = (el: Element): Element[] => (holds(el) ? [...el.children].flatMap(within) : [el]);
+    if (!holds(top)) return 'its own';
+    const boxes = within(top)
+      .filter((el) => el.checkVisibility({ visibilityProperty: true }))
+      .map((el) => el.getBoundingClientRect())
+      .filter((box) => box.width > 1 && box.height > 1);
+    if (!boxes.length) return 'none';
+    const x = Math.floor(Math.min(...boxes.map((box) => box.left)) + scrollX);
+    const y = Math.floor(Math.min(...boxes.map((box) => box.top)) + scrollY);
+    const right = Math.ceil(Math.max(...boxes.map((box) => box.right)) + scrollX);
+    const bottom = Math.ceil(Math.max(...boxes.map((box) => box.bottom)) + scrollY);
+    return { x, y, width: right - x, height: bottom - y };
+  });
+  if (clip === 'none') return undefined;
+  return clip === 'its own' ? first.screenshot(still) : page.screenshot({ ...still, clip, fullPage: true });
+};
+
 /** What is in the room now: its picture, or that nothing of it is left in grey. */
 const lookAt = async (page: Page, where: string): Promise<Picture | string> => {
   await page.evaluate(() => document.fonts.ready);
@@ -39,7 +65,8 @@ const lookAt = async (page: Page, where: string): Promise<Picture | string> => {
     const room = document.getElementById('room');
     return { words: (room?.textContent ?? '').trim(), icons: room?.querySelectorAll('[data-icon]').length ?? 0 };
   });
-  const png = await page.locator('#room > *').first().screenshot({ animations: 'disabled', caret: 'hide' });
+  const png = await shoot(page);
+  if (!png) return `${where}: nothing has a box, so nobody sees it`;
   const picture = pictureOf(png);
   const ground = picture.lum[0] ?? 255;
   const shape = picture.lum.filter((value) => Math.abs(value - ground) > 4).length;
@@ -99,6 +126,9 @@ const sign = (color: string, shape: string, ground = 'white'): string =>
   `<div style="width:24px;height:24px;background:${ground}"><svg viewBox="0 0 24 24" width="24" height="24" fill="${color}">${shape}</svg></div>`;
 const word = (color: string, says: string): string =>
   `<div style="width:80px;height:24px;background:white;color:${color}">${says}</div>`;
+/** Two things in a box that isn't there, after a guard of the focus, as a library draws a dialog. */
+const held = (one: string, two: string): string =>
+  `<div style="display:contents"><i style="position:fixed;top:0;width:1px;height:1px"></i><div style="display:contents">${one}${two}</div></div>`;
 const ALONE = 'plant: one and two look the same in grey; color is carrying the difference';
 
 const PLANTS: [what: string, one: string, two: string, faults: string[]][] = [
@@ -107,6 +137,24 @@ const PLANTS: [what: string, one: string, two: string, faults: string[]][] = [
   ['one shape in two colors a single step apart', sign(GREEN, DOT), sign('rgb(30, 114, 31)', DOT), [ALONE]],
   ['a tick and a cross in green and in red', sign(GREEN, TICK), sign(RED, CROSS), []],
   ['two words in green and in red', word(GREEN, 'Sent'), word(RED, 'Failed'), []],
+  [
+    'the second of two things in green and in red, held by what has no box',
+    held(word(RED, 'Ready'), sign(GREEN, DOT)),
+    held(word(RED, 'Ready'), sign(RED, DOT)),
+    [ALONE],
+  ],
+  [
+    'a tick and a cross held by what has no box',
+    held(word(RED, 'Ready'), sign(GREEN, TICK)),
+    held(word(RED, 'Ready'), sign(RED, CROSS)),
+    [],
+  ],
+  [
+    'a part in which nothing has a box',
+    held('', ''),
+    held('Ready', ''),
+    ['plant.one: nothing has a box, so nobody sees it', 'plant.two: nothing has a box, so nobody sees it'],
+  ],
   ['the same picture twice', sign(GREEN, DOT), sign(GREEN, DOT), []],
   [
     'a red shape that is gone in grey, and nothing at all',
