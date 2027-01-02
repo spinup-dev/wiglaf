@@ -92,11 +92,7 @@
       }
     }
   ],
-  "chips": [
-    "Show me the 7",
-    "Run it on a phone",
-    "Leave it until tonight"
-  ],
+  "chips": ["Show me the 7", "Run it on a phone", "Leave it until tonight"],
   "madeFrom": [
     {
       "text": "Fixer finished “Fix the sign-up form”",

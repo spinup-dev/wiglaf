@@ -17,7 +17,7 @@ test.each([
   ['a known family name with another first one', '<p>Zara Nair wrote</p>', 'Zara Nair'],
   ['a name after a weekday', '<p>Due Friday Zara</p>', 'Due Friday Zara'],
   ['a name cut by a tag in the sentence', '<p>Sent to <b>Zara</b></p>', 'Zara'],
-  ['a name in letters of HTML', '<p>From Bloom &amp; Zara</p>', 'Bloom & Zara'],
+  ['a name in letters of HTML', '<p>Sent by Bloom &amp; Zara</p>', 'Bloom & Zara'],
   ['an amount in a column without its sign', '<td>7,77,777</td>', '7,77,777'],
   ['a small amount with its sign', '<p>$1.85 today</p>', '$1.85'],
   ['a lakh that rounds to something else', '<p>₹1.86L</p>', '₹1.86L'],

@@ -105,11 +105,7 @@
       }
     }
   ],
-  "chips": [
-    "Make the nudges shorter",
-    "Only the ones over ₹20,000",
-    "Sort by who’s latest"
-  ],
+  "chips": ["Make the nudges shorter", "Only the ones over ₹20,000", "Sort by who’s latest"],
   "madeFrom": [
     {
       "text": "11 emails, 3 threads with no answer",

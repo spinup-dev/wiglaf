@@ -92,9 +92,7 @@
       }
     }
   ],
-  "chips": [
-    "Only the late ones"
-  ],
+  "chips": ["Only the late ones"],
   "madeFrom": [
     {
       "text": "3 invoices that aren’t paid yet",

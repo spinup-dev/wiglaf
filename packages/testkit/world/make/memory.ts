@@ -15,11 +15,11 @@ export const memorySources = (story: Story): string[] => [
 /** What Wiglaf keeps for Meera, and what Scout keeps for his own work. */
 export const makeMemory = (story: Story, at: Millis): MemoryItem[] => {
   const all = [
-    ...story.memory.items.map((item) => ({ ...item, scope: 'workspace' as const })),
-    ...story.memory.scout.map((item) => ({ ...item, scope: 'helper' as const, helperId: helperId('Scout') })),
+    ...story.memory.items.map((item) => ({ item, scope: 'workspace' as const })),
+    ...story.memory.scout.map((item) => ({ item, scope: 'helper' as const, helperId: helperId('Scout') })),
   ];
   return all
-    .map(({ text, from, on, guess, ...where }, i) => ({
+    .map(({ item: { text, from, on, guess }, ...where }, i) => ({
       ...where,
       id: `memory_${i + 1}` as MemoryItem['id'],
       topic: text,

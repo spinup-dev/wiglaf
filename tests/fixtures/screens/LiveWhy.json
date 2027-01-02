@@ -94,9 +94,7 @@
       }
     }
   ],
-  "chips": [
-    "Show me plain Today"
-  ],
+  "chips": ["Show me plain Today"],
   "madeFrom": [
     {
       "text": "Your calendar says “Call the caterer” at noon",

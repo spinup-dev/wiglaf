@@ -110,10 +110,7 @@
           "query": "last",
           "path": "/rows/0/line"
         },
-        "facts": [
-          "item://today/fact/catering",
-          "item://contacts/agreement/rohans-kitchen"
-        ],
+        "facts": ["item://today/fact/catering", "item://contacts/agreement/rohans-kitchen"],
         "button": {
           "label": "Call",
           "action": {
@@ -131,11 +128,7 @@
       }
     }
   ],
-  "chips": [
-    "Move it to 3 PM",
-    "What did it cost last year?",
-    "Take notes for me"
-  ],
+  "chips": ["Move it to 3 PM", "What did it cost last year?", "Take notes for me"],
   "madeFrom": [
     {
       "text": "Your calendar says “Call the caterer” at noon",

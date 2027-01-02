@@ -66,10 +66,7 @@
       }
     }
   ],
-  "chips": [
-    "Tell Meera",
-    "Who couldn’t sign up?"
-  ],
+  "chips": ["Tell Meera", "Who couldn’t sign up?"],
   "madeFrom": [
     {
       "text": "Sign-ups, last hour",

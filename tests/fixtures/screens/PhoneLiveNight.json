@@ -11,12 +11,7 @@
       "size": "main",
       "body": {
         "part": "done_list",
-        "refs": [
-          "item://today/done/1",
-          "item://today/done/2",
-          "item://today/done/3",
-          "item://today/done/4"
-        ]
+        "refs": ["item://today/done/1", "item://today/done/2", "item://today/done/3", "item://today/done/4"]
       }
     },
     {
@@ -30,10 +25,7 @@
       }
     }
   ],
-  "chips": [
-    "Move it to 10",
-    "Read it to me"
-  ],
+  "chips": ["Move it to 10", "Read it to me"],
   "madeFrom": [
     {
       "text": "What was done today",
