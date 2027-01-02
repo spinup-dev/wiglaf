@@ -12,7 +12,7 @@ const client = fakeClient(makeLanternWorld());      // the four hooks, and emit,
 ```
 
 - `fake<Port>()` needs nothing, and takes `{ clock }` where time matters. Without one it's always January 5, 2027, 9:10 AM in Kolkata.
-- Every row is copied going in and out, and a page has 100 rows at most. Everything opens in a browser. `/world` is Lantern Events.
+- Every row is copied going in and out, and a page has 100 rows at most. Everything opens in a browser. `world/index.ts` has Lantern Events.
 
 | Fake | Refuses |
 | --- | --- |
