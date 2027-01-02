@@ -1,9 +1,16 @@
 // What the line does wrong. Over each test stands the rule, and what a person would see of it.
 import { setTimeout as wait } from 'node:timers/promises';
 import { expect, it } from 'vitest';
-import type { ActorKey, ArtifactId, HandId, ServerEvent, TakeoverId } from '../../../../packages/protocol/src/index.ts';
-import type { Actor } from '../actor.ts';
+import type {
+  ActorKey,
+  ArtifactId,
+  HandId,
+  ServerEvent,
+  TakeoverId,
+  UserId,
+} from '../../../../packages/protocol/src/index.ts';
 import { ARJUN, MAYA, NOW, World, WS } from '../world.ts';
+import { listening, tellOnly } from './addressed.ts';
 import { RealWorld, until } from './real.ts';
 
 const KB = 1024;
@@ -13,18 +20,17 @@ const HAND: ActorKey = ['hand', WS, 'hand-1' as HandId];
 /** A phone on an ordinary line, 10 Mbit a second. */
 const PHONE = 1250 * KB;
 
-/** A document of which nobody has anything yet. The actor answers each doc_sync with the whole of it, to everyone, since tell() is all it has. */
-const openDoc = (bytes: number): { world: World; whole: ServerEvent } => {
+/** A document of which nobody has anything yet. The actor answers each doc_sync with the whole of it, and means it for the line that asked. Today
+ *  the door passes over that, and it goes to everyone. */
+const openDoc = (bytes: number): World => {
   const world = new World();
   world.lets(MAYA, DOC);
   world.lets(ARJUN, DOC);
-  const actor = world.actor(DOC);
   const whole: ServerEvent = { type: 'doc_sync', artifactId: ARTIFACT, state: 'A'.repeat(bytes) };
-  actor.answers = (command) => {
-    if (command.type === 'doc_sync') actor.tells(whole);
-    return { ok: true, value: null };
-  };
-  return { world, whole };
+  listening(world.actor(DOC), (command, line) => {
+    if (command.type === 'doc_sync') tellOnly(world.door, DOC, whole, { line });
+  });
+  return world;
 };
 const ASKS = { type: 'doc_sync', artifactId: ARTIFACT, state: 'AAA=' };
 
@@ -33,7 +39,7 @@ const ASKS = { type: 'doc_sync', artifactId: ARTIFACT, state: 'AAA=' };
 // 64 KB that may be kept for him, so his line ends in the middle of his own. His phone did nothing wrong, and starts from nothing again.
 // That's every document over 48 KB, since base64 makes it a third longer.
 it('someone else who opens the same document doesn’t end the line of a phone that is still reading it', async () => {
-  const { world } = openDoc(300 * KB);
+  const world = openDoc(300 * KB);
   const arjun = await world.open({ to: DOC, who: ARJUN });
   arjun.line.readAt(PHONE / 10);
   arjun.line.say(ASKS);
@@ -91,12 +97,12 @@ it('the socket of a phone that sleeps is gone within 2 seconds of its token’s 
   }
 });
 
-/** How an actor shows one thing to one person. Today tell() is all it has, and that goes to everyone. When the door gets another way, this is
- *  the one line to change. */
-const showsOnlyTo = (actor: Actor, _person: string, event: ServerEvent): void => actor.tells(event);
+/** How an actor shows one thing to one person. addressed.ts says how that was decided. */
+const showsOnlyTo = (world: World, person: UserId, event: ServerEvent): void =>
+  tellOnly(world.door, HAND, event, { user: person });
 
 // contracts/protocol/computer.ts, HandFrame: "While someone has control, only they get pictures. Everyone else gets this, with no picture
-// in it." Maya signs in on a helper's computer, and Arjun has the same page open. The actor can't give her the picture and him the cover.
+// in it." Maya signs in on a helper's computer, and Arjun has the same page open. The actor means the picture for her, and the door gives it to both.
 it('the picture goes only to the one who has control', async () => {
   const world = new World();
   world.lets(MAYA, HAND);
@@ -107,7 +113,7 @@ it('the picture goes only to the one who has control', async () => {
   const takeoverId = 'takeover-1' as TakeoverId;
   actor.happens({ type: 'takeover_changed', takeoverId, handId, state: 'active', by: MAYA, expiresAt: NOW + 60_000 });
   const picture = { n: 1, at: NOW, width: 1280, height: 800, data: 'TWF5YSdzIGJhbms=' };
-  showsOnlyTo(actor, MAYA, { type: 'hand_frame', handId, frame: { kind: 'picture', picture } });
+  showsOnlyTo(world, MAYA, { type: 'hand_frame', handId, frame: { kind: 'picture', picture } });
   await world.quiet();
   expect(maya.all('hand_frame')).toHaveLength(1);
   expect(arjun.all('hand_frame').map(({ frame }) => frame.kind)).not.toContain('picture');
