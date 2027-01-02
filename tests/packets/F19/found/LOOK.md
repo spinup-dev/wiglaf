@@ -1,39 +1,28 @@
-# A second look at F19
+# Another look at F19
 
-What was tried on the gate, the merge bot, the signing and the commit check. Everything ran in small repos with a bare remote beside them, never on GitHub. Each fault has its test beside this file, and the top of that test names the file and the line.
+Everything ran in small repos with a bare remote beside them, never on GitHub. The 12 faults of the last checker were mended: all 53 tests in this folder passed with `npx vitest run tests/packets/F19/found/`, before the new tests were added. The new faults have a test beside this file each, and the top of that test names the file and the line.
 
 ## What broke
 
-The first three matter most.
+The first four matter most.
 
-- A branch that changes the gate itself, `npx vitest run tests/packets/F19/found/own-gate.test.ts`: the gate that looks at a branch is the branch's own copy. One changed line in tools/gate/scope.ts, a weaker test and wrong code: "K12-build is green", and the bot put all three on main. The bot never asks what a job may change
-- A package's gen.ts that makes files in other folders, `npx vitest run tests/packets/F19/found/made-elsewhere.test.ts`: the gate is green, and a workflow and a test of another packet landed on main. They only need "generated" in their name
-- A packet's own code that writes its result, `npx vitest run tests/packets/F19/found/score.test.ts -t "second look"`: a line in test-results/pictures.jsonl, or a test named LOOK-K12, and the bot hands "LOOK-K12 passes" over to be signed. Nobody had looked
-- A red main and nine branches, `npx vitest run tests/packets/F19/found/stops.test.ts -t ninth`: only the first eight names are tried, again and again. When the one that mends main is the ninth, it never gets its turn, and no further run starts
-- A plan that takes a packet away while its job waits, `npx vitest run tests/packets/F19/found/stops.test.ts -t plan`: the first half of the bot breaks off with "There's no packet E04", in every run, until someone deletes a branch
-- A test that reads a file in place of importing it, `npx vitest run tests/packets/F19/found/red-main.test.ts`: the bot doesn't run it when that file changes, so main gets red. Most tests of F01, F05 and F19 are like that
-- One commit under two names, `npx vitest run tests/packets/F19/found/which-branch.test.ts`: green as K12-tests counts as green for K12-build. And ready/K12-build-2 is a job to the gate, and then stands in the ledger. And what was pushed to job/K12-tests after handing in is gone from the remote
-- Tests that nobody runs, `npx vitest run tests/packets/F19/found/not-run.test.ts`: a rule with only a .sql, a .spec.ts or a .flow.yaml makes a green -tests job without a word, and no gate ever starts `cargo test`. A file that breaks off after its last test, or an error nobody waited for, is red in Vitest and green in the gate
-- The gate of a checker, `npx vitest run tests/packets/F19/found/checker.test.ts`: a fault found in the browser makes it red, so it can't be handed in. And one line eight times is eight things tried
-- Results that aren't so, `npx vitest run tests/packets/F19/found/score.test.ts -t "packages|group"`: K12 is opened again for a picture of B09 that was in the same group. And a result stays true when generated-ids.ts, written by hand, changes
-- A plan that moves a file, `npx vitest run tests/packets/F19/found/plan.test.ts`: a test moved into spec/, or a shared shape with another name, isn't noticed. Taken away plainly, each is
-- Names and lines, `npx vitest run tests/packets/F19/found/names.test.ts`: 14 that name an AI pass, such as "Author: Claude" and the author "Claude 4". 7 honest ones are refused, such as "Files made by the agent land in Files", which is what this product does. The title of a packet becomes a commit of the bot, so such a title would keep that packet out for good. Today none does
+- An AI's own address passes as a person's, `npx vitest run tests/packets/F19/found/ai-mail.test.ts`: `build/commits.mjs:26` names `anthropic.com` but not `claude.ai` or `claude.com`. An author `Meera Rao <meera@claude.ai>` commits and `build/commits.mjs range` says nothing, though `noreply@anthropic.com` is refused
+- A job name with anything on the end stands in the ledger, `npx vitest run tests/packets/F19/found/ledger-name.test.ts`: `build/ledger.mjs:10` splits `K12-build-2` into `K12` and `build`, takes it for a real job and writes it to `build/ledger.json`. The gate refuses that name now, the ledger does not, and `tools/ci/night.ts` then throws on `findJob("K12-build-2")` every night
+- The gates on main never look at main's own commits, `npx vitest run tests/packets/F19/found/main-history.test.ts`: `tools/gate/main.ts:72` asks for `rangeFaults(`${baseOf()}..HEAD`)`, and on main `baseOf()` is `merge-base(origin/main, HEAD)` = `HEAD`. The range is empty, and `tools/ci/night.ts:16` sets `GATE_BASE=HEAD` too. A commit naming Claude as co-author sits on main and `node tools/gate/main.ts` says "The repo is green"
+- A picture on the phone is never looked at, `npx vitest run tests/packets/F19/found/phone-pictures.test.ts`: `tools/gate/later.ts:42` only starts the web's Playwright and only asks `notLookedAt(ofWeb)`. With F18's phone runner in place that exits 0 and opens nothing, a packet with only phone screens (P01) gets `[]`, no fault and no results
+- A builder may rewrite its own package.json, `npx vitest run tests/packets/F19/found/own-package.test.ts`: `tools/gate/scope.ts:54` lets a manifest in the packet's own folder through `mayChange` first, so `onlyAddsPackages` never runs. Adding `"scripts": { "postinstall": ... }` and `"private": false` to `packages/audit/package.json` gives an empty scope answer, though SPEC 16.1 allows only a line from `stack.json` and today's stack check looks only at dependencies
+- A branch that breaks a built packet's picture goes in, `npx vitest run tests/packets/F19/found/picture-red.test.ts`: `tools/ci/group.ts:88` runs the gate without a job name (which checks no pictures), the Rust tests and Vitest, but never `pictureFaults` of a built packet. With B09 built and its Usage picture failing, `ready/F05-build` is still in `group.good` and main is red until the night
+- The night runs no Rust test, `npx vitest run tests/packets/F19/found/night-rust.test.ts`: `tools/ci/night.ts:8` says every test of every packet that's built, but calls only `runVitest` and `pictureFaults`. F13-build is merged, its `kit_4.rs` fails, and night says "1 built packets, all still right"
+- A ledger that cannot be read crashes the plan check, `npx vitest run tests/packets/F19/found/plan-ledger.test.ts`: `build/plan-branch.mjs:20` reads `.merged` without looking at its shape. `{}` throws `TypeError: Cannot read properties of undefined (reading 'filter')` instead of a reason, and a missing `build/ledger.json` is refused only as `validate.mjs: ` with nothing after it
 
 ## What held
 
-- A file with a Hindi name or a new line in it, and a merge with `-s ours` that undoes the work of others, `npx vitest run tests/packets/F19/found/held.test.ts -t "what a job may change"`: both are named
-- The bot killed between its push and taking the branch away, `npx vitest run tests/packets/F19/found/held.test.ts -t killed`: the next run takes the branch away, main stays the same, and `wait` says merged. The note on it says "it changes nothing", and job/<job> stays until someone frees it
-- A remote that takes no push, `npx vitest run tests/packets/F19/found/held.test.ts -t "no push"`: nothing has moved, and the branch waits for the next run
-- Three that take one job at the same moment, `npx vitest run tests/packets/F19/found/held.test.ts -t "same moment"`: one gets it
-- An AI named by --author, by --trailer, and in an old commit that's amended, `npx vitest run tests/packets/F19/found/held.test.ts -t hook`: the hook stops all three. `git cherry-pick` of such a commit gets past the hook, since git doesn't tell it the author, and the gate finds it
-- A made-up test in the own folder, packages/audit/tests/packets/K12/LOOK-K12.test.ts, `node tools/gate/main.ts K12-build`: Vitest takes it for one of the packet, but the lint refuses the name
-- A submodule in the own folder, `git update-index --add --cacheinfo 160000,<commit>,packages/audit/more`: the gate lets it in, unlike a link. Nothing reads through it, so it does no harm
-- Every commit there is, `node build/commits.mjs range --all`: no AI in any name or line
-
-## Not looked at
-
-Whether the environment `signing` is really open to main only: that's a setting at GitHub. It matters, since a branch may bring a workflow of its own, and GitHub runs it.
+- A symlink replacing a file that is already there, `node tools/gate/main.ts` via `ask(..., 'scope')`: the type change is caught as "is a link to another file", as is a new link
+- F01 changing its own `build/rules/jscpd.json`, `ask(repo, 'F01-build', 'scope')`: allowed, the frozen-folder check does exempt a packet's own folder
+- A checker branch lands with a failing found test and another packet's branch goes in next, `node tools/ci/group.ts` then `node tools/ci/land.ts` in a small repo: the check opens the packet and removes its build from the ledger, so built-packet tests are not run for it and the other branch is taken
+- A ready branch and the gitleaks range, `node tools/repo/secrets.ts` with a fake gitleaks logging its arguments: a local `job/K12-build` gets `--log-opts origin/main..HEAD`, a `ready/K12-build` as CI checks out gets `--log-opts HEAD`. Other remote branches are no longer read; main's own history is still read for every job, but a leak there makes main itself red
+- A plan branch that only moves a line in a shared shape, `node build/plan-branch.mjs`: refused with "loses something" though no word is gone, because the check looks at diff lines, not the words. A plan is not meant to reorder shapes, so this was kept as a question, not a fault
 
 ## For the builder
 
-F19 has only .github and tools/ci. For tools/gate and tools/gen (F01) and for build/ an `ask` is needed. The given tests in GAT-2 and GAT-3 let jobs bring files that aren't theirs, such as planted/ and build/hooks, straight to the bot, so a bot that checks the whole scope makes those red: that needs an `ask` too. A bot that refuses only changes to what the gate is made of, unless the packet owns it, goes with them, when it looks in the first half.
+All of the files named above are F19's own: `build/commits.mjs`, `build/ledger.mjs`, `build/plan-branch.mjs`, `tools/gate/main.ts`, `tools/gate/job.ts`, `tools/gate/scope.ts`, `tools/gate/later.ts`, `tools/ci/group.ts`, `tools/ci/night.ts`. The phone runner itself is F18's (`tests/visual/phone/run.ts`); F19's `pictureFaults` has to start it or fail for its missing results, as it does for the web.
