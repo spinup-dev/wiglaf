@@ -28,8 +28,8 @@ for (const page of PAGES) {
       const { note } = await pressWay(visitor, page, way);
       const agreed = [...((note?.agreed as { document: string }[] | undefined) ?? [])];
       expect(agreed.sort((a, b) => b.document.localeCompare(a.document))).toEqual(YES);
-      // What a new person's workspace starts with (SPEC.md 5.1).
-      expect(note?.timeZone).toBe('Asia/Kolkata');
+      // What a new person's workspace starts with (SPEC.md 5.1). Chrome still calls this zone by its older name.
+      expect(note?.timeZone).toMatch(/^Asia\/(Kolkata|Calcutta)$/);
     });
 }
 

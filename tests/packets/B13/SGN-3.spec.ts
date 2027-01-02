@@ -6,7 +6,7 @@ import { addPasskey } from './passkey.ts';
 import { INVITATION, LINK, LOOK, PASSKEY_END, PROVIDER, refused, TOKEN } from './server.ts';
 
 const PAGE = PAGES[2];
-/** People and things of the mockup. Nothing of them is in this invitation. */
+/** People and things of the mockup. Nothing of them is in this invitation, so the page can't know them. See built.ts, 3. */
 const OTHERS = /Meera|Lantern|Dev Shah|Lina Roy|Kabir|march-launch|January 11|undefined|null|\{\{/;
 const textOf = async (visitor: Visitor): Promise<string> => (await visitor.words()).join('\n');
 
@@ -16,12 +16,10 @@ test('SGN-3: it shows who invites, into what, as what and for which address, and
   for (const words of ['Ishaan', LOOK.workspace, LOOK.email, 'june-menu']) expect(text).toContain(words);
   expect(text).toMatch(/\bmember\b/i);
   expect(text).not.toMatch(OTHERS);
-  // It asked for the invitation, and for nothing else of that workspace.
+  // It asked for this invitation, and for nothing of that workspace. All that's in one is behind /api/v1/workspaces.
   const asked = visitor.server.asked.map(({ method, path }) => `${method} ${path}`);
-  expect(asked).toContain(`GET ${INVITATION}`);
-  expect(asked.filter((one) => !/^GET \/api\/(v1\/me|auth\/get-session)$/.test(one))).toEqual(
-    asked.filter((one) => one === `GET ${INVITATION}`),
-  );
+  const ofOthers = asked.filter((one) => /\/(workspaces|invitations)\b/.test(one));
+  expect([...new Set(ofOthers)]).toEqual([`GET ${INVITATION}`]);
 });
 
 const without = ({ channel: _, ...rest }: InvitationLook): InvitationLook => rest;

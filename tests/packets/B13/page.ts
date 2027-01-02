@@ -46,7 +46,7 @@ const bundle = (): Promise<Bundle> => {
   return made;
 };
 
-const HTML = `<!doctype html><html lang="en" data-theme="light"><head><title>Wiglaf</title><link rel="icon" href="data:,">
+const HTML = `<!doctype html><html lang="en" data-theme="light"><head><meta charset="utf-8"><title>Wiglaf</title><link rel="icon" href="data:,">
 <link rel="stylesheet" href="/harness.css"></head><body><div id="root"></div><script src="/harness.js"></script></body></html>`;
 
 const bodyOf = (text: string | null): Record<string, unknown> => {
@@ -160,6 +160,8 @@ export const pressWay = async (visitor: Visitor, { path, ...names }: (typeof PAG
   else if (path === JOIN) await visitor.at(SEND).click();
   else await visitor.askForLink(EMAIL);
   await expect.poll(() => visitor.server.to(door).length, `${way} is asked for`).toBe(before + 1);
+  // The sign-in service says where Google's or Apple's page is, and the browser goes there.
+  if (way !== 'link') await expect(visitor.page).toHaveURL(`https://${way}.example/choose?state=s1`);
   const body: Record<string, unknown> = visitor.server.to(door).at(-1)?.body ?? {};
   return { body, note: (way === 'link' ? body.metadata : body.additionalData) as Record<string, unknown> | undefined };
 };

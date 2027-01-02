@@ -35,14 +35,6 @@ for (const way of WAYS) {
     }
   });
 }
-test('NAV-2, by Google and Apple: the browser goes to where the sign-in service says', async ({ visitor }) => {
-  for (const name of ['google', 'apple'] as const) {
-    await visitor.openReady(SIGN_IN);
-    await pressWay(visitor, PAGES[0], name);
-    await expect(visitor.page).toHaveURL(`https://${name}.example/choose?state=s1`);
-  }
-});
-
 for (const [address, to] of [
   [SIGN_IN, '/'],
   [signInTo(WANTED), WANTED],

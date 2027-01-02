@@ -12,7 +12,11 @@
 //    need somebody who is in. These tests look only at the requests that leave the browser, so they hold for any door.
 // 2. Where a page learns which version of the terms and the privacy page counts. Only Me.mustAgree says it, to someone who is in.
 //    Until that's settled the page is given `papers`, in that shape, only so that the tests can run.
-// What a page is given is PageProps below, and harness.tsx hands it over. Another answer changes those two and no test.
+// 3. What the page Invited may show. Its mockup has the day it ends, the invited person's name in the headline, and three people
+//    with their roles. InvitationLook has none of these. No test asks for them, or for their absence when they're told. What the
+//    tests do say: a page shows nothing that it wasn't told.
+// What a page is given is PageProps below, and harness.tsx hands it over. Another answer changes those two, and server.ts when the
+// page reads the versions itself. It changes no test.
 //
 // Apart from that a page stands alone. Nobody is signed in, so there is no client and no BlockKitProvider around it:
 // - The token of an invitation is the last part of the page's own address.
