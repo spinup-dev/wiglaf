@@ -1,8 +1,7 @@
 import { arrivals, SAY } from './flow.ts';
 import { isPunct, matchOf, valueStart } from './operand.ts';
-import type { Token } from './tokenizer.ts';
+import type { Token, TokenFault } from './tokenizer.ts';
 
-export type TokenFault = { pos: number; reason: string };
 type Call = { start: number; end: number };
 
 const isSayStart = (token: Token | undefined): boolean => token?.kind === 'ident' && SAY.has(token.value);
@@ -34,7 +33,7 @@ const glueFaults = (tokens: Token[], calls: Call[]): TokenFault[] =>
   );
 
 const memberAt = (tokens: Token[], index: number, name: string): boolean =>
-  isPunct(tokens[index], '.') &&
+  isPunct(tokens[index], '.', '?.') &&
   tokens[index + 1]?.kind === 'ident' &&
   tokens[index + 1]?.value === name &&
   isPunct(tokens[index + 2], '(');
