@@ -4,15 +4,8 @@ import { type ReactNode, useId, useRef } from 'react';
 import { ofMotion, orInstant } from '../controls/motion.ts';
 import { type ApprovalAsk, ApprovalQuestion } from './approval-ask.tsx';
 import { foldOf, useCursorStays, useFold } from './approval-moves.ts';
-import { type ApprovalOutcome, Outcome } from './approval-outcome.tsx';
-
-type AskedState =
-  | { kind: 'waiting' }
-  /** The act is on its way. `label` takes the place of the yes, and nothing can be pressed twice. */
-  | { kind: 'sending'; label: string }
-  /** No line. Everything can be read, and only the yes has to wait. */
-  | { kind: 'offline'; label: string };
-export type ApprovalState = AskedState | ApprovalOutcome;
+import { Outcome } from './approval-outcome.tsx';
+import type { ApprovalKind, ApprovalState, AskedState } from './approval-state.ts';
 
 export type ApprovalFrameProps = ApprovalAsk & {
   state?: ApprovalState;
@@ -26,9 +19,8 @@ const RISES = {
   y: transition('yesCardComes', 'card', 'y'),
   opacity: transition('yesCardComes', 'card', 'opacity'),
 };
-type Kind = ApprovalOutcome['kind'] | 'asked';
 /** Coral only while it asks. What has become a line lies flat, and what still needs an answer is a box. */
-const GROUND: Record<Kind, string> = {
+const GROUND: Record<ApprovalKind, string> = {
   asked: 'border-coral-edge bg-approval',
   sent: 'border-line bg-panel',
   already: 'border-line bg-panel',
@@ -38,7 +30,7 @@ const GROUND: Record<Kind, string> = {
   notSure: 'border-line bg-panel shadow-rest',
 };
 
-type PageProps = { kind: Kind; children: ReactNode };
+type PageProps = { kind: ApprovalKind; children: ReactNode };
 /** What the card says now. What it said before goes out behind it, and can't be pressed any more. */
 const Page = ({ kind, children }: PageProps) => {
   const isReduced = useReducedMotion();
@@ -52,7 +44,7 @@ const Page = ({ kind, children }: PageProps) => {
         out: { opacity: 0 },
         in: { opacity: 1, transition: orInstant(ofMotion(foldOf(kind).comes), isReduced) },
         // By now the card knows what it has become, and that says how the old words go.
-        gone: (next: Kind) => ({
+        gone: (next: ApprovalKind) => ({
           opacity: 0,
           transition: orInstant(ofMotion(foldOf(next).goes), isReduced),
         }),
@@ -92,7 +84,7 @@ const Inside = ({
     <Outcome outcome={state} titleId={titleId} />
   );
 
-const colorMoves = (kind: Kind) => {
+const colorMoves = (kind: ApprovalKind) => {
   const { delay, duration } = foldOf(kind).color;
   return { transitionDelay: `${delay}ms`, transitionDuration: `${duration}ms` };
 };

@@ -1,7 +1,7 @@
 import { type Change, transition } from '@app/tokens';
 import { useReducedMotion } from 'motion/react';
 import { type RefObject, useLayoutEffect, useRef } from 'react';
-import type { ApprovalOutcome } from './approval-outcome.tsx';
+import type { ApprovalKind } from './approval-state.ts';
 import { curveOf } from './curve.ts';
 
 /** In the drawing the answer of the other side comes this long after the press. Here the count begins with the answer. */
@@ -23,10 +23,10 @@ const foldIn = (movement: 'yesPressed' | 'yesRefused', since: number): Fold => {
 const AFTER_YES = foldIn('yesPressed', NEWS);
 const AFTER_NO = foldIn('yesRefused', 0);
 /** A no folds at once. Everything else waits for what the other side says. */
-export const foldOf = (kind: ApprovalOutcome['kind'] | 'asked'): Fold => (kind === 'refused' ? AFTER_NO : AFTER_YES);
+export const foldOf = (kind: ApprovalKind): Fold => (kind === 'refused' ? AFTER_NO : AFTER_YES);
 
 /** The card takes its new height while its old words go. Only a change of `kind` moves it: a longer note is simply there. */
-export const useFold = (card: RefObject<HTMLElement | null>, kind: ApprovalOutcome['kind'] | 'asked'): void => {
+export const useFold = (card: RefObject<HTMLElement | null>, kind: ApprovalKind): void => {
   const isReduced = useReducedMotion();
   const before = useRef<{ kind: typeof kind; height: number } | undefined>(undefined);
   useLayoutEffect(() => {
@@ -47,11 +47,7 @@ export const useFold = (card: RefObject<HTMLElement | null>, kind: ApprovalOutco
 };
 
 /** What has the cursor goes away with the old words. It comes to the new ones, so a keyboard is never nowhere. */
-export const useCursorStays = (
-  card: RefObject<HTMLElement | null>,
-  kind: ApprovalOutcome['kind'] | 'asked',
-  isFirst: boolean,
-): void => {
+export const useCursorStays = (card: RefObject<HTMLElement | null>, kind: ApprovalKind, isFirst: boolean): void => {
   const last = useRef<typeof kind | undefined>(undefined);
   useLayoutEffect(() => {
     const isNew = last.current === undefined;

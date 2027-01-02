@@ -3,19 +3,9 @@ import { motion, useReducedMotion } from 'motion/react';
 import type { ReactNode } from 'react';
 import { Button, Face, Icon } from '../controls/index.ts';
 import { ofMotion, orInstant } from '../controls/motion.ts';
-import type { Act } from './act.ts';
 import { OtherButton } from './act-button.tsx';
 import { NEWS } from './approval-moves.ts';
-
-/** What became of it. The card says what is true, and asks for nothing that's over. */
-export type ApprovalOutcome =
-  /** `link` is Undo while it can still be undone, or a way to what was sent. */
-  | { kind: 'sent' | 'already'; label: string; detail?: string; link?: Act }
-  | { kind: 'refused'; label: string; link?: Act }
-  | { kind: 'ranOut'; label: string; detail: string; again: Act; leave: Act }
-  | { kind: 'changed'; label: string; detail: string; read: Act }
-  /** An act that stopped halfway. Only a person knows what happened, and `look` decides nothing. */
-  | { kind: 'notSure'; label: string; detail: string; did: Act; didNot: Act; look?: Act };
+import type { ApprovalOutcome } from './approval-state.ts';
 
 export type OutcomeProps = { outcome: ApprovalOutcome; titleId: string };
 
