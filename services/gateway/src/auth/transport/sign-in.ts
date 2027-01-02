@@ -120,7 +120,10 @@ export const answerProvider =
     const body = await readBody(asked.request, providerBody);
     if (!body.ok) return refusal(body.error, needs.clock.now());
     const sent = { ...body.value, additionalData: sealed(body.value.additionalData, needs) };
-    return inOurWords(await needs.handle(withBody(asked, sent), visitOf(asked)), needs.clock.now());
+    const answer = await needs.handle(withBody(asked, sent), visitOf(asked));
+    // There are only these two. When Better Auth doesn't know one, it couldn't reach it.
+    const isDown = answer.status === 404;
+    return isDown ? refusal({ code: 'PROVIDER_DOWN' }, needs.clock.now()) : inOurWords(answer, needs.clock.now());
   };
 
 /** What Better Auth does by itself: the way back from Google and Apple, a person's own passkeys, and signing out. */

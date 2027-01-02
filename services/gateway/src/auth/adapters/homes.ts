@@ -3,6 +3,7 @@ import type { Db, DbTx } from '@app/db';
 import { say } from '@app/i18n';
 import type { AgentId, Language, PlanLimits, UserId, WorkspaceId } from '@app/protocol';
 import { FIRST_HELPERS } from '../domain/helpers.ts';
+import { FIRST_LANGUAGE } from '../domain/person.ts';
 import type { Home, Homes, Place, Settling } from '../domain/ports.ts';
 import type { SignInDoor } from './door.ts';
 
@@ -129,7 +130,7 @@ export class HomesInPostgres implements Homes {
       const [row] = await tx.raw<{ language: Language }>('SELECT language FROM user_settings WHERE user_id = $1', [
         user,
       ]);
-      return row?.language ?? 'en';
+      return row?.language ?? FIRST_LANGUAGE;
     });
   }
 
@@ -155,7 +156,7 @@ export class HomesInPostgres implements Homes {
     await tx.raw(
       `INSERT INTO workspaces (id, slug, name, type, plan, time_zone, created_by, month_cap_usd, day_cap_usd, task_cap_usd,
          monthly_private_messages, monthly_computer_ms, monthly_browser_ms, storage_bytes, made_apps)
-       VALUES ($1, $1::text, $2, 'personal', $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)`,
+       VALUES ($1::uuid, $1::uuid::text, $2, 'personal', $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)`,
       [
         ...[ws, name, free.plan, timeZone, user, free.monthUsd, free.dayUsd, free.taskUsd],
         ...[free.privateMessages, free.computerMs, free.browserMs, free.storageBytes, free.madeApps],

@@ -3,8 +3,9 @@ import type { Result, UserId } from '@app/protocol';
 import { passkey } from '@better-auth/passkey';
 import { betterAuth } from 'better-auth';
 import { APIError, getOAuthState } from 'better-auth/api';
-import { genericOAuth, magicLink } from 'better-auth/plugins';
+import { type GenericOAuthConfig, genericOAuth, magicLink } from 'better-auth/plugins';
 import { type Note, noteSchema } from '../domain/note.ts';
+import { FIRST_LANGUAGE } from '../domain/person.ts';
 import type { Arrival } from '../domain/ports.ts';
 import type { SignInDoor } from './door.ts';
 import { fromBetterAuth, type Log } from './faults.ts';
@@ -48,13 +49,23 @@ const noteNow = async (): Promise<Note | undefined> => {
 /** The hash of a link's token, which also needs the browser that asked. In another browser the link is one that nobody made. */
 export const linkHash = (seal: Seal, browser: string, token: string): string => seal('link', browser, token);
 
+/**
+ * Asks Google and Apple for their addresses when somebody first presses the button, for 10 seconds at most. The plugin by itself
+ * asks at the start and without an end, and until they answer nobody comes in by link either. What it couldn't reach then it
+ * keeps under this name and asks again later. So here everything begins there. providers.test.ts would notice a new name.
+ */
+const whenPressed = (config: GenericOAuthConfig[]) => ({
+  ...genericOAuth({ config }),
+  init: () => ({ context: { genericOAuthPendingDiscovery: new Map(config.map((one) => [one.providerId, one])) } }),
+});
+
 const pluginsOf = ({ appUrl, seal, ...settings }: Options) => [
   magicLink({
     expiresIn: LINK_LIVES,
     storeToken: { type: 'custom-hasher', hash: async (token) => linkHash(seal, visitNow()?.browser ?? '', token) },
     sendMagicLink: ({ url, token }) => visitNow()?.onLink?.({ url, token }),
   }),
-  genericOAuth({ config: [google(settings.google), apple(settings.apple)] }),
+  whenPressed([google(settings.google), apple(settings.apple)]),
   passkey({
     ...{ rpID: new URL(appUrl).hostname, rpName: brand.name, origin: appUrl },
     // It stands for a whole sign-in, so the device has to find it by itself and ask who is holding it.
@@ -66,7 +77,7 @@ const pluginsOf = ({ appUrl, seal, ...settings }: Options) => [
 export const createBetterAuth = (options: Options) => {
   const { appUrl, secret, door, seal, log, signUp, keepYes } = options;
   const makePerson = async (arrival: Arrival): Promise<UserId> => {
-    const made = await signUp(arrival, await noteNow(), visitNow()?.language ?? 'en');
+    const made = await signUp(arrival, await noteNow(), visitNow()?.language ?? FIRST_LANGUAGE);
     if (made.ok) return made.value;
     throw new APIError('BAD_REQUEST', { code: made.error.code, message: made.error.code });
   };
@@ -98,6 +109,9 @@ export const createBetterAuth = (options: Options) => {
     },
     plugins: pluginsOf(options),
     advanced: {
+      // Said aloud, because Better Auth leaves both checks out when NODE_ENV is `test`.
+      disableOriginCheck: false,
+      disableCSRFCheck: false,
       useSecureCookies: false,
       cookiePrefix: COOKIES,
       defaultCookieAttributes: { secure: true, httpOnly: true, sameSite: 'lax', path: '/' },
@@ -105,7 +119,8 @@ export const createBetterAuth = (options: Options) => {
     },
     // ACC-6 counts by itself, for all machines together.
     rateLimit: { enabled: false },
-    onAPIError: { errorURL: `${appUrl}/sign-in` },
+    // Thrown, a fault of ours reaches our own log. Else the router prints it whole.
+    onAPIError: { errorURL: `${appUrl}/sign-in`, throw: true },
     logger: { level: 'error', log: fromBetterAuth(log) },
     telemetry: { enabled: false },
   });

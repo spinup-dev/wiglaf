@@ -1,5 +1,6 @@
 import type { Caller, Me, Result, WorkspaceId } from '@app/protocol';
 import { type Paper, stillDue } from '../domain/papers.ts';
+import { FIRST_LANGUAGE } from '../domain/person.ts';
 import type { Agreements, Homes, SessionStore, SignedIn } from '../domain/ports.ts';
 import { done, refused } from '../domain/refusal.ts';
 
@@ -30,7 +31,7 @@ export class Look {
     const [first] = workspaces;
     const me: Me = {
       ...this.#card(person),
-      language: first ? await homes.languageIn(first.id, person.id) : 'en',
+      language: first ? await homes.languageIn(first.id, person.id) : FIRST_LANGUAGE,
       workspaces,
       mustAgree: stillDue(papers, await agreements.of(person.id)),
     };

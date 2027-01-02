@@ -1,5 +1,7 @@
 import { LANGUAGES, type Language } from '@app/protocol';
 
+/** For somebody whose language nobody knows. */
+export const FIRST_LANGUAGE: Language = LANGUAGES[0];
 const LONGEST_NAME = 80;
 
 /** A name that a provider gave, or else the part before the @. People change it in Settings. */
@@ -28,5 +30,5 @@ export const languageOf = (header: string | null): Language => {
     const language = LANGUAGES.find((one) => one === base);
     if (language) return language;
   }
-  return LANGUAGES[0];
+  return FIRST_LANGUAGE;
 };

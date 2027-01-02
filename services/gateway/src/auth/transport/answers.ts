@@ -28,27 +28,31 @@ const CODE_OF_STATUS: Readonly<Record<number, ErrorCode>> = {
 export const codeOf = (answer: Response): ErrorCode => CODE_OF_STATUS[answer.status] ?? 'INTERNAL';
 
 /** Better Auth's own words for what went wrong on the way back to a page. What isn't here is INTERNAL. */
-const CODE_OF_WORD: Readonly<Record<string, ErrorCode>> = {
-  ...{ INVALID_TOKEN: 'EXPIRED', state_mismatch: 'EXPIRED', state_not_found: 'EXPIRED', state_invalid: 'EXPIRED' },
-  ...{ access_denied: 'NOT_SIGNED_IN', user_cancelled_authorize: 'NOT_SIGNED_IN' },
-  ...{ invalid_code: 'PROVIDER_DOWN', unable_to_get_user_info: 'PROVIDER_DOWN', email_not_found: 'BAD_INPUT' },
-  account_not_linked: 'NOT_ALLOWED_HERE',
-};
+const CODE_OF_WORD = new Map<string, ErrorCode>(
+  Object.entries({
+    ...{ INVALID_TOKEN: 'EXPIRED', state_mismatch: 'EXPIRED', state_not_found: 'EXPIRED', state_invalid: 'EXPIRED' },
+    ...{ access_denied: 'NOT_SIGNED_IN', user_cancelled_authorize: 'NOT_SIGNED_IN' },
+    ...{ invalid_code: 'PROVIDER_DOWN', unable_to_get_user_info: 'PROVIDER_DOWN', email_not_found: 'BAD_INPUT' },
+    account_not_linked: 'NOT_ALLOWED_HERE',
+  }),
+);
 const isCode = (word: string): word is ErrorCode => Object.hasOwn(ERROR_STATUS, word);
 
+/** Stands before a page of ours that was named without its host. */
+const HERE = 'https://here.invalid';
 const isRedirect = (answer: Response): boolean => answer.status >= 300 && answer.status < 400;
 /** Why a page is opened with a fault, in Better Auth's word. */
 export const wordOf = (answer: Response): string | null => {
   const to = answer.headers.get('location');
-  return isRedirect(answer) && to !== null ? new URL(to, 'https://any.invalid').searchParams.get('error') : null;
+  return isRedirect(answer) && to !== null ? new URL(to, HERE).searchParams.get('error') : null;
 };
 
 /** A page gets our code as `?error=`, and no sentence that somebody else wrote. */
 const withOurCode = (to: string, word: string): string => {
-  const url = new URL(to);
+  const url = new URL(to, HERE);
   url.searchParams.delete('error_description');
-  url.searchParams.set('error', isCode(word) ? word : (CODE_OF_WORD[word] ?? 'INTERNAL'));
-  return url.href;
+  url.searchParams.set('error', isCode(word) ? word : (CODE_OF_WORD.get(word) ?? 'INTERNAL'));
+  return url.origin === HERE ? `${url.pathname}${url.search}` : url.href;
 };
 
 /** What Better Auth answered, in our own words: our codes in place of its faults, and nothing that says more than it should. */
