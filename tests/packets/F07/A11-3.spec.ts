@@ -1,12 +1,15 @@
 // A11-3: color never carries meaning alone. In grey, each state still has its word, sign or shape.
-// Each drawn state of each web part is made grey, and two states of one part may not become the same picture.
+// Each drawn state of each web part is made grey. Two states of one part that differ in color may not become the same
+// picture. Two that are the same picture in color too are no fault of this rule: color tells nobody anything there.
+// Face is drawn so, here and resting: both may say "Resting" (SPEC.md 10.3), and only one of them moves ("faces" in
+// design/motion.json).
 import { type Browser, expect, type Page, test } from '@playwright/test';
 import { PNG } from 'pngjs';
 import { actState, mountPart, openPartPage, partsWithStates, release, THEMES, type Theme } from './kit.ts';
 
-type Grey = { width: number; height: number; lum: number[] };
+type Picture = { width: number; height: number; colors: Buffer; lum: number[] };
 
-const greyOf = (png: Buffer): Grey => {
+const pictureOf = (png: Buffer): Picture => {
   const image = PNG.sync.read(png);
   const lum: number[] = [];
   for (let at = 0; at < image.data.length; at += 4) {
@@ -16,55 +19,68 @@ const greyOf = (png: Buffer): Grey => {
     const blue = image.data[at + 2] ?? 0;
     lum.push(Math.round((0.2126 * red + 0.7152 * green + 0.0722 * blue) * alpha + 255 * (1 - alpha)));
   }
-  return { width: image.width, height: image.height, lum };
+  return { width: image.width, height: image.height, colors: image.data, lum };
 };
 
-const looksAlike = (one: Grey, two: Grey): boolean => {
+const sameInGrey = (one: Picture, two: Picture): boolean => {
   if (one.width !== two.width || one.height !== two.height) return false;
   return one.lum.every((value, at) => Math.abs(value - (two.lum[at] ?? 0)) <= 3);
 };
 
-const oneStateFaults = async (page: Page, part: string, state: string, theme: string): Promise<Grey | string> => {
-  await mountPart(page, part, state);
-  await actState(page, state);
+/** One step in one channel of one pixel is a difference, so only the very same picture is let off. */
+const sameInColor = (one: Picture, two: Picture): boolean =>
+  one.width === two.width && one.height === two.height && one.colors.equals(two.colors);
+
+/** What is in the room now: its picture, or that nothing of it is left in grey. */
+const lookAt = async (page: Page, where: string): Promise<Picture | string> => {
   await page.evaluate(() => document.fonts.ready);
   await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => done(undefined))));
   const seen = await page.evaluate(() => {
     const room = document.getElementById('room');
     return { words: (room?.textContent ?? '').trim(), icons: room?.querySelectorAll('[data-icon]').length ?? 0 };
   });
-  const grey = greyOf(await page.locator('#room > *').first().screenshot({ animations: 'disabled', caret: 'hide' }));
-  const ground = grey.lum[0] ?? 255;
-  const shape = grey.lum.filter((value) => Math.abs(value - ground) > 4).length;
-  await release(page);
-  if (!seen.words && seen.icons === 0 && shape < 8)
-    return `${theme} ${part}.${state}: nothing in grey, no word, sign or shape`;
-  return grey;
+  const png = await page.locator('#room > *').first().screenshot({ animations: 'disabled', caret: 'hide' });
+  const picture = pictureOf(png);
+  const ground = picture.lum[0] ?? 255;
+  const shape = picture.lum.filter((value) => Math.abs(value - ground) > 4).length;
+  return !seen.words && seen.icons === 0 && shape < 8 ? `${where}: nothing in grey, no word, sign or shape` : picture;
 };
 
-const sameGreyFaults = (theme: string, part: string, shots: Map<string, Grey>): string[] => {
-  const names = [...shots.keys()];
-  return names.flatMap((first, i) =>
-    names.slice(i + 1).flatMap((second) => {
-      const [one, two] = [shots.get(first), shots.get(second)];
-      return one && two && looksAlike(one, two)
-        ? [`${theme} ${part}: ${first} and ${second} look the same in grey; color is carrying the difference`]
-        : [];
-    }),
+const colorAloneFaults = (where: string, shots: Map<string, Picture>): string[] => {
+  const all = [...shots];
+  return all.flatMap(([first, one], i) =>
+    all
+      .slice(i + 1)
+      .flatMap(([second, two]) =>
+        sameInGrey(one, two) && !sameInColor(one, two)
+          ? [`${where}: ${first} and ${second} look the same in grey; color is carrying the difference`]
+          : [],
+      ),
   );
+};
+
+type Show = (page: Page, state: string) => Promise<void>;
+/** Every state in turn, put in the room by show. */
+const faultsOf = async (page: Page, where: string, states: string[], show: Show): Promise<string[]> => {
+  const shots = new Map<string, Picture>();
+  const faults: string[] = [];
+  for (const state of states) {
+    await show(page, state);
+    const result = await lookAt(page, `${where}.${state}`);
+    await release(page);
+    if (typeof result === 'string') faults.push(result);
+    else shots.set(state, result);
+  }
+  return [...faults, ...colorAloneFaults(where, shots)];
 };
 
 const themeFaults = async (browser: Browser, part: string, states: string[], theme: Theme): Promise<string[]> => {
   const { context, page } = await openPartPage(browser, theme);
   try {
-    const shots = new Map<string, Grey>();
-    const faults: string[] = [];
-    for (const state of states) {
-      const result = await oneStateFaults(page, part, state, theme);
-      if (typeof result === 'string') faults.push(result);
-      else shots.set(state, result);
-    }
-    return [...faults, ...sameGreyFaults(theme, part, shots)];
+    return await faultsOf(page, `${theme} ${part}`, states, async (on, state) => {
+      await mountPart(on, part, state);
+      await actState(on, state);
+    });
   } finally {
     await context.close();
   }
@@ -74,4 +90,41 @@ for (const { part, states } of partsWithStates())
   test(part, async ({ browser }) => {
     const faults = (await Promise.all(THEMES.map((theme) => themeFaults(browser, part, states, theme)))).flat();
     expect(faults).toEqual([]);
+  });
+
+// Planted pairs, which need no part: they show that the check above finds what it should, and lets the rest through.
+const GREEN = 'rgb(30, 114, 30)';
+/** In grey it's the same as GREEN. */
+const RED = 'rgb(200, 60, 60)';
+const DOT = '<circle cx="12" cy="12" r="8"/>';
+const TICK = '<path d="M4 12l6 6L20 6l-2-2-8 9-4-4z"/>';
+const CROSS = '<path d="M5 3l7 7 7-7 2 2-7 7 7 7-2 2-7-7-7 7-2-2 7-7-7-7z"/>';
+const sign = (color: string, shape: string, ground = 'white'): string =>
+  `<div style="width:24px;height:24px;background:${ground}"><svg viewBox="0 0 24 24" width="24" height="24" fill="${color}">${shape}</svg></div>`;
+const word = (color: string, says: string): string =>
+  `<div style="width:80px;height:24px;background:white;color:${color}">${says}</div>`;
+const ALONE = 'plant: one and two look the same in grey; color is carrying the difference';
+
+const PLANTS: [what: string, one: string, two: string, faults: string[]][] = [
+  ['one shape in green and in red', sign(GREEN, DOT), sign(RED, DOT), [ALONE]],
+  ['one word in green and in red', word(GREEN, 'Ready'), word(RED, 'Ready'), [ALONE]],
+  ['one shape in two colors a single step apart', sign(GREEN, DOT), sign('rgb(30, 114, 31)', DOT), [ALONE]],
+  ['a tick and a cross in green and in red', sign(GREEN, TICK), sign(RED, CROSS), []],
+  ['two words in green and in red', word(GREEN, 'Sent'), word(RED, 'Failed'), []],
+  ['the same picture twice', sign(GREEN, DOT), sign(GREEN, DOT), []],
+  [
+    'a red shape that is gone in grey, and nothing at all',
+    sign(RED, DOT, GREEN),
+    sign(GREEN, ''),
+    ['plant.one: nothing in grey, no word, sign or shape', 'plant.two: nothing in grey, no word, sign or shape'],
+  ],
+];
+
+for (const [what, one, two, faults] of PLANTS)
+  test(`${faults.length ? 'finds' : 'lets through'} ${what}`, async ({ page }) => {
+    const plants: Record<string, string> = { one, two };
+    const found = await faultsOf(page, 'plant', Object.keys(plants), (on, state) =>
+      on.setContent(`<!doctype html><div id="room">${plants[state]}</div>`),
+    );
+    expect(found).toEqual(faults);
   });
