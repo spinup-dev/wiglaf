@@ -38,7 +38,7 @@ export const Picker = <T extends string = string>({
     setIsOpenByItself(next);
     onOpenChange?.(next);
   };
-  useFloating(list, isOpen, () => setOpen(false));
+  useFloating(list, { isOpen, onClose: () => setOpen(false) });
   const openByArrow = (event: KeyboardEvent) => {
     if (isOpen || !OPENS.has(event.key)) return;
     event.preventDefault();

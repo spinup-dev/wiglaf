@@ -27,7 +27,7 @@ type Place = { top: number; isSeen: boolean };
 export const Menu = ({ items, label, isOpen = true, onClose, className = 'w-210', move }: MenuProps) => {
   const box = useRef<HTMLDivElement>(null);
   const [over, setOver] = useState<Place>({ top: 0, isSeen: false });
-  useFloating(box, isOpen, onClose);
+  useFloating(box, { isOpen, onClose, isNews: true });
   const stand = ({ currentTarget }: PointerEvent<HTMLElement> | FocusEvent<HTMLElement>) => {
     const first = box.current?.querySelector('button')?.offsetTop ?? 0;
     setOver({ top: currentTarget.offsetTop - first, isSeen: true });
