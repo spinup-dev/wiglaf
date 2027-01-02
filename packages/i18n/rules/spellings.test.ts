@@ -21,7 +21,7 @@ describe('a sentence glued together', () => {
     "(on ? t('a') : t('b')) + name",
     "(t('a') ?? '') + name",
     "(on && t('a')) + name",
-    "`${t('a')}` + name",
+    `\`\${t('a')}\` + name`,
     "escapeHtml(t('a')) + ' ' + name",
     "t('a')\n  .trim()\n  + name",
     "t('b', { who: t('a') + name })",
@@ -65,20 +65,20 @@ describe('a date, an hour or an amount made by hand', () => {
     'at.getHours() % 12 || 12',
     'on ? at.getHours() : null',
     'at.getMonth()\n  + 1\n  + "."',
-    '`\n${at.getHours()}\n`',
+    `\`\n\${at.getHours()}\n\``,
     'at\n  .toLocaleDateString()',
     "at['toLocaleDateString']()",
     'hours\n  .toFixed(2)',
     "new globalThis.Intl.NumberFormat('en')",
     "new Intl['NumberFormat']('en')",
-    '`$ ${price}`',
-    '`US$${price}`',
+    `\`$ \${price}\``,
+    `\`US$\${price}\``,
     "'Costs $' + price",
   ])('finds %s', (code) => {
     expect(sentence(shown(code))).not.toEqual([]);
   });
   it.each([
-    'export const Row = () => <p>${price}</p>;',
+    `export const Row = () => <p>\${price}</p>;`,
     'export const Row = () => <p>₹{price}</p>;',
     'export const Row = () => <p>&euro;{price}</p>;',
     'export const Row = () => <p>&#8377; {price}</p>;',

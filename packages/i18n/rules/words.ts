@@ -64,7 +64,10 @@ const walkElements = (ctx: Ctx, parts: readonly ExprPart[]): void => {
 
 const walkAttr = (ctx: Ctx, { name, kind, text = '', pos, parts = [] }: JsxElement['attrs'][number]): void => {
   if (kind === 'spread') for (const at of spreadStringPositions(parts)) addFault(ctx, at, WHY);
-  if (!VISIBLE_PROPS.has(name)) return walkElements(ctx, parts);
+  if (!VISIBLE_PROPS.has(name)) {
+    walkElements(ctx, parts);
+    return;
+  }
   if (kind === 'string') addText(ctx, text, pos + 1);
   walkParts(ctx, parts);
 };
