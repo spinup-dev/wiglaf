@@ -1,6 +1,5 @@
 import { transition } from '@app/tokens';
 import { motion, useReducedMotion } from 'motion/react';
-import { FOCUS } from './focus.ts';
 import { Icon } from './icon.tsx';
 import { ofMotion, orInstant } from './motion.ts';
 
@@ -24,16 +23,19 @@ const GROWN = 'transition-colors [transition-delay:var(--time-press)] [transitio
 export const Check = ({ label, value, onChange, isDisabled = false }: CheckProps) => {
   const isReduced = useReducedMotion();
   return (
-    <button
-      type="button"
-      role="checkbox"
-      aria-checked={value}
-      aria-label={label}
+    <span
       data-part="check"
-      disabled={isDisabled}
-      onClick={() => onChange?.(!value)}
-      className={`relative flex size-20 shrink-0 items-center justify-center rounded-chip border-picked disabled:pointer-events-none disabled:opacity-50 ${FOCUS} ${value ? `border-ink bg-ink ${GROWN}` : 'border-ink-quiet'}`}
+      className={`relative flex size-20 shrink-0 items-center justify-center rounded-chip border-picked has-focus-visible:focus-ring ${value ? `border-ink bg-ink ${GROWN}` : 'border-ink-quiet'} ${isDisabled ? 'opacity-50' : ''}`}
     >
+      {/* The ring is drawn by the square. Its own outline can't be seen, unless the system picks the colors. */}
+      <input
+        type="checkbox"
+        aria-label={label}
+        checked={value}
+        disabled={isDisabled}
+        onChange={(event) => onChange?.(event.target.checked)}
+        className="absolute size-20 cursor-pointer appearance-none rounded-chip focus-visible:outline-transparent disabled:pointer-events-none"
+      />
       <motion.span
         aria-hidden
         data-move="check"
@@ -44,6 +46,6 @@ export const Check = ({ label, value, onChange, isDisabled = false }: CheckProps
       >
         <Icon name="check" size={14} />
       </motion.span>
-    </button>
+    </span>
   );
 };
