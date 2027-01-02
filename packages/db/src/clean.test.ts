@@ -41,11 +41,11 @@ beforeAll(async () => {
 afterAll(() => db?.close());
 
 describe('what stays on a connection', () => {
-  const LEFT = `SELECT (SELECT count(*)::int FROM pg_class WHERE relpersistence = 't') AS tables,
+  const LEFT = `SELECT (SELECT count(*)::int FROM pg_class WHERE relnamespace = pg_my_temp_schema()) AS tables,
     (SELECT count(*)::int FROM pg_cursors WHERE is_holdable) AS cursors,
     (SELECT count(*)::int FROM pg_listening_channels()) AS channels,
     (SELECT count(*)::int FROM pg_prepared_statements WHERE statement LIKE '%${MARK}%') AS statements,
-    (SELECT count(*)::int FROM pg_locks WHERE locktype = 'advisory') AS locks,
+    (SELECT count(*)::int FROM pg_locks WHERE locktype = 'advisory' AND pid = pg_backend_pid()) AS locks,
     current_setting('app.note', true) AS note`;
   const leave = async (tx: DbTx): Promise<void> => {
     for (const statement of [
