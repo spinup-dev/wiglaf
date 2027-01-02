@@ -11,7 +11,13 @@ queryWorld(world, { command: 'tasks.list', args: { show: 'now' } });            
 
 - **At one minute.** What hasn't happened yet isn't there. A yes counts from the minute after it, so a card is still waiting
   in the minute the story gives its yes.
-- **As one person.** Mail, calendar, chat, memory, log, schedule and the tasks without a helper are Meera's. Nobody else has any.
+- **As one person.** `make/whole.ts` makes everything, each thing with whose it is, and `lookAs()` in `whose.ts` is the one
+  way out of it. It leaves out what the person may not see, and its id wherever that stands. A new list goes into `Whole`, which
+  asks whose it is. Mail, calendar, chat, memory, log, schedule, contacts and tasks are Meera's. Dev has the fix he reviews.
+- **From outside.** `null` and Kabir see what the invitation tells. Anyone else has just come, to an empty workspace of their own.
+- **`moreRuns`** is how many helpers work on things that this person can't open.
+- **No right, no answer.** `queryWorld` says "There is no billing.get for Dev in this world", like for a thing that isn't there.
+  `ANSWERED` are the commands that everyone at Lantern may ask, and `ALL_ANSWERED` has those with a right too.
 - **`items`** has a plain `CardModel` for every address, for the places that another block will fill.
 - **`phones`** are numbers nobody can have. The story has none.
 - **The nine recorded screens** are in `tests/fixtures/screens/`. Their data comes from this world alone.

@@ -5,10 +5,11 @@ import {
   type Millis,
   type Ref,
 } from '../../../protocol/src/index.ts';
-import { momentOf } from '../clock.ts';
+import { hasCome, isOver, momentOf } from '../clock.ts';
 import { fileHashes } from '../generated.ts';
 import { refOf } from '../items.ts';
 import { loadStory, type Story, type StoryFile } from '../story.ts';
+import { MEERA, type Owned, type Whose } from '../whose.ts';
 import { onlyVersion, versionsOf } from './versions.ts';
 
 const KIND: Readonly<Record<string, ArtifactKind>> = { film: 'motion', pictures: 'file' };
@@ -63,10 +64,12 @@ const MADE_BY: Readonly<Record<string, string>> = {
 };
 const PEOPLE = new Set(['Lina', 'Meera']);
 
-/** Which version is there at one minute, and since when. Nothing, when the file isn't there yet. */
+/** Which version is there at one minute, and since when. Nothing, when the file isn't there yet.
+ *  A version of a page goes online with a yes, so like every yes it counts from the minute after. */
 const stateAt = (key: string, file: StoryFile, at: Millis): { version: number; updatedAt: Millis } | undefined => {
   if (file.versions) {
-    const last = versionsOf(file).findLast((version) => momentOf(version.at) <= at);
+    const isThere = file.kind === 'site' ? isOver : hasCome;
+    const last = versionsOf(file).findLast((version) => isThere(at, version.at));
     return last && { version: last.n, updatedAt: momentOf(last.at) };
   }
   const changed = momentOf(changedAt(file));
@@ -98,6 +101,21 @@ const makeFile = (key: string, file: StoryFile, at: Millis): Artifact | undefine
   };
 };
 
+/** What others were given besides the files of the channel. All three write on the whiteboard, and Dev gets the sales page by link. */
+const GIVEN: Readonly<Record<string, (story: Story) => Whose>> = {
+  'seating-ideas': ({ channel }) => channel.people,
+  'weekly-sales': () => ['Meera', 'Dev'],
+};
+/** A file is Meera's alone, unless the story says that she shared it. */
+const whoseFile = (story: Story, key: string, { title }: Artifact, at: Millis): Whose => {
+  const since = story.files[key]?.shared?.at;
+  const isInChannel = story.channel.files.includes(title) && (since === undefined || isOver(at, since));
+  return isInChannel ? story.channel.people : (GIVEN[key]?.(story) ?? MEERA);
+};
+
 /** In the order of the story. */
-export const makeFiles = (story: Story, at: Millis): Artifact[] =>
-  Object.entries(story.files).flatMap(([key, told]) => makeFile(key, told, at) ?? []);
+export const makeFiles = (story: Story, at: Millis): Owned<Artifact>[] =>
+  Object.entries(story.files).flatMap(([key, told]) => {
+    const it = makeFile(key, told, at);
+    return it ? { whose: whoseFile(story, key, it, at), it } : [];
+  });
