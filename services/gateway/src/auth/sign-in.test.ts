@@ -202,29 +202,34 @@ test('an invitation opens nothing for another address, and is still there for th
   const wrong = newAddress('wrong');
   await comeInByLink(w, new Browser(w.gateway), wrong, { ...NOTE, invitation });
   const person = onePersonAt(w, wrong);
-  expect(person.memberships).toEqual([expect.objectContaining({ workspace_id: person.workspaces[0]?.id, role: 'owner' })]);
+  expect(person.memberships).toEqual([
+    expect.objectContaining({ workspace_id: person.workspaces[0]?.id, role: 'owner' }),
+  ]);
 
   await comeInByLink(w, new Browser(w.gateway), email, { ...NOTE, invitation });
   expect(onePersonAt(w, email).memberships).toEqual([expect.objectContaining({ workspace_id: workspaceId })]);
 });
 
-test.each(['link', 'google'] as const)('a yes beside the button counts for somebody who comes back by %s', async (way) => {
-  const w = await world();
-  const email = newAddress('returns');
-  await comeInByLink(w, new Browser(w.gateway), email);
-  const comeBack = async (agreed: typeof NOTE.agreed): Promise<unknown> => {
-    const browser = new Browser(w.start(NEW_TERMS));
-    const note = { ...NOTE, agreed };
-    if (way === 'link') await comeInByLink(w, browser, email, note);
-    else {
-      const back = await pressProvider(browser, w.google, accountOf(email), note);
-      if (back) await goBack(browser, back);
-    }
-    return (await me(browser))?.mustAgree;
-  };
-  expect(await comeBack([])).toEqual([NEW_TERMS[0]]);
-  expect(await comeBack(yesTo(NEW_TERMS))).toEqual([]);
-});
+test.each(['link', 'google'] as const)(
+  'a yes beside the button counts for somebody who comes back by %s',
+  async (way) => {
+    const w = await world();
+    const email = newAddress('returns');
+    await comeInByLink(w, new Browser(w.gateway), email);
+    const comeBack = async (agreed: typeof NOTE.agreed): Promise<unknown> => {
+      const browser = new Browser(w.start(NEW_TERMS));
+      const note = { ...NOTE, agreed };
+      if (way === 'link') await comeInByLink(w, browser, email, note);
+      else {
+        const back = await pressProvider(browser, w.google, accountOf(email), note);
+        if (back) await goBack(browser, back);
+      }
+      return (await me(browser))?.mustAgree;
+    };
+    expect(await comeBack([])).toEqual([NEW_TERMS[0]]);
+    expect(await comeBack(yesTo(NEW_TERMS))).toEqual([]);
+  },
+);
 
 // The last one: the clock goes on by weeks here.
 test('a session lasts while it is used, and ends 30 days after that', async () => {
