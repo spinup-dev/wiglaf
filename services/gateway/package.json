@@ -11,5 +11,16 @@
     "./channels/slack": "./src/channels/slack/index.ts",
     "./channels/telegram": "./src/channels/telegram/index.ts",
     "./channels/whatsapp": "./src/channels/whatsapp/index.ts"
+  },
+  "dependencies": {
+    "@app/brand": "workspace:*",
+    "@app/db": "workspace:*",
+    "@app/i18n": "workspace:*",
+    "@app/protocol": "workspace:*",
+    "@better-auth/passkey": "catalog:server",
+    "better-auth": "catalog:server",
+    "drizzle-orm": "catalog:server",
+    "jose": "catalog:server",
+    "zod": "catalog:server"
   }
 }
