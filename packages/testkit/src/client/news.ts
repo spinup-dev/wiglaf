@@ -1,15 +1,9 @@
 import type { ServerEvent } from '../../../protocol/src/index.ts';
 import type { Line } from './types.ts';
 
-/** The line to the server: whether it's there, and what comes in over it. */
+/** What comes in over the line to the server. */
 export class News {
   readonly #listeners = new Set<(event: ServerEvent) => void>();
-  readonly #lineChanges = new Set<(line: Line) => void>();
-  line: Line;
-
-  constructor(line: Line) {
-    this.line = line;
-  }
 
   on(listener: (event: ServerEvent) => void): () => void {
     this.#listeners.add(listener);
@@ -22,26 +16,33 @@ export class News {
     for (const listener of [...this.#listeners]) listener(event);
   }
 
-  onLine(listener: (line: Line) => void): () => void {
-    this.#lineChanges.add(listener);
-    return () => {
-      this.#lineChanges.delete(listener);
-    };
+  /** Nobody is signed in any more, so nobody hears. */
+  end(): void {
+    this.#listeners.clear();
+  }
+}
+
+/** Whether the line is there, and who waits for it. */
+export class Lines {
+  #waiting: (() => void)[] = [];
+  now: Line;
+
+  constructor(line: Line) {
+    this.now = line;
   }
 
-  setLine(line: Line): void {
-    this.line = line;
-    for (const listener of [...this.#lineChanges]) listener(line);
+  become(line: Line): void {
+    this.now = line;
+    for (const look of this.#waiting.splice(0)) look();
   }
 
-  /** Resolves when something can go out. */
-  async whenThere(): Promise<void> {
-    if (this.line !== 'offline') return;
-    const { promise, resolve } = Promise.withResolvers<void>();
-    const stop = this.onLine((line) => {
-      if (line !== 'offline') resolve();
-    });
-    await promise;
-    stop();
+  /** true: it can go out now. 'now' gives up once it's sure that there's no line, and nobody waits on after a switch or a sign-out. */
+  async isThere(way: 'row' | 'now', isStillMeant: () => boolean): Promise<boolean> {
+    while (isStillMeant()) {
+      if (this.now === 'online') return true;
+      if (this.now === 'offline' && way === 'now') return false;
+      await new Promise<void>((look) => this.#waiting.push(look));
+    }
+    return false;
   }
 }
