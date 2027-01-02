@@ -81,11 +81,11 @@ const manifestFaults = (path: string, stack: Stack): string[] => {
 };
 const crateFaults = (path: string): string[] =>
   cratesIn(path === 'Cargo.toml' ? read(path).replace(CRATES, '') : read(path))
-    .filter((c) => c.hasVersion)
-    .map(
-      ({ crate }) =>
-        `${path}: ${crate} has a version of its own. Write ${crate}.workspace = true, and the version in stack.json`,
-    );
+    .filter((c) => c.hasVersion || c.isFromGit)
+    .map(({ crate, isFromGit }) => {
+      const fault = isFromGit ? 'comes straight from git' : 'has a version of its own';
+      return `${path}: ${crate} ${fault}. Write ${crate}.workspace = true, and the version in stack.json`;
+    });
 
 const imageFaults = (path: string, stack: Stack): string[] =>
   imagesIn(path, read(path)).flatMap(({ image, tag }) => {
@@ -175,7 +175,8 @@ const crateLockFaults = (stack: Stack): string[] => {
 };
 
 const COMPOSE = /(^|\/)(docker-)?compose[^/]*\.ya?ml$/;
-const DOCKERFILE = /(^|\/)Dockerfile[^/]*$/;
+/** Dockerfile, Dockerfile.dev, gateway.Dockerfile, and the last one in small letters too. */
+const DOCKERFILE = /(^|\/)(([^/]+\.)?Dockerfile[^/]*|([^/]+\.)?dockerfile)$/;
 
 type Build = { context?: string; dockerfile?: string };
 
