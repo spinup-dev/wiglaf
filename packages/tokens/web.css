@@ -322,6 +322,7 @@
 
 @theme {
   --text-*: initial;
+  --leading-*: initial;
   --spacing: 1px;
   --text-site: 96px;
   --text-site--line-height: normal;
@@ -405,11 +406,14 @@
   --radius-*: initial;
   --shadow-*: initial;
   --font-*: initial;
+  --tracking-*: initial;
+  --container-*: initial;
   --ease-*: initial;
   --animate-*: initial;
   --breakpoint-*: initial;
   --font-sans: 'Geist', 'Noto Sans Devanagari', system-ui, sans-serif;
   --font-mono: 'Geist Mono', ui-monospace, monospace;
+  --font-indic: 'Noto Sans Devanagari', system-ui, sans-serif;
   --color-background: var(--background);
   --color-pane: var(--pane);
   --color-panel: var(--panel);
@@ -574,8 +578,14 @@
   @keyframes wait { from { opacity: 0.55; } to { opacity: 1; } }
 }
 @utility focus-ring {
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
+  --tw-ring-offset-shadow: 0 0 0 2px var(--pane);
+  --tw-ring-shadow: 0 0 0 4px var(--ink);
+  box-shadow: var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000), var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow, 0 0 #0000);
+  outline-style: none;
+  @media (forced-colors: active) {
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+  }
 }
 :lang(hi), :lang(mr), :lang(ne) {
   --text-site--line-height: 1.5;

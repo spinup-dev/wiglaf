@@ -4,10 +4,14 @@
   --radius-*: initial;
   --shadow-*: initial;
   --font-*: initial;
+  --tracking-*: initial;
+  --leading-*: initial;
+  --container-*: initial;
   --text-*: initial;
   --spacing: 1px;
-  --font-sans: 'Geist';
-  --font-mono: 'Geist Mono';
+  --font-sans: 'Geist', 'Noto Sans Devanagari', system-ui, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, monospace;
+  --font-indic: 'Noto Sans Devanagari', system-ui, sans-serif;
   --color-background: #E6E8ED;
   --color-pane: #F4F5F8;
   --color-panel: #FFFFFF;
