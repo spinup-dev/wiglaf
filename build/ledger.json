@@ -34,7 +34,8 @@
   "K01-tests",
   "K02-tests",
   "K03-tests",
-  "K04-tests"
+  "K04-tests",
+  "W02-tests"
  ],
  "mending": [
   "F01",
