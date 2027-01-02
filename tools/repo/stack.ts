@@ -2,8 +2,9 @@
 //   pnpm check:stack           looks
 //   pnpm check:stack --write   writes the versions into pnpm-workspace.yaml and Cargo.toml
 import { writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { cratesIn, settingsOf } from './cargo.ts';
+import { entriesOf } from './compose.ts';
 import { imagesIn } from './images.ts';
 import { command, files, ROOT, read, readJson, there } from './run.ts';
 
@@ -78,7 +79,7 @@ const crateFaults = (path: string): string[] =>
     );
 
 const imageFaults = (path: string, stack: Stack): string[] =>
-  imagesIn(read(path)).flatMap(({ image, tag }) => {
+  imagesIn(path, read(path)).flatMap(({ image, tag }) => {
     const version = stack.images[image];
     if (!version) return [`${path}: the image ${image} isn't in build/stack.json. Ask for it first`];
     return version === tag
@@ -86,21 +87,74 @@ const imageFaults = (path: string, stack: Stack): string[] =>
       : [`${path}: ${image} is ${tag ?? 'without a version'}, and stack.json says ${version}`];
   });
 
+/** A top-level block of pnpm-lock.yaml, such as catalogs:, wherever it stands. */
+const lockBlock = (text: string, name: string): string => {
+  const lines = text.split('\n');
+  const at = lines.indexOf(`${name}:`);
+  if (at < 0) return '';
+  const rest = lines.slice(at + 1);
+  const end = rest.findIndex((line) => /^\S/.test(line));
+  return (end < 0 ? rest : rest.slice(0, end)).join('\n');
+};
+
+const catalogOf = (lock: string, name: string): string => {
+  const body = lockBlock(lock, 'catalogs');
+  const lines = body.split('\n');
+  const at = lines.indexOf(`  ${name}:`);
+  if (at < 0) return '';
+  const rest = lines.slice(at);
+  const end = rest.findIndex((line, index) => index > 0 && /^ {2}[^\s]/.test(line));
+  return (end < 0 ? rest : rest.slice(0, end)).join('\n');
+};
+
+const semver = (version: string): number[] | undefined => {
+  const match = /^(\d+)\.(\d+)\.(\d+)/.exec(version);
+  return match ? [Number(match[1]), Number(match[2]), Number(match[3])] : undefined;
+};
+
+const compare = (a: number[], b: number[]): number => {
+  for (let i = 0; i < 3; i++) {
+    const diff = (a[i] ?? 0) - (b[i] ?? 0);
+    if (diff !== 0) return diff;
+  }
+  return 0;
+};
+
+const inRange = (want: string, have: number[]): boolean => {
+  const base = semver(want.slice(1));
+  const named = want.slice(0, 1);
+  if (!base) return false;
+  if (named === '~') return have[0] === base[0] && have[1] === base[1] && compare(have, base) >= 0;
+  if (base[0] !== 0) return have[0] === base[0] && compare(have, base) >= 0;
+  if (base[1] !== 0) return have[0] === 0 && have[1] === base[1] && compare(have, base) >= 0;
+  return have[0] === 0 && have[1] === 0 && compare(have, base) >= 0;
+};
+
+const satisfies = (want: string, version: string): boolean => {
+  if (!want.startsWith('~') && !want.startsWith('^')) return version === want;
+  const have = semver(version);
+  return Boolean(have) && inRange(want, have ?? []);
+};
+
 const lockFaults = (stack: Stack): string[] => {
   if (!there('pnpm-lock.yaml')) return ['pnpm-lock.yaml is missing'];
-  const head = read('pnpm-lock.yaml').split('\nimporters:')[0] ?? '';
-  const catalog = (name: string) => head.split(`\n  ${name}:\n`)[1]?.split(/\n {2}\w/)[0] ?? '';
+  const lock = read('pnpm-lock.yaml');
   return CATALOGS.flatMap((name) =>
-    [...catalog(name).matchAll(/^ {4}'?([^':]+)'?:\n {6}specifier: (.+)\n {6}version: (.+)$/gm)]
+    [...catalogOf(lock, name).matchAll(/^ {4}'?([^':]+)'?:\n {6}specifier: (.+)\n {6}version: (.+)$/gm)]
       .map((m) => m.slice(1).map((word) => word.replaceAll("'", '')))
-      .filter(([dependency = '', ...both]) => both.some((version) => version !== stack[name][dependency]))
+      .filter(([dependency = '', specifier = '', version = '']) => {
+        const want = stack[name][dependency] ?? '';
+        return specifier !== want || !satisfies(want, version);
+      })
       .map(([dependency, , version]) => `pnpm-lock.yaml: ${dependency} is ${version} under ${name}. Run pnpm install`),
   );
 };
 
+const hasCrate = (): boolean => files(/(^|\/)Cargo\.toml$/).some((path) => /^\s*\[package\]/m.test(read(path)));
+
 /** Cargo.lock has to hold our version of each crate that one of our own asks for. Others may bring a second one along. */
 const crateLockFaults = (stack: Stack): string[] => {
-  if (!there('Cargo.lock')) return [];
+  if (!there('Cargo.lock')) return hasCrate() ? ['Cargo.lock is missing'] : [];
   const locked = [...read('Cargo.lock').matchAll(/^name = "([^"]+)"\nversion = "([^"]+)"/gm)].map(
     (m) => `${m[1]} ${m[2]}`,
   );
@@ -109,6 +163,41 @@ const crateLockFaults = (stack: Stack): string[] => {
     .filter(([name]) => asked.has(name))
     .filter(([name, version]) => !locked.includes(`${name} ${version}`))
     .map(([name, version]) => `Cargo.lock: ${name} isn't ${version}. Run cargo update -p ${name}`);
+};
+
+const COMPOSE = /(^|\/)(docker-)?compose[^/]*\.ya?ml$/;
+const DOCKERFILE = /(^|\/)Dockerfile[^/]*$/;
+
+type Build = { context?: string; dockerfile?: string };
+
+const buildField = (key: string[]): { service: string; field: 'context' | 'dockerfile' } | undefined => {
+  const [root, service, build, field] = key;
+  if (root !== 'services' || !service || build !== 'build') return undefined;
+  return field === 'context' || field === 'dockerfile' ? { service, field } : undefined;
+};
+
+const buildsOf = (path: string): Map<string, Build> => {
+  const builds = new Map<string, Build>();
+  for (const entry of entriesOf(read(path))) {
+    const matched = buildField(entry.path);
+    if (!matched) continue;
+    const found = builds.get(matched.service) ?? {};
+    found[matched.field] = entry.value;
+    builds.set(matched.service, found);
+  }
+  return builds;
+};
+
+const composeBuildDockerfiles = (path: string): string[] =>
+  [...buildsOf(path).values()].flatMap(({ context = '.', dockerfile }) =>
+    dockerfile ? [join(dirname(path), context, dockerfile)] : [],
+  );
+
+const imagePaths = (): string[] => {
+  const compose = files(COMPOSE);
+  const docker = files(DOCKERFILE);
+  const named = compose.flatMap(composeBuildDockerfiles).filter((path) => !path.startsWith('..') && there(path));
+  return [...new Set([...compose, ...docker, ...named])];
 };
 
 export const stackFaults = (): string[] => {
@@ -129,7 +218,7 @@ export const stackFaults = (): string[] => {
     ...crateLockFaults(stack),
     ...files(/(^|\/)package\.json$/).flatMap((path) => manifestFaults(path, stack)),
     ...files(/(^|\/)Cargo\.toml$/).flatMap(crateFaults),
-    ...files(/(^|\/)(Dockerfile[^/]*|(docker-)?compose[^/]*\.ya?ml)$/).flatMap((path) => imageFaults(path, stack)),
+    ...imagePaths().flatMap((path) => imageFaults(path, stack)),
   ];
 };
 
