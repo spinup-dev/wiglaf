@@ -3,7 +3,6 @@
   "F01-tests",
   "F02-tests",
   "F03-tests",
-  "F04-build",
   "F04-tests",
   "F05-tests",
   "F06-tests",
@@ -15,7 +14,6 @@
   "F14-build",
   "F14-tests",
   "F15-tests",
-  "F16-build",
   "F16-tests",
   "F17-tests",
   "F18-tests",
@@ -28,9 +26,11 @@
  "mending": [
   "F01",
   "F02",
+  "F04",
   "F05",
   "F06",
   "F10",
+  "F16",
   "F19",
   "F23"
  ]
