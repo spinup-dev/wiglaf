@@ -219,7 +219,9 @@ const Tall = ({ asksFirst, chips = [], ...shown }: Shown & { asksFirst: Act }) =
   </div>
 );
 const Line = (shown: Shown) => (
-  <div className={`relative flex min-h-46 gap-10 ps-12 pe-7 ${isForWriting(shown.state) ? 'items-end' : 'items-center'}`}>
+  <div
+    className={`relative flex min-h-46 gap-10 ps-12 pe-7 ${isForWriting(shown.state) ? 'items-end' : 'items-center'}`}
+  >
     <Lead {...shown} />
     <Middle {...shown} />
     <Tail {...shown} />
