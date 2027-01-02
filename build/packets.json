@@ -32,7 +32,11 @@
    ],
    "owns": [
     ".github",
-    "tools/ci"
+    "tools/ci",
+    "tools/gate",
+    "tools/gen",
+    "build/commits.mjs",
+    "build/ledger.mjs"
    ],
    "tests": "tests/packets/F19",
    "screens": [],
