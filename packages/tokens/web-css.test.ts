@@ -41,14 +41,30 @@ test("Tailwind's own colors, corners and sizes do nothing", async () => {
     expect(css).not.toContain(part);
 });
 test('movement has classes too', async () => {
-  const css = await styles('time-page', 'ease-arrive', 'animate-turn', 'focus-ring');
+  const css = await styles('time-page', 'ease-arrive', 'animate-turn');
   for (const part of [
     'transition-duration: var(--time-page)',
     'var(--ease-arrive)',
     'var(--animate-turn)',
-    'outline: 2px solid var(--ink)',
   ])
     expect(css).toContain(part);
+});
+test('the ring of the focus is drawn with shadows, beside a shadow that was there', async () => {
+  const css = await styles('focus-ring');
+  for (const part of [
+    '--tw-ring-offset-shadow: 0 0 0 2px var(--pane);',
+    '--tw-ring-shadow: 0 0 0 4px var(--ink);',
+    'outline-style: none;',
+  ])
+    expect(css).toContain(part);
+  const listOf = (of: string) => [...(/box-shadow: (.*);/.exec(of)?.[1] ?? '').matchAll(/--tw-[\w-]+/g)].map(String);
+  expect(listOf(css)).toHaveLength(5);
+  expect(listOf(css)).toEqual(listOf(await styles('shadow-rest')));
+});
+test('with the colors of the system, where a shadow is gone, the ring is an outline', async () => {
+  const [, forced = ''] = (await styles('focus-ring')).split('@media (forced-colors: active)');
+  expect(forced).toContain('outline: 2px solid transparent;');
+  expect(forced).toContain('outline-offset: 2px;');
 });
 test('a line of text is as high as its font, and several lines say how high they are', async () => {
   expect(await styles('text-ui')).toContain('var(--text-ui--line-height)');
