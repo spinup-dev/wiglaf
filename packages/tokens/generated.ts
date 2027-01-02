@@ -202,6 +202,134 @@ export const themes = {
     "person-5": "#B83E82"
   }
 } as const;
+export const hues = {
+  "coral": {
+    "base": "#FF6B4A",
+    "light": "#FF9A78",
+    "dark": "#C9432A",
+    "textOnLight": "#A62E15",
+    "onDark": {
+      "wash": "#2E2122",
+      "tint": "#412825",
+      "strong": "#66352C",
+      "edge": "#8B4234"
+    },
+    "onLight": {
+      "wash": "#FFF0ED",
+      "tint": "#FFE4DE",
+      "strong": "#FFCDC1",
+      "edge": "#FFB5A5"
+    }
+  },
+  "sky": {
+    "base": "#4AA8FF",
+    "light": "#8CCBFF",
+    "dark": "#1F72C4",
+    "textOnLight": "#14609F",
+    "onDark": {
+      "wash": "#1C2734",
+      "tint": "#203346",
+      "strong": "#284A6A",
+      "edge": "#31618E"
+    },
+    "onLight": {
+      "wash": "#EDF6FF",
+      "tint": "#DEEFFF",
+      "strong": "#C1E1FF",
+      "edge": "#A5D4FF"
+    }
+  },
+  "mint": {
+    "base": "#2ED3A0",
+    "light": "#7FF0CB",
+    "dark": "#14946E",
+    "textOnLight": "#0B6B4F",
+    "onDark": {
+      "wash": "#192C2A",
+      "tint": "#1B3A35",
+      "strong": "#1F584A",
+      "edge": "#23765F"
+    },
+    "onLight": {
+      "wash": "#EAFBF6",
+      "tint": "#D9F7EE",
+      "strong": "#B8F0DF",
+      "edge": "#97E9D0"
+    }
+  },
+  "amber": {
+    "base": "#FFB938",
+    "light": "#FFD987",
+    "dark": "#C98410",
+    "textOnLight": "#7D4E00",
+    "onDark": {
+      "wash": "#2E2920",
+      "tint": "#413622",
+      "strong": "#664F26",
+      "edge": "#8B692B"
+    },
+    "onLight": {
+      "wash": "#FFF8EB",
+      "tint": "#FFF2DB",
+      "strong": "#FFE7BB",
+      "edge": "#FFDC9C"
+    }
+  },
+  "pink": {
+    "base": "#F472B6",
+    "light": "#FBB3D8",
+    "dark": "#B83E82",
+    "textOnLight": "#A02E6C",
+    "onDark": {
+      "wash": "#2D222C",
+      "tint": "#3F2939",
+      "strong": "#623751",
+      "edge": "#86466A"
+    },
+    "onLight": {
+      "wash": "#FEF1F8",
+      "tint": "#FDE6F2",
+      "strong": "#FBCFE6",
+      "edge": "#FAB9DB"
+    }
+  },
+  "violet": {
+    "base": "#9B8CFF",
+    "light": "#C9C0FF",
+    "dark": "#6A58DB",
+    "textOnLight": "#5443C4",
+    "onDark": {
+      "wash": "#242534",
+      "tint": "#2F2E46",
+      "strong": "#44406A",
+      "edge": "#59538E"
+    },
+    "onLight": {
+      "wash": "#F5F4FF",
+      "tint": "#EDEAFF",
+      "strong": "#DDD8FF",
+      "edge": "#CDC6FF"
+    }
+  },
+  "own": {
+    "base": "#8E95A3",
+    "light": "#CDD1DA",
+    "dark": "#565C68",
+    "textOnLight": "#3F444E",
+    "onDark": {
+      "wash": "#23252A",
+      "tint": "#2C2F35",
+      "strong": "#3F434B",
+      "edge": "#535760"
+    },
+    "onLight": {
+      "wash": "#F4F4F6",
+      "tint": "#EBECEE",
+      "strong": "#D9DBE0",
+      "edge": "#C7CAD1"
+    }
+  }
+} as const;
 export const sizes = {
   "control": {
     "web": 36,

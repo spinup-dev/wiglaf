@@ -31,7 +31,8 @@
   "F22-build",
   "F23-build",
   "F24-build",
-  "F25-build"
+  "F25-build",
+  "K01-tests"
  ],
  "mending": [
   "F01",
