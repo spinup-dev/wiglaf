@@ -26,3 +26,22 @@ What was tried on `pnpm gate` and on every check under tools/repo, tools/gate an
 ## For the builder
 
 `greenRepo()` in tests/packets/F01/help.ts has a crate without `[lints]`. A check that asks for it will name that crate too. The tests there look under one check at a time, so they should stay green.
+
+## Retest after the mend
+
+Run from the repo root with `GIT_CONFIG_GLOBAL=/tmp/clean.gitconfig` on this machine so the global build/ exclusion stays out of the fixtures. The first eight files above are historical findings. All 27 cases passed again, including Clippy on stable. The gitleaks argument test uses a fake. The real binary was unavailable.
+
+- Repeat every old case, `pnpm exec vitest run tests/packets/F01/found --exclude '**/pins.test.ts' --exclude '**/search.test.ts'`: eight files passed.
+- Node patch 10 where patch 1 was pinned, `pnpm exec vitest run pins.test.ts -t 'longer Node'`: stack accepted the longer version.
+- A Rust pin left in a comment above a different channel, `pnpm exec vitest run pins.test.ts -t 'commented Rust'`: stack accepted the active older toolchain.
+- Compose service on one line, `pnpm exec vitest run pins.test.ts -t 'inline service'`: stack missed node:20.
+- Quoted Compose key, `pnpm exec vitest run pins.test.ts -t 'quoted image'`: stack missed node:20 again. Docker resolved both inputs with `docker compose -p check -f - config --images`.
+- Root inline dependency table in a crate, `pnpm exec vitest run pins.test.ts -t 'inline dependencies'`: stack missed serde. Cargo read the dependency with `cargo +stable metadata --offline --no-deps --format-version 1` in a standalone fixture.
+- Search by exported alias, `pnpm exec vitest run tests/packets/F01/found/search.test.ts`: an index that re-exports recall as recallNotes gets no public match.
+- Mixed case, `node tools/find.ts PoLiCyGaTe`: found the contract and the package factory.
+- Empty search, `node tools/find.ts`: printed usage.
+- Unmatched bracket, `node tools/find.ts '['`: returned no public match without crashing.
+- Two checks of a fresh checkout, `node tools/gen/main.ts --check & node tools/gen/main.ts --check & wait`: both named the same stale test manifest, words and Rust output.
+- Generate twice, `node tools/gen/main.ts && node tools/gen/main.ts && node tools/gen/main.ts --check`: three files written, then no changes, then all 12 current.
+
+Use `pnpm run find` to invoke the local script. On pnpm 12.31.0 the shorter spelling ran a registry search. The alias test calls the local script directly.
