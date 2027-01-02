@@ -1,5 +1,5 @@
 // Which images a Dockerfile or a compose file asks for, for check:stack (STK-1).
-import { entriesOf } from './compose.ts';
+import { type Entry, entriesOf, unquote } from './compose.ts';
 
 export type Image = { image: string; tag?: string | undefined };
 
@@ -31,24 +31,7 @@ const toImages = (refs: string[], steps: Set<string> = new Set()): Image[] =>
     .filter((whole) => whole && !steps.has(whole.toLowerCase()) && !/^\d+$/.test(whole) && !isOurs(whole))
     .map(parts);
 
-const unquote = (value: string): string => {
-  const text = value.trim();
-  const quote = text[0];
-  if (quote !== '"' && quote !== "'") return text;
-  const end = text.indexOf(quote, 1);
-  return end < 0 ? text : text.slice(1, end);
-};
-
 const isCompose = (path: string): boolean => /(^|\/)(docker-)?compose[^/]*\.ya?ml$/.test(path);
-
-const isServiceImage = (path: string[]): boolean => path.length === 3 && path[0] === 'services' && path[2] === 'image';
-
-export const composeImages = (text: string): Image[] =>
-  toImages(
-    entriesOf(text)
-      .filter((entry) => isServiceImage(entry.path))
-      .map((entry) => filled(entry.value, new Map())),
-  );
 
 /** Joins a Dockerfile's continued lines into one line per instruction. */
 const joinedLines = (text: string): string[] => {
@@ -58,7 +41,8 @@ const joinedLines = (text: string): string[] => {
     .replace(/^\uFEFF/, '')
     .replace(/\r\n?/g, '\n')
     .split('\n')) {
-    if (/^\s*#/.test(line)) continue;
+    // Docker passes over a comment and an empty line, also between two halves of an instruction.
+    if (/^\s*(#|$)/.test(line)) continue;
     current = current ? `${current}${line}` : line;
     if (/\\[ \t]*$/.test(current)) {
       current = current.replace(/\\[ \t]*$/, '');
@@ -135,11 +119,27 @@ const applyInstruction = (state: State, { word, rest }: Instruction): void => {
   }
 };
 
-export const dockerImages = (text: string): Image[] => {
-  const state: State = { global: new Map(), stage: new Map(), steps: new Set(), refs: [], started: false };
+const dockerImages = (text: string): Image[] => {
+  const state: State = { global: new Map(), stage: new Map(), steps: new Set(['scratch']), refs: [], started: false };
   for (const instruction of instructions(text)) applyInstruction(state, instruction);
   return toImages(state.refs, state.steps);
 };
 
+/** Maps where a key called image is someone's own word. */
+const FREE_WORDS = new Set(['environment', 'labels']);
+/** An image counts wherever it's written, since a service may take it from an anchor. A service can itself be called labels. */
+const isImage = ({ path }: Entry): boolean =>
+  path.at(-1) === 'image' && !path.slice(path[0] === 'services' ? 2 : 1, -1).some((key) => FREE_WORDS.has(key));
+
+const composeImages = (text: string): Image[] => {
+  const entries = entriesOf(text);
+  const inline = entries.filter(({ path }) => path.at(-1) === 'dockerfile_inline');
+  return [
+    ...toImages(entries.filter(isImage).map(({ value }) => filled(value, new Map()))),
+    ...inline.flatMap(({ value }) => dockerImages(value)),
+  ];
+};
+
+/** Every image of someone else. A name from "AS build", and the number of a step, is none. */
 export const imagesIn = (path: string, text: string): Image[] =>
   isCompose(path) ? composeImages(text) : dockerImages(text);
