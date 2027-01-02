@@ -111,12 +111,21 @@ export class Visitor {
     await this.field.fill(email);
     await this.at(SEND).click();
   }
-  async words(): Promise<string[]> {
-    const text = await this.page.locator('body').innerText();
-    return text
-      .split('\n')
-      .map((line) => line.trim())
-      .filter(Boolean);
+  /** Each line that can be seen now. A part that was folded away may keep its old words, and they don't count. */
+  words(): Promise<string[]> {
+    return this.page.evaluate(() => {
+      const seen = { opacityProperty: true, visibilityProperty: true };
+      const lines = new Map<Element, string>();
+      const walker = document.createTreeWalker(document.getElementById('root') ?? document.body, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) {
+        const parent = walker.currentNode.parentElement;
+        if (!parent?.checkVisibility(seen) || parent.closest('[aria-hidden=true], script, style')) continue;
+        let box = parent;
+        while (box.parentElement && getComputedStyle(box).display === 'inline') box = box.parentElement;
+        lines.set(box, (lines.get(box) ?? '') + walker.currentNode.textContent);
+      }
+      return [...lines.values()].map((line) => line.replace(/\s+/g, ' ').trim()).filter(Boolean);
+    });
   }
   /** What the page says now and didn't before. Waits until there is something. */
   async newWords(before: readonly string[]): Promise<string> {

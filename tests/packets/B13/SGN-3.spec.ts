@@ -79,6 +79,7 @@ test('SGN-3: a "no" that did not arrive is not shown as said', async ({ visitor 
   visitor.server.refuseOnce(INVITATION, 'line down');
   await visitor.at('Say no').click();
   await visitor.newWords(before);
+  await expect(visitor.at('Say no'), 'it can be said again').toBeVisible();
   await visitor.at('Say no').click();
   await expect.poll(() => visitor.server.invitation, 'the second press arrives').toBeUndefined();
 });

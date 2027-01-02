@@ -2,14 +2,14 @@
 // the skill writing-code), and a refusal says so, keeps what was typed and can be tried again (`failed` is one of BLK-7's states).
 import { expect, JOIN, SIGN_IN, test } from './page.ts';
 import { addPasskey } from './passkey.ts';
-import { type Answer, INVITATION, LINK, PASSKEY_END, PROVIDER, refused } from './server.ts';
+import { type Answer, INVITATION, LINK, PASSKEY_END, PASSKEY_START, PROVIDER, refused } from './server.ts';
 
 const EMAIL = 'tara@harbour.example';
 
 for (const { words, door, path } of [
   { words: 'Email me a link', door: LINK, path: SIGN_IN },
   { words: 'Continue with Google', door: PROVIDER, path: SIGN_IN },
-  { words: 'Use a passkey', door: PASSKEY_END, path: SIGN_IN },
+  { words: 'Use a passkey', door: PASSKEY_START, path: SIGN_IN },
   { words: 'Email me a link', door: LINK, path: JOIN },
   { words: 'Say no', door: INVITATION, path: JOIN },
 ])
@@ -18,19 +18,17 @@ for (const { words, door, path } of [
     await visitor.openReady(path);
     if (path === SIGN_IN) await visitor.field.fill(EMAIL);
     const go = visitor.server.hold();
-    const sent = () => visitor.server.sent().filter((one) => one.path === door).length;
-    const all = () => visitor.server.asked.length;
-    const before = all();
+    const sent = () => visitor.server.to(door).length;
+    const before = sent();
     await visitor.at(words).dblclick();
-    await expect.poll(all, 'the press is sent').toBeGreaterThan(before);
+    await expect.poll(sent, 'the press is sent').toBeGreaterThan(before);
     // The answer is slow, and the person presses once more. The button may be off by now.
     const button = visitor.at(words);
     if (await button.count()) await button.click({ force: true, timeout: 1000 }).catch(() => undefined);
     await visitor.page.waitForTimeout(200);
     go();
-    await expect.poll(sent, 'it arrives').toBe(1);
     await visitor.page.waitForTimeout(200);
-    expect(sent()).toBe(1);
+    expect(sent()).toBe(before + 1);
   });
 
 const REFUSALS: [string, Answer][] = [
