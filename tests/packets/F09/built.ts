@@ -1,229 +1,211 @@
-// What F09 builds, as its tests call it. Everything else inside packages/block-kit is the builder's own.
+// What F09 builds, as its tests call it. This file is the one place that says so. What it doesn't name is the builder's own.
 //
-// packages/block-kit/src/index.ts (server-safe: must not import React or React Native)
-//   createCommandBus(needs: CommandBusNeeds): CommandBus
-//     Runs commands of registered blocks (and owns `commands.undo`). Checks enabled state, usedBy,
-//     Zod input/output schemas, Access.require, idempotency (same key+input returns cached answer;
-//     same key+other input gives KEY_REUSED), PolicyGate, Approval creation (consequential commands
-//     never execute without a yes, whoever calls them), Audit logging, ctx.call() through the gate
-//     (returning NEEDS_YES with approvalId), and platform-only ctx.work/ctx.shared/ctx.doors.
-//   createBlockHost(needs: BlockHostNeeds): BlockHost
-//     Joins registered blocks with a workspace's enabled state, optional ProductDefinition, search
-//     filtering, page/tool/card/settings resolution, and workspace export & deletion across every
-//     store kind named by each manifest ('files' | 'base' | 'platform' | 'nothing').
+// packages/block-kit has three doors. The server never loads React, and the web never loads the phone:
 //
-// packages/block-kit/web/index.tsx (React web door)
-//   BlockKitProvider     Context provider with blocks, screens, enabledBlocks, resolveCard, product
-//   ItemFrame            Frame component for each ItemSize ('tile' | 'card' | 'panel' | 'page' | 'phone')
-//   ItemSlot             Draws any item ref in any ItemSize via the owning block or CardModel;
-//                        draws "You can't open this" without any title when denied, missing or off
-//   CardView             Draws a CardModel in any ItemSize (including the ready phone card)
-//   Slot                 Draws a named SlotName ('composer' | 'yes' | 'working' | 'steps' | 'chat_panel' | 'plain_today')
-//   SettingsFrame        Settings layout whose nav list comes from enabled manifests sorted by settings.order
-//   PageState            Draws each of the 7 page states ('loading' | 'empty' | 'working' | 'offline' |
-//                        'not_allowed' | 'limit_reached' | 'failed') matching design/screens/web/*/States.html
+// 1. src/index.ts
+//    createCommandBus(needs: BusNeeds)    The CommandBus of services.ts. It alone runs commands, 'commands.undo' among them.
+//    createBlockHost(needs: HostNeeds)    What a workspace has of its blocks: pages, tools, cards, results, settings, export, deleting.
 //
-// packages/block-kit/web/drawn.tsx
-//   drawn: Drawn<ComponentType> holding out parts.PageState for each of the 7 page states at width 328px
-//   (matching the 4-column panels of design/screens/web/{dark,light}/States.html) for BLK-7.spec.ts.
+//    How a yes comes back to the bus: the act runs again with the same caller, command and input, and with the card's id as
+//    its key: run(caller, card.tool, card.args, card.id). The bus reads that card, and runs the act only if it's approved,
+//    still in time, and has the same argsHash (else APPROVAL_ARGS_MISMATCH). The key makes it once. So the door of services.ts
+//    stays as it is, and nobody runs a command around the bus.
 //
-// packages/block-kit/phone/index.tsx (React Native door)
-//   Exports PhoneCard (ready phone card from CardModel, plus "You can't open this" with no title),
-//   ItemFrame, ItemSlot and Slot.
-import { existsSync, readFileSync } from 'node:fs';
+//    The risk, usedBy and right of a command in COMMANDS are those of COMMANDS, also when a manifest says something milder.
+//
+// 2. web/index.tsx
+//    BlockKitProvider   What the page around gives: the blocks that are on, what they draw, who reads, where cards come from.
+//    ItemSlot           Any item, in any size. The block's own drawing when it has one for that size, else CardView.
+//                       When the card is 'not_allowed', or 'failed' with NOT_FOUND, or no block in `blocks` owns it: "You can't open
+//                       this", and nothing else of the card.
+//    Slot               A place that another block fills. What stands beside `name` goes to whoever fills it, and 'yes' gets its
+//                       approvalId and nothing else. With nobody to fill it, it's empty.
+//    SettingsFrame      The one frame of Settings. Its list comes from the manifests, by settings.order. The open one has aria-current="page".
+//    CardView           The plain card: a CardModel in a size. The phone's is called PhoneCard.
+//    PageState          A page's seven states, as drawn on `States`. It's a Panel that fills the box it's put in.
+//
+// 3. phone/index.tsx, in React Native: BlockKitProvider, ItemSlot, Slot, and PhoneCard, the ready phone card.
+//    A block writes one line with it: items: { task: { phone: PhoneCard } }.
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import type { ComponentType, ReactNode } from 'react';
-// One protocol door: the generated barrel re-exports the frozen contracts and resolves `zod`
-// from packages/protocol. Importing contracts/protocol/block.ts directly pulls a bare `zod`
-// import into a folder that has no node_modules link of its own.
+import type { FunctionComponent, ReactNode } from 'react';
 import type {
   Access,
   Approval,
   ApprovalId,
   Audit,
-  BaseId,
   BlockContext,
   BlockManifest,
   BlockScreens,
   Caller,
   CardModel,
   Clock,
+  CommandAnswer,
   CommandBus,
-  CommandSpec,
-  FileStore,
   IdSource,
   ItemSize,
+  Line,
+  Millis,
   PolicyGate,
+  PolicyInput,
   ProductDefinition,
+  ReadState,
   Ref,
   Result,
-  Role,
+  ScreenAction,
   SearchIndex,
-  SharedStore,
   SlotName,
-  WorkStore,
+  TaskId,
+  TurnId,
   WorkspaceId,
 } from '../../../packages/protocol/src/index.ts';
 
 export const HERE = join(import.meta.dirname, '../../..');
-export const PACKAGE = 'packages/block-kit';
+const KIT = 'packages/block-kit';
 
-export interface ApprovalSink {
-  put(approval: Approval): Promise<void>;
-  get?(id: ApprovalId): Promise<Approval | undefined>;
+// ---------------------------------------------------------------- 1. the server's door
+/** A row of `done_commands` in contracts/sqlite. Its `undo` is what undo() needs, so an undo also works after a restart. */
+export interface DoneRow {
+  key: string;
+  type: string;
+  inputHash: string;
+  answer?: CommandAnswer;
+  undo?: unknown;
+  undoneAt?: Millis;
+  at: Millis;
 }
-
-export interface BaseWorkspaceStore {
-  forWorkspace(ws: WorkspaceId): (id: BaseId) => ReturnType<BlockContext['base']>;
-  exportWorkspace(ws: WorkspaceId): Promise<readonly { baseId: BaseId; rows: readonly unknown[] }[]>;
-  deleteWorkspace(ws: WorkspaceId): Promise<{ removed: number }>;
+/** What the turn behind a caller is about. Without a turn: no words, 'private_no_train', no addresses. */
+export interface Asking extends Pick<PolicyInput, 'personsWords' | 'taint' | 'knownAddresses'> {
+  turnId?: TurnId;
+  taskId?: TaskId;
 }
+/** What a command may reach in this caller's workspace. The bus leaves work, shared and doors out for a block that doesn't store 'platform'. */
+export type Surroundings = Pick<BlockContext, 'actorKey' | 'files' | 'base' | 'callPlugin' | 'emit' | 'link'> &
+  Required<Pick<BlockContext, 'work' | 'shared' | 'doors'>>;
 
-export interface PlatformWorkspaceStore {
-  workFor(ws: WorkspaceId): WorkStore;
-  sharedFor(ws: WorkspaceId): SharedStore;
-  exportWorkspace(ws: WorkspaceId): Promise<readonly { table: string; rows: readonly unknown[] }[]>;
-  deleteWorkspace(ws: WorkspaceId): Promise<{ removed: number }>;
-}
-
-export interface CommandBusNeeds {
+export interface BusNeeds {
   blocks: readonly BlockManifest[];
   access: Access;
   gate: PolicyGate;
   audit: Audit;
   clock: Clock;
   ids: IdSource;
-  approvals: ApprovalSink;
-  isEnabled?: (ws: WorkspaceId, blockId: string) => boolean | Promise<boolean>;
-  files?: (ws: WorkspaceId) => BlockContext['files'];
-  base?: (ws: WorkspaceId, id: BaseId) => ReturnType<BlockContext['base']>;
-  work?: WorkStore | ((ws: WorkspaceId) => WorkStore);
-  shared?: SharedStore | ((ws: WorkspaceId) => SharedStore);
-  doors?: BlockContext['doors'];
-  emit?: (ws: WorkspaceId, event: string, ref: Ref) => Promise<void>;
-  link?: (ws: WorkspaceId, from: Ref, to: Ref, relation: string, note?: string) => Promise<void>;
-  product?: ProductDefinition;
-}
-
-export interface BlockHostNeeds extends CommandBusNeeds {
-  fileStore?: FileStore & {
-    listWorkspace?(ws: WorkspaceId): Promise<readonly { key: string; bytes: Uint8Array }[]>;
+  /** The table `approvals`. The bus puts a card there and reads it. Deciding is not its work. */
+  approvals: {
+    put(ws: WorkspaceId, card: Approval): Promise<void>;
+    get(ws: WorkspaceId, id: ApprovalId): Promise<Approval | undefined>;
   };
-  baseStore?: BaseWorkspaceStore;
-  platformStore?: PlatformWorkspaceStore;
-  search?: SearchIndex;
-  deleteSearchForWorkspace?: (ws: WorkspaceId) => Promise<number>;
-}
-
-export interface WorkspaceExport {
-  workspaceId: WorkspaceId;
-  blocks: readonly {
-    blockId: string;
-    stores: BlockManifest['stores'];
-    exportAs: readonly string[];
-    items: readonly unknown[];
-  }[];
-}
-
-export interface BlockHost {
-  readonly bus: CommandBus;
-  /** The product this host serves, when the composition picked one. Drives which blocks show. */
-  readonly product?: ProductDefinition;
-  isEnabled(ws: WorkspaceId, blockId: string): Promise<boolean>;
-  setEnabled(ws: WorkspaceId, blockId: string, on: boolean): Promise<void>;
-  pageFor(ws: WorkspaceId, path: string): Promise<{ blockId: string; path: string; size: 'page' | 'full' } | null>;
-  toolsFor(ws: WorkspaceId): Promise<readonly ({ id: string; version: string } & CommandSpec<unknown, unknown>)[]>;
-  cardFor(caller: Caller, ref: Ref): Promise<Result<CardModel>>;
-  search(
-    who: { workspaceId: WorkspaceId; userId: Caller['onBehalfOf']; role: Role },
-    words: string,
-    page?: { limit: number; cursor?: string },
-  ): Promise<{ rows: readonly { ref: Ref; title: string; snippet?: string; type: string }[]; cursor?: string }>;
-  settingsFor(ws: WorkspaceId): Promise<readonly { blockId: string; title: string; order: number }[]>;
-  exportWorkspace(ws: WorkspaceId, caller: Caller): Promise<Result<WorkspaceExport>>;
-  deleteWorkspace(ws: WorkspaceId, caller: Caller): Promise<Result<{ removed: number }>>;
-}
-
-export type BlockKitCore = {
-  createCommandBus: (needs: CommandBusNeeds) => CommandBus;
-  createBlockHost: (needs: BlockHostNeeds) => BlockHost;
-};
-
-export type PageStateKind = 'loading' | 'empty' | 'working' | 'offline' | 'not_allowed' | 'limit_reached' | 'failed';
-
-export type BlockKitProviderProps = {
-  blocks: readonly BlockManifest[];
-  screens: Readonly<Record<string, BlockScreens<ComponentType<Record<string, unknown>>>>>;
-  enabledBlocks?: ReadonlySet<string>;
-  cards?: Readonly<Record<Ref, Result<CardModel>>>;
+  done: {
+    get(ws: WorkspaceId, key: string): Promise<DoneRow | undefined>;
+    put(ws: WorkspaceId, row: DoneRow): Promise<void>;
+  };
+  /** The table `workspace_blocks`. 'blocks.set_on' of B24 writes it. */
+  isOn(ws: WorkspaceId, blockId: string): Promise<boolean>;
+  asking(caller: Caller): Promise<Asking>;
+  surroundings(caller: Caller): Promise<Surroundings>;
+  /** With one, only its blocks are there. */
   product?: ProductDefinition;
-  children: ReactNode;
+}
+/** One kind of store, whole. An item's ref says which block it belongs to. */
+export interface WorkspaceStore {
+  all(ws: WorkspaceId): Promise<readonly { ref: Ref; body: unknown }[]>;
+  deleteAll(ws: WorkspaceId): Promise<{ deleted: number }>;
+}
+export interface HostNeeds extends BusNeeds {
+  search: SearchIndex;
+  stores: Readonly<Record<Exclude<BlockManifest['stores'], 'nothing'>, WorkspaceStore>>;
+}
+export interface Exported {
+  /** Every block, also one that's off. `as` is the item's exportAs. */
+  blocks: readonly { id: string; items: readonly { ref: Ref; as: readonly string[]; body: unknown }[] }[];
+}
+export interface BlockHost {
+  page(ws: WorkspaceId, path: string): Promise<{ blockId: string; size: 'page' | 'full' } | null>;
+  /** The commands a model may be offered. */
+  tools(ws: WorkspaceId): Promise<readonly { id: string }[]>;
+  card(caller: Caller, ref: Ref): Promise<Result<CardModel>>;
+  find(caller: Caller, words: string, page: { limit: number }): ReturnType<SearchIndex['find']>;
+  settings(ws: WorkspaceId): Promise<readonly { blockId: string; title: string }[]>;
+  /** Both for the caller's workspace. Deleting needs the right that RIGHTS names for it: 'billing'. */
+  exportAll(caller: Caller): Promise<Result<Exported>>;
+  deleteAll(caller: Caller): Promise<Result<{ deleted: number }>>;
+}
+export interface ServerDoor {
+  createCommandBus(needs: BusNeeds): CommandBus;
+  createBlockHost(needs: HostNeeds): BlockHost;
+}
+
+// ---------------------------------------------------------------- 2. and 3. the two doors that draw
+/** As in packages/i18n. */
+export interface Reader {
+  language: string;
+  timeZone: string;
+}
+export interface ProviderProps {
+  /** Only those that are on. */
+  blocks: readonly BlockManifest[];
+  /** By block id: what its web/index.tsx or mobile/index.tsx exports. */
+  screens: Readonly<Record<string, BlockScreens<FunctionComponent<never>>>>;
+  reader: Reader;
+  /** A hook, such as the four of client.ts. */
+  useCard(ref: Ref): ReadState<CardModel>;
+  /** What a button of a card does when it's pressed. */
+  act(action: ScreenAction): void;
+  children?: ReactNode;
+}
+/** What a block's own drawing of an item gets, and PhoneCard too. */
+export interface CardProps {
+  card: CardModel;
+}
+type Press = { label: Line; onPress(): void };
+export type PageStateProps =
+  | { state: 'loading' }
+  | { state: 'empty'; title: Line; text: Line; action?: Press }
+  | { state: 'working'; text: string; onStop(): void }
+  | { state: 'offline'; at: Millis }
+  | { state: 'not_allowed'; onAsk?(): void }
+  | { state: 'limit_reached'; limit: { amount: number; currency: string }; until: Millis; onChange(): void }
+  | { state: 'failed'; trade: 'main' | 'code'; title: Line; text: Line; actions: readonly Press[] };
+
+interface DrawingDoor {
+  BlockKitProvider: FunctionComponent<ProviderProps>;
+  ItemSlot: FunctionComponent<{ ref: Ref; size: ItemSize }>;
+  Slot: FunctionComponent<{ name: SlotName } & Record<string, unknown>>;
+}
+export interface WebDoor extends DrawingDoor {
+  CardView: FunctionComponent<CardProps & { size: ItemSize }>;
+  SettingsFrame: FunctionComponent<{ open: string; children?: ReactNode }>;
+  PageState: FunctionComponent<PageStateProps & { reader: Reader }>;
+}
+export interface PhoneDoor extends DrawingDoor {
+  PhoneCard: FunctionComponent<CardProps>;
+}
+
+// ---------------------------------------------------------------- opening them
+const notBuilt = (what: string): Error => new Error(`not built: F09. ${KIT}/${what}`);
+/** The path of a door, or "not built". */
+export const pathOf = (door: 'src/index.ts' | 'web/index.tsx' | 'phone/index.tsx'): string => {
+  const path = join(HERE, KIT, door);
+  if (!existsSync(path)) throw notBuilt(`${door} isn't there`);
+  return path;
 };
-
-export type BlockKitWeb = {
-  BlockKitProvider: ComponentType<BlockKitProviderProps>;
-  ItemFrame: ComponentType<{ size: ItemSize; children: ReactNode }>;
-  ItemSlot: ComponentType<{ ref: Ref; size: ItemSize }>;
-  CardView: ComponentType<{ model: CardModel; size: ItemSize }>;
-  Slot: ComponentType<{ name: SlotName; props?: Record<string, unknown> }>;
-  SettingsFrame: ComponentType<{ activeBlockId?: string; children?: ReactNode }>;
-  PageState: ComponentType<{ state: PageStateKind }>;
+export const opened = <T extends object>(door: string, found: object, names: readonly (keyof T & string)[]): T => {
+  const missing = names.find((name) => !(name in found));
+  if (missing) throw notBuilt(`${door} gives no ${missing}`);
+  return found as T;
 };
-
-export type BlockKitPhone = {
-  // The ready phone card: a CardModel drawn on the phone, with the same no-access line and no title.
-  PhoneCard: ComponentType<{ model: CardModel }>;
-  ItemFrame: ComponentType<{ size: Extract<ItemSize, 'card' | 'page' | 'phone'>; children: ReactNode }>;
-  ItemSlot: ComponentType<{ ref: Ref; size?: Extract<ItemSize, 'card' | 'page' | 'phone'> }>;
-  Slot: ComponentType<{ name: SlotName; props?: Record<string, unknown> }>;
-};
-
-const notBuilt = (detail: string): Error => new Error(`not built: F09. ${detail}`);
-
-const loadDoor = async <T extends Record<string, unknown>>(
-  relPath: string,
-  names: (keyof T & string)[],
-): Promise<T> => {
-  const full = join(HERE, PACKAGE, relPath);
-  if (!existsSync(full)) throw notBuilt(`There is no ${PACKAGE}/${relPath}`);
-  const mod = (await import(/* @vite-ignore */ pathToFileURL(full).href)) as Partial<T>;
-  for (const name of names) {
-    if (mod[name] === undefined) throw notBuilt(`${PACKAGE}/${relPath} gives no ${name}`);
-  }
-  return mod as T;
-};
-
-export const loadCore = (): Promise<BlockKitCore> =>
-  loadDoor<BlockKitCore>('src/index.ts', ['createCommandBus', 'createBlockHost']);
-
-export const loadCommandBus = async (): Promise<BlockKitCore['createCommandBus']> => {
-  const { createCommandBus } = await loadDoor<Pick<BlockKitCore, 'createCommandBus'>>('src/index.ts', [
+export const loadServer = async (): Promise<ServerDoor> =>
+  opened<ServerDoor>('src/index.ts', await import(pathToFileURL(pathOf('src/index.ts')).href), [
     'createCommandBus',
+    'createBlockHost',
   ]);
-  return createCommandBus;
-};
-
-export const loadWeb = (): Promise<BlockKitWeb> =>
-  loadDoor<BlockKitWeb>('web/index.tsx', [
+export const loadWeb = async (): Promise<WebDoor> =>
+  opened<WebDoor>('web/index.tsx', await import(pathToFileURL(pathOf('web/index.tsx')).href), [
     'BlockKitProvider',
-    'ItemFrame',
     'ItemSlot',
-    'CardView',
     'Slot',
+    'CardView',
     'SettingsFrame',
     'PageState',
   ]);
-
-export const loadPhone = (): Promise<BlockKitPhone> =>
-  loadDoor<BlockKitPhone>('phone/index.tsx', ['PhoneCard', 'ItemFrame', 'ItemSlot', 'Slot']);
-
-export const phoneDoorPath = (): string => join(HERE, PACKAGE, 'phone/index.tsx');
-
-/** Reads the names a door module exports, without importing React Native into Node. */
-export const exportedNames = (relPath: string): string[] => {
-  const full = join(HERE, PACKAGE, relPath);
-  if (!existsSync(full)) throw notBuilt(`There is no ${PACKAGE}/${relPath}`);
-  const text = readFileSync(full, 'utf8');
-  return [...text.matchAll(/export\s+(?:const|function|class)\s+([A-Za-z0-9_]+)/g)].map((m) => m[1] ?? '');
-};

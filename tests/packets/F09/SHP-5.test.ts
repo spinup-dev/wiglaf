@@ -1,151 +1,120 @@
-// SHP-5: a call to another block goes through the policy gate.
-// Contract: a block calling another's `consequential` command gets NEEDS_YES with the approvalId, not a result.
+// SHP-5: a call to another block goes through the policy gate. A block that calls another's `consequential` command gets
+// NEEDS_YES with the approvalId, not a result.
 import { describe, expect, it } from 'vitest';
-import type { BlockCommand, BlockManifest, InputOf, OutputOf, Result } from '../../../packages/protocol/src/index.ts';
-import { argsHash, schemas } from '../../../packages/protocol/src/index.ts';
-import { loadCommandBus } from './built.ts';
 import {
-  makeAccess,
-  makeApprovals,
-  makeAudit,
-  makeClock,
-  makeFileStore,
-  makeGate,
-  makeIds,
-  makePlatformStore,
-  personCaller,
-  taskId,
-  userId,
-  wsId,
-} from './fakes.ts';
-import { makeDocsBlock, makeMailBlock, makeProbes, makeTasksBlock, SAMPLE_MAIL } from './sample.ts';
+  argsHash,
+  type BlockContext,
+  type InputOf,
+  type Result,
+  type WatchId,
+} from '../../../packages/protocol/src/index.ts';
+import { person, WS } from './fakes.ts';
+import { MAIL } from './sample.ts';
+import { block, command, done } from './sample-shared.ts';
+import { fill, openWorld } from './world.ts';
 
-const WS = wsId('ws-shp5');
-const MEERA = userId('user-meera');
-
-const makeBusHarness = async (gateDecide?: Parameters<typeof makeGate>[0]) => {
-  const createCommandBus = await loadCommandBus();
-  const probes = makeProbes();
-  const gate = makeGate(gateDecide);
-  const audit = makeAudit();
-  const approvals = makeApprovals();
-  const files = makeFileStore();
-  const platform = makePlatformStore();
-  const blocks = [makeTasksBlock(probes), makeMailBlock(probes), makeDocsBlock(probes)];
-  const bus = createCommandBus({
-    blocks,
-    access: makeAccess(),
-    gate,
-    audit,
-    clock: makeClock(),
-    ids: makeIds('apv'),
-    approvals,
-    files: (ws) => files.contextFor(ws),
-    work: (ws) => platform.workFor(ws),
-    shared: (ws) => platform.sharedFor(ws),
+/** A schedule that calls other blocks when it's run now. `got` is what it was told. */
+const openCaller = async (calls: (ctx: BlockContext) => Promise<Result<unknown>>) => {
+  const got: Result<unknown>[] = [];
+  const schedule = block({
+    id: 'schedule',
+    stores: 'platform',
+    commands: [
+      command('schedule.run_now', {
+        title: () => 'Run it now?',
+        run: async (ctx) => {
+          const answer = await calls(ctx);
+          got.push(answer);
+          return answer.ok ? { ok: true, value: { taskId: 'task-1' as never } } : answer;
+        },
+        undo: async () => done,
+      }),
+    ],
   });
-  return { bus, probes, gate, audit, approvals, files };
+  const world = await openWorld({ more: [schedule] });
+  const input: InputOf<'schedule.run_now'> = { watchId: 'watch-1' as WatchId };
+  return { ...world, got, press: (key: string) => world.bus.run(person(), 'schedule.run_now', input, key) };
 };
 
-describe('SHP-5, cross-block calls go through the policy gate', () => {
-  it('returns NEEDS_YES with approvalId instead of running a consequential command in another block', async () => {
-    const { bus, probes, gate, approvals } = await makeBusHarness();
-    const caller = personCaller(WS, MEERA);
+describe('SHP-5, a block that calls another', () => {
+  it("gets NEEDS_YES with the card's id for a consequential command, and no result", async () => {
+    const { land, got, press } = await openCaller((ctx) => ctx.call('mail.send', MAIL));
+    const answer = await press('press-1');
 
-    const answer = await bus.run(caller, 'tasks.dismiss', { taskId: taskId('task-1') }, 'key-shp5-1');
-
-    expect(probes.mailSent).toBe(0);
-    const cross = probes.lastCrossBlockResult as Result<unknown>;
-    expect(cross).toBeDefined();
-    expect(cross.ok).toBe(false);
-    if (cross.ok) return;
-    expect(cross.error.code).toBe('NEEDS_YES');
-    expect(cross.error.approvalId).toBeTruthy();
-
-    const gateCall = gate.inputs.find((input) => input.tool === 'mail.send');
-    expect(gateCall).toBeDefined();
-    expect(gateCall?.risk).toBe('consequential');
-    expect(gateCall?.argsHash).toBe(argsHash('mail.send', '1', SAMPLE_MAIL));
-
-    const approvalId = cross.error.approvalId;
-    const saved = approvalId ? approvals.byId.get(approvalId) : undefined;
-    expect(saved).toBeDefined();
-    expect(saved?.tool).toBe('mail.send');
-    expect(saved?.status).toBe('pending');
-    expect(saved?.askedBy).toEqual({ kind: 'block', id: 'tasks' });
-
-    expect(answer.kind === 'waiting' || (answer.kind === 'failed' && answer.error.code === 'NEEDS_YES')).toBe(true);
+    expect(land.outbox).toEqual([]);
+    const [card, ...others] = land.approvals.rows(WS);
+    expect(others).toEqual([]);
+    expect(card).toMatchObject({ tool: 'mail.send', status: 'pending', askedBy: { kind: 'block', id: 'schedule' } });
+    expect(got).toMatchObject([{ ok: false, error: { code: 'NEEDS_YES', approvalId: card?.id } }]);
+    // The person who pressed hears of the same card.
+    expect(answer).toEqual({ kind: 'waiting', approvalId: card?.id });
   });
 
-  it('routes non-consequential cross-block calls through the policy gate and respects deny', async () => {
-    const createCommandBus = await loadCommandBus();
-    const probes = makeProbes();
-    const gate = makeGate((input) =>
-      input.tool === 'tasks.list' ? { kind: 'deny', reason: 'blocked by policy' } : { kind: 'allow' },
-    );
-    const callerBlock: BlockManifest = {
-      id: 'caller-block',
-      version: '1.0.0',
-      name: 'Caller',
-      icon: 'check',
-      stores: 'nothing',
-      pages: [],
-      items: [],
+  it('is seen by the gate with the act itself, its risk, its effect and its hash', async () => {
+    const { land, press } = await openCaller((ctx) => ctx.call('mail.send', MAIL));
+    await press('press-1');
+    expect(land.gate.asked.filter(({ tool }) => tool === 'mail.send')).toMatchObject([
+      {
+        risk: 'consequential',
+        args: MAIL,
+        argsHash: argsHash('mail.send', '1', MAIL),
+        effect: { yesLabel: 'Send to 2 people' },
+      },
+    ]);
+  });
+
+  it('gets the result when the gate lets it go, and the log has the call', async () => {
+    const { land, got, press } = await openCaller((ctx) => ctx.call('tasks.create', { title: 'Book it', start: true }));
+    expect(await press('press-1')).toMatchObject({ kind: 'done' });
+    expect(got).toMatchObject([{ ok: true, value: { title: 'Book it' } }]);
+    expect(land.gate.asked.map(({ tool }) => tool)).toContain('tasks.create');
+    expect(land.audit.lines.map(({ action }) => action)).toContain('tasks.create');
+  });
+
+  it.each(['deny', 'never'] as const)('gets no result when the gate says %s, and nothing ran', async (kind) => {
+    const { land, got, press } = await openCaller((ctx) => ctx.call('tasks.create', { title: 'Book it', start: true }));
+    land.gate.says = ({ tool }) => (tool === 'tasks.create' ? { kind, reason: 'not this one' } : { kind: 'allow' });
+    expect(await press('press-1')).toMatchObject({ kind: 'failed' });
+    expect(got).toMatchObject([{ ok: false }]);
+    expect(await land.stores.platform.all(WS)).toEqual([]);
+  });
+});
+
+describe("SHP-5, there's no way round the gate", () => {
+  /** Opens the sample with a block that looks at its own context when its one command runs. */
+  const seenBy = async (stores: 'files' | 'base' | 'nothing' | 'platform') => {
+    let seen: BlockContext | undefined;
+    const looker = block({
+      id: 'brief',
+      stores,
       commands: [
-        {
-          id: 'brief.now',
-          version: '1',
-          title: () => 'Read tasks from another block',
-          input: schemas.server.commands['brief.now'].input as unknown as BlockCommand<
-            InputOf<'brief.now'>,
-            OutputOf<'brief.now'>
-          >['input'],
-          output: schemas.server.commands['brief.now'].output as unknown as BlockCommand<
-            InputOf<'brief.now'>,
-            OutputOf<'brief.now'>
-          >['output'],
-          risk: 'change',
-          usedBy: 'person',
+        command('brief.get', {
+          title: () => 'Look',
           run: async (ctx) => {
-            const res = await ctx.call('tasks.list', {});
-            probes.lastCrossBlockResult = res;
-            if (!res.ok) return res;
-            return { ok: true, value: { day: '2027-01-05', title: 'Brief', line: 'ok', items: [], madeAt: ctx.now() } };
+            seen = ctx;
+            return { ok: true, value: null };
           },
-          undo: async () => ({ ok: true, value: undefined }),
-        },
+        }),
       ],
-      events: [],
-    };
-    const platform = makePlatformStore();
-    const bus = createCommandBus({
-      blocks: [makeTasksBlock(probes), callerBlock],
-      access: makeAccess(),
-      gate,
-      audit: makeAudit(),
-      clock: makeClock(),
-      ids: makeIds('id'),
-      approvals: makeApprovals(),
-      work: (ws) => platform.workFor(ws),
-      shared: (ws) => platform.sharedFor(ws),
     });
+    const world = await openWorld({ more: [looker] });
+    await fill(world, 'Lantern');
+    expect(await world.bus.run(person(), 'brief.get', {}, 'look')).toEqual({ kind: 'done', output: null });
+    return seen;
+  };
 
-    const answer = await bus.run(personCaller(WS, MEERA), 'brief.now', {}, 'key-shp5-deny');
-    expect(gate.inputs.some((input) => input.tool === 'tasks.list')).toBe(true);
-    expect(answer.kind).toBe('failed');
-    const cross = probes.lastCrossBlockResult as Result<unknown>;
-    expect(cross.ok).toBe(false);
-    if (!cross.ok) expect(['NOT_ALLOWED', 'NOT_ALLOWED_HERE']).toContain(cross.error.code);
-  });
+  it.each(['files', 'base', 'nothing'] as const)(
+    'a block that stores %s gets no table of the platform',
+    async (stores) => {
+      const ctx = await seenBy(stores);
+      expect([ctx?.work, ctx?.shared, ctx?.doors]).toEqual([undefined, undefined, undefined]);
+    },
+  );
 
-  it('withholds platform stores (work, shared, doors) from non-platform blocks', async () => {
-    const { bus, probes, files } = await makeBusHarness();
-    const saved = await files.contextFor(WS).save(null, new TextEncoder().encode('hello'), { kind: 'doc' });
-    expect(saved.ok).toBe(true);
-    if (!saved.ok) return;
-
-    const answer = await bus.run(personCaller(WS, MEERA), 'docs.get', { ref: saved.value.ref }, 'key-shp5-doc');
-    expect(answer.kind).toBe('done');
-    expect(probes.nonPlatformSawStores).toBe(false);
+  it('a block that stores platform gets them', async () => {
+    const ctx = await seenBy('platform');
+    expect((await ctx?.work?.tasks.list())?.rows).toHaveLength(1);
+    expect(ctx?.shared).toBeDefined();
+    expect(ctx?.doors).toBeDefined();
   });
 });

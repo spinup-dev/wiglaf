@@ -1,155 +1,124 @@
-// BLK-1: turning a block off takes away its page, tools, tiles and results.
-// Turning it on brings the same data back.
-import { describe, expect, it } from 'vitest';
-import type { Task } from '../../../packages/protocol/src/index.ts';
-import { loadCore } from './built.ts';
-import {
-  agentId,
-  makeAccess,
-  makeApprovals,
-  makeAudit,
-  makeBaseStore,
-  makeClock,
-  makeFileStore,
-  makeGate,
-  makeIds,
-  makePlatformStore,
-  makeSearchIndex,
-  personCaller,
-  refOf,
-  userId,
-  wsId,
-} from './fakes.ts';
-import { makeDocsBlock, makeMailBlock, makeProbes, makeRecordsBlock, makeTasksBlock } from './sample.ts';
+// BLK-1: turning a block off takes away its page, tools, tiles and results. Turning it on brings the same data back. For each block.
+import { beforeEach, describe, expect, it } from 'vitest';
+import type { AgentId, Ref } from '../../../packages/protocol/src/index.ts';
+import { TASK, textOf, webDrawer } from './draw.ts';
+import { holds, NOW, OTHER_WS, person, WS } from './fakes.ts';
+import { MAIL, sampleBlocks } from './sample.ts';
+import { fill, openWorld, type World } from './world.ts';
 
-const WS_A = wsId('ws-blk1-a');
-const WS_B = wsId('ws-blk1-b');
-const MEERA = userId('user-meera');
-const AGENT_A = agentId('agent-a');
+const BLOCKS = ['tasks', 'docs', 'records', 'mail'] as const;
+type Id = (typeof BLOCKS)[number];
+/** A command of each that a person may run at any time. */
+const COMMAND = {
+  tasks: { id: 'tasks.list', input: {} },
+  docs: { id: 'docs.get', input: { ref: 'item://docs/doc/doc-1' } },
+  records: { id: 'records.add', input: { baseId: 'base-customers', table: 'customers', values: { name: 'Kaveri' } } },
+  mail: { id: 'mail.send', input: MAIL },
+} as const;
 
-const setupHost = async () => {
-  const { createBlockHost } = await loadCore();
-  const probes = makeProbes();
-  const fileStore = makeFileStore();
-  const baseStore = makeBaseStore();
-  const platformStore = makePlatformStore();
-  const search = makeSearchIndex();
-  const host = createBlockHost({
-    blocks: [makeTasksBlock(probes), makeDocsBlock(probes), makeRecordsBlock(probes), makeMailBlock(probes)],
-    access: makeAccess(),
-    gate: makeGate(),
-    audit: makeAudit(),
-    clock: makeClock(),
-    ids: makeIds('blk1'),
-    approvals: makeApprovals(),
-    files: (ws) => fileStore.contextFor(ws),
-    base: (ws, id) => baseStore.forWorkspace(ws)(id),
-    work: (ws) => platformStore.workFor(ws),
-    shared: (ws) => platformStore.sharedFor(ws),
-    fileStore,
-    baseStore,
-    platformStore,
-    search,
-    deleteSearchForWorkspace: (ws) => search.deleteWorkspace(ws),
+describe('BLK-1', () => {
+  let world: World;
+  let items: Partial<Record<Id, Ref>>;
+  beforeEach(async () => {
+    world = await openWorld();
+    for (const workspaceId of [WS, OTHER_WS]) {
+      items = await fill(world, 'Lantern', person({ workspaceId }));
+      for (const [blockId, ref] of Object.entries(items))
+        await world.land.search.put({
+          workspaceId,
+          ref,
+          title: `Lantern ${blockId}`,
+          blockId,
+          type: ref.split('/')[3] ?? '',
+          updatedAt: NOW,
+          agentId: 'agent-meera' as AgentId,
+        });
+    }
   });
-  return { host, search, fileStore };
-};
 
-describe('BLK-1, turning a block off hides it without deleting its data', () => {
-  it('hides page, tools, tiles, settings and search results when off, and restores the same data when on', async () => {
-    const { host, search } = await setupHost();
-    const callerA = personCaller(WS_A, MEERA);
-    const callerB = personCaller(WS_B, MEERA);
+  /** All that a person or a helper can see of a block. */
+  const seen = async (id: Id, ws = WS) => {
+    const { host } = world;
+    const caller = person({ workspaceId: ws });
+    const [ref, tools, settings] = [items[id], await host.tools(ws), await host.settings(ws)];
+    const card = ref && (await host.card(caller, ref));
+    return {
+      page: await host.page(ws, `/${id}`),
+      tools: tools.filter((tool) => tool.id.startsWith(`${id}.`)).map((tool) => tool.id),
+      tile: card?.ok ? card.value : null,
+      results: (await host.find(caller, 'Lantern', { limit: 20 })).rows.filter((row) => row.ref === ref),
+      settings: settings.filter(({ blockId }) => blockId === id),
+    };
+  };
+  const NOTHING = { page: null, tools: [], tile: null, results: [], settings: [] };
 
-    const created = await host.bus.run(
-      callerA,
-      'tasks.create',
-      { title: 'Book Glasshouse venue', start: true },
-      'key-blk1-create-a',
-    );
-    expect(created.kind).toBe('done');
-    if (created.kind !== 'done') return;
-    const task = created.output as Task;
-    const taskRef = refOf('tasks', 'task', task.id);
-
-    await host.bus.run(callerB, 'tasks.create', { title: 'Other workspace task', start: true }, 'key-blk1-create-b');
-
-    const docRef = refOf('docs', 'doc', 'doc-venue');
-    await search.put({
-      workspaceId: WS_A,
-      ref: taskRef,
-      title: 'Book Glasshouse venue',
-      blockId: 'tasks',
-      type: 'task',
-      updatedAt: 1,
-      agentId: AGENT_A,
-    });
-    await search.put({
-      workspaceId: WS_A,
-      ref: docRef,
-      title: 'Glasshouse contract',
-      blockId: 'docs',
-      type: 'doc',
-      updatedAt: 2,
-      agentId: AGENT_A,
-    });
-
-    // Enabled state: page, tools, tile/card, settings, search all present.
-    expect(await host.isEnabled(WS_A, 'tasks')).toBe(true);
-    expect(await host.pageFor(WS_A, '/tasks')).not.toBeNull();
-    expect((await host.toolsFor(WS_A)).some((t) => t.id === 'tasks.list')).toBe(true);
-    expect((await host.cardFor(callerA, taskRef)).ok).toBe(true);
-    expect((await host.settingsFor(WS_A)).some((s) => s.blockId === 'tasks')).toBe(true);
-    const beforeSearch = await host.search({ workspaceId: WS_A, userId: MEERA, role: 'owner' }, 'Glasshouse');
-    expect(beforeSearch.rows.map((r) => r.ref)).toContain(taskRef);
-    expect(beforeSearch.rows.map((r) => r.ref)).toContain(docRef);
-
-    // Turn tasks off in WS_A only.
-    await host.setEnabled(WS_A, 'tasks', false);
-    expect(await host.isEnabled(WS_A, 'tasks')).toBe(false);
-    expect(await host.pageFor(WS_A, '/tasks')).toBeNull();
-    expect((await host.toolsFor(WS_A)).some((t) => t.id.startsWith('tasks.'))).toBe(false);
-    expect((await host.settingsFor(WS_A)).some((s) => s.blockId === 'tasks')).toBe(false);
-
-    const blockedRun = await host.bus.run(callerA, 'tasks.list', {}, 'key-blk1-off-list');
-    expect(blockedRun.kind).toBe('failed');
-    if (blockedRun.kind === 'failed') {
-      expect(['NOT_FOUND', 'NOT_ALLOWED_HERE']).toContain(blockedRun.error.code);
+  it.each(BLOCKS)('%s goes away when it is off, and the same comes back when it is on', async (id) => {
+    const before = await seen(id);
+    expect(before.page).toEqual({ blockId: id, size: 'page' });
+    expect(before.tools).toContain(COMMAND[id].id);
+    if (items[id]) {
+      expect(before.tile?.title).toContain('Lantern');
+      expect(before.results).toHaveLength(1);
+      expect(before.settings).toHaveLength(1);
     }
+    const data = await holds(world.land, WS);
 
-    const blockedCard = await host.cardFor(callerA, taskRef);
-    expect(blockedCard.ok).toBe(false);
-    if (!blockedCard.ok) expect(blockedCard.error.code).toBe('NOT_FOUND');
+    world.land.turnOff(WS, id);
+    expect(await seen(id)).toEqual(NOTHING);
+    expect(await world.bus.run(person(), COMMAND[id].id, COMMAND[id].input, 'while-off')).toMatchObject({
+      kind: 'failed',
+    });
+    // Off means hidden, not deleted.
+    expect(await holds(world.land, WS)).toEqual(data);
+    expect(world.land.approvals.rows(WS)).toEqual([]);
 
-    const offSearch = await host.search({ workspaceId: WS_A, userId: MEERA, role: 'owner' }, 'Glasshouse');
-    expect(offSearch.rows.map((r) => r.ref)).not.toContain(taskRef);
-    expect(offSearch.rows.map((r) => r.ref)).toContain(docRef);
+    world.land.turnOn(WS, id);
+    expect(await seen(id)).toEqual(before);
+  });
 
-    // WS_B is untouched while tasks is off in WS_A.
-    expect(await host.isEnabled(WS_B, 'tasks')).toBe(true);
-    expect(await host.pageFor(WS_B, '/tasks')).not.toBeNull();
-    const listB = await host.bus.run(callerB, 'tasks.list', {}, 'key-blk1-b-list');
-    expect(listB.kind).toBe('done');
+  it.each(BLOCKS)('%s, turned off, leaves the other blocks and the other workspace alone', async (id) => {
+    const others = BLOCKS.filter((other) => other !== id);
+    const look = async () => [await seen(id, OTHER_WS), ...(await Promise.all(others.map((other) => seen(other))))];
+    const before = await look();
+    world.land.turnOff(WS, id);
+    expect(await look()).toEqual(before);
+  });
+});
 
-    // Turn tasks back on in WS_A: page, tools, tiles, settings and search come back with the exact same data.
-    await host.setEnabled(WS_A, 'tasks', true);
-    expect(await host.pageFor(WS_A, '/tasks')).not.toBeNull();
-    expect((await host.toolsFor(WS_A)).some((t) => t.id === 'tasks.list')).toBe(true);
-    expect((await host.settingsFor(WS_A)).some((s) => s.blockId === 'tasks')).toBe(true);
+describe('BLK-1, on the screen', () => {
+  const Steps = () => 'STEPS';
+  const screens = { tasks: { pages: {}, items: {}, slots: { steps: Steps } } };
+  const look = async (isOn: boolean) => {
+    const draw = await webDrawer();
+    const blocks = sampleBlocks([]).filter(({ id }) => isOn || id !== 'tasks');
+    const settings = draw.settings('docs', 'THE PAGE', { blocks });
+    return {
+      tile: textOf(draw.item(TASK.ref, 'tile', { blocks })),
+      slot: textOf(draw.slot('steps', {}, { blocks, screens })),
+      settings: textOf(settings),
+      open: [...settings.matchAll(/<(\w+)[^>]*aria-current="page"[^>]*>([\s\S]*?)<\/\1>/g)].map((m) =>
+        textOf(m[2] ?? ''),
+      ),
+    };
+  };
 
-    const restoredList = await host.bus.run(callerA, 'tasks.list', {}, 'key-blk1-on-list');
-    expect(restoredList.kind).toBe('done');
-    if (restoredList.kind === 'done') {
-      const rows = (restoredList.output as { rows: Task[] }).rows;
-      expect(rows.map((r) => r.id)).toContain(task.id);
-      expect(rows.find((r) => r.id === task.id)?.title).toBe('Book Glasshouse venue');
-    }
+  it('a block that is off has no tile, fills no place and has no line in Settings', async () => {
+    const [on, off] = [await look(true), await look(false)];
+    expect(on.tile).toContain(TASK.title);
+    expect(off.tile).not.toContain(TASK.title);
+    expect([on.slot, off.slot]).toEqual(['STEPS', '']);
+    expect(on.settings).toContain('Your tasks');
+    expect(off.settings).not.toContain('Your tasks');
+  });
 
-    const restoredCard = await host.cardFor(callerA, taskRef);
-    expect(restoredCard.ok).toBe(true);
-    if (restoredCard.ok) expect(restoredCard.value.title).toBe('Book Glasshouse venue');
-
-    const restoredSearch = await host.search({ workspaceId: WS_A, userId: MEERA, role: 'owner' }, 'Glasshouse');
-    expect(restoredSearch.rows.map((r) => r.ref)).toContain(taskRef);
+  it('the frame of Settings lists the manifests in their order, marks the open one and holds its page', async () => {
+    const { settings, open } = await look(true);
+    const places = ['Your documents', 'Your tasks', 'Your customers'].map((title) => settings.indexOf(title));
+    expect(Math.min(...places)).toBeGreaterThanOrEqual(0);
+    expect(places).toEqual([...places].sort((a, b) => a - b));
+    expect(settings).toContain('THE PAGE');
+    // Mail has no page there.
+    expect(settings).not.toContain('Mail');
+    expect(open).toEqual(['Your documents']);
   });
 });

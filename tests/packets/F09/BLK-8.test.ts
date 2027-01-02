@@ -1,118 +1,98 @@
 // BLK-8: undo works for every `change` command. Do, undo, and the state is the same.
-// The bus owns commands.undo: it reruns the command's undo() with the stored input and output.
-import { beforeEach, describe, expect, it } from 'vitest';
-import type { Task } from '../../../packages/protocol/src/index.ts';
-import { setupWorld, undoWith, type World } from './harness.ts';
-import { personCaller, userId, wsId } from './fakes.ts';
-import { SALES_BASE } from './sample.ts';
+// 'commands.undo' runs the command's own undo() with its input and output, which are kept for 7 days.
+import { describe, expect, it } from 'vitest';
+import type { Caller, CommandId } from '../../../packages/protocol/src/index.ts';
+import { DAY, helper, holds, OTHER_WS, person, WS } from './fakes.ts';
+import { BASE } from './sample.ts';
+import { fill, openWorld, type World } from './world.ts';
 
-const WS = wsId('ws-blk8');
-const MEERA = userId('user-meera');
+/** Every 'change' command of the sample, over the items that fill() makes. */
+const CHANGES: [CommandId, unknown][] = [
+  ['tasks.create', { title: 'Ask three caterers', start: true }],
+  ['tasks.set_done', { taskId: 'task-1', done: true }],
+  ['tasks.set_cap', { taskId: 'task-1', usd: 5 }],
+  ['docs.change', { ref: 'item://docs/doc/doc-1', ops: [{ op: 'insert', after: null, blocks: ['Plan', 'Who'] }] }],
+  ['records.add', { baseId: BASE, table: 'customers', values: { name: 'Kaveri Textiles' } }],
+];
+const TICK = ['tasks.set_done', { taskId: 'task-1', done: true }] as const;
 
-describe('BLK-8, every change command undoes and restores the prior state', () => {
-  let world: World;
-  beforeEach(async () => {
-    world = await setupWorld(WS);
+const filled = async (): Promise<World> => {
+  const world = await openWorld();
+  await fill(world, 'Lantern');
+  return world;
+};
+const undo = ({ bus }: World, key: string, by = 'undo-1', caller: Caller = person()) =>
+  bus.run(caller, 'commands.undo', { idempotencyKey: key }, by);
+
+describe('BLK-8, do and undo', () => {
+  it.each(CHANGES)('%s', async (id, input) => {
+    const world = await filled();
+    const before = await holds(world.land, WS);
+    expect(await world.bus.run(person(), id, input, 'do-1')).toMatchObject({ kind: 'done' });
+    expect(await holds(world.land, WS)).not.toEqual(before);
+    expect(await undo(world, 'do-1')).toMatchObject({ kind: 'done' });
+    expect(await holds(world.land, WS)).toEqual(before);
+    expect(world.land.audit.lines.map(({ action }) => action)).toContain('commands.undo');
   });
 
-  it('requires an undo memento on every registered change command', () => {
-    const changeCommands = world.blocks.flatMap((block) =>
-      block.commands.filter((command) => command.risk === 'change'),
-    );
-    expect(changeCommands.length).toBeGreaterThanOrEqual(4);
-    for (const command of changeCommands) {
-      expect(typeof command.undo, `${command.id} has no undo`).toBe('function');
-    }
+  it('the cases above are all the change commands there are', async () => {
+    const { blocks } = await openWorld();
+    const changes = blocks.flatMap(({ commands }) => commands).filter(({ risk }) => risk === 'change');
+    expect(changes.map(({ id }) => id).sort()).toEqual(CHANGES.map(([id]) => id).sort());
   });
 
-  it('creates a task and undo removes it, restoring the exact list', async () => {
-    const caller = personCaller(WS, MEERA);
-    const before = await world.bus.run(caller, 'tasks.list', {}, 'k8-list-before');
-    expect(before.kind).toBe('done');
-
-    const created = await world.bus.run(
-      caller,
-      'tasks.create',
-      { title: 'Book caterer', start: true },
-      'k8-create',
-    );
-    expect(created.kind).toBe('done');
-    expect(world.platform.tasksFor(WS).size).toBe(1);
-
-    const undone = await undoWith(world.bus, caller, 'k8-create', 'k8-undo-create');
-    expect(undone.kind).toBe('done');
-    expect(world.platform.tasksFor(WS).size).toBe(0);
-
-    const after = await world.bus.run(caller, 'tasks.list', {}, 'k8-list-after');
-    expect(after).toEqual(before);
+  it.each(CHANGES)('%s, undone after a restart', async (id, input) => {
+    const world = await filled();
+    const before = await holds(world.land, WS);
+    await world.bus.run(person(), id, input, 'do-1');
+    const again = await openWorld({ land: world.land });
+    expect(await undo(again, 'do-1')).toMatchObject({ kind: 'done' });
+    expect(await holds(world.land, WS)).toEqual(before);
   });
 
-  it('sets a task done and undo restores its previous status', async () => {
-    const caller = personCaller(WS, MEERA);
-    const created = await world.bus.run(
-      caller,
-      'tasks.create',
-      { title: 'Call the florist', start: true },
-      'k8-seed',
-    );
-    expect(created.kind).toBe('done');
-    if (created.kind !== 'done') return;
-    const task = created.output as Task;
+  it('what a helper did, a person can undo', async () => {
+    const world = await filled();
+    const before = await holds(world.land, WS);
+    await world.bus.run(helper(), ...TICK, 'do-1');
+    expect(await undo(world, 'do-1')).toMatchObject({ kind: 'done' });
+    expect(await holds(world.land, WS)).toEqual(before);
+  });
+});
 
-    const done = await world.bus.run(caller, 'tasks.set_done', { taskId: task.id, done: true }, 'k8-done');
-    expect(done.kind).toBe('done');
-    const resolved = world.platform.tasksFor(WS).get(task.id);
-    expect(resolved?.status).toBe('resolved');
+describe('BLK-8, an undo that did nothing never says that it did', () => {
+  /** Ticked off, and then an undo that has to fail. */
+  const refused = async (key: string, prepare: (world: World) => unknown, caller?: Caller) => {
+    const world = await filled();
+    await world.bus.run(person(), ...TICK, 'do-1');
+    await prepare(world);
+    const before = await holds(world.land, WS);
+    expect(await undo(world, key, 'undo-2', caller)).toMatchObject({ kind: 'failed' });
+    expect(await holds(world.land, WS)).toEqual(before);
+  };
 
-    const undone = await undoWith(world.bus, caller, 'k8-done', 'k8-undo-done');
-    expect(undone.kind).toBe('done');
-    const restored = world.platform.tasksFor(WS).get(task.id);
-    expect(restored?.status).toBe('working');
+  it('works up to 7 days later', async () => {
+    const world = await filled();
+    await world.bus.run(person(), ...TICK, 'do-1');
+    world.land.clock.advance(7 * DAY - 1);
+    expect(await undo(world, 'do-1')).toMatchObject({ kind: 'done' });
   });
 
-  it('changes a document and undo puts the old bytes back', async () => {
-    const caller = personCaller(WS, MEERA);
-    const initial = new TextEncoder().encode('Venue brief version one');
-    const seeded = await world.files.contextFor(WS).save(null, initial, { kind: 'doc', title: 'Venue brief' });
-    expect(seeded.ok).toBe(true);
-    if (!seeded.ok) return;
-    const ref = seeded.value.ref;
+  it('later than 7 days', () => refused('do-1', ({ land }) => land.clock.advance(7 * DAY + 1)));
 
-    const changed = await world.bus.run(
-      caller,
-      'docs.change',
-      { ref, ops: [{ op: 'insert', after: null, blocks: ['a new paragraph'] }] },
-      'k8-doc-change',
-    );
-    expect(changed.kind).toBe('done');
-    const afterChange = await world.bus.run(caller, 'docs.get', { ref }, 'k8-doc-get-changed');
-    expect(afterChange.kind).toBe('done');
-    if (afterChange.kind !== 'done') return;
-    expect((afterChange.output as { blocks: string[] }).blocks[0]).not.toBe('Venue brief version one');
+  it('a key that nobody used', () => refused('do-9', () => undefined));
 
-    const undone = await undoWith(world.bus, caller, 'k8-doc-change', 'k8-undo-doc');
-    expect(undone.kind).toBe('done');
-    const restored = await world.bus.run(caller, 'docs.get', { ref }, 'k8-doc-get-restored');
-    expect(restored.kind).toBe('done');
-    if (restored.kind !== 'done') return;
-    expect((restored.output as { blocks: string[] }).blocks[0]).toBe('Venue brief version one');
-  });
+  it("another workspace's key", () =>
+    refused(
+      'do-1',
+      () => undefined,
+      person({ workspaceId: OTHER_WS, onBehalfOf: 'user-ben' as Caller['onBehalfOf'] }),
+    ));
 
-  it('adds a record and undo removes the same row', async () => {
-    const caller = personCaller(WS, MEERA);
-    expect(world.bases.rowsFor(WS, SALES_BASE)).toHaveLength(0);
+  it('a second time, after the person did it again', () =>
+    refused('do-1', async (world) => {
+      await undo(world, 'do-1');
+      await world.bus.run(person(), ...TICK, 'do-2');
+    }));
 
-    const added = await world.bus.run(
-      caller,
-      'records.add',
-      { baseId: SALES_BASE, table: 'customers', values: { name: 'Kaveri Textiles' } },
-      'k8-rec-add',
-    );
-    expect(added.kind).toBe('done');
-    expect(world.bases.rowsFor(WS, SALES_BASE)).toHaveLength(1);
-
-    const undone = await undoWith(world.bus, caller, 'k8-rec-add', 'k8-undo-rec');
-    expect(undone.kind).toBe('done');
-    expect(world.bases.rowsFor(WS, SALES_BASE)).toHaveLength(0);
-  });
+  it('when what it was about is gone', () => refused('do-1', ({ land }) => land.stores.platform.deleteAll(WS)));
 });
