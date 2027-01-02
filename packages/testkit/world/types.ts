@@ -1,5 +1,3 @@
-// The shape of the Lantern Events fixture workspace. It mirrors the type the F16 tests declare in
-// tests/packets/F16/built.ts: every collection is a protocol contract type, and items/phones are Ref maps.
 import type {
   Approval,
   Artifact,
@@ -7,15 +5,18 @@ import type {
   Billing,
   Brief,
   CalendarEvent,
+  CardModel,
   Channel,
   ChatMessage,
   Computer,
   Connection,
+  DayItem,
   Helper,
   HelperRun,
   Invitation,
   LogLine,
   MailLine,
+  Member,
   MemoryItem,
   Millis,
   RecordRow,
@@ -24,13 +25,18 @@ import type {
   UsageMonth,
   Watch,
   Workflow,
-  Member,
   WorkspaceId,
-} from '../../../protocol/src/index.ts';
+} from '../../protocol/src/index.ts';
 
-export type WorldOptions = { at?: Millis; as?: string | null };
+export type WorldOptions = {
+  /** The time on the clock. Left out: Tuesday, January 5, 2027, 9:10 AM in Kolkata. */
+  at?: Millis;
+  /** Who is signed in, by first or full name. Left out: Meera. null: nobody. */
+  as?: string | null;
+};
 
-export interface LanternWorld {
+/** Lantern Events at one minute, as one person sees it. Plain data: it can be written to JSON and read back. */
+export type LanternWorld = {
   workspace: {
     id: WorkspaceId;
     name: string;
@@ -48,9 +54,14 @@ export interface LanternWorld {
   approvals: readonly Approval[];
   mail: readonly MailLine[];
   calendar: readonly CalendarEvent[];
+  /** What runs by itself this week, as the schedule draws it. The person's own events are in `calendar`. */
+  days: readonly DayItem[];
   files: readonly Artifact[];
   channels: readonly Channel[];
+  /** What was said in march-launch. */
   messages: readonly ChatMessage[];
+  /** What was said in the person's own lasting chat. */
+  chat: readonly ChatMessage[];
   computers: readonly Computer[];
   watches: readonly Watch[];
   workflows: readonly Workflow[];
@@ -62,6 +73,8 @@ export interface LanternWorld {
   brief: Brief | null;
   bases: readonly Base[];
   records: readonly RecordRow[];
-  items: Readonly<Record<Ref, unknown>>;
+  /** The plain card of everything that has an address. */
+  items: Readonly<Record<Ref, CardModel>>;
+  /** The number behind a "Call" button. The story has none, so these are numbers nobody can have. */
   phones: Readonly<Record<Ref, string>>;
-}
+};
