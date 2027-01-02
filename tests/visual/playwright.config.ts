@@ -1,7 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
+import { STAGE } from './stage/port.ts';
 
 const packet = process.env.PACKET;
-const STAGE = 'tests/visual/stage/vite.config.ts';
+const CONFIG = 'tests/visual/stage/vite.config.ts';
 /** The pictures, parts and movements of one packet, and its own .spec.ts files. PACKET names it. */
 export default defineConfig({
   testDir: '..',
@@ -18,9 +19,9 @@ export default defineConfig({
     launchOptions: { args: ['--font-render-hinting=none', '--force-color-profile=srgb', '--disable-lcd-text'] },
   },
   webServer: {
-    command: `node_modules/.bin/vite build -c ${STAGE} && node_modules/.bin/vite preview -c ${STAGE}`,
+    command: `node_modules/.bin/vite build -c ${CONFIG} && node_modules/.bin/vite preview -c ${CONFIG}`,
     cwd: '../..',
-    url: 'http://localhost:4180',
+    url: STAGE,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
   },
