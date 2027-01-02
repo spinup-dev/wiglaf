@@ -1,8 +1,9 @@
 // What was tried on the test kit, and held.
 import { afterEach, expect, it, vi } from 'vitest';
+import type { SandboxDriver } from '../../../../contracts/protocol/compute.ts';
 import type { AgentId, HandId } from '../../../../contracts/protocol/ids.ts';
-import type { Files, SandboxDriver, WorkStore } from '../../../../contracts/protocol/index.ts';
 import type { Budget, FileStore, SpendFor, Vault } from '../../../../contracts/protocol/ports.ts';
+import type { Files, WorkStore } from '../../../../contracts/protocol/services.ts';
 import { findClock, openTestkit } from '../built.ts';
 import { PORTS } from '../ports.ts';
 import { AGENT, bytes, doors, fake, HAND, KAVERI, LANTERN, MEERA, MORNING, suiteOf, task, withChange } from './kit.ts';

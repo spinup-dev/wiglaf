@@ -1,7 +1,8 @@
 // Computers, browsers and taking control, through the fakes. KIT-5 and SBX-4: the fake passes every case of contracts/suites.md.
 import { expect, it } from 'vitest';
 import type { BrowserDriver, Lease, SandboxDriver } from '../../../../contracts/protocol/compute.ts';
-import type { ActorKey, Control, Hands, Pictures } from '../../../../contracts/protocol/index.ts';
+import type { ActorKey } from '../../../../contracts/protocol/ids.ts';
+import type { Control, Hands, Pictures } from '../../../../contracts/protocol/services.ts';
 import { AGENT, bytes, fake, HAND, LANTERN, LINA, MEERA } from './kit.ts';
 
 const MINE: ActorKey = ['agent', LANTERN, AGENT];

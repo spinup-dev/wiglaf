@@ -56,7 +56,7 @@ it('keeps a task as it was saved when the reader changes what it got', async () 
   await tasks.put(task('task-1'));
   const got = await tasks.get(id);
   if (!got.ok) throw new Error('The task must be there');
-  got.value.status = 'done';
+  got.value.status = 'resolved';
   expect(await tasks.get(id)).toMatchObject({ value: { status: 'working' } });
 });
 
