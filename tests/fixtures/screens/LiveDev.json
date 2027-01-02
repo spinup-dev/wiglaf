@@ -11,6 +11,12 @@
         "baseId": "base_march_launch",
         "table": "sign_ups_by_day"
       }
+    },
+    "fix": {
+      "command": "tasks.get",
+      "args": {
+        "taskId": "task_sign_up"
+      }
     }
   },
   "parts": [

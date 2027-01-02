@@ -3,38 +3,43 @@ import { amountsIn } from '../check/values.ts';
 import { hasCome, isOver } from '../clock.ts';
 import { cardOf, refOf } from '../items.ts';
 import type { Story } from '../story.ts';
-import type { LanternWorld } from '../types.ts';
+import { MEERA, type Owned, own } from '../whose.ts';
 import { refOfFile } from './files.ts';
 import { memorySources, sourceRef } from './memory.ts';
+import type { Whole } from './whole.ts';
 
-type Lists = Omit<LanternWorld, 'items' | 'phones'>;
+const cards = <T>(rows: readonly Owned<T>[], cardOfOne: (it: T) => CardModel): Owned<CardModel>[] =>
+  rows.map(({ whose, it }) => ({ whose, it: cardOfOne(it) }));
 
-/** One card for each thing of the lists. What it says is what its row says. */
-const listed = (world: Lists): CardModel[] => [
-  ...world.people.map((person) => cardOf(refOf('people/member', person.name), person.name, person.email)),
-  ...world.helpers.map((helper) => cardOf(refOf('helpers/helper', helper.name), helper.name, helper.short)),
-  ...world.tasks.map((task) =>
-    cardOf(refOf('tasks/task', task.id), task.title, typeof task.line === 'string' ? task.line : undefined),
+/** One card for each thing of the lists, for the same people. What it says is what its row says. */
+const listed = (whole: Whole): Owned<CardModel>[] => [
+  ...cards(whole.people, (person) => cardOf(refOf('people/member', person.name), person.name, person.email)),
+  ...cards(whole.helpers, (helper) => cardOf(refOf('helpers/helper', helper.name), helper.name, helper.short)),
+  ...cards(whole.tasks, ({ id, title, line }) =>
+    cardOf(refOf('tasks/task', id), title, typeof line === 'string' ? line : undefined),
   ),
-  ...world.approvals.map((card) => cardOf(refOf('approvals/approval', card.id), textOf(card.title), card.destination)),
-  ...world.mail.map((letter) => cardOf(refOf('mail/message', letter.id), letter.subject, letter.from, letter.line)),
-  ...world.calendar.map((event) => cardOf(event.ref, event.title, event.place, event.people.join(', '))),
-  ...world.days.map((run) => cardOf(run.ref, run.title)),
-  ...world.files.map((file) => cardOf(refOfFile(file), file.title, file.madeBy)),
-  ...world.channels.map((channel) => cardOf(refOf('rooms/channel', channel.name), channel.name, channel.purpose)),
-  ...world.computers.map((computer) =>
-    cardOf(refOf('computers/computer', computer.name), computer.name, computer.doing),
+  ...cards(whole.approvals, (card) =>
+    cardOf(refOf('approvals/approval', card.id), textOf(card.title), card.destination),
   ),
-  ...world.watches.map((watch) => cardOf(refOf('schedule/watch', watch.title), watch.title, watch.words)),
-  ...world.workflows.map((flow) => cardOf(refOf('workflows/workflow', flow.title), flow.title, flow.trigger.kind)),
-  ...world.connections.map((account) =>
+  ...cards(whole.mail, (letter) => cardOf(refOf('mail/message', letter.id), letter.subject, letter.from, letter.line)),
+  ...cards(whole.calendar, (event) => cardOf(event.ref, event.title, event.place, event.people.join(', '))),
+  ...cards(whole.days, (run) => cardOf(run.ref, run.title)),
+  ...cards(whole.files, (file) => cardOf(refOfFile(file), file.title, file.madeBy)),
+  ...cards(whole.channels, ({ name, purpose }) => cardOf(refOf('rooms/channel', name), name, purpose)),
+  ...cards(whole.computers, ({ name, doing }) => cardOf(refOf('computers/computer', name), name, doing)),
+  ...cards(whole.watches, (watch) => cardOf(refOf('schedule/watch', watch.title), watch.title, watch.words)),
+  ...cards(whole.workflows, (flow) => cardOf(refOf('workflows/workflow', flow.title), flow.title, flow.trigger.kind)),
+  ...cards(whole.connections, (account) =>
     cardOf(refOf('connections/connection', account.name), account.name, account.accountLabel),
   ),
-  ...world.memory.map((item) => cardOf(refOf('memory/item', item.id), item.content)),
-  ...world.bases.flatMap((base) =>
-    base.tables.map((table) => cardOf(refOf('records/table', table.name), table.name, base.name)),
+  ...cards(whole.memory, (item) => cardOf(refOf('memory/item', item.id), item.content)),
+  ...whole.bases.flatMap(({ whose, it: base }) =>
+    own(
+      whose,
+      base.tables.map((table) => cardOf(refOf('records/table', table.name), table.name, base.name)),
+    ),
   ),
-  ...world.records.map((row) => cardOf(row.ref, nameOfRow(row.values), lineOfRow(row.values))),
+  ...cards(whole.records, (row) => cardOf(row.ref, nameOfRow(row.values), lineOfRow(row.values))),
 ];
 const textOf = (line: CardModel['title'] | { say: string }): string => (typeof line === 'string' ? line : line.say);
 const nameOfRow = (values: Readonly<Record<string, unknown>>): string =>
@@ -126,15 +131,12 @@ const devsMoments = (story: Story, at: Millis): CardModel[] => [
     : []),
 ];
 
-export const makeCards = (story: Story, world: Lists): CardModel[] => {
-  const { at, as } = world.workspace;
-  return [
-    ...listed(world),
-    ...outsiders(story),
-    ...(as === 'Meera' ? [...meerasOwn(story), ...meerasMoments(story, at)] : []),
-    ...(as === 'Dev' ? devsMoments(story, at) : []),
-  ];
-};
+/** Everything that can be pointed at, each with whose it is. Who the vendors are comes from Meera's own contacts. */
+export const makeCards = (story: Story, whole: Whole, at: Millis): Owned<CardModel>[] => [
+  ...listed(whole),
+  ...own(MEERA, [...outsiders(story), ...meerasOwn(story), ...meerasMoments(story, at)]),
+  ...own(['Dev'], devsMoments(story, at)),
+];
 
 /** No phone in India begins with 0, so nobody can be called by mistake. */
 const nobodysNumber = (n: number): string => `+91 00000 0000${n}`;
@@ -143,5 +145,8 @@ const CAN_BE_CALLED: readonly Ref[] = [
   refOf('contacts/person', 'Anu'),
   refOf('contacts/company', 'Sahyadri Tours'),
 ];
-export const makePhones = (): Record<Ref, string> =>
-  Object.fromEntries(CAN_BE_CALLED.map((ref, i) => [ref, nobodysNumber(i + 1)]));
+/** The numbers of those whose card this person has. */
+export const makePhones = (items: Readonly<Record<Ref, CardModel>>): Record<Ref, string> =>
+  Object.fromEntries(
+    CAN_BE_CALLED.map((ref, i) => [ref, nobodysNumber(i + 1)] as const).filter(([ref]) => ref in items),
+  );
