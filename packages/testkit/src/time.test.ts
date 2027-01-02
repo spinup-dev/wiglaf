@@ -11,7 +11,7 @@ import { fakeHands } from './hands.ts';
 import { AGENT, HAND, sampleActorKey, sampleCaller, USER, USER_B, WS } from './samples.ts';
 import { fakeVault } from './vault.ts';
 
-const valueOf = <T>(result: Result<T>): T => {
+const given = <T>(result: Result<T>): T => {
   if (!result.ok) throw new Error(result.error.detail);
   return result.value;
 };
@@ -20,7 +20,7 @@ const codeOf = (result: Result<unknown>): string => (result.ok ? 'ok' : result.e
 it('takes a sign-in back for 10 minutes', async () => {
   const clock = fakeClock(NOW);
   const vault = fakeVault({ clock });
-  const begin = async () => valueOf(await vault.begin({ ws: WS, userId: USER, provider: 'google' })).state;
+  const begin = async () => given(await vault.begin({ ws: WS, userId: USER, provider: 'google' })).state;
   const [early, late] = [await begin(), await begin()];
   clock.advance(10 * MINUTE - 1);
   expect(codeOf(await vault.finish({ provider: 'google', state: early, code: 'c' }))).toBe('ok');
@@ -32,11 +32,11 @@ it('ends control after 30 minutes, and keeps the helper blind until someone goes
   const clock = fakeClock(NOW);
   const control = fakeControl({ clock });
   await control.ask(HAND, 'login');
-  const { id } = valueOf(await control.take(HAND, USER));
+  const { id } = given(await control.take(HAND, USER));
   clock.advance(30 * MINUTE);
   expect(codeOf(await control.input(id, USER, []))).toBe('EXPIRED');
   expect(await control.helperMayLook(HAND)).toBe(false);
-  expect(valueOf(await control.take(HAND, USER_B))).toMatchObject({ state: 'active', expiresAt: NOW + 60 * MINUTE });
+  expect(given(await control.take(HAND, USER_B))).toMatchObject({ state: 'active', expiresAt: NOW + 60 * MINUTE });
   expect(codeOf(await control.handBack(id, USER))).toBe('NOT_ALLOWED');
   expect(codeOf(await control.handBack(id, USER_B))).toBe('ok');
   expect(await control.helperMayLook(HAND)).toBe(true);
@@ -48,7 +48,7 @@ const spent = { usd: 0.5, units: 1, provider: 'fake' };
 it('gives the money of a hold back after 15 minutes, unless it is extended', async () => {
   const clock = fakeClock(NOW);
   const budget = fakeBudget({ clock });
-  const first = valueOf(await budget.hold(use, 0.5));
+  const first = given(await budget.hold(use, 0.5));
   expect(codeOf(await budget.hold(use, 0.01))).toBe('LIMIT_DAY');
   clock.advance(14 * MINUTE);
   expect(codeOf(await first.extend())).toBe('ok');
@@ -63,7 +63,7 @@ it('counts money and messages anew on the next day and in the next month', async
   const clock = fakeClock(NOW);
   const budget = fakeBudget({ clock });
   for (const day of [1, 2, 3]) {
-    const held = valueOf(await budget.hold({ ...use, dedupeKey: `day-${day}` }, 0.5));
+    const held = given(await budget.hold({ ...use, dedupeKey: `day-${day}` }, 0.5));
     expect(codeOf(await held.settle(spent))).toBe('ok');
     expect(codeOf(await budget.hold(use, 0.1))).toBe('LIMIT_DAY');
     clock.advance(24 * 60 * MINUTE);
@@ -71,10 +71,10 @@ it('counts money and messages anew on the next day and in the next month', async
   expect(await budget.hold(use, 0.1)).toMatchObject({ error: { code: 'BUDGET_CAP_REACHED', cap: 'month' } });
   expect(codeOf(await budget.takeUnits('private_messages', 300))).toBe('ok');
   expect(codeOf(await budget.takeUnits('private_messages', 1))).toBe('LIMIT_MESSAGES');
-  expect(valueOf(await budget.takeUnits('private_messages', -1))).toEqual({ left: 1 });
+  expect(given(await budget.takeUnits('private_messages', -1))).toEqual({ left: 1 });
   clock.set(Date.UTC(2027, 1, 1));
   expect(codeOf(await budget.hold(use, 0.1))).toBe('ok');
-  expect(valueOf(await budget.takeUnits('private_messages', 1))).toEqual({ left: 299 });
+  expect(given(await budget.takeUnits('private_messages', 1))).toEqual({ left: 299 });
 });
 
 it('has room for a task of its own inside the day', async () => {
@@ -95,7 +95,7 @@ it('refuses a message from outside that is 5 minutes old', async () => {
 it('stops a hand 2 minutes after its last use', async () => {
   const clock = fakeClock(NOW);
   const hands = fakeHands({ clock });
-  const lease = valueOf(await hands.take({ kind: 'sandbox_t2', by: sampleActorKey() }));
+  const lease = given(await hands.take({ kind: 'sandbox_t2', by: sampleActorKey() }));
   clock.advance(2 * MINUTE);
   await hands.used(lease);
   clock.advance(2 * MINUTE);
