@@ -123,7 +123,7 @@ const Tail = ({ state, talk, send, layout, beside, isFull, sendIt }: Shown) => {
 /** The line of the box goes on around the files while somebody writes below them. */
 const Files = ({ layout, children }: { layout: Layout; children: ReactNode }) => (
   <div
-    className={`relative z-1 -mx-1 -mt-1 flex flex-wrap gap-8 border-picked border-transparent border-b-0 bg-composer p-13.5 pb-0 transition-[border-color] time-tap ease-press group-has-[textarea:focus]:border-ink ${layout === 'line' ? 'rounded-t-tile' : 'rounded-t-panel'}`}
+    className={`relative z-1 -mx-1 -mt-1 flex bg-clip-padding flex-wrap gap-8 border-picked border-transparent border-b-0 bg-composer p-13.5 pb-0 transition-[border-color] time-tap ease-press group-has-[textarea:focus]:border-ink ${layout === 'line' ? 'rounded-t-tile' : 'rounded-t-panel'}`}
   >
     {children}
   </div>
@@ -202,7 +202,7 @@ const Middle = ({ state, text, field, write, ...shown }: Shown) =>
   );
 
 const Tall = ({ asksFirst, chips = [], ...shown }: Shown & { asksFirst: Act }) => (
-  <div className="flex flex-col gap-12 ps-16 pe-12 pt-14 pb-12">
+  <div className="relative flex flex-col gap-12 ps-16 pe-12 pt-14 pb-12">
     <div className="flex min-w-0 items-center gap-10">
       <Middle {...shown} />
     </div>
@@ -219,7 +219,7 @@ const Tall = ({ asksFirst, chips = [], ...shown }: Shown & { asksFirst: Act }) =
   </div>
 );
 const Line = (shown: Shown) => (
-  <div className={`flex min-h-46 gap-10 ps-12 pe-7 ${isForWriting(shown.state) ? 'items-end' : 'items-center'}`}>
+  <div className={`relative flex min-h-46 gap-10 ps-12 pe-7 ${isForWriting(shown.state) ? 'items-end' : 'items-center'}`}>
     <Lead {...shown} />
     <Middle {...shown} />
     <Tail {...shown} />

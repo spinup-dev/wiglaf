@@ -6,7 +6,7 @@ import { ofMotion, orInstant } from '../controls/motion.ts';
 import type { Act } from './act.ts';
 
 /** The buttons of the card that asks for a yes. Its yes says "Sending" beside its ring, which no other button does. */
-const BOX = `relative flex min-w-fit max-w-full shrink-0 items-center justify-center rounded-button text-center font-semibold aria-disabled:pointer-events-none ${PRESS} ${FOCUS}`;
+const BOX = `relative flex min-w-fit max-w-full shrink-0 items-center justify-center rounded-button py-4 text-center font-semibold aria-disabled:pointer-events-none ${PRESS} ${FOCUS}`;
 const SIZES = {
   full: { yes: 'min-h-42 flex-1 px-16 text-row', other: 'min-h-42 px-14 text-ui' },
   row: { yes: 'min-h-36 px-16 text-row', other: 'min-h-36 px-14 text-ui' },

@@ -128,7 +128,9 @@ export const ApprovalQuestion = (props: AskProps) => {
     return (
       <div className="relative flex flex-wrap items-center gap-12 px-14 py-12">
         <Head {...props} />
-        <Acts {...props} />
+        <div className="relative flex max-w-full shrink-0 flex-wrap gap-12">
+          <Acts {...props} />
+        </div>
       </div>
     );
   const notes = offline === undefined ? (ask.notes ?? []) : [offline];

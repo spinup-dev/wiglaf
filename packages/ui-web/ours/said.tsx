@@ -1,6 +1,6 @@
 import { transition } from '@app/tokens';
 import { motion, useReducedMotion } from 'motion/react';
-import { type ReactNode, useLayoutEffect, useRef } from 'react';
+import { Children, type ReactNode, useLayoutEffect, useRef } from 'react';
 import { FOCUS } from '../controls/focus.ts';
 import { Icon } from '../controls/index.ts';
 import { ofMotion, orInstant } from '../controls/motion.ts';
@@ -54,11 +54,17 @@ const ComingWords = ({ text }: { text: string }) => {
   });
 };
 
+/** A text may come in pieces, as `{name} {line}` does. Together they are one. */
+const textOf = (children: ReactNode): string | undefined => {
+  const pieces = Children.toArray(children);
+  return pieces.every((piece) => typeof piece === 'string' || typeof piece === 'number') ? pieces.join('') : undefined;
+};
 const Words = ({ isComing, children }: { isComing: boolean; children: ReactNode }) => {
-  if (typeof children !== 'string') return children;
+  const text = textOf(children);
+  if (text === undefined) return children;
   return (
     <p className="min-w-0 whitespace-pre-wrap leading-[inherit] wrap-anywhere">
-      {isComing ? <ComingWords text={children} /> : children}
+      {isComing ? <ComingWords text={text} /> : text}
     </p>
   );
 };
