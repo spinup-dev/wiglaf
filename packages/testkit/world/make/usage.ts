@@ -4,7 +4,7 @@ import { helperId, userId } from '../ids.ts';
 import type { Story } from '../story.ts';
 
 const GB = 1_000_000_000;
-const bytesOf = (text: string): number => {
+export const bytesOf = (text: string): number => {
   const [, number] = /^([\d.]+) GB$/.exec(text) ?? [];
   if (number === undefined) throw new Error(`The story has a size nobody can read: "${text}"`);
   return Math.round(Number(number) * GB);
@@ -38,6 +38,9 @@ export const makeUsage = (story: Story, at: Millis): UsageMonth => {
   };
 };
 
+/** What each colleague spent is "only for an owner or an admin". */
+export const withoutPeople = ({ people: _, ...usage }: UsageMonth): UsageMonth => usage;
+
 const PLANS = ['free', 'pro', 'team', 'company'] as const;
 export const planOf = (name: string): Billing['plan'] => {
   const plan = PLANS.find((known) => known === name.toLowerCase());
@@ -60,3 +63,14 @@ export const makeBilling = ({ billing }: Story): Billing => {
     trial: { plan: tries, endsAt: momentOf(billing.trying[1]) },
   };
 };
+
+/** The plan and its places, which everyone sees. The card, the receipts and the price are left out. */
+export const withoutMoney = ({ plan, seats, seatsUsed, status, trial }: Billing): Billing => ({
+  plan,
+  seats,
+  seatsUsed,
+  status,
+  monthUsd: 0,
+  receipts: [],
+  ...(trial ? { trial } : {}),
+});
