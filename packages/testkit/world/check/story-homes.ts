@@ -150,6 +150,7 @@ const HOMES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   extension: { lentAgo: 'ToExtension.type', form: 'ToExtension.args' },
   chat: { did: 'MessagePart.seconds', spoken: 'MessagePart.text', waitsOffline: 'MessagePart.text' },
   live: {
+    also: 'LiveScreen.parts',
     dev: 'LiveScreen.parts',
     nudges: 'MailDraft.body',
     alarm: 'LiveScreen.title',

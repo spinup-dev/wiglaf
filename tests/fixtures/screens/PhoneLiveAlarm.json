@@ -1,0 +1,88 @@
+{
+  "id": "live_sign_ups_stopped",
+  "catalog": "parts@1",
+  "why": "something_broke",
+  "title": "Sign-ups stopped 9 minutes ago",
+  "line": "It started when the new menu went live.",
+  "queries": {
+    "hour": {
+      "command": "records.find",
+      "args": {
+        "baseId": "base_march_launch",
+        "table": "sign_ups_last_hour"
+      }
+    }
+  },
+  "parts": [
+    {
+      "id": "sign-ups",
+      "size": "main",
+      "body": {
+        "part": "chart",
+        "title": "Sign-ups, last hour",
+        "rows": {
+          "query": "hour",
+          "path": "/rows"
+        },
+        "x": "/values/at",
+        "y": "/values/signUps",
+        "as": "bars",
+        "note": "0 since 5:43"
+      }
+    },
+    {
+      "id": "error",
+      "size": "main",
+      "body": {
+        "part": "note",
+        "trade": "code",
+        "text": "3 people saw “Something went wrong”.",
+        "from": "item://apps/error/sign-up",
+        "button": {
+          "label": "See the error",
+          "action": {
+            "kind": "open",
+            "ref": "item://apps/error/sign-up"
+          }
+        }
+      }
+    },
+    {
+      "id": "yes",
+      "size": "main",
+      "body": {
+        "part": "yes",
+        "approvalId": "approval_go_back"
+      }
+    },
+    {
+      "id": "cause",
+      "size": "main",
+      "body": {
+        "part": "note",
+        "trade": "code",
+        "text": "Fixer found the cause and is writing a check for it.",
+        "from": "item://helpers/helper/fixer"
+      }
+    }
+  ],
+  "chips": [
+    "Tell Meera",
+    "Who couldn’t sign up?"
+  ],
+  "madeFrom": [
+    {
+      "text": "Sign-ups, last hour",
+      "ref": "item://records/table/sign-ups-last-hour"
+    },
+    {
+      "text": "Guest sign-up page, version 9",
+      "ref": "item://apps/site/guest-sign-up"
+    }
+  ],
+  "picks": {},
+  "privacy": "private_no_train",
+  "madeBy": "rules",
+  "madeAt": 1799151720000,
+  "kept": false
+}

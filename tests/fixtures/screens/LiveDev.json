@@ -1,0 +1,115 @@
+{
+  "id": "live_sign_up_fix",
+  "catalog": "parts@1",
+  "why": "ready",
+  "title": "The sign-up fix is ready for you",
+  "line": "Broken addresses got through since Friday. Fixer fixed it, and 7 of the 64 sign-ups need a new address.",
+  "queries": {
+    "days": {
+      "command": "records.find",
+      "args": {
+        "baseId": "base_march_launch",
+        "table": "sign_ups_by_day"
+      }
+    }
+  },
+  "parts": [
+    {
+      "id": "change",
+      "size": "main",
+      "body": {
+        "part": "before_after",
+        "before": "item://code/version/sign-up-before",
+        "after": "item://code/version/sign-up-after",
+        "change": "item://code/change/sign-up"
+      }
+    },
+    {
+      "id": "sign-ups",
+      "size": "main",
+      "body": {
+        "part": "chart",
+        "title": "Sign-ups a day",
+        "rows": {
+          "query": "days",
+          "path": "/rows"
+        },
+        "x": "/values/day",
+        "y": "/values/signUps",
+        "as": "bars",
+        "note": "Broken, 3 yesterday"
+      }
+    },
+    {
+      "id": "yes",
+      "size": "side",
+      "body": {
+        "part": "yes",
+        "approvalId": "approval_put_live"
+      }
+    },
+    {
+      "id": "also",
+      "size": "side",
+      "body": {
+        "part": "list",
+        "title": "Also yours",
+        "items": [
+          {
+            "ref": "item://code/review/review-linas-change",
+            "line": "Seating page, 38 lines",
+            "button": {
+              "label": "Open",
+              "action": {
+                "kind": "open",
+                "ref": "item://code/review/review-linas-change"
+              }
+            }
+          },
+          {
+            "ref": "item://code/review/slow-page-on-old-phones",
+            "line": "14 people since Monday",
+            "button": {
+              "label": "Look",
+              "action": {
+                "kind": "open",
+                "ref": "item://code/review/slow-page-on-old-phones"
+              }
+            }
+          },
+          {
+            "ref": "item://rooms/vote/glasshouse",
+            "line": "It’s held until Friday"
+          }
+        ]
+      }
+    },
+    {
+      "id": "working",
+      "size": "side",
+      "body": {
+        "part": "working"
+      }
+    }
+  ],
+  "chips": [
+    "Show me the 7",
+    "Run it on a phone",
+    "Leave it until tonight"
+  ],
+  "madeFrom": [
+    {
+      "text": "Fixer finished “Fix the sign-up form”",
+      "ref": "item://tasks/task/task-sign-up"
+    },
+    {
+      "text": "Sign-ups a day",
+      "ref": "item://records/table/sign-ups-a-day"
+    }
+  ],
+  "picks": {},
+  "privacy": "private_no_train",
+  "madeBy": "rules",
+  "madeAt": 1799129400000,
+  "kept": false
+}

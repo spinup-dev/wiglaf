@@ -1,0 +1,136 @@
+{
+  "id": "live_unanswered_worth",
+  "catalog": "parts@1",
+  "why": "changed",
+  "title": "3 vendors haven’t answered",
+  "line": "₹1.5L waits on them. Sound and lights can’t wait longer than Sunday.",
+  "queries": {
+    "vendors": {
+      "command": "records.find",
+      "args": {
+        "baseId": "base_march_launch",
+        "table": "unanswered"
+      }
+    },
+    "money": {
+      "command": "records.find",
+      "args": {
+        "baseId": "base_march_launch",
+        "table": "budget_split"
+      }
+    }
+  },
+  "parts": [
+    {
+      "id": "vendors",
+      "size": "main",
+      "body": {
+        "part": "table",
+        "rows": {
+          "query": "vendors",
+          "path": "/rows"
+        },
+        "columns": [
+          {
+            "label": "Who",
+            "path": "/values/name",
+            "as": "who"
+          },
+          {
+            "label": "Waiting for",
+            "path": "/values/waitingFor",
+            "as": "text"
+          },
+          {
+            "label": "Since",
+            "path": "/values/since",
+            "as": "state"
+          },
+          {
+            "label": "Worth",
+            "path": "/values/worth",
+            "as": "money"
+          }
+        ],
+        "rowButton": {
+          "label": "Nudge",
+          "action": {
+            "kind": "say",
+            "text": [
+              "Nudge ",
+              {
+                "fromRow": "/values/name"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "money",
+      "size": "main",
+      "body": {
+        "part": "chart",
+        "title": "If they don’t answer by Friday",
+        "rows": {
+          "query": "money",
+          "path": "/rows"
+        },
+        "x": "/values/name",
+        "y": "/values/amount",
+        "as": "share",
+        "note": "Sound and lights is the risk. They need 9 weeks. Order by Sunday."
+      }
+    },
+    {
+      "id": "nudges",
+      "size": "main",
+      "body": {
+        "part": "list",
+        "title": "What Quill would write",
+        "items": [
+          {
+            "ref": "item://mail/draft/nudge-lighthouse-audio",
+            "line": "Hi, did you get to the price for sound and lights on March 14? We have to order by Sunday. Meera"
+          },
+          {
+            "ref": "item://mail/draft/nudge-pixel-pine",
+            "line": "Hi, are you free on March 14, from 6 to 10 PM? We’d like to decide on Friday. Meera"
+          },
+          {
+            "ref": "item://mail/draft/nudge-bloom-co",
+            "line": "Hi, can you deliver the flowers on March 14 before noon? We start setting up at 2. Meera"
+          }
+        ]
+      }
+    }
+  ],
+  "chips": [
+    "Make the nudges shorter",
+    "Only the ones over ₹20,000",
+    "Sort by who’s latest"
+  ],
+  "madeFrom": [
+    {
+      "text": "11 emails, 3 threads with no answer",
+      "ref": "item://mail/folder/nobody-answered"
+    },
+    {
+      "text": "March launch budget, 7 rows",
+      "ref": "item://sheets/sheet/march-launch-budget"
+    },
+    {
+      "text": "March 14 launch, 68 days away",
+      "ref": "item://calendar/event/spring-launch-in-pune"
+    }
+  ],
+  "picks": {},
+  "privacy": "private_no_train",
+  "madeBy": "model",
+  "madeAt": 1799138700000,
+  "kept": false,
+  "previousId": "live_unanswered",
+  "lastChange": {
+    "text": "Added “Worth”, because you asked what it costs."
+  }
+}

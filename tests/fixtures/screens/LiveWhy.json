@@ -1,0 +1,119 @@
+{
+  "id": "live_call_why",
+  "catalog": "parts@1",
+  "why": "event_soon",
+  "title": "You call Rohan in 20 minutes",
+  "line": "Rohan wants the menu today. Three things are open, and your answers go out after the call.",
+  "queries": {},
+  "parts": [
+    {
+      "id": "settle",
+      "size": "main",
+      "body": {
+        "part": "choices",
+        "title": "Settle these 3 on the call",
+        "items": [
+          {
+            "id": "people",
+            "ask": "How many people?",
+            "hint": "64 signed up, 16 more invited",
+            "options": [
+              {
+                "label": "80",
+                "detail": "What you told Rohan",
+                "picked": true
+              },
+              {
+                "label": "90",
+                "detail": "With 10 to spare"
+              }
+            ]
+          },
+          {
+            "id": "menu",
+            "ask": "Which menu?",
+            "hint": "3 people asked for vegetarian",
+            "options": [
+              {
+                "label": "Buffet",
+                "detail": "₹1,200 each",
+                "picked": true
+              },
+              {
+                "label": "Served at the table",
+                "detail": "₹1,450 each"
+              }
+            ]
+          },
+          {
+            "id": "evening-before",
+            "ask": "Can they set up the evening before?",
+            "options": [
+              {
+                "label": "Yes"
+              },
+              {
+                "label": "No"
+              },
+              {
+                "label": "Ask Rohan"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "after-call",
+      "size": "main",
+      "body": {
+        "part": "list",
+        "title": "After the call",
+        "items": [
+          {
+            "ref": "item://today/after-call/menu",
+            "line": "You read the email first"
+          },
+          {
+            "ref": "item://today/after-call/price",
+            "line": "₹96,000 for 80 people"
+          },
+          {
+            "ref": "item://today/after-call/channel",
+            "line": "One line, when you say so"
+          }
+        ]
+      }
+    },
+    {
+      "id": "yes",
+      "size": "side",
+      "body": {
+        "part": "yes",
+        "approvalId": "approval_answer_kiran"
+      }
+    }
+  ],
+  "chips": [
+    "Show me plain Today"
+  ],
+  "madeFrom": [
+    {
+      "text": "Your calendar says “Call the caterer” at noon",
+      "ref": "item://calendar/event/call-the-caterer"
+    },
+    {
+      "text": "Rohan asked for the menu at 7:58 AM",
+      "ref": "item://mail/message/final-numbers-1799116080000"
+    },
+    {
+      "text": "The guest list and the budget have the numbers",
+      "ref": "item://sheets/sheet/march-launch-budget"
+    }
+  ],
+  "picks": {},
+  "privacy": "private_no_train",
+  "madeBy": "rules",
+  "madeAt": 1799129400000,
+  "kept": false
+}
