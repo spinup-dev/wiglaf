@@ -5,7 +5,7 @@ import fs from 'node:fs';
 
 const rows = `
 F01|G0|4||/* tools build/rules|The repo: workspaces, exact versions, every check with its planted fault, pnpm gate, gen and find||2 3 15 16 17
-F19|G0|4|F01|.github tools/ci|CI: the gate for each job, the merge bot, signing results in a job of its own, the nightly run||16 17
+F19|G0|4|F01|.github tools/ci tools/gate tools/gen build/commits.mjs build/ledger.mjs build/lib.mjs build/plan-branch.mjs|CI: the gate for each job, the merge bot, signing results in a job of its own, the nightly run||16 17
 F02|G0|5|F01|packages/protocol|The shared shapes: contracts copied in, Zod schemas, the hash, JSON Schema, Rust types, and the first index.ts of every package||3 4 5 10 16 17
 F03|G0|5|F01 F02|packages/db|Postgres: migrations, withWorkspace, the sign-in door, Drizzle types, the SQL tests||3 4 7
 F04|G0|3|F02|packages/testkit|The test kit: a fake of every port and every door, a clock that stands still||3 15 16

@@ -43,3 +43,36 @@ Each command below runs one failing test in `missed.test.ts`, which starts Chrom
 - Every coral button painted on a mockup, apart from the website and the sign-in page, is a yes: `pnpm exec vitest run tests/packets/F06/found/holds.test.ts -t coral`. More than five found, all of them yes.
 - Five browser cases hold: `PACKET=F06 tests/node_modules/.bin/playwright test -c tests/visual/playwright.config.ts seen`. The words of a field as drawn pass, longer words in a button that grows in a sideways-scrolling box pass, and the held clock passes a CSS animation that waits 60 ms, one that loops into its third round, and ten chained timers.
 - On this Mac, `tools/gate/later.ts` looks for Chromium in `~/.cache/ms-playwright` and skips the picture stage unless `PLAYWRIGHT_BROWSERS_PATH="$HOME/Library/Caches/ms-playwright"` is set. With it set, the packet's other browser checks pass.
+
+## Recheck after the repairs
+
+Before adding the cases below, `pnpm exec vitest run tests/packets/F06/found` passed all 85 tests, including all 17 in missed.test.ts. The five controls in `PACKET=F06 tests/node_modules/.bin/playwright test -c tests/visual/playwright.config.ts seen` also passed. The findings above are historical. Each missed item below now has its failing test: the three movement and pixel ones in `edges.test.ts`, and the submit input and two-row button in `missed.test.ts` through `SECOND_LOOK` in `cases.ts`.
+
+- Swap the Tasks button font, `pnpm exec vitest run tests/packets/F06/found/missed.test.ts -t monospace`: caught.
+- Move that button 7 px, `pnpm exec vitest run tests/packets/F06/found/missed.test.ts -t translateX`: caught.
+- Repaint it, `pnpm exec vitest run tests/packets/F06/found/missed.test.ts -t background`: caught.
+- Compare light Tasks with dark Tasks, `pnpm exec vitest run tests/packets/F06/found/missed.test.ts -t "opposite theme"`: caught.
+- Add a coral submit input beside Main's yes, `pnpm exec vitest run tests/packets/F06/found/missed.test.ts -t "input type submit"`: missed. APV-5 counts only one button.
+- Put the two words of a flex button in separate spans, `pnpm exec vitest run tests/packets/F06/found/missed.test.ts -t "separate rows"`: missed. Chromium shows one row before stretching and two after. I18-6 looks at each span alone.
+- Finish page-change 2 px low, `pnpm exec vitest run tests/packets/F06/found/edges.test.ts -t "exactly two"`: accepted as allowed.
+- Finish 2.25 px low, `pnpm exec vitest run tests/packets/F06/found/edges.test.ts -t "just beyond"`: caught.
+- Finish at opacity 0.95, `pnpm exec vitest run tests/packets/F06/found/edges.test.ts -t "exactly five"`: wrongly rejected. Subtracting from 1 rounds just above the MOV-2 limit.
+- Finish at opacity 0.94, `pnpm exec vitest run tests/packets/F06/found/edges.test.ts -t "six percent"`: caught.
+- Leave the old page at opacity 0.08, `pnpm exec vitest run tests/packets/F06/found/edges.test.ts -t "eight percent"`: missed. MOV-2 allows 0.05 and the check accepts anything below 0.11 here.
+- Change 16 solid pixels of a 24 by 24 part, `pnpm exec vitest run tests/packets/F06/found/edges.test.ts -t "24 px"`: missed. VIS-1 allows 1.5%, but the 24-pixel exemption lets 2.78% through.
+- Repeat in a 40 by 40 part, `pnpm exec vitest run tests/packets/F06/found/edges.test.ts -t "40 px"`: accepted at 1% as allowed.
+
+## A third look
+
+The twelve faults above and below each have a failing test beside this file; the three cases below that held have a passing test in `seen.spec.ts`.
+
+- Put a gradient lid of the button's own color over its words, `pnpm exec vitest run tests/packets/F06/found/missed.test.ts -t "runs from its color to its color"`: missed. `covered` in measure.js looks only at a layer's solid `background-color`, not its `background-image`, so the words are still read and the pixels hide under 1.5%.
+- Make a named box half see-through through an ancestor, `pnpm exec vitest run tests/packets/F06/found/missed.test.ts -t "ancestor is half see-through"`: missed. `boxOf` reads only the box's own `opacity` and `groundOf` ignores its ancestors' opacity, so a small box passes both the look and the pixels.
+- Make a named box half see-through with `filter: opacity(0.5)`, `pnpm exec vitest run tests/packets/F06/found/missed.test.ts -t "only see-through is a filter"`: missed. Neither `opacity` nor the ground reads a filter.
+- Cut a longer hint in a password field, `pnpm exec vitest run tests/packets/F06/found/missed.test.ts -t "password field"`: missed. `fieldsOf` leaves out `input[type="password"]`, so its words are neither counted nor stretched.
+- Cut a longer word in an `input type="submit"`, `pnpm exec vitest run tests/packets/F06/found/missed.test.ts -t "submit input that have no room"`: missed. `stretch` never changes a submit input's `value`, and native button words are not measured.
+- Paint a moving part 1 of 255 solid, `pnpm exec vitest run tests/packets/F06/found/moving.test.ts -t "1 of 255"`: missed. `alphaOf` treats the measured alpha value `1` as fully opaque, so `rgba(255,255,255,0.004)` passes where white is drawn.
+- Pause a Web Animation at 140 ms, `pnpm exec vitest run tests/packets/F06/found/missed.test.ts -t "page pauses stands still"`: missed. The held clock keeps advancing a paused animation, from 0.5 to 1 by 240 ms.
+- A CSS transition that starts when a style changes, `PACKET=F06 tests/node_modules/.bin/playwright test -c tests/visual/playwright.config.ts seen -g "transition in CSS"`: holds at 0.5 at 140 ms and 1 at 240 ms.
+- A CSS animation with `animation-direction: reverse`, `PACKET=F06 tests/node_modules/.bin/playwright test -c tests/visual/playwright.config.ts seen -g "runs backwards"`: holds at 0.5 halfway and 0 at the end.
+- A CSS animation with a negative delay of 100 ms, `PACKET=F06 tests/node_modules/.bin/playwright test -c tests/visual/playwright.config.ts seen -g "begins 100 ms in"`: holds, starting 0.5 full and ending at 140 ms.
