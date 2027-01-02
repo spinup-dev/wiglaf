@@ -22,6 +22,7 @@ export type TokenKind =
   | 'templateEnd';
 
 export type Token = { kind: TokenKind; value: string; pos: number; end: number };
+export type TokenFault = { pos: number; reason: string };
 
 const MULTI = [
   '>>>=',
