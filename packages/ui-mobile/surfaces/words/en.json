@@ -1,0 +1,11 @@
+{
+  "back": "Back",
+  "close": "Close",
+  "loading": "Loading",
+  "undo": "Undo",
+  "tabs": {
+    "today": "Today",
+    "tasks": "Tasks",
+    "library": "Library"
+  }
+}
