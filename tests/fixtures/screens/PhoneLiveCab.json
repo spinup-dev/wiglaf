@@ -4,7 +4,27 @@
   "why": "arriving",
   "title": "12 minutes to the Glasshouse",
   "line": "Anu meets you at the side gate.",
-  "queries": {},
+  "queries": {
+    "visit": {
+      "command": "calendar.events",
+      "args": {
+        "from": 1799346600000,
+        "until": 1799433000000
+      }
+    },
+    "gate": {
+      "command": "mail.threads",
+      "args": {
+        "words": "side gate"
+      }
+    },
+    "quotes": {
+      "command": "library.list",
+      "args": {
+        "words": "Venue comparison"
+      }
+    }
+  },
   "parts": [
     {
       "id": "way",

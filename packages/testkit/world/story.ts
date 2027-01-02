@@ -1,7 +1,6 @@
-// The one place that reads design/story.json. It's read when a world is made and never imported, so no program that
-// ships can take the drawings along.
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+// The parts of design/story.json that the world is made from. gen.ts brings the story in, because no code may import
+// design/, and a page in a browser can't read a file.
+import { told } from './generated.ts';
 
 type Step = readonly [title: string, found: string];
 type Vendor = { name: string; person?: string; email?: string };
@@ -47,6 +46,7 @@ export type StoryFile = {
   readAt?: string;
   version?: number;
   madeOn?: string;
+  shared?: { at: string };
   versions?: readonly (readonly (string | number)[])[];
 };
 export type StoryComputer = {
@@ -102,6 +102,7 @@ export type Story = {
     rows: readonly (readonly [item: string, who: string, cost: number | null, note: string])[];
     run: { helper: string; now: number; of: number; spent: number; steps: readonly Step[] };
     at1415: {
+      flowers: number;
       settled: number;
       waiting: number;
       free: number;
@@ -174,7 +175,16 @@ export type Story = {
   invitation: { to: string; role: 'member'; until: string };
   memory: { items: readonly StoryMemory[]; scout: readonly StoryMemory[] };
   helperPage: { helper: string; howItWorks: string; mayUse: readonly string[] };
-  chat: { days: readonly { day: string; lines: readonly (readonly [time: string, who: string, text: string])[] }[] };
+  chat: {
+    days: readonly {
+      day: string;
+      lines: readonly (readonly [time: string, who: string, text: string])[];
+      did: readonly [line: string, lasted: string];
+    }[];
+  };
+  plans: {
+    Free: { privateMessages: number; computer: string; browser: string; files: string; madeApps: number };
+  };
   brief: {
     at: string;
     title: string;
@@ -190,10 +200,4 @@ export type Story = {
   };
 };
 
-const FILE = join(import.meta.dirname, '../../../design/story.json');
-let read: Story | undefined;
-
-export const loadStory = (): Story => {
-  read ??= JSON.parse(readFileSync(FILE, 'utf8')) as Story;
-  return read;
-};
+export const loadStory = (): Story => told as Story;

@@ -41,6 +41,14 @@ export const dateOf = (at: Millis): string => new Date(at + OFFSET_MS).toISOStri
 /** 0 is Sunday. */
 export const weekdayOf = (at: Millis): number => new Date(at + OFFSET_MS).getUTCDay();
 
+/** '2m 10s' */
+export const secondsOf = (text: string): number => {
+  const [, minutes, seconds] = /^(?:(\d+)m)? ?(?:(\d+)s)?$/.exec(text) ?? [];
+  if (minutes === undefined && seconds === undefined)
+    throw new Error(`The story has a span nobody can read: "${text}"`);
+  return Number(minutes ?? 0) * 60 + Number(seconds ?? 0);
+};
+
 /** '1 h 10 m', '12 min', '60 h' */
 export const spanOf = (text: string): Millis => {
   const [, hours, minutes] = /^(?:(\d+) h)? ?(?:(\d+) m(?:in)?)?$/.exec(text) ?? [];

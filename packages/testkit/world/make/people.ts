@@ -11,6 +11,7 @@ import { TRADES } from '../../../protocol/src/index.ts';
 import { momentOf } from '../clock.ts';
 import { connectionId, GMAIL, helperId, MARCH_LAUNCH, userId } from '../ids.ts';
 import type { Story } from '../story.ts';
+import { MEERA, type Owned } from '../whose.ts';
 
 /** Everyone who joined. Kabir was invited and hasn't come yet. */
 export const makePeople = (story: Story): Member[] =>
@@ -80,7 +81,7 @@ const lastUse = (story: Story, at: Millis): Readonly<Record<string, Millis | und
   'Google Drive': [momentOf(story.connections.drive.readAt)].find((time) => time <= at),
 });
 
-export const makeConnections = (story: Story, at: Millis): Connection[] => {
+export const makeConnections = (story: Story, at: Millis): Owned<Connection>[] => {
   const used = lastUse(story, at);
   const active = ACCOUNTS.map(({ name, provider, since = SINCE, shared }): Connection => {
     const label = story.connections.connected.find(([known]) => known === name)?.[1];
@@ -100,7 +101,7 @@ export const makeConnections = (story: Story, at: Millis): Connection[] => {
       visibility: shared ? 'workspace' : 'private',
     };
   });
-  return [...active, makeSlack()];
+  return [...active, makeSlack()].map((it) => ({ whose: it.visibility === 'workspace' ? 'team' : MEERA, it }));
 };
 
 const makeSlack = (): Connection => ({

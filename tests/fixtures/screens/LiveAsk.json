@@ -18,6 +18,19 @@
         "baseId": "base_march_launch",
         "table": "budget_split"
       }
+    },
+    "sent": {
+      "command": "mail.threads",
+      "args": {
+        "show": "sent"
+      }
+    },
+    "evening": {
+      "command": "calendar.events",
+      "args": {
+        "from": 1804962600000,
+        "until": 1805049000000
+      }
     }
   },
   "parts": [

@@ -25,10 +25,10 @@ const isOurs = (whole: string): boolean => {
   return image.startsWith('$') && !whole.includes('@') && (!tag || /^v?\$/.test(tag));
 };
 
-const toImages = (refs: string[], steps: Set<string> = new Set()): Image[] =>
+const toImages = (refs: string[]): Image[] =>
   refs
     .map((ref) => ref.trim())
-    .filter((whole) => whole && !steps.has(whole.toLowerCase()) && !/^\d+$/.test(whole) && !isOurs(whole))
+    .filter((whole) => whole && !/^\d+$/.test(whole) && !isOurs(whole))
     .map(parts);
 
 const isCompose = (path: string): boolean => /(^|\/)(docker-)?compose[^/]*\.ya?ml$/.test(path);
@@ -85,6 +85,11 @@ type State = {
   started: boolean;
 };
 
+/** A name is a step only once a line above has made it. So the first node in "FROM node AS node" is still the image. */
+const addRef = (state: State, ref: string): void => {
+  if (!state.steps.has(ref.trim().toLowerCase())) state.refs.push(ref);
+};
+
 const FROM = /^(?:--\S+\s+)*(\S+)(?:\s+AS\s+(\S+))?/i;
 const fromOf = (rest: string, state: State): void => {
   const match = FROM.exec(rest.trim());
@@ -92,7 +97,7 @@ const fromOf = (rest: string, state: State): void => {
   if (!base) return;
   state.started = true;
   state.stage = new Map(state.global);
-  state.refs.push(filled(unquote(base), state.global));
+  addRef(state, filled(unquote(base), state.global));
   if (match[2]) state.steps.add(match[2].toLowerCase());
 };
 
@@ -115,14 +120,14 @@ const applyInstruction = (state: State, { word, rest }: Instruction): void => {
   } else if (word === 'FROM') {
     fromOf(rest, state);
   } else {
-    state.refs.push(...refsOf(word, rest, state.stage));
+    for (const ref of refsOf(word, rest, state.stage)) addRef(state, ref);
   }
 };
 
 const dockerImages = (text: string): Image[] => {
   const state: State = { global: new Map(), stage: new Map(), steps: new Set(['scratch']), refs: [], started: false };
   for (const instruction of instructions(text)) applyInstruction(state, instruction);
-  return toImages(state.refs, state.steps);
+  return toImages(state.refs);
 };
 
 /** Maps where a key called image is someone's own word. */

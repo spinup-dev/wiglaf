@@ -1,8 +1,10 @@
 import type { Base, Field, FieldType, Millis, RecordRow } from '../../../protocol/src/index.ts';
-import { DAY, dateOf, hasCome, isOver, MINUTE, momentOf } from '../clock.ts';
+import { monthName, weekdayName } from '../check/calendar-words.ts';
+import { DAY, dateOf, hasCome, isOver, MINUTE, momentOf, weekdayOf } from '../clock.ts';
 import { CUSTOMERS, LAUNCH_BASE } from '../ids.ts';
 import { refOf } from '../items.ts';
 import type { Story } from '../story.ts';
+import { MEERA, type Owned, own, type Whose } from '../whose.ts';
 
 type Values = Readonly<Record<string, string | number | null>>;
 /** One table: its fields, its rows by name, and since when it can be asked. */
@@ -13,17 +15,17 @@ type Table = {
   fields: readonly (readonly [id: string, type: FieldType, access?: Field['agentAccess']])[];
   rows: (story: Story, at: Millis) => readonly (readonly [name: string, values: Values])[];
   since?: string;
+  /** Left out: for everyone at Lantern. */
+  whose?: Whose;
 };
-
-const MONTH = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', timeZone: 'Asia/Kolkata' });
-const WEEKDAY = new Intl.DateTimeFormat('en-US', { weekday: 'long', timeZone: 'Asia/Kolkata' });
 
 /** "23 days late, due 2026-12-13" */
 const invoice = (when: string, at: Millis): Values => {
   const due = when.match(/\d{4}-\d\d-\d\d/)?.[0];
   if (!due) throw new Error(`The story has an invoice without a day: "${when}"`);
   const daysLate = Math.round((momentOf(dateOf(at)) - momentOf(due)) / DAY);
-  const day = (daysLate > -7 ? WEEKDAY : MONTH).format(momentOf(due));
+  const [, month, date] = due.split('-').map(Number);
+  const day = daysLate > -7 ? weekdayName(weekdayOf(momentOf(due))) : `${monthName(month ?? 0)} ${date}`;
   return { due, daysLate: Math.max(0, daysLate), line: daysLate > 0 ? `${daysLate} days late` : `Due ${day}` };
 };
 
@@ -62,6 +64,16 @@ const moneySplit: Table['rows'] = ({ budget: { at1415 } }) => [
   ['Waiting', { name: 'Waiting', amount: at1415.waiting }],
   ['Free', { name: 'Free', amount: at1415.free }],
 ];
+
+/** When Meera asks who hasn't answered. The two tables of that screen come from her own mail. */
+const ASKED_AT = '14:15';
+/** By then the flowers cost more than last year, and wait for an answer. */
+const budget: Table['rows'] = ({ budget: { rows, at1415 } }, at) =>
+  rows.map(([item, who, cost, note]) => {
+    const waits = hasCome(at, ASKED_AT) ? at1415.waitingOn.find(([name]) => name === who) : undefined;
+    const now = item === 'Flowers' && waits ? { cost: at1415.flowers, note: waits[1] } : { cost, note };
+    return [item, { item, who, ...now }];
+  });
 
 const TABLES: readonly Table[] = [
   {
@@ -111,7 +123,7 @@ const TABLES: readonly Table[] = [
       ['cost', 'money'],
       ['note', 'text'],
     ],
-    rows: ({ budget }) => budget.rows.map(([item, who, cost, note]) => [item, { item, who, cost, note }]),
+    rows: budget,
   },
   {
     base: LAUNCH_BASE,
@@ -122,7 +134,8 @@ const TABLES: readonly Table[] = [
       ['amount', 'money'],
     ],
     rows: moneySplit,
-    since: '14:15',
+    since: ASKED_AT,
+    whose: MEERA,
   },
   {
     base: LAUNCH_BASE,
@@ -136,7 +149,8 @@ const TABLES: readonly Table[] = [
     ],
     rows: ({ budget }) =>
       budget.at1415.waitingOn.map(([name, waitingFor, since, worth]) => [name, { name, waitingFor, since, worth }]),
-    since: '14:15',
+    since: ASKED_AT,
+    whose: MEERA,
   },
   {
     base: LAUNCH_BASE,
@@ -169,26 +183,29 @@ export const isOfTable = (row: RecordRow, table: string): boolean => row.id.star
 
 const isThere = (at: Millis) => (table: Table) => table.since === undefined || hasCome(at, table.since);
 
-export const makeRecords = (story: Story, at: Millis): RecordRow[] =>
+export const makeRecords = (story: Story, at: Millis): Owned<RecordRow>[] =>
   TABLES.filter(isThere(at)).flatMap((table) =>
-    table.rows(story, at).map(([name, values], i) => ({
-      id: `${PREFIX}${table.id}:${i + 1}` as RecordRow['id'],
-      ref: refOf('records/row', `${table.id} ${name}`),
-      values,
-      revision: 1,
-      updatedAt: momentOf(table.since ?? '2027-01-04'),
-    })),
+    own(
+      table.whose ?? 'team',
+      table.rows(story, at).map(([name, values], i) => ({
+        id: `${PREFIX}${table.id}:${i + 1}` as RecordRow['id'],
+        ref: refOf('records/row', `${table.id} ${name}`),
+        values,
+        revision: 1,
+        updatedAt: momentOf(table.since ?? '2027-01-04'),
+      })),
+    ),
   );
 
 const NAMES: readonly (Pick<Base, 'id' | 'name'> & { template?: string })[] = [
   { id: CUSTOMERS, name: 'Customers', template: 'sales' },
   { id: LAUNCH_BASE, name: 'March launch' },
 ];
-export const makeBases = (at: Millis): Base[] =>
+const basesOf = (tables: readonly Table[]): Base[] =>
   NAMES.map((base) => ({
     ...base,
-    tables: TABLES.filter((table) => table.base === base.id)
-      .filter(isThere(at))
+    tables: tables
+      .filter((table) => table.base === base.id)
       .map(({ id, name, fields }) => ({
         id,
         name,
@@ -196,3 +213,8 @@ export const makeBases = (at: Millis): Base[] =>
         views: [{ id: `${id}_table`, name: 'Table', kind: 'table' as const, query: {} }],
       })),
   }));
+/** A base with all its tables for Meera, and for the others without those that are hers. */
+export const makeBases = (at: Millis): Owned<Base>[] => {
+  const tables = TABLES.filter(isThere(at));
+  return [...own(MEERA, basesOf(tables)), ...own('team', basesOf(tables.filter(({ whose }) => whose === undefined)))];
+};
