@@ -1,4 +1,6 @@
 // axe, as A11-5 asks for: every rule that it runs by itself, on what is in the room. We turn none of them off.
+// Three are about a whole page, so axe leaves them out for one box: landmark-one-main, page-has-heading-one and region.
+// A part isn't a page. A11-2 runs axe on the screens.
 import { AxeBuilder } from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 
