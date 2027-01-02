@@ -1,12 +1,14 @@
 // SHP-3: nothing the server starts ever reaches React. It follows every import that is there at run time the way the bundler does:
 // through made files, through other people's packages, and through the import that a tag in a .tsx file adds by itself.
+import { fork } from 'node:child_process';
 import { realpathSync } from 'node:fs';
 import { relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
-import { files, ROOT } from './run.ts';
+import { files, isStarted, ROOT } from './run.ts';
 
 const STARTS = /^(services\/|packages\/protocol\/).*(?<!\.test|\.config|\.d)\.(?:tsx?|mts|mjs|js)$/;
-const REACT = /(^|\/)node_modules\/(react|react-dom|react-native)\//;
+const REACT = /(^|\/)node_modules\/(react|react-dom|react-native)(\/|$)/;
 /** Files that aren't JavaScript: a program in machine code, WebAssembly, a picture. Nothing behind them is an import. */
 const NO_CODE = /\.(node|wasm|css|svg|png|sql|md|txt|html)$/;
 
@@ -55,9 +57,8 @@ const collector = (next: Map<string, string[]>): Plugin => {
   };
 };
 
-export const serverFaults = async (): Promise<string[]> => {
-  const starts = files(STARTS);
-  if (!starts.length) return [];
+const lost = (why: string): string[] => [`The server's imports can't be followed: ${why}`];
+const followed = async (starts: string[]): Promise<string[]> => {
   const { build } = await import('vite');
   const next = new Map<string, string[]>();
   try {
@@ -76,7 +77,28 @@ export const serverFaults = async (): Promise<string[]> => {
       },
     });
   } catch (error) {
-    return [`The server's imports can't be followed: ${String(error).slice(0, 1500)}`];
+    return lost(String(error).slice(0, 1500));
   }
   return waysToReact(next, starts).map((way) => `The server reaches React: ${way}`);
 };
+
+/** build() sets NODE_ENV=production for the whole process it runs in, and every later stage would inherit that. So it gets a process of its own. */
+export const serverFaults = (): Promise<string[]> => {
+  if (!files(STARTS).length) return Promise.resolve([]);
+  return new Promise((resolve) => {
+    const own = fork(fileURLToPath(import.meta.url), { stdio: ['ignore', 'ignore', 'pipe', 'ipc'] });
+    let answer: unknown;
+    let said = '';
+    own.stderr?.on('data', (part) => {
+      said += part;
+    });
+    own.on('message', (faults) => {
+      answer = faults;
+    });
+    own.on('error', (error) => resolve(lost(String(error))));
+    own.on('close', (code, signal) =>
+      resolve(Array.isArray(answer) ? answer : lost(`no answer, ended with ${signal ?? code}. ${said.slice(-1500)}`)),
+    );
+  });
+};
+if (isStarted(import.meta.url)) process.send?.(await followed(files(STARTS)));

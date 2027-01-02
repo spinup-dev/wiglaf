@@ -5,8 +5,9 @@ const CLOSED = 'private_no_train';
 
 type Tokens = readonly Token[];
 
+// Anywhere in the name: upload_privacy says how private something is just as privacy_tier does.
 const isPrivacy = (token: Token | undefined): token is Token =>
-  (token?.kind === 'word' || token?.kind === 'name') && /^privacy(?:_|$)/i.test(token.value);
+  (token?.kind === 'word' || token?.kind === 'name') && /privacy/i.test(token.value);
 
 const startsClosed = (tokens: Tokens): boolean => {
   const at = tokens.findIndex((_, i) => wordsAt(tokens, i, 'default'));
