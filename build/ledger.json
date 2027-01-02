@@ -17,7 +17,8 @@
   "F18-tests",
   "F19-tests",
   "F21-tests",
-  "F23-build"
+  "F23-build",
+  "F25-build"
  ],
  "mending": [
   "F01",
