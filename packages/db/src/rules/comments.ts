@@ -1,61 +1,37 @@
-const blankRange = (out: string[], from: number, to: number): void => {
-  for (let i = from; i < to; i += 1) if (out[i] !== '\n') out[i] = ' ';
-};
-
-const skipQuoted = (text: string, start: number, mode: 'js' | 'sql'): number => {
+const endOfQuoted = (text: string, start: number): number => {
   const quote = text[start];
-  let i = start + 1;
-  while (i < text.length) {
-    if (mode === 'js' && text[i] === '\\') {
-      i += 2;
-      continue;
-    }
-    if (text[i] === quote) {
-      if (mode === 'sql' && text[i + 1] === quote) {
-        i += 2;
-        continue;
-      }
-      return i + 1;
-    }
-    i += 1;
+  for (let i = start + 1; i < text.length; i += 1) {
+    if (text[i] === '\\') i += 1;
+    else if (text[i] === quote) return i + 1;
+    // Only a template goes over lines. So this was no string, but a quote inside a regular expression.
+    else if (text[i] === '\n' && quote !== '`') return i;
   }
   return text.length;
 };
 
-const skipBlockComment = (text: string, start: number): number => {
-  const end = text.indexOf('*/', start + 2);
-  return end === -1 ? text.length : end + 2;
+const endOf = (text: string, mark: string, from: number): number => {
+  const at = text.indexOf(mark, from);
+  return at === -1 ? text.length : at;
 };
 
-type Skip = { stop: number; blank: boolean };
-
-const skipAt = (text: string, i: number, mode: 'js' | 'sql', linePrefix: string): Skip | null => {
-  const ch = text[i];
-  const next = text[i + 1];
-  if (ch === "'" || (mode === 'js' && (ch === '"' || ch === '`'))) {
-    return { stop: skipQuoted(text, i, mode), blank: false };
-  }
-  if (ch === '/' && next === '*') return { stop: skipBlockComment(text, i), blank: true };
-  if (ch === linePrefix[0] && next === linePrefix[1]) {
-    const newline = text.indexOf('\n', i + 2);
-    return { stop: newline === -1 ? text.length : newline, blank: true };
-  }
+/** Where the string or comment that begins here ends. Null when neither does. */
+const pieceAt = (text: string, i: number): { readonly end: number; readonly comment: boolean } | null => {
+  if (text.startsWith('//', i)) return { end: endOf(text, '\n', i), comment: true };
+  if (text.startsWith('/*', i)) return { end: endOf(text, '*/', i + 2) + 2, comment: true };
+  if (/['"`]/.test(text[i] ?? '')) return { end: endOfQuoted(text, i), comment: false };
   return null;
 };
 
-/** Replaces comments with spaces while keeping every newline, so line numbers stay exact. */
-export const blankComments = (text: string, mode: 'js' | 'sql'): string => {
-  const out = text.split('');
-  const linePrefix = mode === 'js' ? '//' : '--';
+/** TypeScript with its comments blanked out. Every line keeps its number. */
+export const withoutComments = (text: string): string => {
+  let out = '';
   let i = 0;
   while (i < text.length) {
-    const skip = skipAt(text, i, mode, linePrefix);
-    if (!skip) {
-      i += 1;
-      continue;
-    }
-    if (skip.blank) blankRange(out, i, skip.stop);
-    i = skip.stop;
+    const piece = pieceAt(text, i);
+    const end = piece?.end ?? i + 1;
+    const part = text.slice(i, end);
+    out += piece?.comment ? part.replace(/[^\n]/g, ' ') : part;
+    i = end;
   }
-  return out.join('');
+  return out;
 };

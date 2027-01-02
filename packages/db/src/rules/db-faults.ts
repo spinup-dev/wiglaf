@@ -1,68 +1,55 @@
-import { blankComments } from './comments.ts';
-import { type FromStatement, fromStatements } from './imports.ts';
+import { withoutComments } from './comments.ts';
 import type { Files } from './types.ts';
 
-const SOURCE = /\.(?:tsx?|mts|cts|jsx?|mjs|cjs)$/;
-const PG_DRIVER = /^(?:pg(?:\/.*)?|pg-pool|pg-native|postgres(?:\/.*)?|@neondatabase\/.*)$/;
-const DB_SPECIFIER = /^@app\/db(?:\/|$)/;
-const RAW_POOL = /\b(?:pool|getPool|createPool)\b/;
-const RAW_POOL_PATH = /^@app\/db\/pool(?:\/|$)/;
+const SOURCE = /\.[cm]?[jt]sx?$/;
 
-type Allowances = { pg: boolean; signIn: boolean; catalog: boolean };
+type Rule = { readonly finds: RegExp; readonly why: string; readonly allowed: readonly string[] };
 
-const allowances = (file: string): Allowances => ({
-  pg: file.startsWith('packages/testkit/'),
-  signIn: file.startsWith('services/gateway/src/auth/'),
-  catalog: file.startsWith('packages/scanner/') || file.startsWith('apps/desk/'),
-});
+// packages/testkit opens a Postgres of its own for tests, so a door that is shut to it would protect nothing.
+const OWN = ['packages/db/', 'packages/testkit/'];
+
+const RULES: readonly Rule[] = [
+  {
+    finds:
+      /(?:\bfrom|\bimport|\bimport\s*\(|\brequire\s*\()\s*['"`](?:pg|pg-[\w-]+|postgres|@neondatabase\/[\w-]+)(?:\/[^'"`]*)?['"`]/g,
+    why: 'opens Postgres itself. Use a door of @app/db',
+    allowed: OWN,
+  },
+  {
+    finds:
+      /\b(?:import|export)\b[^;'"`]*\b(?:pool|getPool|createPool)\b[^;'"`]*\bfrom\s*['"]@app\/db(?:\/[^'"]*)?['"]|['"`]@app\/db\/pool\b/g,
+    why: 'takes the pool of @app/db. Use one of its doors',
+    allowed: OWN,
+  },
+  // The name alone is enough, however it was reached: a call, a renamed import, or taken out of an object.
+  {
+    finds: /\bwithSignIn\b/g,
+    why: 'uses withSignIn outside services/gateway/src/auth/',
+    allowed: [...OWN, 'services/gateway/src/auth/'],
+  },
+  {
+    finds: /\bwithCatalog\b/g,
+    why: 'uses withCatalog outside packages/scanner/ and apps/desk/',
+    allowed: [...OWN, 'packages/scanner/', 'apps/desk/'],
+  },
+];
 
 const lineAt = (text: string, index: number): number => text.slice(0, index).split('\n').length;
-const faultLine = (file: string, line: number, why: string): string => `${file}:${line} ${why}`;
 
-const statementFaults = (file: string, text: string, statement: FromStatement, allow: Allowances): string[] => {
-  const line = lineAt(text, statement.index);
-  const why: string[] = [];
-  if (PG_DRIVER.test(statement.specifier) && !allow.pg) {
-    why.push(`imports the database driver ${statement.specifier} outside packages/db`);
+const faultsInFile = (file: string, source: string): readonly string[] => {
+  const rules = RULES.filter((rule) => !rule.allowed.some((folder) => file.startsWith(folder)));
+  if (!SOURCE.test(file) || rules.length === 0) return [];
+  const text = withoutComments(source);
+  const byLine = new Map<number, string>();
+  for (const { finds, why } of rules) {
+    for (const match of text.matchAll(finds)) {
+      const line = lineAt(text, match.index);
+      if (!byLine.has(line)) byLine.set(line, `${file}:${line} ${why}`);
+    }
   }
-  if (!DB_SPECIFIER.test(statement.specifier)) return why.map((word) => faultLine(file, line, word));
-  if (RAW_POOL.test(statement.clause) || RAW_POOL_PATH.test(statement.specifier)) {
-    why.push('imports the raw pool from @app/db; use a door instead');
-  }
-  if (/\bwithSignIn\b/.test(statement.clause) && !allow.signIn) {
-    why.push('uses withSignIn outside services/gateway/src/auth/');
-  }
-  if (/\bwithCatalog\b/.test(statement.clause) && !allow.catalog) {
-    why.push('uses withCatalog outside packages/scanner/ and apps/desk/');
-  }
-  return why.map((word) => faultLine(file, line, word));
+  return [...byLine].sort(([a], [b]) => a - b).map(([, fault]) => fault);
 };
 
-const callFaults = (file: string, text: string, pattern: RegExp, why: string): string[] =>
-  [...text.matchAll(pattern)].map((match) => faultLine(file, lineAt(text, match.index ?? 0), why));
-
-const faultsInFile = (file: string, raw: string): string[] => {
-  if (!SOURCE.test(file) || file.startsWith('packages/db/')) return [];
-  const text = blankComments(raw, 'js');
-  const allow = allowances(file);
-  return [
-    ...fromStatements(text).flatMap((statement) => statementFaults(file, text, statement, allow)),
-    ...(allow.signIn
-      ? []
-      : callFaults(file, text, /\.\s*withSignIn\s*\(/g, 'calls withSignIn outside services/gateway/src/auth/')),
-    ...(allow.catalog
-      ? []
-      : callFaults(file, text, /\.\s*withCatalog\s*\(/g, 'calls withCatalog outside packages/scanner/ and apps/desk/')),
-  ];
-};
-
-const keyOf = (fault: string): string => /^([^:]+:\d+)\s/.exec(fault)?.[1] ?? fault;
-
-const dedupe = (faults: string[]): string[] => {
-  const seen = new Map<string, string>();
-  for (const fault of faults) if (!seen.has(keyOf(fault))) seen.set(keyOf(fault), fault);
-  return [...seen.values()];
-};
-
+/** DAT-1: who reaches Postgres past the door that is theirs. One line for each fault, "path:line what's wrong". */
 export const dbFaults = (files: Files): string[] =>
-  dedupe(Object.entries(files).flatMap(([file, raw]) => faultsInFile(file, raw)));
+  Object.entries(files).flatMap(([file, text]) => faultsInFile(file, text));

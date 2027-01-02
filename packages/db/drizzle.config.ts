@@ -1,13 +1,2 @@
-export default {
-  dialect: 'postgresql',
-  schema: [
-    './src/schema/tables-1.ts',
-    './src/schema/tables-2.ts',
-    './src/schema/tables-3.ts',
-    './src/schema/tables-4.ts',
-    './src/schema/tables-5.ts',
-    './src/schema/tables-6.ts',
-    './src/schema/tables-7.ts',
-  ],
-  out: './drizzle',
-};
+// Only for reading a database back and comparing it (DAT-4). The SQL in contracts/postgres makes the tables, never drizzle-kit.
+export default { dialect: 'postgresql', schema: './src/schema/index.ts', out: './drizzle' };

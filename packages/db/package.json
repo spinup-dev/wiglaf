@@ -15,8 +15,5 @@
   "devDependencies": {
     "@types/pg": "catalog:tools",
     "drizzle-kit": "catalog:tools"
-  },
-  "scripts": {
-    "postinstall": "node ./scripts/patch-drizzle-kit.mjs"
   }
 }
