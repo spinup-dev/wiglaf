@@ -114,15 +114,18 @@ export class Visitor {
   /** Each line that can be seen now. A part that was folded away may keep its old words, and they don't count. */
   words(): Promise<string[]> {
     return this.page.evaluate(() => {
-      const seen = { opacityProperty: true, visibilityProperty: true };
+      const isSeen = (el: Element): boolean =>
+        el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) &&
+        !el.closest('[aria-hidden=true], script, style');
+      const lineOf = (el: Element): Element =>
+        el.parentElement && getComputedStyle(el).display === 'inline' ? lineOf(el.parentElement) : el;
       const lines = new Map<Element, string>();
-      const walker = document.createTreeWalker(document.getElementById('root') ?? document.body, NodeFilter.SHOW_TEXT);
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
       while (walker.nextNode()) {
-        const parent = walker.currentNode.parentElement;
-        if (!parent?.checkVisibility(seen) || parent.closest('[aria-hidden=true], script, style')) continue;
-        let box = parent;
-        while (box.parentElement && getComputedStyle(box).display === 'inline') box = box.parentElement;
-        lines.set(box, (lines.get(box) ?? '') + walker.currentNode.textContent);
+        const { parentElement: parent, textContent } = walker.currentNode;
+        if (!parent || !isSeen(parent)) continue;
+        const line = lineOf(parent);
+        lines.set(line, (lines.get(line) ?? '') + textContent);
       }
       return [...lines.values()].map((line) => line.replace(/\s+/g, ' ').trim()).filter(Boolean);
     });
