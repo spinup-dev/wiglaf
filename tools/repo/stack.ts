@@ -4,7 +4,7 @@
 import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { cratesIn, settingsOf } from './cargo.ts';
-import { entriesOf } from './compose.ts';
+import { entriesOf, unquote } from './compose.ts';
 import { imagesIn } from './images.ts';
 import { command, files, ROOT, read, readJson, there } from './run.ts';
 
@@ -145,10 +145,20 @@ const satisfies = (want: string, version: string): boolean => {
   return Boolean(have) && inRange(want, have ?? []);
 };
 
-const lockFaults = (stack: Stack): string[] => {
-  if (!there('pnpm-lock.yaml')) return ['pnpm-lock.yaml is missing'];
-  const lock = read('pnpm-lock.yaml');
-  return CATALOGS.flatMap((name) =>
+/** pnpm writes every override at the top of its lock file, also one that nothing needs today. */
+const overrideFaults = (lock: string, wanted: Versions): string[] => {
+  const pairs = [...lockBlock(lock, 'overrides').matchAll(/^ {2}('[^']+'|"[^"]+"|\S+): (.+)$/gm)];
+  const locked = new Map(pairs.map(([, name = '', version = '']) => [unquote(name), unquote(version)]));
+  return [...new Set([...Object.keys(wanted), ...locked.keys()])]
+    .filter((name) => locked.get(name) !== wanted[name])
+    .map((name) => {
+      const [has, wants] = [locked.get(name) ?? 'missing', wanted[name] ?? 'nothing about it'];
+      return `pnpm-lock.yaml: the override ${name} is ${has}, and stack.json says ${wants}. Run pnpm install`;
+    });
+};
+
+const catalogFaults = (lock: string, stack: Stack): string[] =>
+  CATALOGS.flatMap((name) =>
     [...catalogOf(lock, name).matchAll(/^ {4}'?([^':]+)'?:\n {6}specifier: (.+)\n {6}version: (.+)$/gm)]
       .map((m) => m.slice(1).map((word) => word.replaceAll("'", '')))
       .filter(([dependency = '', specifier = '', version = '']) => {
@@ -157,6 +167,11 @@ const lockFaults = (stack: Stack): string[] => {
       })
       .map(([dependency, , version]) => `pnpm-lock.yaml: ${dependency} is ${version} under ${name}. Run pnpm install`),
   );
+
+const lockFaults = (stack: Stack): string[] => {
+  if (!there('pnpm-lock.yaml')) return ['pnpm-lock.yaml is missing'];
+  const lock = read('pnpm-lock.yaml');
+  return [...catalogFaults(lock, stack), ...overrideFaults(lock, stack.pnpm.overrides)];
 };
 
 const hasCrate = (): boolean => files(/(^|\/)Cargo\.toml$/).some((path) => /^\s*\[package\]/m.test(read(path)));
