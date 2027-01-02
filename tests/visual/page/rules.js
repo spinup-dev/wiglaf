@@ -44,6 +44,12 @@
       return hasOwnWords(el) && !el.closest(ABSENT) && isShown(el) && width > 1.5 && height > 1.5;
     });
   const wasOneLine = new Set();
+  const PRESSED = 'button, a, [role="button"], [role="tab"], [role="menuitem"]';
+  const pressedBoxes = () =>
+    [...document.body.querySelectorAll(PRESSED)].filter((el) => {
+      const { width, height } = el.getBoundingClientRect();
+      return !el.closest(ABSENT) && isShown(el) && width > 1.5 && height > 1.5 && linesOf(el) > 0;
+    });
   /** Every word 40% longer, with tall and deep letters, as in a language that needs more room. */
   const longer = (text) => text.replace(/\S+/g, (word) => word + 'Åĝ'.repeat(Math.ceil(word.length / 5)));
   const stretch = () => {
@@ -52,11 +58,10 @@
       else field.placeholder = longer(field.placeholder);
     }
     const boxes = textBoxes();
-    for (const el of boxes) if (linesOf(el) === 1) wasOneLine.add(el);
+    for (const el of [...boxes, ...pressedBoxes()]) if (linesOf(el) === 1) wasOneLine.add(el);
     const texts = boxes.flatMap((el) => [...el.childNodes]).filter((node) => node.nodeType === 3);
     for (const text of texts) text.textContent = longer(text.textContent);
   };
-  const PRESSED = 'button, a, [role="button"], [role="tab"], [role="menuitem"]';
   const textRect = (el) => {
     const range = document.createRange();
     range.selectNodeContents(el);
@@ -112,6 +117,9 @@
           const says = cutFault(el);
           return says ? [{ key: keyOf(el), says }] : [];
         }),
+        pressedBoxes()
+          .filter((el) => !hasOwnWords(el) && wasOneLine.has(el) && linesOf(el) > 1)
+          .map((el) => ({ key: keyOf(el), says: `"${nameOf(el)}" breaks into two lines` })),
       );
   const keys = new Map();
   const keyOf = (el) => {
@@ -138,7 +146,7 @@
   const painted = (color) => {
     const wanted = String(colorOf(color));
     const buttons = document.querySelectorAll(
-      `${PRESSED}, [data-part="button"], [data-part="primary"], [data-part="yes"]`,
+      `${PRESSED}, input:is([type="submit"], [type="button"], [type="reset"]), [data-part="button"], [data-part="primary"], [data-part="yes"]`,
     );
     const matches = (value) => String(colorOf(value)) === wanted;
     const coral = (el) => {
