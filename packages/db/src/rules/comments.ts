@@ -1,9 +1,9 @@
-/** After these words a slash begins a pattern. After any other word it divides. */
-const BEFORE_PATTERN = new Set(
-  'return throw case delete void typeof instanceof in of new yield await else do default'.split(' '),
-);
+/** After these words and signs a slash begins a pattern. After any other word it divides. */
+const WORDS_BEFORE = 'return throw case delete void typeof instanceof in of new yield await else do default'.split(' ');
+const BEFORE_PATTERN = new Set(['', ...WORDS_BEFORE, ...'(,=:[!&|?{;+-*%^~>', '${']);
 
 const TEMPLATE_TEXT = /(?:\\[\s\S]|\$(?!\{)|[^\\$`])+/y;
+const TEMPLATE_SIGN = /\$\{|[\s\S]/y;
 const WORD = /[\p{L}\p{N}_$]+/uy;
 // `://` is an address in the text of a page. And a comment that never closes is no comment.
 const COMMENT = /(?<!:)\/\/[^\n]*|\/\*[\s\S]*?\*\//y;
@@ -18,7 +18,7 @@ const matchAt = (kind: RegExp, text: string, at: number): string => {
 /** Whether a slash after this piece begins a pattern. After `)` and `}` only a parser knows, so the caller says. */
 const beginsPattern = (before: string, afterBracket: boolean): boolean => {
   if (before === ')' || before === '}') return afterBracket;
-  return before === '' || BEFORE_PATTERN.has(before) || /^(?:\$\{|[(,=:[!&|?{;+\-*%^~>])$/.test(before);
+  return BEFORE_PATTERN.has(before);
 };
 
 const codePiece = (text: string, at: number, before: string, afterBracket: boolean): string => {
@@ -27,7 +27,7 @@ const codePiece = (text: string, at: number, before: string, afterBracket: boole
 };
 
 const templatePiece = (text: string, at: number): string =>
-  matchAt(TEMPLATE_TEXT, text, at) || (text[at] === '$' ? '${' : (text[at] ?? ''));
+  matchAt(TEMPLATE_TEXT, text, at) || matchAt(TEMPLATE_SIGN, text, at);
 
 type Place = 'code' | 'template';
 
