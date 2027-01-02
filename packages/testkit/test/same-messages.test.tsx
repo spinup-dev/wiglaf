@@ -4,18 +4,7 @@ import { cleanup } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { Device } from '../../client/test/fakes.ts';
 import type { Client, ClientCommand } from '../../protocol/src/index.ts';
-import {
-  bothClients,
-  CARD,
-  DONE,
-  FIND,
-  fateOf,
-  nameOf,
-  REMOVE,
-  SET_DONE,
-  TASK,
-  yes,
-} from './both-clients.tsx';
+import { bothClients, CARD, DONE, FIND, fateOf, nameOf, REMOVE, SET_DONE, TASK, yes } from './both-clients.tsx';
 
 afterEach(cleanup);
 describe.each(bothClients(() => new Device()))('%s', (_, open) => {
