@@ -9,8 +9,6 @@
   "F06-tests",
   "F07-tests",
   "F08-tests",
-  "F10-build",
-  "F10-check",
   "F10-tests",
   "F12-tests",
   "F18-tests",
@@ -22,6 +20,7 @@
   "F02",
   "F05",
   "F06",
+  "F10",
   "F19"
  ]
 }
