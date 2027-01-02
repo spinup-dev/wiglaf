@@ -22,7 +22,10 @@ type Card = {
   effect: Effect;
 };
 
-const emailCard = (story: Story, at: { to: readonly string[]; cc: readonly string[]; subject: string; body: string }) => {
+const emailCard = (
+  story: Story,
+  at: { to: readonly string[]; cc: readonly string[]; subject: string; body: string },
+) => {
   const recipients: Recipient[] = [
     ...at.to.map((address) => ({ address, as: 'to' as const })),
     ...at.cc.map((address) => ({ address, as: 'cc' as const })),

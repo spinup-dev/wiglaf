@@ -25,7 +25,11 @@ const lastAndNext = (rhythm: Rhythm, at: Millis): Pick<Watch, 'lastRunAt' | 'nex
   return { ...(last === undefined ? {} : { lastRunAt: last }), ...(next === undefined ? {} : { nextRunAt: next }) };
 };
 
-type Runs = Pick<Watch, 'kind' | 'cron' | 'instruction' | 'config'> & { helper: string; rhythm: Rhythm; watches?: true };
+type Runs = Pick<Watch, 'kind' | 'cron' | 'instruction' | 'config'> & {
+  helper: string;
+  rhythm: Rhythm;
+  watches?: true;
+};
 /** The fourth thing that runs by itself, the unpaid invoices, is a workflow. */
 const RUNS: Readonly<Record<string, Runs>> = {
   'Morning brief': {
@@ -86,7 +90,11 @@ const invoiceSteps = (story: Story, firm: string): WorkflowStep[] => {
   if (!look || !split || !kind || !strict || !ask) throw new Error('The story’s workflow has fewer steps than drawn');
   const writes = { kind: 'helper', helperId: helperId('Desk'), then: 'ask', forEach: { from: '/late/rows' } } as const;
   const invoices = refOf('records/table', 'Invoices');
-  const args = { baseId: CUSTOMERS, table: 'invoices', query: { where: [{ field: 'daysLate', is: 'more', value: 14 }] } };
+  const args = {
+    baseId: CUSTOMERS,
+    table: 'invoices',
+    query: { where: [{ field: 'daysLate', is: 'more', value: 14 }] },
+  };
   const dev = story.people.find(({ name }) => name === 'Dev Shah');
   return [
     { ...look, id: 'late', kind: 'command', command: 'records.find', args, then: 'split' },

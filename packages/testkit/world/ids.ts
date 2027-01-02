@@ -1,4 +1,13 @@
-import type { AgentId, BaseId, ConnectionId, HandId, HelperId, TaskId, UserId, WorkspaceId } from '../../protocol/src/index.ts';
+import type {
+  AgentId,
+  BaseId,
+  ConnectionId,
+  HandId,
+  HelperId,
+  TaskId,
+  UserId,
+  WorkspaceId,
+} from '../../protocol/src/index.ts';
 
 /** Readable on purpose: a test that fails names who and what. */
 const idOf = (kind: string, name: string): string => `${kind}_${name.toLowerCase().replace(/[^a-z0-9]+/g, '_')}`;

@@ -1,5 +1,12 @@
 import { createHash } from 'node:crypto';
-import { ARTIFACT_KINDS, type Artifact, type ArtifactKind, canonicalize, type Millis, type Ref } from '../../../protocol/src/index.ts';
+import {
+  ARTIFACT_KINDS,
+  type Artifact,
+  type ArtifactKind,
+  canonicalize,
+  type Millis,
+  type Ref,
+} from '../../../protocol/src/index.ts';
 import { momentOf } from '../clock.ts';
 import { refOf } from '../items.ts';
 import { loadStory, type Story, type StoryFile } from '../story.ts';
@@ -75,7 +82,9 @@ const makeFile = (key: string, file: StoryFile, at: Millis): Artifact | undefine
     id: `file_${key.replaceAll('-', '_')}` as Artifact['id'],
     kind: kindOf(file.kind),
     title: file.title ?? loadStory().budget.file.title,
-    hash: createHash('sha256').update(canonicalize([key, version, file])).digest('hex'),
+    hash: createHash('sha256')
+      .update(canonicalize([key, version, file]))
+      .digest('hex'),
     version,
     privacy: 'private_no_train',
     ...(PEOPLE.has(madeBy) ? {} : { producer }),

@@ -45,4 +45,3 @@ const makeComputer = (row: StoryComputer, at: Millis): Computer => {
 
 export const makeComputers = (story: Story, at: Millis): Computer[] =>
   story.computers.rows.filter((row) => !row.since || hasCome(at, row.since)).map((row) => makeComputer(row, at));
-

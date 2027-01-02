@@ -48,9 +48,14 @@ const visitEmail = (at: Millis): Phase =>
 /** The first email gets its yes at 9:12. Kiran answers at 9:31, and the answer to him at 11:50 orders the badges. */
 const badges = (at: Millis): Phase => {
   if (isOver(at, '11:50')) return { status: 'resolved' };
-  if (hasCome(at, '09:31')) return { status: 'needs_input', line: 'Your answer to Kiran', approvalId: 'approval_answer_kiran' as ApprovalOf };
+  if (hasCome(at, '09:31'))
+    return { status: 'needs_input', line: 'Your answer to Kiran', approvalId: 'approval_answer_kiran' as ApprovalOf };
   if (isOver(at, '09:12')) {
-    return { status: 'working', line: 'Waiting for Kiran', waitingOn: { who: 'Northgate Print', since: momentOf('09:12') } };
+    return {
+      status: 'working',
+      line: 'Waiting for Kiran',
+      waitingOn: { who: 'Northgate Print', since: momentOf('09:12') },
+    };
   }
   return { status: 'needs_input', approvalId: 'approval_badges' as ApprovalOf };
 };
@@ -59,7 +64,10 @@ type ApprovalOf = NonNullable<Task['approvalId']>;
 const NEEDS_YOU: Readonly<Record<string, { since: string; phase: (at: Millis) => Phase }>> = {
   'visit-email': { since: FIRST_SEEN, phase: visitEmail },
   badges: { since: '09:08', phase: badges },
-  venue: { since: '2027-01-04T16:12', phase: () => ({ status: 'needs_input', results: [fileRef('venue-comparison')] }) },
+  venue: {
+    since: '2027-01-04T16:12',
+    phase: () => ({ status: 'needs_input', results: [fileRef('venue-comparison')] }),
+  },
 };
 
 const needsYou = (story: Story, at: Millis): Task[] =>
@@ -83,7 +91,12 @@ const signUp = (at: Millis): Phase => {
 const phaseOf = (work: StoryWorking, at: Millis): Phase => {
   const phase = work.id === 'sign-up' ? signUp(at) : {};
   const said = work.states?.findLast(([time]) => hasCome(at, time))?.[1];
-  return { status: 'working', now: work.now, line: hasCome(at, FIRST_SEEN) ? work.line : (said ?? work.line), ...phase };
+  return {
+    status: 'working',
+    now: work.now,
+    line: hasCome(at, FIRST_SEEN) ? work.line : (said ?? work.line),
+    ...phase,
+  };
 };
 
 /** Except for the sign-up form, the story knows one state of each: that of 9:10. */
@@ -91,7 +104,8 @@ const working = (story: Story, at: Millis): Task[] =>
   story.tasks.working.map((work) => {
     const { now = work.now, ...phase } = phaseOf(work, at);
     const { note } = work;
-    const notes = note && hasCome(at, note.at) ? [{ by: helperId(work.helper), at: momentOf(note.at), text: note.text }] : [];
+    const notes =
+      note && hasCome(at, note.at) ? [{ by: helperId(work.helper), at: momentOf(note.at), text: note.text }] : [];
     return makeTask(
       {
         id: taskId(work.id),
@@ -151,7 +165,13 @@ const ready = (story: Story, at: Millis): Task[] =>
 const waiting = (story: Story): Task[] =>
   story.tasks.waiting.map(({ id, title, line, since }) =>
     makeTask(
-      { id: taskId(id), title, line, status: 'working', waitingOn: { who: 'LightHouse Audio', since: momentOf(since) } },
+      {
+        id: taskId(id),
+        title,
+        line,
+        status: 'working',
+        waitingOn: { who: 'LightHouse Audio', since: momentOf(since) },
+      },
       since,
     ),
   );
@@ -181,7 +201,12 @@ const yours = (story: Story, at: Millis): Task[] =>
     const dueAt = DUE[due];
     const called = title === 'Call the caterer' && isOver(at, '12:00');
     return makeTask(
-      { id: taskId(title), title, status: called ? 'resolved' : 'suggested', ...(dueAt ? { dueAt: momentOf(dueAt) } : {}) },
+      {
+        id: taskId(title),
+        title,
+        status: called ? 'resolved' : 'suggested',
+        ...(dueAt ? { dueAt: momentOf(dueAt) } : {}),
+      },
       FIRST_SEEN,
     );
   });

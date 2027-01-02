@@ -1,4 +1,12 @@
-import type { Connection, ConnectionId, Helper, Invitation, Member, Millis, Trade } from '../../../protocol/src/index.ts';
+import type {
+  Connection,
+  ConnectionId,
+  Helper,
+  Invitation,
+  Member,
+  Millis,
+  Trade,
+} from '../../../protocol/src/index.ts';
 import { TRADES } from '../../../protocol/src/index.ts';
 import { momentOf } from '../clock.ts';
 import { connectionId, GMAIL, helperId, MARCH_LAUNCH, userId } from '../ids.ts';

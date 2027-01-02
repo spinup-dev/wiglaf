@@ -33,7 +33,9 @@ export const makeMessages = ({ channel }: Story, at: Millis): ChatMessage[] =>
       const id = `message_march_launch_${i + 1}`;
       const message = makeMessage({ id, who, time, text }, channel.people, MARCH_LAUNCH);
       const { mark, by, on } = channel.votes;
-      return on === `${who.split(',')[0]} ${time}` ? { ...message, reactions: [{ mark, by: by.map(userId) }] } : message;
+      return on === `${who.split(',')[0]} ${time}`
+        ? { ...message, reactions: [{ mark, by: by.map(userId) }] }
+        : message;
     });
 
 const CARD = 'the card: ';
@@ -59,7 +61,12 @@ const keyOf = (story: Story, title: string): string => {
 const named = (names: readonly string[]): { id: UserId; name: string }[] =>
   names.map((name) => ({ id: userId(name), name }));
 
-export const makeChannels = (story: Story, at: Millis, helpers: readonly Helper[], files: readonly Artifact[]): Channel[] => {
+export const makeChannels = (
+  story: Story,
+  at: Millis,
+  helpers: readonly Helper[],
+  files: readonly Artifact[],
+): Channel[] => {
   const { channel, channels } = story;
   const here = new Set(files.map((file) => file.title));
   const last = makeMessages(story, at).at(-1);

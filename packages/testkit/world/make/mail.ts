@@ -76,7 +76,13 @@ export const makeCalendar = (story: Story): CalendarEvent[] => {
       .map(([from, until, title, who]) => {
         const { people = who === 'Meera' ? [] : who.split(' and '), place } = MORE[title] ?? {};
         const day = dayOf(column);
-        return makeEvent({ title, people, from: `${day}T${from}`, until: `${day}T${until}`, ...(place ? { place } : {}) });
+        return makeEvent({
+          title,
+          people,
+          from: `${day}T${from}`,
+          until: `${day}T${until}`,
+          ...(place ? { place } : {}),
+        });
       }),
   );
   const { launch, workspace } = story;
