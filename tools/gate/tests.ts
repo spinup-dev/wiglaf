@@ -76,7 +76,7 @@ export const runVitest = (folder: string): Result[] => {
 
 /** One line for each test, for CI to sign. */
 export const writeResults = (job: Job, results: Result[]): void => {
-  const known = new Set(job.tests.map((t) => t.id));
+  const known = new Set(job.tests.filter((t) => t.from !== 'second look').map((t) => t.id));
   mkdirSync(join(ROOT, OUT), { recursive: true });
   const lines = results
     .filter((r) => known.has(r.id))

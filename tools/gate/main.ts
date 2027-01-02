@@ -134,9 +134,12 @@ const LEAST_TRIED = 8;
 const lookFaults = ({ packet }: Job): string[] => {
   const path = `${packet.tests}/found/LOOK.md`;
   if (!there(path)) return [`${path} is missing. Write what you tried, with the command`];
-  const tried = read(path)
-    .split('\n')
-    .filter((l) => /^(-|\d+\.) .*`[^`]+`/.test(l)).length;
+  const tried = new Set(
+    read(path)
+      .split('\n')
+      .filter((l) => /^(-|\d+\.) .*`[^`]+`/.test(l))
+      .map((line) => line.replace(/^(-|\d+\.)\s+/, '').trim()),
+  ).size;
   return tried >= LEAST_TRIED
     ? []
     : [`${path} names ${tried} things you tried with their command. ${LEAST_TRIED} are the least`];

@@ -106,13 +106,14 @@ const resultsOf = (jobs: Job[]): { lines: Line[]; reopen: string[] } => {
   const lines: Line[] = [];
   const reopen = new Set<string>();
   for (const job of jobs.filter((j) => j.kind !== 'tests')) {
-    const known = new Set(job.tests.map((t) => t.id));
-    pictureFaults(job);
-    const all = [...runVitest(job.packet.tests), ...pictureResults()];
+    const known = new Set(job.tests.filter((t) => t.from !== 'second look').map((t) => t.id));
+    const faults = pictureFaults(job);
+    const pictures = pictureResults();
+    const all = [...runVitest(job.packet.tests), ...pictures];
     lines.push(
       ...all.filter((r) => known.has(r.id)).map((r) => ({ id: r.id, status: r.status, packet: job.packet.id })),
     );
-    const isBroken = job.kind === 'check' && all.some((r) => r.status === 'fail');
+    const isBroken = job.kind === 'check' && (faults.length > 0 || all.some((r) => r.status === 'fail'));
     if (isBroken) reopen.add(job.packet.id);
     if (job.kind === 'check' && !isBroken)
       lines.push({ id: `LOOK-${job.packet.id}`, status: 'pass', packet: job.packet.id });
