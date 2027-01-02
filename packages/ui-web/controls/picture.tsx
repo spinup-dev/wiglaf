@@ -1,60 +1,43 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Icon } from './icon.tsx';
 
 export type PictureState = 'loading' | 'shown' | 'failed';
-
 export type PictureProps = {
   source: string;
+  /** What's in it, in words. Empty when it's only there to look at. */
   alt: string;
-  /** The words under a picture that didn't open. */
-  failedLabel?: string;
-  /** Fixed state for a drawing or a sample; otherwise the picture follows its load. */
+  /** What it says when it doesn't open. */
+  failedLabel: string;
+  /** Its size. */
+  className?: string;
+  /** For a drawing that stands still. By itself it follows its picture. */
   state?: PictureState;
 };
 
-type LoadState = 'loading' | 'shown' | 'failed';
-
-/** A photo or a page, small. */
-export const Picture = ({ source, alt, failedLabel = '', state: fixed }: PictureProps) => {
-  const [loaded, setLoaded] = useState<LoadState>(source ? 'loading' : 'failed');
-  useEffect(() => {
-    setLoaded(source ? 'loading' : 'failed');
-  }, [source]);
-  const state = fixed ?? loaded;
-  if (state === 'loading')
+const Loaded = ({ source, alt, failedLabel, className, state }: PictureProps) => {
+  const [found, setFound] = useState<PictureState>(source ? 'loading' : 'failed');
+  const now = state ?? found;
+  const box = `relative flex shrink-0 overflow-hidden rounded-button ${className}`;
+  if (now === 'failed')
     return (
-      <span className="relative flex shrink-0 w-168 h-112 rounded-button overflow-hidden bg-fill-strong">
-        {fixed ? null : (
-          <img
-            src={source}
-            alt=""
-            onLoad={() => setLoaded('shown')}
-            onError={() => setLoaded('failed')}
-            className="hidden"
-          />
-        )}
-      </span>
-    );
-  if (state === 'shown')
-    return (
-      <span className="relative flex shrink-0 w-168 h-112 rounded-button overflow-hidden">
-        <img
-          src={source}
-          alt={alt}
-          onLoad={() => setLoaded('shown')}
-          onError={() => setLoaded('failed')}
-          className="flex shrink-0 w-168 h-112 object-cover"
-        />
+      <span className={`${box} flex-col items-center justify-center gap-6 bg-fill text-ink-quiet`}>
+        <Icon name="picture" size={20} {...(alt ? { label: alt } : {})} />
+        <span className="text-center font-normal leading-140 text-tiny">{failedLabel}</span>
       </span>
     );
   return (
-    <span
-      role="img"
-      aria-label={alt}
-      className="relative flex shrink-0 flex-col w-168 h-112 rounded-button overflow-hidden bg-fill items-center justify-center gap-6 text-ink-quiet"
-    >
-      <Icon name="picture" size={20} />
-      <span className="relative flex shrink-0 leading-140 text-tiny font-normal">{failedLabel}</span>
+    <span aria-busy={now === 'loading'} className={`${box} ${now === 'loading' ? 'bg-fill-strong' : ''}`}>
+      <img
+        src={source}
+        alt={alt}
+        onLoad={() => setFound('shown')}
+        onError={() => setFound('failed')}
+        className={`size-full object-cover transition-opacity time-press ease-press ${now === 'loading' ? 'opacity-0' : ''}`}
+      />
     </span>
   );
 };
+/** A photo or a page, small. A new address starts again from grey. */
+export const Picture = ({ className = 'h-112 w-168', ...picture }: PictureProps) => (
+  <Loaded key={picture.source} className={className} {...picture} />
+);

@@ -1,5 +1,6 @@
 import { transition } from '@app/tokens';
 import { motion, useReducedMotion } from 'motion/react';
+import { FOCUS } from './focus.ts';
 import { Icon } from './icon.tsx';
 import { ofMotion, orInstant } from './motion.ts';
 
@@ -37,7 +38,7 @@ export const Check = ({ label, value, onChange, isDisabled = false, move }: Chec
         checked={value}
         disabled={isDisabled}
         onChange={(event) => onChange?.(event.target.checked)}
-        className="absolute size-20 cursor-pointer appearance-none rounded-chip bg-transparent focus-visible:focus-ring disabled:pointer-events-none"
+        className={`absolute size-20 cursor-pointer appearance-none rounded-chip bg-transparent disabled:pointer-events-none ${FOCUS}`}
       />
       <motion.span
         aria-hidden

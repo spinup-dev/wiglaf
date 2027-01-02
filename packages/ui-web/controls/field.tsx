@@ -3,140 +3,116 @@ import { type CSSProperties, useId, useRef } from 'react';
 import { Icon } from './icon.tsx';
 
 export type FieldKind = 'text' | 'number' | 'date' | 'secret';
-
 export type FieldProps = {
   label: string;
   value?: string;
   placeholder?: string;
   hint?: string;
-  /** Pass an empty string to keep the animated error slot mounted while valid, or omit when unused. */
+  /** What's wrong, said once the person has left the field or pressed the button, and never while they type. It takes the place of the hint. */
   error?: string;
   lines?: number;
   kind?: FieldKind;
   size?: 'normal' | 'main';
   isDisabled?: boolean;
-  /** Adds data-move="field" and data-move="why" for motion checks. */
-  isTracked?: boolean;
   className?: string;
   onChange?: (value: string) => void;
   onBlur?: () => void;
 };
 
-const INPUT_TYPE: Record<FieldKind, string> = {
-  text: 'text',
-  number: 'number',
-  date: 'date',
-  secret: 'password',
+const KINDS = {
+  text: { type: 'text' },
+  number: { type: 'text', inputMode: 'decimal' },
+  date: { type: 'date' },
+  secret: { type: 'password' },
+} as const satisfies Record<FieldKind, { type: string; inputMode?: 'decimal' }>;
+const SIZES = { normal: 'h-36 text-ui', main: 'h-48 text-body' };
+
+const [OPENS, SAYS, SHUTS, GOES] = [
+  transition('fieldWrong', 'why', 'h', 0),
+  transition('fieldWrong', 'why', 'opacity', 0),
+  transition('fieldWrong', 'why', 'h', 1),
+  transition('fieldWrong', 'why', 'opacity', 1),
+];
+const inMs = (...all: number[]): string => all.map((one) => `${one}ms`).join(',');
+/** The reason opens under the field and then can be read. When it's right again, the words go first. */
+const whyMoves = (isWrong: boolean): CSSProperties => {
+  const [box, words] = isWrong ? [OPENS, SAYS] : [SHUTS, GOES];
+  return {
+    transitionProperty: 'grid-template-rows, margin-top, opacity',
+    transitionDuration: inMs(box.duration, box.duration, words.duration),
+    transitionDelay: isWrong ? inMs(box.delay, box.delay, words.delay) : inMs(0, 0, 0),
+    transitionTimingFunction: 'var(--ease-arrive), var(--ease-arrive), var(--ease-press)',
+  };
 };
 
-const WHY_DELAY = transition('fieldWrong', 'why', 'opacity', 0).delay;
-
-const fieldStyle = (hasError: boolean): CSSProperties => ({
-  transitionProperty: 'border-color',
-  transitionDuration: hasError ? 'var(--time-swap)' : 'var(--time-tap)',
-  transitionTimingFunction: 'var(--ease-press)',
-});
-
-const whyStyle = (hasError: boolean): CSSProperties => ({
-  transitionProperty: 'height, opacity',
-  transitionDuration: hasError ? 'var(--time-press), var(--time-swap)' : 'var(--time-press), var(--time-tap)',
-  transitionTimingFunction: 'var(--ease-arrive), var(--ease-press)',
-  transitionDelay: hasError ? `0ms, ${WHY_DELAY}ms` : '0ms, 0ms',
-});
-
-const controlClassOf = (lines: number, size: 'normal' | 'main', hasError: boolean): string => {
-  const height =
-    lines > 1
-      ? 'py-8 text-ui font-normal! leading-140 resize-none'
-      : size === 'main'
-        ? 'h-48 py-0 text-body font-normal! leading-140'
-        : 'h-36 pt-0 pb-2 text-ui font-normal! leading-140';
-  const border = hasError
-    ? 'border border-bad focus:border-picked focus:border-bad'
-    : 'border border-line focus:border-picked focus:border-ink';
-  return `relative flex shrink-0 w-full rounded-button bg-fill px-14 text-ink placeholder:text-ink-quiet placeholder:opacity-100 focus:outline-none disabled:pointer-events-none ${height} ${border}`;
-};
-
-type NoteProps = {
-  id: string;
-  error: string | undefined;
-  shownError: string;
-  hint: string | undefined;
-  isTracked: boolean;
-};
-
-const FieldNote = ({ id, error, shownError, hint, isTracked }: NoteProps) => {
-  const hasError = Boolean(error);
-  if (error !== undefined) {
-    const openHeight = isTracked ? 'h-22 opacity-100' : 'opacity-100';
-    return (
-      <div
-        id={id}
-        role={hasError ? 'alert' : undefined}
-        data-move={isTracked ? 'why' : undefined}
-        style={whyStyle(hasError)}
-        className={`relative flex shrink-0 items-center gap-6 overflow-hidden text-bad ${
-          hasError ? openHeight : 'h-0 opacity-0'
-        }`}
-      >
-        <Icon name="warning" size={14} />
-        <span className="leading-140 text-bad text-small font-normal">{shownError}</span>
+const Why = ({ id, error }: { id: string; error: string | undefined }) => {
+  const last = useRef('');
+  if (error) last.current = error;
+  return (
+    <div
+      id={id}
+      role="alert"
+      aria-hidden={!error}
+      data-move="why"
+      style={whyMoves(Boolean(error))}
+      className={`grid shrink-0 ${error ? 'mt-3 grid-rows-[1fr] opacity-100' : 'mt-0 grid-rows-[0fr] opacity-0'}`}
+    >
+      <div className="min-h-0 overflow-hidden">
+        {last.current ? (
+          <div className="flex items-start gap-6 pt-4 text-bad">
+            <span className="flex h-18 shrink-0 items-center">
+              <Icon name="warning" size={14} />
+            </span>
+            <span className="min-w-0 font-normal leading-140 text-small">{last.current}</span>
+          </div>
+        ) : null}
       </div>
-    );
-  }
-  return hint ? (
-    <span id={id} className="relative flex shrink-0 leading-140 text-ink-quiet text-small font-normal">
-      {hint}
-    </span>
-  ) : null;
+    </div>
+  );
 };
 
 /** One line, or a few, that you fill in. */
 export const Field = ({
   label,
-  value,
-  placeholder,
   hint,
   error,
   lines = 1,
   kind = 'text',
   size = 'normal',
   isDisabled = false,
-  isTracked = false,
   className = 'w-320',
   onChange,
-  onBlur,
+  ...own
 }: FieldProps) => {
   const id = useId();
-  const noteId = `${id}-note`;
-  const lastError = useRef(error ?? '');
-  if (error) lastError.current = error;
-  const hasError = Boolean(error);
-  const shared = {
+  const said = [error && `${id}-why`, hint && !error && `${id}-hint`].filter(Boolean).join(' ');
+  const field = {
+    ...own,
     id,
-    value,
-    placeholder,
     disabled: isDisabled,
-    'aria-invalid': hasError || undefined,
-    'aria-describedby': error !== undefined || hint ? noteId : undefined,
+    'aria-invalid': Boolean(error),
+    'aria-describedby': said || undefined,
     'data-part': 'field',
-    'data-move': isTracked ? 'field' : undefined,
-    style: fieldStyle(hasError),
-    onBlur,
-    className: controlClassOf(lines, size, hasError),
+    'data-move': 'field',
+    onChange: (event: { target: { value: string } }) => onChange?.(event.target.value),
+    className: `block w-full shrink-0 rounded-button border bg-fill px-14 font-normal text-ink leading-140 outline-hidden transition-[border-color] ease-press placeholder:text-ink-quiet placeholder:opacity-100 focus:border-picked ${error ? 'border-bad time-swap' : 'border-line time-tap focus:border-ink'}`,
   };
-
   return (
-    <div className={`relative flex shrink-0 flex-col gap-7 ${className} ${isDisabled ? 'opacity-50' : ''}`}>
-      <label htmlFor={id} className="relative flex shrink-0 leading-140 text-ui font-medium text-ink">
+    <div className={`relative flex shrink-0 flex-col ${isDisabled ? 'opacity-50' : ''} ${className}`}>
+      <label htmlFor={id} className="mb-7 shrink-0 font-medium leading-140 text-ui">
         {label}
       </label>
       {lines > 1 ? (
-        <textarea {...shared} rows={lines} onChange={(event) => onChange?.(event.target.value)} />
+        <textarea {...field} rows={lines} className={`${field.className} resize-none py-8 text-ui`} />
       ) : (
-        <input {...shared} type={INPUT_TYPE[kind]} onChange={(event) => onChange?.(event.target.value)} />
+        <input {...field} {...KINDS[kind]} className={`${field.className} ${SIZES[size]}`} />
       )}
-      <FieldNote id={noteId} error={error} shownError={error || lastError.current} hint={hint} isTracked={isTracked} />
+      <Why id={`${id}-why`} error={error} />
+      {hint && !error ? (
+        <span id={`${id}-hint`} className="mt-7 shrink-0 font-normal leading-140 text-ink-quiet text-small">
+          {hint}
+        </span>
+      ) : null}
     </div>
   );
 };

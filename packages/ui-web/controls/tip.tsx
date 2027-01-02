@@ -1,102 +1,96 @@
 import { transition } from '@app/tokens';
-import { type CSSProperties, type ReactNode, useId, useRef, useState } from 'react';
+import { type CSSProperties, type FocusEvent, type PointerEvent, type ReactNode, useEffect, useRef, useState } from 'react';
 
 export type TipProps = {
   text: string;
-  /** Controlled open state, or omit to show on hover/focus of children. */
-  isOpen?: boolean;
-  /** Adds data-move for motion checks. */
   move?: string;
-  children?: ReactNode;
+  /** The sign it belongs to. The sign says its own name to a screen reader. */
+  children: ReactNode;
 };
 
-const OPEN_OPACITY = transition('tip', 'tip0', 'opacity', 0);
-const CLOSE_OPACITY = transition('tip', 'tip0', 'opacity', 1);
-const NEXT_OPACITY = transition('tip', 'tip1', 'opacity', 0);
-const WAIT_MS = OPEN_OPACITY.delay;
-const HANDOFF_MS = Math.max(0, NEXT_OPACITY.delay - CLOSE_OPACITY.delay);
-const WARM_WINDOW = WAIT_MS;
+const COMES = transition('tip', 'tip0', 'opacity', 0);
+const SINKS = transition('tip', 'tip0', 'y');
+const GOES = transition('tip', 'tip0', 'opacity', 1);
+const NEXT = transition('tip', 'tip1', 'opacity');
+const ease = (name: 'press' | 'arrive') => `var(--ease-${name})`;
 
-let warmUntil = -1;
-
-type TipState = { open: boolean; warm: boolean; instant: boolean };
-
-const delayOf = ({ open, warm, instant }: TipState): string => {
-  if (!open || instant) return '0ms';
-  return warm ? `${HANDOFF_MS}ms` : `${WAIT_MS}ms`;
+type Stand = 'out' | 'waiting' | 'next' | 'focus';
+/** How it comes in each case: after a rest, right after the one beside it, or at once for the keyboard. */
+const LOOKS: Record<Stand, CSSProperties> = {
+  out: {
+    opacity: 0,
+    translate: `0 ${SINKS.from}px`,
+    transition: `opacity ${GOES.duration}ms ${ease('press')}, translate 0s ${GOES.duration}ms`,
+  },
+  waiting: {
+    opacity: 1,
+    transition: `opacity ${COMES.duration}ms ${ease('press')} ${COMES.delay}ms, translate ${SINKS.duration}ms ${ease('arrive')} ${SINKS.delay}ms`,
+  },
+  next: {
+    opacity: 1,
+    transition: `opacity ${NEXT.duration}ms ${ease('press')} ${NEXT.delay - GOES.delay}ms`,
+  },
+  focus: { opacity: 1, transition: `opacity ${NEXT.duration}ms ${ease('press')}` },
 };
+/** When the last one went. The next sign within the same wait answers at once. */
+let lastShown = Number.NEGATIVE_INFINITY;
 
-const bubbleStyle = (state: TipState, isShown: boolean): CSSProperties => ({
-  opacity: isShown ? 1 : 0,
-  transitionProperty: isShown && !state.warm ? 'opacity, translate' : 'opacity',
-  transitionDuration: isShown
-    ? state.warm
-      ? 'var(--time-tap)'
-      : 'var(--time-leave), var(--time-swap)'
-    : 'var(--time-leave)',
-  transitionTimingFunction: isShown && !state.warm ? 'var(--ease-press), var(--ease-arrive)' : 'var(--ease-press)',
-  transitionDelay: delayOf({ ...state, open: isShown }),
-});
+const Bubble = ({ text, move, style }: { text: string; move?: string | undefined; style?: CSSProperties }) => (
+  <span
+    role="tooltip"
+    data-part="tip"
+    data-move={move}
+    style={style}
+    className="relative flex shrink-0 whitespace-nowrap rounded-chip bg-ink px-10 py-6 font-medium text-on-ink text-small"
+  >
+    {text}
+  </span>
+);
 
 /** The name of a sign, after 0.4 seconds. The next sign beside it answers at once. */
-export const Tip = ({ text, isOpen: controlled, move, children }: TipProps) => {
-  const id = useId();
-  const [state, setState] = useState<TipState>({ open: false, warm: false, instant: false });
-  const enteredAt = useRef<number | null>(null);
-
-  if (!children) {
-    return (
-      <span
-        id={id}
-        role="tooltip"
-        data-part="tip"
-        data-move={move}
-        className="relative flex shrink-0 py-6 px-10 rounded-chip bg-ink text-on-ink text-small font-medium whitespace-nowrap"
-      >
-        {text}
-      </span>
-    );
-  }
-
-  const isShown = controlled ?? state.open;
-  const open = (instant: boolean) => {
-    const now = performance.now();
-    const warm = instant || now <= warmUntil;
-    enteredAt.current = now;
-    setState({ open: true, warm, instant });
+export const Tip = ({ text, move, children }: TipProps) => {
+  const [stand, setStand] = useState<Stand>('out');
+  const since = useRef(0);
+  const come = (how: Stand) => {
+    since.current = performance.now();
+    setStand(how);
   };
-  const close = () => {
+  const go = () => {
     const now = performance.now();
-    const waited = enteredAt.current !== null && now - enteredAt.current >= (state.warm ? HANDOFF_MS : WAIT_MS);
-    if (state.open && (state.instant || waited)) warmUntil = now + WARM_WINDOW;
-    enteredAt.current = null;
-    setState((prev) => ({ ...prev, open: false }));
+    if (stand !== 'out' && (stand !== 'waiting' || now - since.current >= COMES.delay)) lastShown = now;
+    setStand('out');
   };
-
+  const enter = (event: PointerEvent) => {
+    if (event.pointerType !== 'touch') come(performance.now() - lastShown <= COMES.delay ? 'next' : 'waiting');
+  };
+  const focus = (event: FocusEvent) => {
+    if (event.target.matches(':focus-visible')) come('focus');
+  };
+  useEffect(() => {
+    if (stand === 'out') return undefined;
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setStand('out');
+    };
+    document.addEventListener('keydown', escape);
+    return () => document.removeEventListener('keydown', escape);
+  }, [stand]);
   return (
-    <fieldset
-      className="relative inline-flex shrink-0 border-0 p-0 m-0"
-      onPointerEnter={() => open(false)}
-      onPointerLeave={close}
-      onFocusCapture={() => open(true)}
-      onBlurCapture={close}
+    <span
+      role="presentation"
+      className="relative flex shrink-0"
+      onPointerEnter={enter}
+      onPointerLeave={go}
+      onPointerDown={go}
+      onFocus={focus}
+      onBlur={go}
     >
       {children}
-      <span className="pointer-events-none absolute top-full mt-10 start-1/2 -translate-x-1/2">
-        <span
-          id={id}
-          role="tooltip"
-          aria-hidden={!isShown || undefined}
-          data-part="tip"
-          data-move={move}
-          style={bubbleStyle(state, isShown)}
-          className={`relative flex shrink-0 py-6 px-10 rounded-chip bg-ink text-on-ink text-small font-medium whitespace-nowrap ${
-            isShown || state.warm ? 'translate-y-0' : '-translate-y-3'
-          }`}
-        >
-          {text}
-        </span>
+      <span
+        aria-hidden={stand === 'out'}
+        className="pointer-events-none absolute inset-x-0 top-full z-10 mt-10 flex justify-center"
+      >
+        <Bubble text={text} move={move} style={LOOKS[stand]} />
       </span>
-    </fieldset>
+    </span>
   );
 };

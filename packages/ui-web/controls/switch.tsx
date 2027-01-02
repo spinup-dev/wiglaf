@@ -1,5 +1,6 @@
 import { transition } from '@app/tokens';
 import { motion, useReducedMotion } from 'motion/react';
+import { FOCUS } from './focus.ts';
 import { ofMotion, orInstant } from './motion.ts';
 
 export type SwitchProps = {
@@ -28,7 +29,7 @@ export const Switch = ({ label, value, onChange, isDisabled = false, move }: Swi
       data-move={move}
       disabled={isDisabled}
       onClick={() => onChange?.(!value)}
-      className={`relative flex shrink-0 w-40 h-24 rounded-full border p-2 justify-start items-center transition-colors time-press ease-press focus-visible:focus-ring disabled:pointer-events-none disabled:opacity-50 ${
+      className={`relative flex shrink-0 w-40 h-24 rounded-full border p-2 justify-start items-center transition-colors time-press ease-press disabled:pointer-events-none disabled:opacity-50 ${FOCUS} ${
         value ? 'bg-mint-light border-mint-deep' : 'bg-fill-strong border-line'
       }`}
     >

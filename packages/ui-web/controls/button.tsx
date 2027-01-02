@@ -1,7 +1,9 @@
-import { type Change, transition } from '@app/tokens';
+import { transition } from '@app/tokens';
 import type { IconName } from '@app/tokens/web';
-import { motion, type Transition } from 'motion/react';
+import { motion } from 'motion/react';
+import { FOCUS, PRESS } from './focus.ts';
 import { Icon } from './icon.tsx';
+import { ofMotion } from './motion.ts';
 
 export type ButtonProps = {
   /** Also when only the icon shows: a screen reader says it. */
@@ -23,11 +25,6 @@ const KINDS = {
 };
 const SIZES = { normal: 'h-36 px-14 text-ui', main: 'h-42 px-16 text-row' };
 
-const ofMotion = ({ delay, duration, ease }: Change, since = 0): Transition => ({
-  delay: (delay - since) / 1000,
-  duration: duration / 1000,
-  ease: [...ease],
-});
 /** When the ring goes and the check comes, counted from the press in the drawing. Here they count from the news. */
 const NEWS = transition('button', 'busy', 'opacity', 1).delay;
 const REST = transition('button', 'done', 'opacity', 1).delay;
@@ -100,7 +97,7 @@ export const Button = ({
       aria-busy={state === 'working'}
       disabled={isDisabled}
       onClick={state === 'ready' ? onPress : undefined}
-      className={`relative flex shrink-0 items-center justify-center rounded-button font-semibold transition-all time-leave ease-press active:scale-97 focus-visible:focus-ring disabled:pointer-events-none disabled:opacity-50 ${isIconOnly ? 'size-36' : SIZES[size]} ${KINDS[kind]}`}
+      className={`relative flex shrink-0 items-center justify-center rounded-button font-semibold disabled:pointer-events-none disabled:opacity-50 ${PRESS} ${FOCUS} ${isIconOnly ? 'size-36' : SIZES[size]} ${KINDS[kind]}`}
     >
       <motion.span {...fades('label', state === 'ready')} className="flex items-center gap-7">
         {icon ? <Icon name={icon} size={18} /> : null}

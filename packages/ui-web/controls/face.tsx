@@ -1,25 +1,32 @@
-import { figure as figureOf, type Mood, type Shape, type Trade } from '@app/brand';
-import { type ReactNode, useId } from 'react';
-
-export type FaceState = 'here' | 'working' | 'needsYou' | 'notSure' | 'notLooking' | 'resting';
+import type { Mood, Trade } from '@app/brand';
+import { useRef } from 'react';
+import { type FaceState, useFaceMoves } from './face-moves.ts';
+import { Figure } from './figure.tsx';
+import { HUE_TINT, type Hue } from './hues.ts';
 
 export type FaceProps = {
-  /** A helper id, or one of the trades. */
+  /** What it's good at. 'main' is Wiglaf itself. */
+  trade: Trade | 'main';
+  /** Whose face it is. Each helper blinks at its own time. */
   helper?: string;
-  trade?: Trade;
   state?: FaceState;
+  mood?: Mood;
+  /** In px: 28, 40 or bigger. */
   size?: number;
+  /** Without its tile the figure stands free, and carries its shield. */
   tile?: boolean;
+  /** For a screen reader, when its name doesn't stand beside it. */
+  label?: string;
+  move?: string;
 };
 
-const TRADES: readonly Trade[] = ['wiglaf', 'web', 'code', 'numbers', 'writing', 'people'];
-const TRADE_TINT: Record<Trade, string> = {
-  wiglaf: 'bg-coral-tint',
-  web: 'bg-sky-tint',
-  code: 'bg-mint-tint',
-  numbers: 'bg-amber-tint',
-  writing: 'bg-pink-tint',
-  people: 'bg-violet-tint',
+const TRADE_HUE: Record<Trade, Hue> = {
+  wiglaf: 'coral',
+  web: 'sky',
+  code: 'mint',
+  numbers: 'amber',
+  writing: 'pink',
+  people: 'violet',
 };
 const LOOKS: Record<FaceState, { look?: readonly [number, number]; shut?: boolean }> = {
   here: {},
@@ -29,109 +36,56 @@ const LOOKS: Record<FaceState, { look?: readonly [number, number]; shut?: boolea
   notLooking: { shut: true },
   resting: {},
 };
-const tradeOf = (helper: string | undefined, trade: Trade | undefined): Trade => {
-  if (trade) return trade;
-  if (helper && TRADES.includes(helper as Trade)) return helper as Trade;
-  if (helper === 'main') return 'wiglaf';
-  return 'web';
+const SMALL = 28;
+const IN_TILE = 0.88;
+const RATIO = 62 / 64;
+/** A figure stands on whole pixels, as a picture does. So its edges are sharp at every size. */
+const figureIn = (tile: number): { width: number; height: number } => {
+  const [width, side] = [tile * IN_TILE, (tile * (1 - IN_TILE)) / 2];
+  return {
+    width: Math.round(side + width) - Math.round(side),
+    height: tile - Math.round(tile - width * RATIO),
+  };
 };
 
-type FigureProps = {
-  trade: Trade;
-  size: number;
-  look?: readonly [number, number] | undefined;
-  shut?: boolean | undefined;
-  mood?: Mood | undefined;
-  shield?: boolean | undefined;
-  layers?: readonly string[] | undefined;
-};
-
-const ShapeNode = ({
-  shape,
-  bodyId,
-  clipId,
-}: {
-  shape: Shape;
-  bodyId: string;
-  clipId: string;
-}): ReactNode => {
-  const at = { ...shape.at };
-  if (at.fill === 'url(#body)') at.fill = `url(#${bodyId})`;
-  const rim = shape.layer === 'shield' && shape.tag === 'circle' && String(at.r) === '13.6';
-  const props = rim ? { ...at, className: 'fill-white dark:fill-on-hue' } : at;
-  const node =
-    shape.tag === 'path' ? (
-      <path {...props} />
-    ) : shape.tag === 'circle' ? (
-      <circle {...props} />
-    ) : shape.tag === 'ellipse' ? (
-      <ellipse {...props} />
-    ) : (
-      <rect {...props} />
-    );
-  if (!shape.clip) return node;
-  return <g clipPath={`url(#${clipId})`}>{node}</g>;
-};
-
-/** The drawn figure of a helper or Wiglaf. The theme's rim is a class, so one drawing fits both themes. */
-export const Figure = ({ trade, size, look, shut, mood, shield, layers }: FigureProps) => {
-  const uid = useId().replaceAll(':', '');
-  const drawing = figureOf({
-    trade,
-    size,
-    theme: 'dark',
-    ...(look ? { look } : {}),
-    ...(shut ? { shut } : {}),
-    ...(mood ? { mood } : {}),
-    ...(shield === undefined ? {} : { shield }),
-  });
-  const bodyId = `${uid}-body`;
-  const clipId = `${uid}-clip`;
-  const shown = layers ? drawing.shapes.filter((shape) => shape.layer && layers.includes(shape.layer)) : drawing.shapes;
-  const height = (size * 62) / 64;
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 3 64 64"
-      preserveAspectRatio="none"
-      width={size}
-      height={height}
-      aria-hidden
-      className="shrink-0"
-    >
-      <defs>
-        {drawing.gradient ? (
-          <linearGradient id={bodyId} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor={drawing.gradient[0]} />
-            <stop offset="1" stopColor={drawing.gradient[1]} />
-          </linearGradient>
-        ) : null}
-        {drawing.clip ? (
-          <clipPath id={clipId}>
-            <path d={drawing.clip} />
-          </clipPath>
-        ) : null}
-      </defs>
-      {shown.map((shape, index) => (
-        <ShapeNode key={`${shape.layer ?? 'shape'}-${index}`} shape={shape} bodyId={bodyId} clipId={clipId} />
-      ))}
-    </svg>
+/** Wiglaf or a helper. Its look says how it's going, and its eyes move only while somebody sees them. */
+export const Face = ({
+  trade,
+  helper,
+  state = 'here',
+  mood,
+  size = 40,
+  tile: hasTile = true,
+  label,
+  move = '',
+}: FaceProps) => {
+  const figure = useRef<SVGSVGElement>(null);
+  const isAlive = useFaceMoves(figure, state, helper);
+  const ofTrade = trade === 'main' ? 'wiglaf' : trade;
+  const { look, shut } = LOOKS[state];
+  const drawn = (
+    <Figure
+      ref={figure}
+      trade={ofTrade}
+      shield={!hasTile}
+      move={move}
+      {...(hasTile ? figureIn(size) : { width: size, height: Math.round(size * RATIO) })}
+      {...(look && !isAlive ? { look } : {})}
+      {...(shut ? { shut } : {})}
+      {...(mood ? { mood } : {})}
+    />
   );
-};
-
-/** Wiglaf or a helper. */
-export const Face = ({ helper, trade, state = 'here', size = 40, tile = true }: FaceProps) => {
-  const which = tradeOf(helper, trade);
-  const look = LOOKS[state];
-  const figureSize = tile ? size * 0.88 : size;
-  if (!tile) return <Figure trade={which} size={figureSize} look={look.look} shut={look.shut} />;
-  const corner = size <= 28 ? 'rounded-chip' : 'rounded-button';
+  const named = label ? ({ role: 'img', 'aria-label': label } as const) : {};
+  const box = hasTile
+    ? `items-end overflow-hidden ${size > SMALL ? 'rounded-button' : 'rounded-chip'} ${HUE_TINT[TRADE_HUE[ofTrade]]}`
+    : '';
   return (
     <span
-      className={`relative flex shrink-0 items-end justify-center overflow-hidden ${corner} ${TRADE_TINT[which]}`}
-      style={{ width: size, height: size }}
+      {...named}
+      className={`relative flex shrink-0 justify-center ${box}`}
+      style={hasTile ? { width: size, height: size } : undefined}
     >
-      <Figure trade={which} size={figureSize} look={look.look} shut={look.shut} shield={false} />
+      {drawn}
     </span>
   );
 };

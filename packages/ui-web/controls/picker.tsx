@@ -1,125 +1,103 @@
-import { type KeyboardEvent, useEffect, useId, useRef, useState } from 'react';
+import { type KeyboardEvent, useId, useRef, useState } from 'react';
+import { Floating, LINE } from './floating.tsx';
+import { useFloating, walkLines } from './floating-keys.ts';
+import { FOCUS } from './focus.ts';
 import { Icon } from './icon.tsx';
 
 export type PickerItem<T extends string = string> = { id: T; label: string };
-
 export type PickerProps<T extends string = string> = {
-  /** Also read by a screen reader. */
+  /** A screen reader says it, and then what's picked. */
   label: string;
   items: readonly PickerItem<T>[];
   value: T;
   onChange?: (id: T) => void;
+  /** For whoever opens it from outside. By itself it knows. */
   isOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
   isDisabled?: boolean;
   className?: string;
 };
+const OPENS = new Set(['ArrowDown', 'ArrowUp']);
 
-/** A field where you pick from a short list. */
+/** A field where you pick from a short list. The list lies over what stands below. */
 export const Picker = <T extends string = string>({
   label,
   items,
   value,
   onChange,
-  isOpen: controlledOpen,
+  isOpen: isHeldOpen,
   onOpenChange,
   isDisabled = false,
   className = 'w-280',
 }: PickerProps<T>) => {
-  const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
-  const isOpen = controlledOpen ?? uncontrolledOpen;
-  const rootRef = useRef<HTMLDivElement>(null);
-  const listId = useId();
-  const selected = items.find((item) => item.id === value) ?? items[0];
-
+  const id = useId();
+  const list = useRef<HTMLDivElement>(null);
+  const [isOpenByItself, setIsOpenByItself] = useState(false);
+  const isOpen = !isDisabled && (isHeldOpen ?? isOpenByItself);
   const setOpen = (next: boolean) => {
-    if (controlledOpen === undefined) setUncontrolledOpen(next);
+    setIsOpenByItself(next);
     onOpenChange?.(next);
   };
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const close = () => {
-      if (controlledOpen === undefined) setUncontrolledOpen(false);
-      onOpenChange?.(false);
-    };
-    const onPointerDown = (event: MouseEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) close();
-    };
-    const onKeyDown = (event: globalThis.KeyboardEvent) => {
-      if (event.key === 'Escape') close();
-    };
-    document.addEventListener('mousedown', onPointerDown);
-    document.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', onPointerDown);
-      document.removeEventListener('keydown', onKeyDown);
-    };
-  }, [isOpen, controlledOpen, onOpenChange]);
-
-  const onTriggerKey = (event: KeyboardEvent<HTMLButtonElement>) => {
-    if (event.key === 'ArrowDown' && !isOpen) {
-      event.preventDefault();
-      setOpen(true);
-    }
+  useFloating(list, isOpen, () => setOpen(false));
+  const openByArrow = (event: KeyboardEvent) => {
+    if (isOpen || !OPENS.has(event.key)) return;
+    event.preventDefault();
+    setOpen(true);
   };
-
   return (
-    <div ref={rootRef} className={`relative flex shrink-0 flex-col gap-6 ${className}`}>
+    <div className={`relative flex shrink-0 flex-col ${className}`}>
+      <span id={`${id}-label`} className="sr-only">
+        {label}
+      </span>
       <button
         type="button"
-        aria-label={label}
+        aria-labelledby={`${id}-label ${id}-value`}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
-        aria-controls={isOpen ? listId : undefined}
+        aria-controls={isOpen ? `${id}-list` : undefined}
         disabled={isDisabled}
         data-part="picker"
         onClick={() => setOpen(!isOpen)}
-        onKeyDown={onTriggerKey}
-        className={`relative flex shrink-0 w-full h-36 rounded-button bg-fill items-center justify-between px-14 text-ink text-ui font-normal focus-visible:focus-ring disabled:pointer-events-none disabled:opacity-50 ${
-          isOpen ? 'border-picked border-ink' : 'border border-line'
-        }`}
+        onKeyDown={openByArrow}
+        className={`relative flex h-36 w-full shrink-0 items-center justify-between gap-10 rounded-button bg-fill px-14 font-normal text-ink text-ui disabled:pointer-events-none disabled:opacity-50 ${FOCUS} ${isOpen ? 'border-picked border-ink' : 'border border-line'}`}
       >
-        <span className="min-w-0 truncate leading-140 text-start">{selected?.label ?? ''}</span>
+        <span id={`${id}-value`} className="min-w-0 truncate text-start leading-140">
+          {items.find((item) => item.id === value)?.label}
+        </span>
         <span className="flex shrink-0 text-ink-quiet">
           <Icon name="chevron-down" size={16} />
         </span>
       </button>
-      {isOpen ? (
-        <div
-          id={listId}
-          role="listbox"
-          aria-label={label}
-          data-part="panel"
-          className="relative flex shrink-0 flex-col bg-panel border border-line rounded-panel shadow-lift overflow-hidden w-full p-6 gap-1"
-        >
-          {items.map((item) => {
-            const isSelected = item.id === value;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                role="option"
-                aria-selected={isSelected}
-                onClick={() => {
-                  onChange?.(item.id);
-                  setOpen(false);
-                }}
-                className={`relative flex shrink-0 h-36 items-center gap-11 px-10 rounded-chip text-ink text-ui font-medium text-start focus-visible:focus-ring ${
-                  isSelected ? 'bg-fill-strong' : 'bg-transparent hover:bg-fill-strong'
-                }`}
-              >
-                {isSelected ? (
-                  <span className="flex shrink-0 text-ink-quiet">
-                    <Icon name="check" size={17} />
-                  </span>
-                ) : null}
-                <span className="min-w-0 leading-140 flex-1 truncate">{item.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      ) : null}
+      <Floating
+        ref={list}
+        id={`${id}-list`}
+        isOpen={isOpen}
+        role="listbox"
+        aria-labelledby={`${id}-label`}
+        onKeyDown={walkLines}
+        className="absolute inset-x-0 top-full z-10 mt-6 origin-top"
+      >
+        {items.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            role="option"
+            aria-selected={item.id === value}
+            onClick={() => {
+              onChange?.(item.id);
+              setOpen(false);
+            }}
+            className={`${LINE} text-ink hover:bg-fill-strong ${FOCUS} ${item.id === value ? 'bg-fill-strong' : ''}`}
+          >
+            {item.id === value ? (
+              <span className="flex shrink-0 text-ink-quiet">
+                <Icon name="check" size={17} />
+              </span>
+            ) : null}
+            <span className="min-w-0 flex-1 truncate leading-140">{item.label}</span>
+          </button>
+        ))}
+      </Floating>
     </div>
   );
 };

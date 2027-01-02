@@ -1,4 +1,5 @@
 import { type KeyboardEvent, useLayoutEffect, useRef, useState } from 'react';
+import { FOCUS, PRESS } from './focus.ts';
 
 export type SegmentItem<T extends string = string> = { id: T; label: string };
 
