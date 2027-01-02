@@ -23,7 +23,7 @@ const LINES = [
   [/\u{1F916}/u, 'the robot sign that AI tools add'],
 ];
 const NAME = new RegExp(String.raw`^claude$|^(?:sub)?agent[-_ ]*\d*$|^claude[- _](?:\d+|code|bot|ai|agent|opus|sonnet|haiku|fable)\b|\b(?:${TOOLS.replace('claude|', '')})\b|^(?:cursor|devin|jules|amp|cline|kiro|junie)(?:$|[- _]?(?:ai|agent|bot|cli))`, 'i');
-const MAIL = /@(?:[\w-]+\.)*(?:anthropic|openai|cursor|devin|cognition|x|deepseek|ampcode|opencode|aider|windsurf|factory)\.(?:com|ai|sh|chat)$|copilot|devin-ai|google-labs-jules|(?:^|[+.-])(?:claude|codex|cursoragent)(?:\[bot\])?@/i;
+const MAIL = /@(?:[\w-]+\.)*(?:anthropic|openai|claude|cursor|devin|cognition|x|deepseek|ampcode|opencode|aider|windsurf|factory)\.(?:com|ai|sh|chat)$|copilot|devin-ai|google-labs-jules|(?:^|[+.-])(?:claude|codex|cursoragent)(?:\[bot\])?@/i;
 
 /** Under this line `git commit --verbose` shows the change itself, and takes it off again. Only its own two lines together count. */
 const CUT = /^. -{6,} >8 -{6,}\n. Do not modify or remove the line above\.$/m;
