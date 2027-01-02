@@ -9,8 +9,10 @@
   "dependencies": {
     "@app/brand": "workspace:*",
     "@app/tokens": "workspace:*",
+    "@base-ui/react": "catalog:web",
     "motion": "catalog:web",
-    "react": "catalog:web"
+    "react": "catalog:web",
+    "react-dom": "catalog:web"
   },
   "devDependencies": {
     "@types/react": "catalog:tools"

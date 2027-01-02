@@ -25,6 +25,9 @@ catalogs:
       specifier: 19.3.1
       version: 19.3.1
 
+overrides:
+  ws@8.23.1: 8.23.4
+
 importers:
 
   .: {}
