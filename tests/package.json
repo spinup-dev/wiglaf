@@ -13,6 +13,7 @@
     "@app/browser-fetch": "workspace:*",
     "@app/browser-vm": "workspace:*",
     "@app/budget": "workspace:*",
+    "@app/client": "workspace:*",
     "@app/db": "workspace:*",
     "@app/exporters": "workspace:*",
     "@app/files": "workspace:*",

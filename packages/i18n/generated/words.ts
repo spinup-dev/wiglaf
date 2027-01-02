@@ -3,6 +3,16 @@ import type { WordsTable } from '../domain/words.ts';
 
 export const words: WordsTable = {
   "en": {
+    "auth.desk.job": "Sorts questions from customers and drafts the answers.",
+    "auth.desk.short": "Answers customers",
+    "auth.fixer.job": "Writes and fixes code, and runs the checks.",
+    "auth.fixer.short": "Writes code",
+    "auth.ledger.job": "Keeps sheets, budgets and the numbers of each week.",
+    "auth.ledger.short": "Keeps the numbers",
+    "auth.quill.job": "Writes documents, slides and replies in your voice.",
+    "auth.quill.short": "Writes for you",
+    "auth.scout.job": "Reads websites and finds people, places and prices.",
+    "auth.scout.short": "Reads the web",
     "i18n.error.APPROVAL_ALREADY_DECIDED": "This was already answered.",
     "i18n.error.APPROVAL_ARGS_MISMATCH": "What this asks for changed, so please look at it again.",
     "i18n.error.BAD_INPUT": "That didn't work. Please check what you entered.",
@@ -49,6 +59,16 @@ export const words: WordsTable = {
     "surfaces.undo": "Undo"
   },
   "hi": {
+    "auth.desk.job": "ग्राहकों के सवाल छाँटता है और जवाब का मसौदा बनाता है।",
+    "auth.desk.short": "ग्राहकों को जवाब देता है",
+    "auth.fixer.job": "कोड लिखता और सुधारता है, और जाँच चलाता है।",
+    "auth.fixer.short": "कोड लिखता है",
+    "auth.ledger.job": "शीट, बजट और हर हफ़्ते के आँकड़े सँभालता है।",
+    "auth.ledger.short": "हिसाब रखता है",
+    "auth.quill.job": "आपके अंदाज़ में दस्तावेज़, स्लाइड और जवाब लिखता है।",
+    "auth.quill.short": "आपके लिए लिखता है",
+    "auth.scout.job": "वेबसाइटें पढ़ता है और लोग, जगहें और दाम खोजता है।",
+    "auth.scout.short": "वेब पढ़ता है",
     "i18n.error.APPROVAL_ALREADY_DECIDED": "इसका जवाब पहले ही दिया जा चुका है।",
     "i18n.error.APPROVAL_ARGS_MISMATCH": "इसने जो माँगा है वह बदल गया है, इसलिए कृपया इसे फिर से देखें।",
     "i18n.error.BAD_INPUT": "यह काम नहीं हुआ। कृपया जो लिखा है उसे फिर से देखें।",
