@@ -125,6 +125,7 @@ const compareTuple = (ctx: Ctx, last: unknown, now: unknown, path: string): void
     return;
   }
   if (now.length > last.length) ctx.faults.push(`${path} now restricts prefixItems`);
+  if (now.length < last.length) ctx.faults.push(`${path} is shorter`);
   for (let index = 0; index < Math.min(last.length, now.length); index += 1) {
     compare(ctx, last[index], now[index], `${path}/${index}`);
   }
@@ -144,15 +145,13 @@ const compareExtras = (ctx: Ctx, last: Json, now: Json, path: string): void => {
   if (before !== after) compare(ctx, before, after, `${path}/additionalProperties`);
 };
 
-const compareField = (ctx: Ctx, key: string, value: unknown, now: Json, at: string): void => {
-  if (!Object.hasOwn(now, key)) {
-    ctx.faults.push(`${at} is gone`);
-    return;
-  }
-  const next = now[key];
-  if (maps.has(key) && isObject(value) && isObject(next)) compareNames(ctx, value, next, at);
-  else if (key === 'prefixItems') compareTuple(ctx, value, next, at);
-  else compare(ctx, value, next, at);
+const compareField = (ctx: Ctx, key: string, docs: { last: Json; now: Json }, at: string): void => {
+  const last = docs.last[key];
+  const now = docs.now[key];
+  if (!Object.hasOwn(docs.now, key)) ctx.faults.push(`${at} is gone`);
+  else if (maps.has(key) && isObject(last) && isObject(now)) compareNames(ctx, last, now, at);
+  else if (key === 'prefixItems') compareTuple(ctx, last, now, at);
+  else compare(ctx, last, now, at);
 };
 
 const compareFields = (ctx: Ctx, last: Json, now: Json, path: string): void => {
@@ -160,8 +159,8 @@ const compareFields = (ctx: Ctx, last: Json, now: Json, path: string): void => {
   checkRestrictions(last, now, path, ctx.faults);
   compareRequired(last.required, now.required, path, ctx.faults);
   if (last.enum !== undefined) compareWords(last.enum, now.enum, path, ctx.faults);
-  for (const [key, value] of Object.entries(last)) {
-    if (!skipKey(key)) compareField(ctx, key, value, now, `${path}/${key}`);
+  for (const key of Object.keys(last)) {
+    if (!skipKey(key)) compareField(ctx, key, { last, now }, `${path}/${key}`);
   }
 };
 
