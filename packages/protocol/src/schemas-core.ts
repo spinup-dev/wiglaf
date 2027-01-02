@@ -1,7 +1,7 @@
 import type { ZodType } from 'zod';
 import { z } from 'zod';
 import { ERROR_STATUS, type ErrorCode } from './errors.ts';
-import { id, line, type Mode, o, ref, u } from './schemas-kit.ts';
+import { id, line, type Mode, o, record, ref, u } from './schemas-kit.ts';
 import { ARTIFACT_KINDS, type ArtifactKind } from './work.ts';
 
 export { line };
@@ -125,7 +125,7 @@ export const watch = (m: Mode): ZodType =>
       of: z.string(), is: z.enum(['under', 'over', 'changed', 'contains']),
       value: u([z.string(), z.number()]).optional(),
     }).optional(),
-    config: z.record(z.string(), z.unknown()), dailyModelCalls: z.number(), enabled: z.boolean(),
+    config: record(), dailyModelCalls: z.number(), enabled: z.boolean(),
     nextRunAt: z.number().optional(), lastRunAt: z.number().optional(), lastError: z.string().optional(),
   });
 
@@ -177,7 +177,7 @@ export const screenAction = (m: Mode): ZodType =>
     o(m, { kind: z.literal('say'), text: z.string() }),
     o(m, { kind: z.literal('open'), ref: ref() }),
     o(m, { kind: z.literal('call'), ref: ref() }),
-    o(m, { kind: z.literal('command'), command: z.string().regex(/^[^.]+\.[^.]+$/), args: z.record(z.string(), z.unknown()) }),
+    o(m, { kind: z.literal('command'), command: z.string().regex(/^[^.]+\.[^.]+$/), args: record() }),
   ]);
 
 export const screenButton = (m: Mode): ZodType => o(m, { label: z.string(), action: screenAction(m) });
@@ -189,7 +189,7 @@ export const rowAction = (m: Mode): ZodType =>
     o(m, { kind: z.literal('say'), text: z.array(u([z.string(), fromRow(m)])) }),
     o(m, { kind: z.literal('open'), ref: fromRow(m) }),
     o(m, { kind: z.literal('call'), ref: fromRow(m) }),
-    o(m, { kind: z.literal('command'), command: z.string().regex(/^[^.]+\.[^.]+$/), args: z.record(z.string(), z.unknown()) }),
+    o(m, { kind: z.literal('command'), command: z.string().regex(/^[^.]+\.[^.]+$/), args: record() }),
   ]);
 
 export const rowButton = (m: Mode): ZodType => o(m, { label: z.string(), action: rowAction(m) });
@@ -262,7 +262,7 @@ export const openScreenWhy = (m: Mode): ZodType =>
   ]);
 
 export const screenQuery = (m: Mode): ZodType =>
-  o(m, { command: z.string().regex(/^[^.]+\.[^.]+$/), args: z.record(z.string(), z.unknown()) });
+  o(m, { command: z.string().regex(/^[^.]+\.[^.]+$/), args: record() });
 
 export const liveScreen = (m: Mode): ZodType =>
   o(m, {

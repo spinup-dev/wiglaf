@@ -13,12 +13,9 @@ export const u = (parts: readonly ZodType[]): ZodType =>
 
 const recordSchemas = new WeakMap<object, unknown>();
 
-const isPlainRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
-
 /** A record with any string keys, kept exactly as they came: JSON allows a key named __proto__, which z.record drops. */
 export const record = (): ZodType<Record<string, unknown>> => {
-  const schema = z.custom<Record<string, unknown>>(isPlainRecord);
+  const schema = z.custom<Record<string, unknown>>(z.core.util.isPlainObject);
   recordSchemas.set(schema, { type: 'object', propertyNames: { type: 'string' }, additionalProperties: {} });
   return schema;
 };
