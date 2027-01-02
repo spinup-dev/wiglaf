@@ -12,6 +12,7 @@ import type {
 import { Actor, ANSWER } from '../actor.ts';
 import { buildDoor, nameOf, type SocketDoor } from '../door.ts';
 import { AGENT, CHANNEL, callerOf, MAYA, WS } from '../world.ts';
+import { type Only, tellOnly } from './addressed.ts';
 import { Road } from './road.ts';
 import { type ServerSocket, serve } from './server.ts';
 
@@ -52,7 +53,9 @@ export class RealWorld {
     this.#stop();
   }
   actor(key: ActorKey = AGENT): Actor {
-    const made = this.#actors.get(nameOf(key)) ?? new Actor(key, Date.now, (event) => this.door.tell(key, event));
+    const made =
+      this.#actors.get(nameOf(key)) ??
+      new Actor(key, Date.now, (event, only?: Only) => tellOnly(this.door, key, event, only));
     this.#actors.set(nameOf(key), made);
     return made;
   }

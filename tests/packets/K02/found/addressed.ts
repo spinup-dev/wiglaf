@@ -6,7 +6,7 @@
 //   tell(actor, event, only?)   `only` is { line } for one device, or { user } for one person on all their lines to this actor.
 //   hand_frame, hand_signal, hand_terminal and doc_sync never go out without `only`. Told without it they reach nobody, and `report` hears of it.
 //
-// These shapes stand beside those of ../door.ts, which a checker may not change.
+// ../door.ts, which a checker may not change, says the same.
 import type {
   ActorKey,
   Caller,
@@ -25,7 +25,7 @@ export type Only = { line: AskingLine } | { user: UserId };
 interface AddressingDoor {
   tell(actor: ActorKey, event: ServerEvent, only?: Only): void;
 }
-export const tellOnly = (door: SocketDoor, to: ActorKey, event: ServerEvent, only: Only): void =>
+export const tellOnly = (door: SocketDoor, to: ActorKey, event: ServerEvent, only?: Only): void =>
   (door as unknown as AddressingDoor).tell(to, event, only);
 
 interface Asked {
