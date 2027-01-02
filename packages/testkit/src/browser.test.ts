@@ -3,8 +3,13 @@ import { isBuiltin } from 'node:module';
 import { join } from 'node:path';
 import { createContext, runInContext } from 'node:vm';
 import { build, type Plugin } from 'vite';
-import { expect, test } from 'vitest';
+import { beforeEach, expect, test, vi } from 'vitest';
 import { makeLanternWorld } from '../world/index.ts';
+
+/** `vite build` sets NODE_ENV and leaves it. A stub is put back, so the next file finds it as it was. */
+beforeEach(() => {
+  vi.stubEnv('NODE_ENV', 'production');
+});
 
 /** Vite puts an empty module in the place of a part of Node and says nothing, so this looks before it does. */
 const watchNode = (asked: string[]): Plugin => ({

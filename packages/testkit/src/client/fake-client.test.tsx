@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { act, cleanup, renderHook } from '@testing-library/react';
-import { afterEach, expect, it } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 import type {
   ApprovalId,
   CommandId,
@@ -12,6 +12,8 @@ import type {
 import { makeLanternWorld } from '../../world/index.ts';
 import { fakeClient } from './fake-client.ts';
 
+// The gate builds with Vite before it starts the tests, which leaves NODE_ENV at production for them. That React has no act().
+vi.hoisted(() => vi.stubEnv('NODE_ENV', 'test'));
 afterEach(cleanup);
 
 const world = makeLanternWorld();
