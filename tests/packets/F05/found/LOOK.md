@@ -74,3 +74,21 @@ JS
 ### Outside this packet
 
 - Repo-wide name check, `pnpm exec vitest run tests/packets/F05/STK-4.test.ts`: the existing test flags the English spend-limit message in packages/i18n/words/en.json:42 and the temporary directory prefix in tools/repo/secrets.ts:35. Their owners need to address them.
+
+## Second look, third pass
+
+The three faults mended by the builder's last commits now pass, and the earlier suite passes again:
+`pnpm exec vitest run tests/packets/F05/found/dark-by-hand.test.ts tests/packets/F05/found/hindi.test.ts tests/packets/F05/found/own-curve.test.ts tests/packets/F05/found/phone.test.ts tests/packets/F05/found/missed.test.ts tests/packets/F05/found/refused.test.ts tests/packets/F05/found/holds.test.ts tests/packets/F05/found/second-pass.test.ts` gave 37 passed of 37.
+
+New things tried, in `third-pass.test.ts`:
+
+- Tailwind's own letter spacing, line heights and container widths on the web, `pnpm exec vitest run tests/packets/F05/found/third-pass.test.ts -t "switched off on the web"`: `tracking-tight`, `tracking-wide`, `tracking-widest`, `leading-tight`, `leading-snug`, `leading-relaxed`, `leading-loose`, `max-w-md` and `w-lg` all compile. In Chromium, `tracking-tight` gave Hindi -0.4 px and `leading-tight` gave a 16 px letter 20 px lines, though tokens say 0 and at least 1.5.
+- The same classes on the phone, `pnpm exec vitest run tests/packets/F05/found/third-pass.test.ts -t "switched off on the phone"`: all nine compile there too.
+- The phone's Hindi font, `pnpm exec vitest run tests/packets/F05/found/third-pass.test.ts -t "Noto font"`: `phone.css` sets `--font-sans: 'Geist'` only and has no `font-indic`, so the compiled phone CSS has no Noto Sans Devanagari, though the PhoneHindi mockup uses `Geist, 'Noto Sans Devanagari'`.
+- The tokens README's export names, `pnpm exec vitest run tests/packets/F05/found/third-pass.test.ts -t "tokens README"`: it promises `themes`, `hues` and `sizes` from `@app/tokens`, but `hues` is not exported.
+- The brand README's figure example, `pnpm exec vitest run tests/packets/F05/found/third-pass.test.ts -t "figure example"`: it calls `figure` without `theme`, which `Figure` requires.
+- Every figure in the app screens against `figure()`, `pnpm exec vitest run tests/packets/F05/found/third-pass.test.ts -t "every figure drawn"`: 306 figures in web and phone, dark and light, match shape for shape. PhoneLock's system card is the one exception and is left out.
+- Every figure keeps its shapes to itself, `pnpm exec vitest run tests/packets/F05/found/third-pass.test.ts -t "keeps its shapes"`: mutating every shape of one drawing across all trades, themes, moods and shut eyes leaves the next drawing unchanged.
+- Every icon import exists in its MingCute package, `pnpm exec vitest run tests/packets/F05/found/third-pass.test.ts -t "icon import"`: all 97 resolve under both `@mingcute/react` and `@mingcute/react-native`.
+- The phone compiles the classes of the parts, `pnpm exec vitest run tests/packets/F05/found/third-pass.test.ts -t "phone compiles"`: the 11 representative classes, including shadows, `border-s-picked` and `focus-ring`, all compile.
+- Motion at a much finer sweep than the shots, a script of `transition()` against `design/motion/play.mjs` every 7 ms from -600 to 3500 on all numeric tracks: 200,998 values checked, 0 differences.
