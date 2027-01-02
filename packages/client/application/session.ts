@@ -210,7 +210,8 @@ export class Session implements OpenClient {
     this.#workspace = null;
     this.#me = NOBODY;
     this.#look();
-    const left = workspace.leave('NOT_SIGNED_IN');
+    // Emptying everything covers this too, and it's tried whatever became of the first.
+    const left = workspace.leave('NOT_SIGNED_IN').catch(() => undefined);
     this.#listeners.clear();
     await left;
     await this.#keep.empty(user);

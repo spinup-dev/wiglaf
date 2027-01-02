@@ -1,9 +1,6 @@
 import { type ClientCommand, COMMANDS, type Millis, type Risk } from '../../protocol/src/index.ts';
 
 type Keyed = Extract<ClientCommand, { idempotencyKey: string }>;
-/** A message with a key, before or after it got one. */
-export type Message =
-  ClientCommand | (ClientCommand extends infer C ? (C extends unknown ? Omit<C, 'idempotencyKey'> : never) : never);
 /** 'row': it waits for the line, in order, and is kept on the device.
  *  'now': it's meant for this moment. Without a line it fails, and nothing of it goes out later. */
 export type Way = 'row' | 'now';
