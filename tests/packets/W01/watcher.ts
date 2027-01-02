@@ -69,16 +69,16 @@ export const watcher = (): void => {
   const beats = (event: string, ms: number): Promise<Beat[]> =>
     new Promise((done) => {
       const found: Beat[] = [];
-      let heard = 0;
+      let heard = Number.POSITIVE_INFINITY;
       let last = 0;
       const hear = (): void => {
-        heard ||= performance.now();
+        heard = performance.now();
       };
       window.addEventListener(event, hear, { capture: true, once: true });
       const frame = (time: number): void => {
-        if (heard && time > heard) found.push({ at: time - heard, took: time - last });
+        if (time > heard) found.push({ at: time - heard, took: time - last });
         last = time;
-        if (heard && time - heard > ms) done(found);
+        if (time - heard > ms) done(found);
         else requestAnimationFrame(frame);
       };
       requestAnimationFrame(frame);

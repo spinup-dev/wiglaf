@@ -58,6 +58,11 @@ const policy = (): string => {
 /** What the gateway answers in production. Here nobody does. */
 const IS_API = /^\/(api|oauth|hooks|socket|companion|health)(\/|$)/;
 
+/** A file, or index.html for the address of a page. */
+const fileFor = (files: string, path: string): string => {
+  const wanted = join(files, path);
+  return extname(path) && existsSync(wanted) ? wanted : join(files, 'index.html');
+};
 const answerFrom = (files: string): Server => {
   const csp = policy();
   return createServer((request, response) => {
@@ -66,8 +71,7 @@ const answerFrom = (files: string): Server => {
       response.writeHead(503).end();
       return;
     }
-    const wanted = join(files, path);
-    const file = extname(path) && existsSync(wanted) ? wanted : join(files, 'index.html');
+    const file = fileFor(files, path);
     const kind = extname(file);
     const body = readFileSync(file);
     const isPacked = !AS_IT_IS.has(kind);

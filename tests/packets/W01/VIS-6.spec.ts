@@ -60,7 +60,9 @@ const ownLookFaults = async (page: Page): Promise<string[]> => {
     await page.keyboard.press('Tab');
     const ring = await page.evaluate(() => {
       const at = document.activeElement;
-      return at && at !== document.body && getComputedStyle(at).outlineStyle === 'auto' ? at.outerHTML.slice(0, 80) : '';
+      return at && at !== document.body && getComputedStyle(at).outlineStyle === 'auto'
+        ? at.outerHTML.slice(0, 80)
+        : '';
     });
     if (ring) rings.push(`the browser's own ring is around ${ring}`);
   }
@@ -85,10 +87,38 @@ const edgeFaults = (png: PNG, dots: number): string[] => {
   };
   const [right, bottom, deep] = [png.width - 1, png.height - 1, Math.round(INSIDE_PX * dots)];
   const sides: [string, number, (n: number) => [Dot, Dot]][] = [
-    ['left', png.height, (y) => [{ x: 0, y }, { x: deep, y }]],
-    ['right', png.height, (y) => [{ x: right, y }, { x: right - deep, y }]],
-    ['top', png.width, (x) => [{ x, y: 0 }, { x, y: deep }]],
-    ['bottom', png.width, (x) => [{ x, y: bottom }, { x, y: bottom - deep }]],
+    [
+      'left',
+      png.height,
+      (y) => [
+        { x: 0, y },
+        { x: deep, y },
+      ],
+    ],
+    [
+      'right',
+      png.height,
+      (y) => [
+        { x: right, y },
+        { x: right - deep, y },
+      ],
+    ],
+    [
+      'top',
+      png.width,
+      (x) => [
+        { x, y: 0 },
+        { x, y: deep },
+      ],
+    ],
+    [
+      'bottom',
+      png.width,
+      (x) => [
+        { x, y: bottom },
+        { x, y: bottom - deep },
+      ],
+    ],
   ];
   return sides.flatMap(([side, length, pair]) => {
     let [run, longest] = [0, 0];

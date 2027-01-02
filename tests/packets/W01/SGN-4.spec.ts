@@ -13,13 +13,17 @@ const openFirst = async (app: App, path: string): Promise<Page> => {
   });
   await expect(page.locator('[data-part="account"]')).toContainText(FIRST.name);
   const said = await page.evaluate(() => window.see.words());
-  expect(said.filter((word) => FIRST.words.test(word)).length, 'the first workspace is on the screen').toBeGreaterThan(3);
+  expect(said.filter((word) => FIRST.words.test(word)).length, 'the first workspace is on the screen').toBeGreaterThan(
+    3,
+  );
   return page;
 };
 /** The menu under the person's name. Gives the place to press for the other workspace. */
 const wayToSecond = async (page: Page) => {
   await page.locator('[data-part="account"]').press('Enter');
-  const item = page.getByRole('menuitem', { name: SECOND.name }).or(page.getByRole('menuitemradio', { name: SECOND.name }));
+  const item = page
+    .getByRole('menuitem', { name: SECOND.name })
+    .or(page.getByRole('menuitemradio', { name: SECOND.name }));
   const between = page.getByRole('menuitem', { name: /switch workspace/i });
   await expect(item.or(between).first()).toBeVisible();
   if (!(await item.isVisible())) await between.press('Enter');
@@ -35,9 +39,13 @@ const expectOnlySecond = async (page: Page): Promise<void> => {
   expect(seen, 'of the first workspace, in a frame after the press').toEqual([]);
   const now = await page.evaluate(() => window.see.words());
   expect(now.filter((word) => FIRST.words.test(word))).toEqual([]);
-  expect(now.some((word) => word !== SECOND.name && SECOND.words.test(word)), 'the second workspace is there').toBe(true);
+  expect(
+    now.some((word) => word !== SECOND.name && SECOND.words.test(word)),
+    'the second workspace is there',
+  ).toBe(true);
 };
-const watch = (page: Page): Promise<void> => page.evaluate((words) => window.see.wordsAfterPress(words), FIRST.words.source);
+const watch = (page: Page): Promise<void> =>
+  page.evaluate((words) => window.see.wordsAfterPress(words), FIRST.words.source);
 
 const say = (page: Page, delta: string, n: number): Promise<void> =>
   page.evaluate(

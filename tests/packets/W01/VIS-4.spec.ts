@@ -72,18 +72,16 @@ const layoutFaults = (page: Page, width: number): Promise<string[]> =>
     },
     [width, NARROW] as const,
   );
-const sideFaults = (page: Page, width: number): Promise<string[]> =>
-  page.evaluate(
-    ([at, under]) => {
-      const side = document.querySelector('[data-move="side"]')?.getBoundingClientRect();
-      const title = document.querySelector('main h1')?.getBoundingClientRect();
-      if (!side || !title) return [`${at} px: there is no side panel`];
-      const isBeside = side.left >= title.right - 1 && side.top < title.bottom + 100;
-      if (at >= under) return isBeside ? [] : [`${at} px: the side panel isn't beside the page`];
-      return isBeside ? [`${at} px: the side panel should go under`] : [];
-    },
-    [width, SIDE_UNDER] as const,
-  );
+const sideFaults = async (page: Page, width: number): Promise<string[]> => {
+  const isBeside = await page.evaluate(() => {
+    const side = document.querySelector('[data-move="side"]')?.getBoundingClientRect();
+    const title = document.querySelector('main h1')?.getBoundingClientRect();
+    return side && title ? side.left >= title.right - 1 && side.top < title.bottom + 100 : undefined;
+  });
+  if (isBeside === undefined) return [`${width} px: there is no side panel`];
+  if (width >= SIDE_UNDER) return isBeside ? [] : [`${width} px: the side panel isn't beside the page`];
+  return isBeside ? [`${width} px: the side panel should go under`] : [];
+};
 
 type Where = { name: string; path: string; picks: Given; withSide?: boolean };
 const PLACES: Where[] = [

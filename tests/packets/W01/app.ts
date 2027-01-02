@@ -23,7 +23,7 @@
 //    window, side, folded-bar, note. Places in the left bar are links. [data-part="account"] opens a role="menu", where each other
 //    workspace is a menuitem with its name, or stands behind one that says "Switch workspace".
 //    The button that turns notices on is [data-part="notices"], on Today or in that menu.
-import { expect, test as base, type BrowserContextOptions, type Page } from '@playwright/test';
+import { type BrowserContextOptions, test as base, expect, type Page } from '@playwright/test';
 import type { Me } from '../../../contracts/protocol/client.ts';
 import type { ServerEvent } from '../../../contracts/protocol/wire.ts';
 import type { LanternWorld } from '../../../packages/testkit/world/index.ts';
