@@ -111,21 +111,13 @@ const atRest = async (page: Page): Promise<void> => {
   await page.evaluate(() => document.fonts.ready);
 };
 
-type Options = { turn: undefined; app: App };
-export const test = base.extend<Options>({
-  // One at a time on this machine: these tests count frames and milliseconds, and the others would stand in their way.
-  turn: [
-    // biome-ignore lint/correctness/noEmptyPattern: Playwright reads the names of the fixtures from this pattern
-    async ({}, use) => {
-      const release = await onlyOne();
-      await use(undefined);
-      release();
-    },
-    { auto: true, timeout: 900_000 },
-  ],
+/** Long enough for all the others to have their turn first. */
+const TURN_MS = 900_000;
+export const test = base.extend<{ app: App }>({
   app: [
-    async ({ browser, turn }, use) => {
-      void turn;
+    async ({ browser }, use) => {
+      // One at a time on this machine: these tests count frames and milliseconds, and the others would stand in their way.
+      const release = await onlyOne();
       const opened: { faults: string[]; close(): Promise<void> }[] = [];
       await use({
         open: async ({
@@ -157,13 +149,17 @@ export const test = base.extend<Options>({
           return page;
         },
       });
-      for (const one of opened) await one.close();
+      try {
+        for (const one of opened) await one.close();
+      } finally {
+        release();
+      }
       expect(
         opened.flatMap((one) => one.faults),
         'the app runs without a fault, and alone',
       ).toEqual([]);
     },
-    { timeout: 180_000 },
+    { timeout: TURN_MS },
   ],
 });
 export { atRest, expect };
