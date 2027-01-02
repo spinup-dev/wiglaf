@@ -156,7 +156,7 @@ const faultsOf = async (page: Page, theme: Theme, dots: number): Promise<string[
 
 for (const theme of THEMES)
   test(`VIS-6: ${theme}`, async ({ app }) => {
-    const faults: string[] = [];
+    const found = new Map<string, string[]>();
     for (const [width, height, dots] of PHONES)
       for (const path of [TODAY, TASK]) {
         // The phone itself is set to the other theme, so what the browser picks by itself is seen.
@@ -167,7 +167,8 @@ for (const theme of THEMES)
           given: given({ theme }),
           context: { ...phone, colorScheme, reducedMotion: 'reduce' },
         });
-        faults.push(...(await faultsOf(page, theme, dots)).map((fault) => `${path} at ${width} px: ${fault}`));
+        for (const fault of await faultsOf(page, theme, dots))
+          found.set(fault, [...(found.get(fault) ?? []), `${path} at ${width} px`]);
       }
-    expect(faults).toEqual([]);
+    expect([...found].map(([fault, places]) => `${fault}: ${places.join(', ')}`)).toEqual([]);
   });

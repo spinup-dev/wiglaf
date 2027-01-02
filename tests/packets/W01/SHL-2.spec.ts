@@ -14,6 +14,8 @@ const PUSH = { title: 'Send this email to 3 people?', body: 'Priya, Arun and Kab
 
 type Icon = { src: string; sizes?: string; type?: string; purpose?: string };
 type Manifest = { name?: string; short_name?: string; start_url?: string; display?: string; icons?: Icon[] };
+// The small Chromium that other tests run in refuses every notice. The whole one comes with the same `playwright install chromium`.
+test.use({ channel: 'chromium' });
 const WITH_WORKER = { serviceWorkers: 'allow' } as const;
 const open = async (app: App): Promise<Page> => {
   const page = await app.open({ context: WITH_WORKER });
@@ -97,6 +99,31 @@ const push = async (session: CDPSession, origin: string): Promise<void> => {
     data: JSON.stringify(PUSH),
   });
 };
+type Scope = {
+  registration: ServiceWorkerRegistration;
+  clients: { openWindow(address: string): Promise<null> };
+  WindowClient: { prototype: { focus(): Promise<unknown> } };
+  NotificationEvent: new (type: string, init: { notification: Notification }) => Event;
+  dispatchEvent(event: Event): boolean;
+  opened?: string[];
+};
+/** What the browser does when a person presses the notice. It opens windows only for a real press, so here they're written down. */
+const pressNotice = (worker: Worker): Promise<void> =>
+  worker.evaluate(async () => {
+    const scope = globalThis as unknown as Scope;
+    scope.opened = [];
+    scope.clients.openWindow = async (address) => {
+      scope.opened?.push(new URL(address, location.href).pathname);
+      return null;
+    };
+    scope.WindowClient.prototype.focus = async function focus() {
+      return this;
+    };
+    const [notification] = await scope.registration.getNotifications();
+    if (notification) scope.dispatchEvent(new scope.NotificationEvent('notificationclick', { notification }));
+  });
+const openedIn = (): string[] => (globalThis as unknown as Scope).opened ?? [];
+
 test('SHL-2: a push becomes a notice, and a press on it opens its page', async ({ app }) => {
   const page = await open(app);
   const { origin } = new URL(page.url());
@@ -105,20 +132,15 @@ test('SHL-2: a push becomes a notice, and a press on it opens its page', async (
   await push(await page.context().newCDPSession(page), origin);
   const notices = () =>
     worker.evaluate(async () => {
-      const scope = globalThis as unknown as { registration: ServiceWorkerRegistration };
+      const scope = globalThis as unknown as Scope;
       return (await scope.registration.getNotifications()).map(({ title, body }) => ({ title, body }));
     });
   await expect.poll(notices).toEqual([{ title: PUSH.title, body: PUSH.body }]);
-  await worker.evaluate(async () => {
-    const scope = globalThis as unknown as {
-      registration: ServiceWorkerRegistration;
-      dispatchEvent(event: Event): boolean;
-      NotificationEvent: new (type: string, init: { notification: Notification }) => Event;
-    };
-    const [notification] = await scope.registration.getNotifications();
-    if (notification) scope.dispatchEvent(new scope.NotificationEvent('notificationclick', { notification }));
-  });
+  await pressNotice(worker);
   await expect.poll(notices, 'a notice that was pressed is gone').toEqual([]);
+  // A new window, or the one that is open already.
+  const places = async () => [new URL(page.url()).pathname, ...(await worker.evaluate(openedIn))];
+  await expect.poll(places).toContain(PUSH.open);
 });
 
 type Asked = { inPress: boolean };

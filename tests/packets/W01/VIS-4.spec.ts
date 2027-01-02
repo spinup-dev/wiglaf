@@ -116,6 +116,8 @@ test('VIS-4: a window that is pulled from wide to narrow', async ({ app }) => {
   const faults: string[] = [];
   for (const width of [...WIDTHS].reverse()) {
     await page.setViewportSize({ width, height: heightOf(width) });
+    // The app hears of it with the next frame, and has changed by the one after.
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
     faults.push(...(await faultsAt(page, `${width} px`)), ...(await layoutFaults(page, width)));
   }
   expect(faults).toEqual([]);
