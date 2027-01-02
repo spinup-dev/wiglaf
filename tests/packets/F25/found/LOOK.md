@@ -33,7 +33,7 @@ Every command starts at the top of the repo.
 
 - Nothing in it takes the focus, `pnpm exec vitest run tests/packets/F25/found/dialog.test.ts -t "takes the focus"`: there is no way to say which button is the safe one, and the first thing in the window is the dim. (`dialog` in `motion.json`: the safe button has the keyboard. Its drawing has the ring on Keep it)
 - The dim is a button without a name, `pnpm exec vitest run tests/packets/F25/found/dialog.test.ts -t "a name"`. (A11-5)
-- It is 358 wide and never less, `pnpm exec vitest run tests/packets/F25/found/dialog.test.ts -t "narrowest"`: on a phone of 320 both ends are cut, and with them a part of Delete. (VIS-5)
+- It is 358 wide and never less, `pnpm exec vitest run tests/packets/F25/found/dialog.test.ts -t "narrowest"`: on a phone of 320 both its sides are off the glass, and its words and buttons stand right at the edge. (VIS-5)
 
 ## Toast
 
