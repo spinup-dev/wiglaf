@@ -67,3 +67,33 @@ Run from the repo root. On this Mac, `TMPDIR="$(realpath "$TMPDIR")/"` and `GIT_
 - A clean clone, `git clone . /tmp/clean && cd /tmp/clean && node tools/repo/stack.ts && node tools/repo/ignores.ts`: both passed, and `node tools/find.ts Button` found the part and the controls. `pnpm install --frozen-lockfile` refuses this lock because main has no `packages/protocol` importer; CI already installs with `--no-frozen-lockfile`, so this is a warning, not a failing F01 test.
 - Other encodings, `pnpm exec vitest run tests/packets/F01/found/edges.test.ts`: a byte order mark in `Cargo.toml`, `rust-toolchain.toml` and `.node-version` is still caught; one in `package.json` makes check:stack stop with a JSON syntax error (it blocks, but with a stack trace). Windows and old-Mac line ends in Cargo's files are caught. The byte order mark in a Dockerfile is the one that passes.
 
+
+## Fourth look: the reader of Compose files, and the lock file's ranges
+
+Run from the repo root, with `TMPDIR` and `GIT_CONFIG_GLOBAL` as in the third look. All 259 tests of F01 passed before anything was added. What is new is in `images.test.ts`. It also holds the builder's last mends, which had no test.
+
+What broke. Each has a failing test:
+
+- An image without a version whose step has the same name, `pnpm exec vitest run tests/packets/F01/found/images.test.ts -t 'step has the same name'`: `FROM node AS node` passes, though `FROM node AS build` is refused. The step's name is known before its own image is judged. Docker 29.8.2 does go to docker.io/library/node for such a line.
+- A Dockerfile called gateway.Dockerfile, `pnpm exec vitest run tests/packets/F01/found/images.test.ts -t 'gateway.Dockerfile'`: `FROM node:20` in it passes, unless a compose file names that Dockerfile. Our compose file takes ready images, so it names none. `Dockerfile.dev` is looked at.
+- A crate from git, `pnpm exec vitest run tests/packets/F01/found/images.test.ts -t 'crate from git'`: `redis = { git = "..." }` passes, in a crate and beside the list in the top Cargo.toml. Nothing names redis in build/stack.json. A package.json with an address in place of a version is refused. Cargo reads the line with `cargo metadata --offline --no-deps`. A crate of our own with only a `path` has to keep passing, and has its test.
+- Old overrides in the lock file, `pnpm exec vitest run tests/packets/F01/found/images.test.ts -t 'finds a lock file'`: after a new override in build/stack.json and `--write`, an old pnpm-lock.yaml still passes, also one with no overrides. An old catalog is named. `pnpm install --no-frozen-lockfile` in CI mends the lock there.
+
+What held:
+
+- The builder's mends, `pnpm exec vitest run tests/packets/F01/found/images.test.ts -t 'stays mended'`: merge key, aliased service, one-line JSON, value on the next line, key after a nested map, dockerfile_inline, FROM over an empty line and FROM scratch are all right.
+- 71 Compose files against Docker Compose 5.5.0, `docker compose -p f01chk -f - config --format json` beside `imagesIn('compose.yaml', text)`: the same images for anchors, flow over many lines, comments with braces, block values in lists, CRLF, a byte order mark, services called image or labels, and our own compose file. What differed stands under the limits.
+- 26 Dockerfiles, `node -e "import('./tools/repo/images.ts').then((m) => console.log(m.imagesIn('Dockerfile', 'FROM --platform=linux/amd64 node:20 AS b\nFROM b\n')))"` and others like it: two mounts in one RUN, a mount between quotes, lower case, tabs, CRLF, a comment inside a continued line, and a step by number are right.
+- Ranges in the lock, `node tools/repo/stack.ts` on small repos: `~1.7.0` takes 1.7.9 and refuses 1.8.0, `~58.1.5` refuses 58.1.4, `^0.2.3` refuses 0.3.0, `1.33.1-dev57.0` refuses dev58. Quoted keys and CRLF are read.
+- Doors that pass each other on, `node tools/find.ts browseNotes`: a circle, `export * as`, `export type *` and a path without an ending all work.
+
+Known limits, left without a failing test, because this repo is unlikely to hold them or because the answer is a loud no:
+
+- Pre-releases, `node tools/repo/stack.ts`: `~1.7.0` takes 1.7.0-rc.1, and `^0.0.3` takes 0.0.4. Both are wrong, but pnpm doesn't lock them for these ranges and stack.json has no caret. A short range such as `~1.7` is always refused.
+- A heredoc, `node tools/repo/stack.ts`: `RUN python3 <<PY` and then `from os import path` is refused over an image called os. Main before the third repair did the same.
+- The first line `# syntax=docker/dockerfile:1`, `node tools/repo/stack.ts`: passes unseen, though Docker fetches that image too. Whether STK-1 means it is a question for the plan.
+- An image key under build args, annotations or logging options, `node tools/repo/stack.ts`: refused, though it is no image. So is the text `image: x` on a later line of a quoted value.
+- Rare YAML, `node tools/repo/stack.ts`: `? image` passes unseen. `!!str node:20` and `"node\x3a20"` are refused.
+- Rare Dockerfile lines, `node tools/repo/stack.ts`: several names in one ARG and `ONBUILD COPY --from` pass unseen. `ARG V=${V}x` stops the check with a stack overflow. An empty ARG with a stand-in, `${V:-20}`, loses the stand-in, and is refused.
+- Patches in Cargo.toml and images in a workflow, `node tools/repo/stack.ts`: `[patch.crates-io]` and `image:` under `.github/workflows` are not looked at. The workflows have no image today.
+- A door that passes a folder on, `node tools/find.ts browseNotes`: `export * from './domain'` stops the search with EISDIR, and `'./notes.js'` or `'@app/notes'` finds nothing. Types and lint allow the first. Every such line in the repo today ends in .ts.
