@@ -982,7 +982,8 @@
     "F20",
     "F21",
     "F09",
-    "F16"
+    "F16",
+    "F17"
    ],
    "owns": [
     "packages/blocks/chat"
@@ -1008,7 +1009,8 @@
     "B03",
     "F21",
     "F09",
-    "F16"
+    "F16",
+    "F17"
    ],
    "owns": [
     "packages/blocks/today"
@@ -1032,7 +1034,8 @@
     "F20",
     "F21",
     "F09",
-    "F16"
+    "F16",
+    "F17"
    ],
    "owns": [
     "packages/blocks/approvals"
@@ -1053,7 +1056,8 @@
    "needs": [
     "F21",
     "F09",
-    "F16"
+    "F16",
+    "F17"
    ],
    "owns": [
     "packages/blocks/sign-in"
@@ -1171,7 +1175,8 @@
     "F21",
     "B01",
     "F09",
-    "F16"
+    "F16",
+    "F17"
    ],
    "owns": [
     "packages/blocks/tasks"
@@ -1197,7 +1202,8 @@
    "needs": [
     "F21",
     "F09",
-    "F16"
+    "F16",
+    "F17"
    ],
    "owns": [
     "packages/blocks/schedule"
@@ -1220,7 +1226,8 @@
     "F20",
     "F21",
     "F09",
-    "F16"
+    "F16",
+    "F17"
    ],
    "owns": [
     "packages/blocks/connections"
@@ -1245,7 +1252,8 @@
     "F20",
     "F21",
     "F09",
-    "F16"
+    "F16",
+    "F17"
    ],
    "owns": [
     "packages/blocks/settings"
@@ -1269,7 +1277,8 @@
    "needs": [
     "F21",
     "F09",
-    "F16"
+    "F16",
+    "F17"
    ],
    "owns": [
     "packages/blocks/memory",
@@ -1299,7 +1308,8 @@
    "needs": [
     "F21",
     "F09",
-    "F16"
+    "F16",
+    "F17"
    ],
    "owns": [
     "packages/blocks/helpers"
@@ -1323,7 +1333,8 @@
    "needs": [
     "F21",
     "F09",
-    "F16"
+    "F16",
+    "F17"
    ],
    "owns": [
     "packages/blocks/usage"
@@ -1346,7 +1357,8 @@
    "needs": [
     "F21",
     "F09",
-    "F16"
+    "F16",
+    "F17"
    ],
    "owns": [
     "packages/blocks/activity"
@@ -1369,7 +1381,8 @@
    "needs": [
     "F21",
     "F09",
-    "F16"
+    "F16",
+    "F17"
    ],
    "owns": [
     "packages/blocks/search"
@@ -1391,7 +1404,8 @@
    "needs": [
     "F21",
     "F09",
-    "F16"
+    "F16",
+    "F17"
    ],
    "owns": [
     "packages/blocks/welcome"
@@ -1413,7 +1427,8 @@
    "needs": [
     "F21",
     "F09",
-    "F16"
+    "F16",
+    "F17"
    ],
    "owns": [
     "packages/blocks/tools"
@@ -1436,7 +1451,8 @@
     "F20",
     "F21",
     "F09",
-    "F16"
+    "F16",
+    "F17"
    ],
    "owns": [
     "packages/blocks/rooms"
@@ -1461,7 +1477,8 @@
    "needs": [
     "F21",
     "F09",
-    "F16"
+    "F16",
+    "F17"
    ],
    "owns": [
     "packages/blocks/brief"
@@ -1487,7 +1504,8 @@
     "K32",
     "F21",
     "F09",
-    "F16"
+    "F16",
+    "F17"
    ],
    "owns": [
     "packages/blocks/live-screens"
@@ -2132,7 +2150,8 @@
     "F20",
     "F21",
     "F09",
-    "F16"
+    "F16",
+    "F17"
    ],
    "owns": [
     "packages/blocks/library"
@@ -2158,7 +2177,8 @@
     "F20",
     "F21",
     "F09",
-    "F16"
+    "F16",
+    "F17"
    ],
    "owns": [
     "packages/blocks/docs"
@@ -2182,7 +2202,8 @@
     "F20",
     "F21",
     "F09",
-    "F16"
+    "F16",
+    "F17"
    ],
    "owns": [
     "packages/blocks/sheets"
@@ -2206,7 +2227,8 @@
     "F20",
     "F21",
     "F09",
-    "F16"
+    "F16",
+    "F17"
    ],
    "owns": [
     "packages/blocks/slides"
@@ -2230,7 +2252,8 @@
     "F20",
     "F21",
     "F09",
-    "F16"
+    "F16",
+    "F17"
    ],
    "owns": [
     "packages/blocks/apps"
@@ -2254,7 +2277,8 @@
     "F20",
     "F21",
     "F09",
-    "F16"
+    "F16",
+    "F17"
    ],
    "owns": [
     "packages/blocks/whiteboards"
@@ -2278,7 +2302,8 @@
     "F20",
     "F21",
     "F09",
-    "F16"
+    "F16",
+    "F17"
    ],
    "owns": [
     "packages/blocks/dashboards"
@@ -2301,7 +2326,8 @@
    "needs": [
     "F21",
     "F09",
-    "F16"
+    "F16",
+    "F17"
    ],
    "owns": [
     "packages/blocks/code"
@@ -2325,7 +2351,8 @@
    "needs": [
     "F21",
     "F09",
-    "F16"
+    "F16",
+    "F17"
    ],
    "owns": [
     "packages/blocks/browser"
@@ -2348,7 +2375,8 @@
    "needs": [
     "F21",
     "F09",
-    "F16"
+    "F16",
+    "F17"
    ],
    "owns": [
     "packages/blocks/computers"
@@ -2375,7 +2403,8 @@
     "F20",
     "F21",
     "F09",
-    "F16"
+    "F16",
+    "F17"
    ],
    "owns": [
     "packages/blocks/designs"
@@ -2527,7 +2556,8 @@
    "needs": [
     "F21",
     "F09",
-    "F16"
+    "F16",
+    "F17"
    ],
    "owns": [
     "packages/blocks/people"
@@ -2551,7 +2581,8 @@
    "needs": [
     "F21",
     "F09",
-    "F16"
+    "F16",
+    "F17"
    ],
    "owns": [
     "packages/blocks/records"
@@ -3472,7 +3503,8 @@
    "needs": [
     "F21",
     "F09",
-    "F16"
+    "F16",
+    "F17"
    ],
    "owns": [
     "packages/blocks/marketplace"
@@ -3497,7 +3529,8 @@
     "F20",
     "F21",
     "F09",
-    "F16"
+    "F16",
+    "F17"
    ],
    "owns": [
     "packages/blocks/email"
@@ -3520,7 +3553,8 @@
    "needs": [
     "F21",
     "F09",
-    "F16"
+    "F16",
+    "F17"
    ],
    "owns": [
     "packages/blocks/workflows"
@@ -3543,7 +3577,8 @@
     "F20",
     "F21",
     "F09",
-    "F16"
+    "F16",
+    "F17"
    ],
    "owns": [
     "packages/blocks/motion"
@@ -3567,7 +3602,8 @@
     "F20",
     "F21",
     "F09",
-    "F16"
+    "F16",
+    "F17"
    ],
    "owns": [
     "packages/blocks/company"
@@ -3591,7 +3627,8 @@
    "needs": [
     "F21",
     "F09",
-    "F16"
+    "F16",
+    "F17"
    ],
    "owns": [
     "packages/blocks/billing"
@@ -4040,7 +4077,8 @@
     "F04",
     "F21",
     "F09",
-    "F16"
+    "F16",
+    "F17"
    ],
    "owns": [
     "services/actors/src/live",
