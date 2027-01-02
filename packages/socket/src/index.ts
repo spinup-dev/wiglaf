@@ -1,16 +1,6 @@
-import type { Doors } from '../../protocol/src/index.ts';
+import { LiveDoor } from './application/actor-door.ts';
+import type { SocketDoor, SocketNeeds } from './domain/ports.ts';
 
-const fail = () => ({ ok: false as const, error: { code: 'INTERNAL' as const, detail: 'not built: K02' } });
+export type { Fault, LiveActor, Socket, SocketDoor, SocketNeeds, Timer, Writing } from './domain/ports.ts';
 
-export const createActorDoor = (_needs: object): Doors['actors'] => ({
-  send: async () => fail(),
-  run: () => {
-    throw new Error('not built: K02');
-  },
-  request: async () => fail(),
-  receipt: async () => fail(),
-  drop: () => {
-    throw new Error('not built: K02');
-  },
-  destroy: async () => fail(),
-});
+export const createActorDoor = (needs: SocketNeeds): SocketDoor => new LiveDoor(needs);
