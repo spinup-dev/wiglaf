@@ -108,7 +108,7 @@ export const frameOf = (page: Page, overlay = false): Promise<string> =>
     const place = Object.assign(document.createElement('div'), { id: 'page' });
     place.style.display = 'contents';
     const first = [...whole.children].find((child) => child.contains(bar));
-    if (!keepPage) for (const child of [...whole.children]) if (child !== first) child.remove();
+    if (!keepPage && first) whole.replaceChildren(first);
     whole.append(place);
     return whole.outerHTML;
   }, overlay);
