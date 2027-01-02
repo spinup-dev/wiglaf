@@ -2,7 +2,7 @@
 // Every drawn state of every web part, in both themes, with the system's less-motion setting on: no animation runs,
 // and the last state is already there at the next frame.
 import { type Browser, expect, type Page, test } from '@playwright/test';
-import { actState, mountPart, openPartPage, partsWithStates, release, THEMES, type Theme } from './kit.ts';
+import { openPartPage, partsWithStates, release, type Show, showPart, THEMES, type Theme } from './kit.ts';
 
 const PICTURED = [
   'color',
@@ -30,6 +30,8 @@ const PICTURED = [
   'gap',
   'visibility',
 ];
+
+const CHANGING = 'the last state was not there at the next frame; it was still changing';
 
 const animationFaults = (page: Page, where: string): Promise<string[]> =>
   page.evaluate(
@@ -96,17 +98,15 @@ const stableFaults = async (page: Page, where: string): Promise<string[]> => {
   const second = await pictureOf(page, PICTURED);
   await page.waitForTimeout(160);
   const third = await pictureOf(page, PICTURED);
-  if (first !== second || second !== third)
-    faults.push(`${where}: the last state was not there at the next frame; it was still changing`);
+  if (first !== second || second !== third) faults.push(`${where}: ${CHANGING}`);
   return faults;
 };
 
-const stateFaults = async (page: Page, part: string, state: string, theme: string): Promise<string[]> => {
-  await mountPart(page, part, state);
-  await actState(page, state);
+const stateFaults = async (page: Page, where: string, state: string, show: Show): Promise<string[]> => {
+  await show(page, state);
   await page.evaluate(() => document.fonts.ready);
   await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => done(undefined))));
-  const faults = await stableFaults(page, `${theme} ${part}.${state}`);
+  const faults = await stableFaults(page, `${where}.${state}`);
   await release(page);
   return faults;
 };
@@ -117,7 +117,7 @@ const themeFaults = async (browser: Browser, part: string, states: string[], the
     const reduced = await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
     if (!reduced) return [`${theme}: the page does not see the less-motion setting`];
     const faults: string[] = [];
-    for (const state of states) faults.push(...(await stateFaults(page, part, state, theme)));
+    for (const state of states) faults.push(...(await stateFaults(page, `${theme} ${part}`, state, showPart(part))));
     return faults;
   } finally {
     await context.close();
@@ -128,4 +128,47 @@ for (const { part, states } of partsWithStates())
   test(part, async ({ browser }) => {
     const faults = (await Promise.all(THEMES.map((theme) => themeFaults(browser, part, states, theme)))).flat();
     expect(faults).toEqual([]);
+  });
+
+// Planted cases, which need no part: one for each thing the check above says it finds, and honest ones that it lets through.
+const TURN = '@keyframes turn { to { rotate: 1turn } }';
+const PLANTS: [what: string, html: string, faults: string[]][] = [
+  [
+    'a ring that turns without end',
+    `<style>${TURN} p { animation: turn 1s linear infinite }</style><p>Sending</p>`,
+    ['an animation is running, 1000 ms', 'p still has an animation turn', CHANGING],
+  ],
+  [
+    'a movement that a script starts',
+    "<p>Sending</p><script>document.querySelector('p').animate({ opacity: [0, 1] }, { duration: 60000 })</script>",
+    ['an animation is running, 60000 ms', CHANGING],
+  ],
+  [
+    'a fade that is still set on what stands still',
+    '<style>p { transition: opacity 0.2s }</style><p>Sent</p>',
+    ['p still has a transition of 0.2s'],
+  ],
+  [
+    'a last state that comes step by step',
+    "<p>Sent</p><script>let at = 0; const step = () => { document.querySelector('p').style.width = (at += 1) + 'px'; requestAnimationFrame(step) }; step()</script>",
+    [CHANGING],
+  ],
+];
+const HONEST: [what: string, html: string][] = [
+  ['words that stand still', '<p>Sent</p>'],
+  [
+    'movement that goes away with less motion',
+    `<style>${TURN} @media (prefers-reduced-motion: no-preference) { p { animation: turn 1s infinite; transition: opacity 0.2s } }</style><p>Sent</p>`,
+  ],
+];
+
+for (const [what, html, faults] of [...PLANTS, ...HONEST.map(([name, body]) => [name, body, []] as const)])
+  test(`${faults.length ? 'finds' : 'lets through'} ${what}`, async ({ browser }) => {
+    const context = await browser.newContext({ reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    const found = await stateFaults(page, 'plant', 'one', (on) =>
+      on.setContent(`<!doctype html><div id="room">${html}</div>`),
+    );
+    await context.close();
+    expect(found).toEqual(faults.map((fault) => `plant.one: ${fault}`));
   });
