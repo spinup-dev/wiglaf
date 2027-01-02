@@ -114,9 +114,21 @@ const compareNames = (ctx: Ctx, last: Json, now: Json, path: string): void => {
 const restrictions = new Set([
   'type', 'const', 'enum', 'pattern', 'format', 'minLength', 'maxLength',
   'minimum', 'maximum', 'exclusiveMinimum', 'exclusiveMaximum', 'multipleOf',
-  'minItems', 'maxItems', 'items', 'contains', 'uniqueItems', 'minProperties', 'maxProperties',
+  'minItems', 'maxItems', 'items', 'prefixItems', 'contains', 'uniqueItems', 'minProperties', 'maxProperties',
   'propertyNames', 'allOf', 'anyOf', 'oneOf', 'not',
 ]);
+
+// Prefix items constrain positions, so a new position or a tighter one can reject older data.
+const compareTuple = (ctx: Ctx, last: unknown, now: unknown, path: string): void => {
+  if (!Array.isArray(last) || !Array.isArray(now)) {
+    compare(ctx, last, now, path);
+    return;
+  }
+  if (now.length > last.length) ctx.faults.push(`${path} now restricts prefixItems`);
+  for (let index = 0; index < Math.min(last.length, now.length); index += 1) {
+    compare(ctx, last[index], now[index], `${path}/${index}`);
+  }
+};
 
 const checkRestrictions = (last: Json, now: Json, path: string, faults: string[]): void => {
   for (const key of Object.keys(now)) {
@@ -143,6 +155,7 @@ const compareFields = (ctx: Ctx, last: Json, now: Json, path: string): void => {
     const at = `${path}/${key}`;
     if (!Object.hasOwn(now, key)) ctx.faults.push(`${at} is gone`);
     else if (maps.has(key) && isObject(value) && isObject(next)) compareNames(ctx, value, next, at);
+    else if (key === 'prefixItems') compareTuple(ctx, value, next, at);
     else compare(ctx, value, next, at);
   }
 };
