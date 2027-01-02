@@ -138,7 +138,7 @@ const main = async (from: string): Promise<void> => {
   git('push', '-q', `--force-with-lease=refs/heads/main:${group.main}`, 'origin', 'HEAD:refs/heads/main');
   for (const branch of group.good) {
     deleteBranch(branch);
-    if (!isPlan(branch)) tryGit(['push', '-q', 'origin', `:refs/heads/job/${jobOf(branch)}`]);
+    if (!isPlan(branch)) deleteBranch({ name: `job/${jobOf(branch)}`, sha: branch.sha });
   }
   process.stdout.write(`In: ${group.good.map((b) => b.name).join(', ')}\n`);
 };
