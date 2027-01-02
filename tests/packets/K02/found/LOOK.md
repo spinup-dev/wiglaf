@@ -53,6 +53,7 @@ The captain decided on January 2, 2027, and `addressed.ts` has it in full: these
 - To one line, also a slow one, a closed one and one of another actor: `pnpm exec vitest run $F/addressed.test.ts -t "to one line"`.
 - To one person, on all their lines: `pnpm exec vitest run $F/addressed.test.ts -t "to one person"`.
 - The line that asks, and its leaving: `pnpm exec vitest run $F/addressed.test.ts -t "the line that asks"`.
+- Three people on one computer's page: `pnpm exec vitest run $F/three.test.ts`. Maya has control, Arjun watches, and Lina comes while she has it or just after. What was told to Maya reaches neither: not live, not when a slow or late device catches up, and not after a resume from an old place. What's told to everyone afterwards reaches all three. All 8 fail today and passed on the throwaway version. A door that forgot the addressee only for a slow device failed 2 of them.
 
 Left for others: K22 sends no `tile_frame` with a page in it while someone has control, since the door can't know. And a `line` means nothing outside the program that holds it, so it can't be saved.
 
