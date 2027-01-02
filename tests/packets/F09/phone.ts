@@ -43,15 +43,10 @@ const others = new Proxy({}, { get: (_, key) => (/^[A-Z]/.test(String(key)) ? an
 // And it gives all of this as the default: Animated of Reanimated, or Svg.
 module.exports = new Proxy(Object.assign(view('div'), known), { get: (all, key) => all[key] ?? Animated[key], getPrototypeOf: () => others });
 `;
-const WORDS = pathToFileURL(join(HERE, 'packages/i18n/index.ts')).href;
 const standIn: Plugin = {
   name: 'f09-stand-in',
   enforce: 'pre',
-  resolveId: (id) => {
-    // It reads its words from a file beside itself, so it stays where it is.
-    if (/^@app\/i18n$|\/i18n\/index\.ts$/.test(id)) return { id: WORDS, external: true };
-    return NATIVE.test(id) ? '\0f09-native.cjs' : undefined;
-  },
+  resolveId: (id) => (NATIVE.test(id) ? '\0f09-native.cjs' : undefined),
   load: (id) => (id === '\0f09-native.cjs' ? STAND_IN : undefined),
 };
 

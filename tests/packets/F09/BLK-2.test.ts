@@ -17,6 +17,23 @@ const CASES: [CommandId, unknown][] = [
   ['mail.send', MAIL],
 ];
 
+/** A block that turns others on, which takes a right of its own. `set` holds each run. */
+const toolsPage = (set: string[]) =>
+  block({
+    id: 'tools',
+    stores: 'platform',
+    commands: [
+      command('blocks.set_on', {
+        title: () => 'Turn it on?',
+        run: async (_ctx, { id }) => {
+          set.push(id);
+          return done;
+        },
+        undo: async () => done,
+      }),
+    ],
+  });
+
 /** In a workspace of its own, so nothing that one did is there for the other. */
 const runAs = async (caller: Caller, id: CommandId, input: unknown) => {
   const world = await openWorld();
@@ -79,21 +96,7 @@ describe('BLK-2, the same checks for both', () => {
 
   it("asks for the command's own right, such as add_tools", async () => {
     const set: string[] = [];
-    const tools = block({
-      id: 'tools',
-      stores: 'platform',
-      commands: [
-        command('blocks.set_on', {
-          title: () => 'Turn it on?',
-          run: async (_ctx, { id }) => {
-            set.push(id);
-            return done;
-          },
-          undo: async () => done,
-        }),
-      ],
-    });
-    const { bus } = await openWorld({ more: [tools] });
+    const { bus } = await openWorld({ more: [toolsPage(set)] });
     const turnOn = (role: Caller['role']) => bus.run(person({ role }), 'blocks.set_on', { id: 'docs', on: true }, role);
     expect(await turnOn('member')).toMatchObject({ kind: 'failed', error: { code: 'NOT_ALLOWED' } });
     expect(set).toEqual([]);
@@ -131,27 +134,27 @@ describe('BLK-2, the same checks for both', () => {
 });
 
 describe('BLK-2, a key is used once', () => {
-  const input = { title: 'Only once', start: true };
-  const titles = async (land: ReturnType<typeof makeLand>) => (await land.stores.platform.all(WS)).length;
+  const ON = { id: 'docs', on: true };
 
-  it('the same key gives the first answer again, also at the same moment and after a restart', async () => {
-    const land = makeLand();
-    const { bus } = await openWorld({ land });
-    const press = () => bus.run(person(), 'tasks.create', input, 'one-key');
+  it('the same key runs it once and gives the first answer again, also at the same moment and after a restart', async () => {
+    const [land, set] = [makeLand(), [] as string[]];
+    const { bus } = await openWorld({ land, more: [toolsPage(set)] });
+    const press = (on = bus) => on.run(person(), 'blocks.set_on', ON, 'one-key');
     const [first, ...rest] = await Promise.all([press(), press(), press()]);
     expect(first).toMatchObject({ kind: 'done' });
-    const later = await (await openWorld({ land })).bus.run(person(), 'tasks.create', input, 'one-key');
+    const later = await press((await openWorld({ land, more: [toolsPage(set)] })).bus);
     for (const answer of [...rest, later]) expect(answer).toEqual(first);
-    expect(await titles(land)).toBe(1);
+    expect(set).toEqual(['docs']);
   });
 
   it('the same key with another input gives KEY_REUSED', async () => {
-    const { bus, land } = await openWorld();
-    await bus.run(person(), 'tasks.create', input, 'one-key');
-    expect(await bus.run(person(), 'tasks.create', { ...input, title: 'Another' }, 'one-key')).toMatchObject({
+    const set: string[] = [];
+    const { bus } = await openWorld({ more: [toolsPage(set)] });
+    await bus.run(person(), 'blocks.set_on', ON, 'one-key');
+    expect(await bus.run(person(), 'blocks.set_on', { ...ON, id: 'mail' }, 'one-key')).toMatchObject({
       kind: 'failed',
       error: { code: 'KEY_REUSED' },
     });
-    expect(await titles(land)).toBe(1);
+    expect(set).toEqual(['docs']);
   });
 });
