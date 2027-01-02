@@ -1,6 +1,6 @@
 # K02, a second look
 
-What was tried on the live connection. Each fault has a failing test in `faults.test.ts`, with its rule over it. What held is in `real.test.ts`, `holds.test.ts` and `rough.test.ts`. Commands run from the repo root. `F=tests/packets/K02/found` stands for the folder.
+What was tried on the live connection. Each fault has a failing test in `faults.test.ts`, with its rule over it. `addressed.test.ts` has what was decided since, for the builder who comes next. What held is in `real.test.ts`, `holds.test.ts` and `rough.test.ts`. Commands run from the repo root. `F=tests/packets/K02/found` stands for the folder.
 
 `server.ts` is a real WebSocket server on localhost, `road.ts` a network that a test can break or hold still, and the device is Node's own `WebSocket`. `ws` isn't a package of ours, so nothing here imports it. happy-dom brings it along, and with `WS="$PWD/$(ls -d node_modules/.pnpm/ws@8*/node_modules/ws)"` before a command, the same tests run on it. Both gave the same results.
 
@@ -8,10 +8,10 @@ What was tried on the live connection. Each fault has a failing test in `faults.
 
 - **Serious.** A second person opens the same document while a phone still reads it: `pnpm exec vitest run $F/faults.test.ts -t "someone else who opens"`. The second answer goes to the phone too, is longer than the 64 KB that may be kept for it, and ends its line in the middle of its own document.
 - **Serious.** A page that asks for a long log and two small things: `pnpm exec vitest run $F/faults.test.ts -t "a long log"`. The next answer finds over 1 MB waiting and the line is closed, with all three lost. Asked again with the same keys, the same happens each time, also on localhost. W02's client asks again just like that (`look()` in `packages/client/application/workspace.ts`).
-- **Serious, and a gap in the contract.** The picture while one person has control: `pnpm exec vitest run $F/faults.test.ts -t "the picture goes only"`. `computer.ts` says that only they get it. `tell()` reaches everyone, and an actor has no other way to speak. See "For one device" below.
+- **Serious.** The picture while one person has control: `pnpm exec vitest run $F/faults.test.ts -t "the picture goes only"`. `computer.ts` says that only they get it. `tell()` reaches everyone. See "For one device or one person" below.
 - **Small.** A phone that sleeps when its token ends: `pnpm exec vitest run $F/faults.test.ts -t "a phone that sleeps"`. The door says `close()` and looks no more, so the socket stays up to 30 seconds. WIR-2 gives it 2. Nothing is said on it any more.
 
-All but the third were seen to pass with larger limits and a `terminate()` 1.5 seconds after `close()`, put in for a moment and taken out again. So the tests can be met. Larger limits alone aren't the answer: WIR-6 wants a bound.
+Each was seen to pass, so the tests can be met: the log and the sleeping phone with larger limits and a `terminate()` 1.5 seconds after `close()`, the other two with the addressee below. All of it was put in for a moment and taken out again. Larger limits alone aren't the answer: WIR-6 wants a bound.
 
 ## What held
 
@@ -37,16 +37,24 @@ On a line in the test's hand:
 - 1,000 devices that never read: `pnpm exec vitest run $F/rough.test.ts -t "never read"`. 63 MB in all, 65,940 bytes for one, and not more with more text.
 - 60 random evenings of two people, each 400 steps of writing, another model, deleted rows, cuts, slow lines and coming back: `pnpm exec vitest run $F/rough.test.ts -t "random evenings"`.
 
-## For one device, and what everyone gets
+## For one device or one person
 
-What an actor means for one device goes to every line of that actor:
+What an actor means for one device goes to every line of that actor today:
 
-- `hand_frame` during control: everyone who has that computer's page open sees what the person in control sees, such as their mail or a sign-in. Before control it's the same picture for all, as meant.
-- `hand_signal`: every other device on that computer, the person's own and a colleague's, gets the gateway's answer: its session's name, passphrase, fingerprint and network addresses. It can't show them the video, since that is tied to the first device's own key. But a second device that is connecting takes the wrong answer, and its video fails.
+- `hand_frame` during control: everyone who has that computer's page open sees what the person in control sees, such as their mail or a sign-in.
+- `hand_terminal`: the same in words, also the tab "You".
+- `hand_signal`: every other device on that computer gets the gateway's answer. It can't show them the video, since that is tied to the first device's own key. But a second device that is connecting takes the wrong answer, and its video fails.
 - `doc_sync`: only people who may open that document, so nobody learns anything. Everyone pays for the whole document each time someone opens it, and lines close, as above.
 - `command_answer` is safe: `tell()` drops it.
 
-It needs a decision before S04, S09 and A01: `LiveActor.send` must know the line that asked, or `tell()` must take whom it's for. `showsOnlyTo` in `faults.test.ts` is the one line to change then.
+The captain decided on January 2, 2027, and `addressed.ts` has it in full: these four kinds need an addressee, `{ line }` or `{ user }`, and reach nobody without one. `send` and `run` learn the `line` that asked, and `left(line)` says when it's gone. 18 of the 20 tests fail until it's built, and all 20 passed on a throwaway version of it:
+
+- Without an addressee, nobody and one report: `pnpm exec vitest run $F/addressed.test.ts -t "without an addressee"`.
+- To one line, also a slow one, a closed one and one of another actor: `pnpm exec vitest run $F/addressed.test.ts -t "to one line"`.
+- To one person, on all their lines: `pnpm exec vitest run $F/addressed.test.ts -t "to one person"`.
+- The line that asks, and its leaving: `pnpm exec vitest run $F/addressed.test.ts -t "the line that asks"`.
+
+Left for others: K22 sends no `tile_frame` with a page in it while someone has control, since the door can't know. And a `line` means nothing outside the program that holds it, so it can't be saved.
 
 ## The builder's numbers against the rules
 
@@ -60,6 +68,7 @@ It needs a decision before S04, S09 and A01: `LiveActor.send` must know the line
 Seen in throwaway tests, apart from the last four, which were read in the code. No rule settles them, or only a broken contract leads there.
 
 - A document over 48 KB that's asked for together with the `resume`, and not after `replay_done`: its answer comes while the door still reads the events, is too long to be kept, and the line closes with 1013, at each of 5 tries. W02's client sends nothing before `replay_done`, so A01 must go through it.
+- The same 64 KB hold for a `doc_update`, which still goes to everyone: a pasted picture of over 48 KB ends the line of each device that is behind at that moment. It comes back and asks for the whole document.
 - A row that is saved and never told isn't noticed by the door: a device hears 1 and 3. W02's client sees the hole and asks again. A client that doesn't has lost it, since it comes back with 3.
 - A row told before it's saved is lost for a device that catches up in that moment. Of two rows told in the wrong order the lower one is lost.
 - `actor(key)` is asked once for each line. When an agent is woken again with a new engine in the same program, old lines go on speaking to the old one. `compose/` must give something that finds the newest, or call `destroy`. The README doesn't say so.
