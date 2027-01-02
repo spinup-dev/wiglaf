@@ -7,9 +7,19 @@
 //                                     workspace and its actors, and `access.require(caller, 'use', to)`.
 //                                     It listens from the moment it's called, since a device may speak as soon as its socket is open.
 //                                     A socket that may not be open is closed, and nothing was sent on it.
-//   tell(actor, event)                An actor tells everyone who has it open. It returns at once and waits for nobody.
-//                                     A stored event is told once its row is there, in the order of `seq`. A piece of text is told once it's
-//                                     in `writing()`.
+//   tell(actor, event, only?)         An actor tells everyone who has it open, or only one line, or only one person's lines. It returns at once
+//                                     and waits for nobody. A stored event is told once its row is there, in the order of `seq`. A piece of
+//                                     text is told once it's in `writing()`.
+//
+// Who gets what. Decided by the captain, after K02's checker found that while one person has control of a computer, a colleague with the same
+// page open got the same pictures:
+//   - The door makes one opaque object for each open line, and gives it to the actor with everything that line asks: the last argument of
+//     `send()` and `run()`. It's compared by identity, and nothing else may be read from it. The gateway's own calls have none.
+//   - `tell(actor, event, { line })` reaches that line, and `{ user }` each line which that person has open to this actor. Without an addressee
+//     everyone who has it open gets the event, but for these four:
+//   - `hand_frame`, `hand_terminal`, `hand_signal` and `doc_sync` never go out without an addressee. Then they reach nobody, and the door
+//     says so to `report`.
+//   - `left(line)` tells the actor, once, that a line which had reached it has ended, for whatever reason.
 //
 // On the line, where wire.ts leaves it open (W02's tests expect the same):
 //   - One message is the JSON of one text frame, both ways.
@@ -36,6 +46,7 @@ import type {
   Result,
   ServerEvent,
   StoredEvent,
+  UserId,
 } from '../../../packages/protocol/src/index.ts';
 import { createActorDoor } from '../../../packages/socket/src/index.ts';
 
@@ -52,6 +63,10 @@ export interface Socket {
 export interface Timer {
   at(when: Millis, run: () => void): () => void;
 }
+/** One open line, as an actor knows it. The door makes it, and it's good for nothing but to be compared and given back. */
+export type OpenLine = object;
+/** Whom an event is for. */
+export type Only = { line: OpenLine } | { user: UserId };
 /** What the door needs from an actor. */
 export interface LiveActor {
   /** The table `ui_events`. `after` gives the rows behind a seq, in order, and never more than `limit`. */
@@ -59,18 +74,23 @@ export interface LiveActor {
   /** The texts that are being written, each as it is at this moment. Not a promise: nothing can come in between. */
   writing(): readonly { messageId: MessageId; body: ChatMessage['parts'] }[];
   /** Every message of a device but `resume` and `run_command`. */
-  send(caller: Caller, command: ClientCommand): Promise<Result<unknown>>;
-  run(caller: Caller, commandId: string, input: unknown, idempotencyKey: string): Promise<CommandAnswer>;
+  send(caller: Caller, command: ClientCommand, line?: OpenLine): Promise<Result<unknown>>;
+  run(
+    ...asked: [caller: Caller, commandId: string, input: unknown, idempotencyKey: string, line?: OpenLine]
+  ): Promise<CommandAnswer>;
+  left?(line: OpenLine): void;
 }
 export interface SocketNeeds {
   clock: Clock;
   timer: Timer;
   access: Pick<Access, 'require'>;
   actor(key: ActorKey): LiveActor;
+  /** For the log. What stands in a fault is the builder's own, but never what a person wrote. */
+  report?(fault: object): void;
 }
 export interface SocketDoor extends ActorDoor {
   open(to: ActorKey, caller: Caller, token: ActorToken, socket: Socket): unknown;
-  tell(actor: ActorKey, event: ServerEvent): void;
+  tell(actor: ActorKey, event: ServerEvent, only?: Only): void;
 }
 
 export const nameOf = (key: ActorKey): string => key.join('/');

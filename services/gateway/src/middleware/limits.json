@@ -1,0 +1,22 @@
+{
+  "counted": {
+    "messages": { "most": 20, "overMs": 60000 },
+    "reads": { "most": 300, "overMs": 60000 },
+    "changes": { "most": 60, "overMs": 60000 },
+    "uploads": { "most": 60, "overMs": 3600000 },
+    "speech": { "most": 60, "overMs": 3600000 },
+    "api_key_calls": { "most": 120, "overMs": 60000 },
+    "chat_app_messages": { "most": 30, "overMs": 60000 },
+    "free_workspaces": { "most": 5, "overMs": 86400000 }
+  },
+  "atOnce": {
+    "tasks_on_free": 3,
+    "tasks_on_paid": 10,
+    "sockets": 20
+  },
+  "sizes": {
+    "speechMs": 120000,
+    "uploadBytes": 31457280,
+    "jsonBytes": 4194304
+  }
+}
