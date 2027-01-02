@@ -5,7 +5,7 @@
 // design/motion.json). Row is too, pressed and chosen: a press looks at once like what it leads to.
 import { type Browser, expect, type Page, test } from '@playwright/test';
 import { PNG } from 'pngjs';
-import { actState, mountPart, openPartPage, partsWithStates, release, THEMES, type Theme } from './kit.ts';
+import { openPartPage, partsWithStates, release, type Show, showPart, THEMES, type Theme } from './kit.ts';
 
 type Picture = { width: number; height: number; colors: Buffer; lum: number[] };
 
@@ -59,7 +59,6 @@ const colorAloneFaults = (where: string, shots: Map<string, Picture>): string[] 
   );
 };
 
-type Show = (page: Page, state: string) => Promise<void>;
 /** Every state in turn, put in the room by show. */
 const faultsOf = async (page: Page, where: string, states: string[], show: Show): Promise<string[]> => {
   const shots = new Map<string, Picture>();
@@ -77,10 +76,7 @@ const faultsOf = async (page: Page, where: string, states: string[], show: Show)
 const themeFaults = async (browser: Browser, part: string, states: string[], theme: Theme): Promise<string[]> => {
   const { context, page } = await openPartPage(browser, theme);
   try {
-    return await faultsOf(page, `${theme} ${part}`, states, async (on, state) => {
-      await mountPart(on, part, state);
-      await actState(on, state);
-    });
+    return await faultsOf(page, `${theme} ${part}`, states, showPart(part));
   } finally {
     await context.close();
   }
