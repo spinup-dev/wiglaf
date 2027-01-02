@@ -1,4 +1,4 @@
-import type { CalendarEvent, MailLine, Millis } from '../../../protocol/src/index.ts';
+import type { CalendarEvent, MailLine, Millis, Ref } from '../../../protocol/src/index.ts';
 import { dayOf, isOver, momentOf } from '../clock.ts';
 import { connectionId, GMAIL } from '../ids.ts';
 import { refOf } from '../items.ts';
@@ -14,6 +14,12 @@ const ANSWERED: Readonly<Record<string, string>> = {
 /** Two letters may have the same subject, so their day is in the id. */
 const mailId = (subject: string, at: Millis): string =>
   refOf('mail/message', `${subject} ${at}`).replace('item://mail/message/', '');
+
+export const mailRef = (story: Story, subject: string): Ref => {
+  const letter = [...story.mail, ...story.sent].find((known) => known.subject === subject);
+  if (!letter) throw new Error(`The story has no letter called "${subject}"`);
+  return refOf('mail/message', mailId(subject, momentOf(letter.at)));
+};
 
 const needsAnswer = (letter: StoryMail, at: Millis): boolean => {
   const answered = ANSWERED[letter.subject];
