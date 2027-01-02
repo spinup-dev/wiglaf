@@ -20,7 +20,11 @@
     "@better-auth/passkey": "catalog:server",
     "better-auth": "catalog:server",
     "drizzle-orm": "catalog:server",
+    "hono": "catalog:server",
     "jose": "catalog:server",
     "zod": "catalog:server"
+  },
+  "devDependencies": {
+    "@app/testkit": "workspace:*"
   }
 }
