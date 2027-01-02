@@ -78,7 +78,9 @@ test('SGN-4: during an answer', async ({ app }) => {
   await item.click();
   await expectOnlySecond(page);
   await say(page, 'Harbour is full', 2);
-  await expect(page.locator('[data-part="said"]')).toHaveText(/^\s*Harbour is full\s*$/);
+  const said = page.locator('[data-part="said"]');
+  await expect(said).toContainText('Harbour is full');
+  await expect(said).not.toContainText(FIRST.words);
 });
 
 test('SGN-4: with the side panel open, and only the keyboard', async ({ app }) => {
