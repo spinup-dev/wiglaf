@@ -1,28 +1,47 @@
-// The sales product: the customer list (records) as its home, with the same blocks the assistant runs on.
-// SHP-4: its own address picks it, it opens on Customers, and it differs from assistant only in this file.
 import type { ProductDefinition } from '../packages/protocol/src/index.ts';
 
+/** A customer list that opens on Customers. Left out: the morning, live screens, and making films, designs, apps and code. */
 export const sales: ProductDefinition = {
   id: 'sales',
-  hosts: ['sales.wiglaf.example'],
+  hosts: ['sales.{$APP_DOMAIN}'],
   actorKind: 'agent',
+  // Work starts on the cheapest thing that can do it, and asks for more when it needs more (INV-9)
   defaultSandboxTier: 0,
   defaultBrowserTier: 1,
   brief: false,
-  // The records block ships the sales CRM template, whose first page is Customers.
-  templates: ['records/sales'],
   home: 'block:records',
-  layout: 'deck',
+  templates: ['records/sales'],
+  layout: 'board',
   blocks: [
-    { id: 'records' },
-    { id: 'tasks' },
+    { id: 'sign-in' },
+    { id: 'welcome' },
+    { id: 'records', pinned: true },
+    { id: 'email', pinned: true },
     { id: 'chat' },
-    { id: 'email' },
-    { id: 'schedule' },
-    { id: 'connections' },
     { id: 'approvals' },
     { id: 'search' },
+    { id: 'tasks' },
     { id: 'library' },
+    { id: 'helpers' },
+    { id: 'schedule' },
+    { id: 'tools' },
+    { id: 'connections' },
+    { id: 'rooms' },
+    { id: 'docs' },
+    { id: 'sheets' },
+    { id: 'dashboards' },
+    { id: 'browser' },
+    { id: 'computers' },
+    { id: 'workflows' },
+    { id: 'marketplace' },
     { id: 'settings' },
+    { id: 'memory' },
+    { id: 'privacy' },
+    { id: 'devices' },
+    { id: 'usage' },
+    { id: 'activity' },
+    { id: 'people' },
+    { id: 'company' },
+    { id: 'billing' },
   ],
 };
