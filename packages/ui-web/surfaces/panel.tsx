@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { FOCUS_RING } from './focus.ts';
 
 export type PanelProps = {
   href?: string;
@@ -20,7 +19,7 @@ const borderClass = (isChosen: boolean, isInteractive: boolean, isDisabled: bool
 
 const stateClass = (isDisabled: boolean, isInteractive: boolean): string => {
   if (isDisabled) return 'opacity-50 pointer-events-none';
-  return isInteractive ? `active:scale-97 ${FOCUS_RING} focus-visible:shadow-none cursor-pointer` : '';
+  return isInteractive ? 'active:scale-97 focus-visible:focus-ring cursor-pointer' : '';
 };
 
 /** A solid card with a line around it. */

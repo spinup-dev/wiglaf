@@ -1,7 +1,6 @@
 import type { IconName } from '@app/tokens/web';
 import { Icon } from '../controls/index.ts';
 import { BrandMark, HelperTile } from './brand-svg.tsx';
-import { FOCUS_RING } from './focus.ts';
 import type { NavAccount, NavHelper, NavItem } from './sidebar.tsx';
 
 export type RailRowProps = {
@@ -26,7 +25,7 @@ export const RailRow = ({
 }: RailRowProps) => {
   const tone = isHere ? 'bg-here border-here-line text-ink' : 'border-transparent text-ink-quiet hover:bg-fill';
   const classes =
-    `relative flex h-34 w-40 shrink-0 items-center justify-center rounded-button border transition-colors time-leave ease-press ${FOCUS_RING} ${tone} ${className}`.trim();
+    `relative flex h-34 w-40 shrink-0 items-center justify-center rounded-button border transition-colors time-leave ease-press focus-visible:focus-ring ${tone} ${className}`.trim();
   const body = (
     <>
       <Icon name={icon} size={18} />
@@ -68,7 +67,8 @@ const RailAccount = ({ account }: RailAccountProps) => {
   const press = {
     'aria-label': account.name,
     onClick: account.onPress,
-    className: `relative flex h-32 w-32 shrink-0 items-center justify-center rounded-full bg-own-deep text-ui font-semibold text-white ${FOCUS_RING}`,
+    className:
+      'relative flex h-32 w-32 shrink-0 items-center justify-center rounded-full bg-own-deep text-ui font-semibold text-white focus-visible:focus-ring',
   };
   return (
     <div className="relative flex shrink-0 flex-col items-center gap-9 pb-10">
@@ -161,7 +161,7 @@ export const Rail = ({
             href={helper.href}
             aria-label={helper.name}
             onClick={onNavigate ? () => onNavigate(helper.href) : undefined}
-            className={`flex shrink-0 rounded-chip ${FOCUS_RING}`}
+            className="flex shrink-0 rounded-chip focus-visible:focus-ring"
           >
             <HelperTile trade={helper.trade} size="small" />
           </a>

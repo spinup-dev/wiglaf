@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { FOCUS_RING } from './focus.ts';
 
 export type RowProps = {
   lead?: ReactNode | undefined;
@@ -120,8 +119,8 @@ export const Row = ({
   const isSmall = size === 'small';
   const isInteractive = Boolean(href || onPress) && !isDisabled;
   const base = isSmall
-    ? `relative flex h-34 shrink-0 items-center gap-10 rounded-chip px-10 text-start text-ink transition-colors time-leave ease-press ${FOCUS_RING}`
-    : `relative flex min-h-58 min-w-0 flex-1 shrink-0 items-center gap-12 rounded-chip border-b px-10 py-9 text-start text-ink transition-colors time-leave ease-press ${FOCUS_RING}`;
+    ? 'relative flex h-34 shrink-0 items-center gap-10 rounded-chip px-10 text-start text-ink transition-colors time-leave ease-press focus-visible:focus-ring'
+    : 'relative flex min-h-58 min-w-0 flex-1 shrink-0 items-center gap-12 rounded-chip border-b px-10 py-9 text-start text-ink transition-colors time-leave ease-press focus-visible:focus-ring';
   const tone = isSmall ? smallTone(isChosen, isInteractive) : normalTone(isChosen, isInteractive);
   const element = (classes: string) => (
     <RowElement href={href} isChosen={isChosen} isDisabled={isDisabled} onPress={onPress} classes={classes.trim()}>
