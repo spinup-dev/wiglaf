@@ -15,6 +15,9 @@ const DOT_CHANGE = transition('choose', 'switch-dot', 'x');
 const DOT_TRAVEL = Number(DOT_CHANGE.to);
 const DOT_MOVE = ofMotion(DOT_CHANGE, DOT_CHANGE.delay);
 
+/** The dot goes to the end. In a language that's read from the right that's the left, so there the whole switch is drawn as in a mirror. */
+const MIRRORED = 'rtl:justify-end rtl:-scale-x-100';
+
 /** On or off, at once. */
 export const Switch = ({ label, value, onChange, isDisabled = false }: SwitchProps) => {
   const isReduced = useReducedMotion();
@@ -28,7 +31,7 @@ export const Switch = ({ label, value, onChange, isDisabled = false }: SwitchPro
       data-move="switch"
       disabled={isDisabled}
       onClick={() => onChange?.(!value)}
-      className={`relative flex shrink-0 w-40 h-24 rounded-full border p-2 justify-start items-center transition-colors time-press ease-press disabled:pointer-events-none disabled:opacity-50 ${FOCUS} ${
+      className={`relative flex shrink-0 w-40 h-24 rounded-full border p-2 justify-start items-center transition-colors time-press ease-press disabled:pointer-events-none disabled:opacity-50 ${MIRRORED} ${FOCUS} ${
         value ? 'bg-mint-light border-mint-deep' : 'bg-fill-strong border-line'
       }`}
     >
