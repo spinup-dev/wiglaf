@@ -1,7 +1,9 @@
-// What A11-5 checks for one part and state: axe, names and structure, the Tab walk and Enter/Space.
+// What A11-5 checks for one part and state: axe, names and structure, and the Tab walk. press.ts has Enter and Space.
 import type { Page } from '@playwright/test';
 import { axeFaults } from './axe.ts';
+import { GUARD, leavingFaults, markGuards } from './dialogs.ts';
 import { release, type Show } from './kit.ts';
+import { activationFaults, type Control, installClickProbe } from './press.ts';
 
 export const SELECTOR = [
   'button',
@@ -17,15 +19,12 @@ export const SELECTOR = [
   '[role="radio"]',
   '[tabindex]',
 ].join(', ');
-const ACTIVATES = new Set(['button', 'tab', 'menuitem', 'checkbox', 'switch', 'radio']);
-export type Control = { index: number; tag: string; role: string | null; disabled: boolean; name: string };
 export type Audit = { faults: string[]; controls: Control[] };
-type ProbeWindow = Window & { __f07Clicks?: number; __f07Before?: Map<string, string> };
-type Snapshot = { clicks: number; html: string };
+type ProbeWindow = Window & { __f07Before?: Map<string, string> };
 
 export const audit = (page: Page, where: string): Promise<Audit> =>
   page.evaluate(
-    ({ selector, name }) => {
+    ({ selector, name, guard }) => {
       const room = document.getElementById('room');
       if (!room?.firstElementChild) return { faults: [`${name}: nothing is on the stage`], controls: [] };
       const shown = (el: Element): boolean => {
@@ -38,6 +37,15 @@ export const audit = (page: Page, where: string): Promise<Audit> =>
           style.display !== 'none' &&
           Number(style.opacity) > 0
         );
+      };
+      // The box of a dialog takes the focus from a script, so that it can be read out. It's nothing to press, and Tab passes it.
+      const isDialogBox = (el: Element): boolean =>
+        el.matches('[role="dialog"][tabindex="-1"], [role="alertdialog"][tabindex="-1"]') &&
+        !el.matches('button, a, input, select, textarea');
+      const isControl = (el: Element): boolean => el.matches(selector) && !isDialogBox(el) && !el.hasAttribute(guard);
+      const isInControl = (el: Element): boolean => {
+        for (let up = el.parentElement; up; up = up.parentElement) if (isControl(up)) return true;
+        return false;
       };
       const describe = (el: Element): string =>
         el.getAttribute('data-part') ||
@@ -97,12 +105,13 @@ export const audit = (page: Page, where: string): Promise<Audit> =>
       };
       const hiddenFault = (el: Element): string[] =>
         el.closest('[aria-hidden="true"]') &&
+        !el.hasAttribute(guard) &&
         el.matches(`${selector}, [contenteditable="true"]`) &&
         !el.matches(':disabled')
           ? [`${name}: ${describe(el)} can get focus while inside aria-hidden`]
           : [];
       const nestedFault = (el: Element): string[] =>
-        el.matches(selector) && shown(el) && el.parentElement?.closest(selector)
+        isControl(el) && shown(el) && isInControl(el)
           ? [`${name}: ${describe(el)} is a control inside another control`]
           : [];
       const imgFault = (el: Element): string[] =>
@@ -120,12 +129,13 @@ export const audit = (page: Page, where: string): Promise<Audit> =>
       const idFaults = [...ids]
         .filter(([, count]) => count > 1)
         .map(([id, count]) => `${name}: id "${id}" appears ${count} times`);
-      const controlEls = all.filter((el) => el.matches(selector) && shown(el));
+      const controlEls = all.filter((el) => isControl(el) && shown(el));
       controlEls.forEach((el, index) => {
         el.setAttribute('data-f07-i', String(index));
       });
       const controls: Control[] = controlEls.map((el, index) => ({
         index,
+        at: all.indexOf(el),
         tag: el.tagName.toLowerCase(),
         role: el.getAttribute('role'),
         disabled: el.matches(':disabled') || el.getAttribute('aria-disabled') === 'true',
@@ -139,23 +149,8 @@ export const audit = (page: Page, where: string): Promise<Audit> =>
         controls,
       };
     },
-    { selector: SELECTOR, name: where },
+    { selector: SELECTOR, name: where, guard: GUARD },
   );
-
-export const installClickProbe = (page: Page): Promise<void> =>
-  page.evaluate(() => {
-    const probe = window as unknown as ProbeWindow;
-    probe.__f07Clicks = 0;
-    document.addEventListener(
-      'click',
-      (event) => {
-        probe.__f07Clicks = (probe.__f07Clicks ?? 0) + 1;
-        if (event.target instanceof Element && event.target.closest('a[href]')) event.preventDefault();
-      },
-      true,
-    );
-    document.addEventListener('submit', (event) => event.preventDefault(), true);
-  });
 
 const beforeTab = (page: Page): Promise<void> =>
   page.evaluate(() => {
@@ -240,64 +235,16 @@ export const walkFaults = async (page: Page, where: string, controls: Control[])
   return [...faults, ...missing];
 };
 
-const stateOf = (page: Page, index: number, focus: boolean): Promise<Snapshot | null> =>
-  page.evaluate(
-    ({ selector, at, giveFocus }) => {
-      const probe = window as unknown as ProbeWindow;
-      const list = [...document.querySelectorAll(`#room ${selector}`)].filter((el) => {
-        const box = el.getBoundingClientRect();
-        const style = getComputedStyle(el);
-        return box.width > 0 && box.height > 0 && style.visibility !== 'hidden' && style.display !== 'none';
-      });
-      const el = list[at] as HTMLElement | undefined;
-      if (!el) return null;
-      if (giveFocus) el.focus();
-      return { clicks: probe.__f07Clicks ?? 0, html: el.outerHTML };
-    },
-    { selector: SELECTOR, at: index, giveFocus: focus },
-  );
-
-const changed = (before: Snapshot, after: Snapshot | null): boolean =>
-  after !== null && (after.clicks > before.clicks || after.html !== before.html);
-
-const canActivate = (control: Control): boolean =>
-  !control.disabled &&
-  (control.tag === 'button' || control.tag === 'a' || (control.role !== null && ACTIVATES.has(control.role)));
-
-const activation = async (page: Page, control: Control): Promise<boolean> => {
-  const before = await stateOf(page, control.index, true);
-  if (!before) return true;
-  await page.keyboard.press('Enter');
-  if (changed(before, await stateOf(page, control.index, false))) return true;
-  await page.keyboard.press('Space');
-  return changed(before, await stateOf(page, control.index, false));
-};
-
-const activationFaults = async (options: {
-  page: Page;
-  show: Show;
-  state: string;
-  where: string;
-  controls: Control[];
-}): Promise<string[]> => {
-  const { page, show, state, where, controls } = options;
-  const faults: string[] = [];
-  for (const control of controls.filter(canActivate)) {
-    await show(page, state);
-    await release(page);
-    if (!(await activation(page, control))) faults.push(`${where}: ${control.name} does nothing with Enter or Space`);
-  }
-  return faults;
-};
-
 const stateFaults = async (page: Page, where: string, state: string, show: Show): Promise<string[]> => {
   await show(page, state);
   await page.evaluate(() => document.fonts.ready);
+  await markGuards(page);
   const result = await audit(page, where);
   const faults = [
     ...result.faults,
     ...(await axeFaults(page, where)),
     ...(await walkFaults(page, where, result.controls)),
+    ...(await leavingFaults(page, where)),
     ...(await activationFaults({ page, show, state, where, controls: result.controls })),
   ];
   await release(page);
