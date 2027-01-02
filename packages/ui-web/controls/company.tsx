@@ -1,3 +1,5 @@
+import { useUnlessGone } from './gone.ts';
+
 export type CompanyProps = {
   name: string;
   picture?: string;
@@ -11,7 +13,9 @@ export const initialOf = (name: string): string => [...name.trim()][0]?.toLocale
 /** A company, in a square. */
 export const Company = ({ name, picture, big = false }: CompanyProps) => {
   const box = `relative flex shrink-0 ${SIZES[big ? 'big' : 'normal']}`;
-  if (picture) return <img src={picture} alt={name} className={`${box} object-cover`} />;
+  const shown = useUnlessGone(picture);
+  if (shown.picture)
+    return <img src={shown.picture} alt={name} onError={shown.onError} className={`${box} object-cover`} />;
   return (
     <span
       role="img"

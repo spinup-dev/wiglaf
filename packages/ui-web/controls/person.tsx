@@ -1,4 +1,5 @@
 import { initialOf } from './company.tsx';
+import { useUnlessGone } from './gone.ts';
 
 export type PersonProps = {
   name: string;
@@ -18,8 +19,14 @@ const toneOf = (who: string): number => [...who].reduce((sum, letter) => sum + (
 /** Someone, in a circle. */
 export const Person = ({ name, picture, id = name, tone, state = 'rest', label = name }: PersonProps) => {
   const color = TONES[(tone ? tone - 1 : toneOf(id)) % TONES.length];
-  const circle = picture ? (
-    <img src={picture} alt={label} className="relative flex size-28 shrink-0 rounded-full object-cover" />
+  const shown = useUnlessGone(picture);
+  const circle = shown.picture ? (
+    <img
+      src={shown.picture}
+      alt={label}
+      onError={shown.onError}
+      className="relative flex size-28 shrink-0 rounded-full object-cover"
+    />
   ) : (
     <span
       role="img"

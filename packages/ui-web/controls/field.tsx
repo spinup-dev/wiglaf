@@ -3,21 +3,22 @@ import { type CSSProperties, useId, useRef } from 'react';
 import { Icon } from './icon.tsx';
 
 export type FieldKind = 'text' | 'number' | 'date' | 'secret';
-export type FieldProps = {
+type Common = {
   label: string;
   value?: string;
   placeholder?: string;
   hint?: string;
   /** What's wrong, said once the person has left the field or pressed the button, and never while they type. It takes the place of the hint. */
   error?: string;
-  lines?: number;
-  kind?: FieldKind;
   size?: 'normal' | 'main';
   isDisabled?: boolean;
   className?: string;
   onChange?: (value: string) => void;
   onBlur?: () => void;
 };
+/** Only words have several lines. A box of several lines can't hide what's in it, so a secret never gets one. */
+export type FieldProps = Common &
+  ({ kind?: 'text'; lines?: number } | { kind: Exclude<FieldKind, 'text'>; lines?: never });
 
 const KINDS = {
   text: { type: 'text' },
@@ -25,6 +26,9 @@ const KINDS = {
   date: { type: 'date' },
   secret: { type: 'password' },
 } as const satisfies Record<FieldKind, { type: string; inputMode?: 'decimal' }>;
+/** A browser lays its own blue over a field that it fills in, and nothing may take that away. So it's cut to the shape of the letters, and our ground is drawn over it as an inner line that's wider than any field is high. */
+const FILLED_IN =
+  'autofill:bg-clip-text autofill:inset-ring-fill autofill:inset-ring-48 autofill:caret-ink autofill:[-webkit-text-fill-color:var(--ink)]';
 /** A browser sets the letters of a small field a pixel lower than those of a box. Two below lift them to their place. */
 const SIZES = { normal: 'h-36 pb-2 text-ui', main: 'h-48 text-body' };
 
@@ -103,10 +107,10 @@ export const Field = ({
       <label htmlFor={id} className="mb-7 shrink-0 font-medium leading-140 text-ui">
         {label}
       </label>
-      {lines > 1 ? (
+      {kind === 'text' && lines > 1 ? (
         <textarea {...field} rows={lines} className={`${field.className} resize-none py-8 text-ui`} />
       ) : (
-        <input {...field} {...KINDS[kind]} className={`${field.className} ${SIZES[size]}`} />
+        <input {...field} {...KINDS[kind]} className={`${field.className} ${FILLED_IN} ${SIZES[size]}`} />
       )}
       <Why id={`${id}-why`} error={error} />
       {hint && !error ? (
