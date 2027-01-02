@@ -13,10 +13,11 @@ const table = (): WordsTable => {
   return cached;
 };
 
-const templateFor = (table: WordsTable, language: string, key: string): string =>
-  table[language]?.[key] ?? table.en?.[key] ?? '';
+const templateFor = (words: WordsTable, language: string, key: string): string =>
+  resolveEntry(words, language, key)?.text ?? '';
 
 const formatHour = (at: number, reader: Reader, words: WordsTable): string => {
+  if (!Number.isFinite(at)) return '';
   const { clock, period, hour } = clockParts(at, reader.language, reader.timeZone);
   const part = dayPartOf(hour);
   const template = templateFor(words, reader.language, `i18n.hour.${part}`) || '{{clock}} {{period}}';
@@ -31,12 +32,15 @@ const formatValue = (
 ): string => {
   if (typeof value === 'string') return value;
   if (typeof value === 'number') return formatNumber(value, reader.language);
-  if ('at' in value) {
+  if (value === null || typeof value !== 'object') return '';
+  if ('at' in value && typeof value.at === 'number') {
     return modifier === 'day'
       ? formatDay(value.at, reader.language, reader.timeZone)
       : formatHour(value.at, reader, words);
   }
-  if ('amount' in value) return formatAmount(value, reader.language);
+  if ('amount' in value && typeof value.amount === 'number' && typeof value.currency === 'string') {
+    return formatAmount(value, reader.language);
+  }
   return '';
 };
 
