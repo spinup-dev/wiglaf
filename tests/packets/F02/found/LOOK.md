@@ -28,3 +28,7 @@ Run from the checkout root. On macOS first run `export TMPDIR="$(realpath "$TMPD
 - Call the unfinished access door twice at once, `node --input-type=module -e "import {createAccess} from './packages/access/src/index.ts'; const a=createAccess({}); console.log(await Promise.all([a.require(),a.require()]))"` — both returned “not built: K21”.
 - Ban duplicates in send_turn.mentions, `pnpm exec vitest run tests/packets/F02/found -t 'repeated mentions'` — missed the new uniqueItems restriction, so a previously accepted turn could fail.
 - Reverse answer_question.answer.anyOf, `pnpm exec vitest run tests/packets/F02/found -t 'reordered answer'` — four false alarms even though the same two answers remain valid.
+
+## Before handing in
+
+- Type-check what the checker wrote, `pnpm exec tsc --noEmit -p tsconfig.json` — the earlier copy of edges.test.ts did not compile (TS18048 on six reads of an index signature). Narrowed the reads with helpers, no assertion changed.

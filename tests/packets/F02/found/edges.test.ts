@@ -2,31 +2,35 @@ import { createHash } from 'node:crypto';
 import { expect, it } from 'vitest';
 import { compile, doorOf, PROTOCOL, protocol, SIDES } from '../built.ts';
 
-type Command = {
-  properties: Record<string, { const?: string; uniqueItems?: boolean; anyOf?: unknown[] }>;
-  required: string[];
-};
+type Field = { const?: string; uniqueItems?: boolean; anyOf?: unknown[] };
+type Command = { properties: Record<string, Field>; required: string[] };
+type Release = Record<'server' | 'client', { ClientCommand: { anyOf: Command[] } }>;
 
-const release = async () => (await protocol('jsonSchema'))() as Record<string, { ClientCommand: { anyOf: Command[] } }>;
+const release = async () => structuredClone((await protocol('jsonSchema'))()) as Release;
 
-const find = (commands: Command[], type: string) => {
+const find = (commands: Command[], type: string): Command => {
   const command = commands.find((item) => item.properties.type?.const === type);
   if (!command) throw new Error(`Missing command ${type}`);
   return command;
 };
 
+const field = (command: Command, name: string): Field => {
+  const found = command.properties[name];
+  if (!found) throw new Error(`Missing ${name} in ${command.properties.type?.const ?? 'a command'}`);
+  return found;
+};
+
 // COD-15, shape-compare.ts:91. Older clients can send a name twice in a turn.
 it('reports a ban on repeated mentions', async () => {
   const next = await release();
-  const { mentions } = find(next.server.ClientCommand.anyOf, 'send_turn').properties;
-  mentions.uniqueItems = true;
+  field(find(next.server.ClientCommand.anyOf, 'send_turn'), 'mentions').uniqueItems = true;
   expect((await protocol('brokenShapes'))(await release(), next).join('\n')).toContain('mentions');
 });
 
 // COD-15, shape-compare.ts:53. Both answers still work, so the release should go through.
 it('accepts reordered answer alternatives', async () => {
   const next = await release();
-  const { answer } = find(next.server.ClientCommand.anyOf, 'answer_question').properties;
+  const answer = field(find(next.server.ClientCommand.anyOf, 'answer_question'), 'answer');
   expect(answer.anyOf).toHaveLength(2);
   answer.anyOf?.reverse();
   expect((await protocol('brokenShapes'))(await release(), next)).toEqual([]);
