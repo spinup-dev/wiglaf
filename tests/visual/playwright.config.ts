@@ -3,10 +3,12 @@ import { STAGE } from './stage/port.ts';
 
 const packet = process.env.PACKET;
 const CONFIG = 'tests/visual/stage/vite.config.ts';
+/** What page/ reads and holds is tried with this folder's own packet, and when no packet is named. */
+const own = !packet || packet === 'F06' ? ['visual/page/*.spec.ts'] : [];
 /** The pictures, parts and movements of one packet, and its own .spec.ts files. PACKET names it. */
 export default defineConfig({
   testDir: '..',
-  testMatch: ['visual/*.spec.ts', ...(packet ? [`packets/${packet}/**/*.spec.ts`] : [])],
+  testMatch: ['visual/*.spec.ts', ...own, ...(packet ? [`packets/${packet}/**/*.spec.ts`] : [])],
   outputDir: '../../test-results/browser',
   fullyParallel: true,
   forbidOnly: true,
