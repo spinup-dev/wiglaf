@@ -1,7 +1,8 @@
 import { transition } from '@app/tokens';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import type { ChangeEvent, KeyboardEvent, Ref } from 'react';
+import type { ChangeEvent, Ref } from 'react';
 import { ofMotion, orInstant } from '../controls/motion.ts';
+import { isSend } from './composer-keys.ts';
 
 /** What stands between the words and the arrow. */
 export type Beside = 'nothing' | 'talk' | 'stop';
@@ -34,11 +35,6 @@ const LINE =
 /** About ten lines. Then the words scroll in the box. */
 const MOST = 'max-h-210';
 const HINT = transition('messageGoes', 'hint', 'opacity');
-
-/** Somebody who writes Hindi with an input method presses Enter to take a word. Safari says so only with this old number. */
-const TAKES_A_WORD = 229;
-const isSend = ({ key, shiftKey, keyCode, nativeEvent }: KeyboardEvent): boolean =>
-  key === 'Enter' && !shiftKey && !nativeEvent.isComposing && keyCode !== TAKES_A_WORD;
 
 export type ComposerFieldProps = {
   text: string;
