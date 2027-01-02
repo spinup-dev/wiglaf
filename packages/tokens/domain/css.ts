@@ -80,9 +80,10 @@ const edgeLines = (tokens: Tokens): string[] => [
 ];
 /** What Tailwind turns into classes on the web, each with the name of its variable. */
 const themeLines = (tokens: Tokens, motion: MotionFile): string[] => [
-  ...offLines('color', 'radius', 'shadow', 'font', 'ease', 'animate', 'breakpoint'),
+  ...offLines('color', 'radius', 'shadow', 'font', 'tracking', 'container', 'ease', 'animate', 'breakpoint'),
   `  --font-sans: '${tokens.fonts.sans}', '${tokens.fonts.indic}', system-ui, sans-serif;`,
   `  --font-mono: '${tokens.fonts.mono}', ui-monospace, monospace;`,
+  `  --font-indic: '${tokens.fonts.indic}', system-ui, sans-serif;`,
   ...colorsOf(tokens, 'light').flatMap(([name]) => (isShadow(name) ? [] : [`  --color-${name}: var(--${name});`])),
   ...edgeLines(tokens),
   ...real<number>(tokens.widths).map(([name, size]) => `  --breakpoint-${kebab(name)}: ${size}px;`),
@@ -155,6 +156,7 @@ export const webCss = (tokens: Tokens, motion: MotionFile): string =>
   `${variablesCss(tokens, motion)}
 @theme {
   --text-*: initial;
+  --leading-*: initial;
   --spacing: 1px;
 ${[...textLines(tokens, 'normal'), ...heightLines(tokens)].join('\n')}
 }
@@ -184,10 +186,11 @@ export const phoneCss = (tokens: Tokens): string => {
     `    @variant ${theme} {\n${[...colors(theme, '      '), ...shadows(theme)].join('\n')}\n    }`;
   return `${HEAD}
 @theme {
-${offLines('color', 'radius', 'shadow', 'font', 'text').join('\n')}
+${offLines('color', 'radius', 'shadow', 'font', 'tracking', 'leading', 'container', 'text').join('\n')}
   --spacing: 1px;
-  --font-sans: '${tokens.fonts.sans}';
-  --font-mono: '${tokens.fonts.mono}';
+  --font-sans: '${tokens.fonts.sans}', '${tokens.fonts.indic}', system-ui, sans-serif;
+  --font-mono: '${tokens.fonts.mono}', ui-monospace, monospace;
+  --font-indic: '${tokens.fonts.indic}', system-ui, sans-serif;
 ${[...colors('light', '  '), ...textLines(tokens), ...heightLines(tokens)].join('\n')}
 }
 @theme inline {

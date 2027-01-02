@@ -12,17 +12,18 @@ const git = (...args) => execFileSync('git', args, { encoding: 'utf8', stdio: ['
 const TOOLS = String.raw`claude|anthropic|chatgpt|gpt-?\d|openai|codex|copilot|gemini|deepseek|kimi|qwen|grok|opencode|openhands|aider|windsurf|llm|language model|ai|(?:coding |ai )?agents?|assistant`;
 /** Ordinary words too, so these count only with a capital. */
 const WORDS = String.raw`Cursor|Devin|Jules|Amp|Cline|Kiro|Junie|Replit|Lovable|Factory|Droid`;
-const MADE = String.raw`(?:co-?\s?)?(?:authored|written|generated|created|made|built|coded|drafted|produced|assisted|reviewed|signed[- ]off|paired|developed|implemented)[- ](?:by|with|using|via|from)`;
+const MADE = String.raw`(?:co-?\s?)?(?:committed|pair[- ]programmed|authored|written|generated|created|made|built|coded|drafted|produced|assisted|reviewed|signed[- ]off|paired|developed|implemented)[- ](?:by|with|using|via|from)`;
+const ATTRIBUTION = new RegExp(String.raw`\b(?:${MADE}\b|author\s*:)([^.\n]{0,40})`, 'i');
+const TOOL_WORD = new RegExp(String.raw`\b(?:${WORDS}|${WORDS.toUpperCase()})\b`);
 const LINES = [
-  [/^[\s>*_#-]*co-?\s?author(?:ed[- ]?by|s)?\s*:|^[\s>*_#-]*co-?\s?authored[- ]?by\b/i, 'a co-author line. A commit has one author, a person'],
-  [new RegExp(String.raw`\b${MADE}\b[^.\n]{0,40}?\b(?:${TOOLS})\b`, 'i'), 'an AI named as the one who made it'],
-  [new RegExp(String.raw`\b(?:[Cc]o-?\s?)?(?:[Aa]uthored|[Ww]ritten|[Gg]enerated|[Cc]reated|[Mm]ade|[Bb]uilt|[Aa]ssisted|[Rr]eviewed)[- ](?:[Bb]y|[Ww]ith|[Uu]sing)\b[^.\n]{0,40}?\b(?:${WORDS})\b`), 'an AI named as the one who made it'],
+  [/^[\s>*_#-]*co[-_]?\s?author(?:ed[-_ ]?by|s)?\s*:|^[\s>*_#-]*co[-_]?\s?authored[-_ ]?by\b/i, 'a co-author line. A commit has one author, a person'],
+  [new RegExp(String.raw`\b(?:${MADE}\b|author\s*:)[^.\n]{0,40}?\b(?:${TOOLS})\b`, 'i'), 'an AI named as the one who made it'],
   [/^[\s>*_#-]*(?:claude|codex|copilot|cursor|gemini|devin|ai|agent|assistant)[- ](?:session|author|agent|model|code|task|by|link|id)\b[^:\n]*:/i, 'a line that an AI tool adds'],
   [/\b(?:claude\.ai|claude\.com\/claude-code|chatgpt\.com|cursor\.com|devin\.ai|jules\.google|ampcode\.com|opencode\.ai)\b/i, 'a link to an AI tool'],
   [/\u{1F916}/u, 'the robot sign that AI tools add'],
 ];
-const NAME = new RegExp(String.raw`^claude$|^claude[ -_](?:code|bot|ai|agent|opus|sonnet|haiku|fable)\b|\b(?:${TOOLS.replace('claude|', '')})\b|^(?:cursor|devin|jules|amp|cline|kiro|junie)(?:$|[ -_](?:ai|agent|bot))`, 'i');
-const MAIL = /@(?:[\w-]+\.)*(?:anthropic|openai|cursor|devin|cognition|x|deepseek|ampcode|opencode|aider|windsurf|factory)\.(?:com|ai|sh|chat)$|copilot|devin-ai|google-labs-jules|(?:^|[+.-])(?:claude|codex|cursoragent)(?:\[bot\])?@/i;
+const NAME = new RegExp(String.raw`^claude$|^(?:sub)?agent[-_ ]*\d*$|^claude[- _](?:\d+|code|bot|ai|agent|opus|sonnet|haiku|fable)\b|\b(?:${TOOLS.replace('claude|', '')})\b|^(?:cursor|devin|jules|amp|cline|kiro|junie)(?:$|[- _]?(?:ai|agent|bot|cli))`, 'i');
+const MAIL = /@(?:[\w-]+\.)*(?:anthropic|openai|claude|cursor|devin|cognition|x|deepseek|ampcode|opencode|aider|windsurf|factory)\.(?:com|ai|sh|chat)$|copilot|devin-ai|google-labs-jules|(?:^|[+.-])(?:claude|codex|cursoragent)(?:\[bot\])?@/i;
 
 /** Under this line `git commit --verbose` shows the change itself, and takes it off again. Only its own two lines together count. */
 const CUT = /^. -{6,} >8 -{6,}\n. Do not modify or remove the line above\.$/m;
@@ -30,7 +31,12 @@ const CUT = /^. -{6,} >8 -{6,}\n. Do not modify or remove the line above\.$/m;
 const plain = (text) => text.normalize('NFKC').replace(/[\u00AD\u200B-\u200F\u2060\uFEFF]/g, '').replace(/[\u2010-\u2015\u2212]/g, '-').replace(/[\u00A0\u2000-\u200A\u202F]/g, ' ');
 /** What's wrong with a message, or with the text of a pull request. */
 export const textFaults = (text) => plain(text).split('\n').flatMap((line) => {
-  const hit = LINES.find(([pattern]) => pattern.test(line));
+  const signed = /^\s*(?:signed-off-by|author|committed-by):\s*(.+?)\s*<([^>]+)>\s*$/i.exec(line);
+  if (signed && (PERSON.test(signed[1]) || /^Claude \p{Lu}\p{Ll}+$/u.test(signed[1])) &&
+      !nameFaults('author', signed[1], signed[2]).length) return [];
+  const prose = line.replace(/\bby the (?:agent|assistant)\b/g, 'by the product').replace(/^Agent id:/, 'Identifier:');
+  const hit = LINES.find(([pattern]) => pattern.test(prose));
+  if (!hit && TOOL_WORD.test(ATTRIBUTION.exec(prose)?.[1] ?? '')) return ['An AI is named as the one who made it.'];
   return hit ? [`"${line.trim().slice(0, 80)}" is ${hit[1]}.`] : [];
 });
 /** Kimi and Ai are first names too. With a family name that isn't a version or a tool, it's a person. */
@@ -45,8 +51,8 @@ export const identityFaults = () => ['AUTHOR', 'COMMITTER'].flatMap((who) => {
   return nameFaults(who.toLowerCase(), name, mail);
 });
 export const rangeFaults = (...revisions) => git('log', '-z', '--format=%h%x1f%an%x1f%ae%x1f%cn%x1f%ce%x1f%B', ...revisions).split('\0').filter(Boolean).flatMap((one) => {
-  const [id, author, authorMail, committer, committerMail, message] = one.split('\x1f');
-  return [...nameFaults('author', author, authorMail), ...nameFaults('committer', committer, committerMail), ...textFaults(message)].map((f) => `${id}: ${f}`);
+  const [id, author, authorMail, committer, committerMail, ...body] = one.split('\x1f');
+  return [...nameFaults('author', author, authorMail), ...nameFaults('committer', committer, committerMail), ...textFaults(body.join('\x1f'))].map((f) => `${id}: ${f}`);
 });
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

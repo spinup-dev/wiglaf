@@ -3,7 +3,7 @@
 //   pnpm check:stack --write   writes the versions into pnpm-workspace.yaml and Cargo.toml
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { cratesIn } from './cargo.ts';
+import { cratesIn, settingsOf } from './cargo.ts';
 import { imagesIn } from './images.ts';
 import { command, files, ROOT, read, readJson, there } from './run.ts';
 
@@ -115,13 +115,16 @@ export const stackFaults = (): string[] => {
   const stack = readJson<Stack>('build/stack.json');
   const old = (path: string, now: string) =>
     there(path) && read(path) === now ? [] : [`${path} isn't what build/stack.json says. Run pnpm check:stack --write`];
-  const pinned = (path: string, want: string) => (read(path).includes(want) ? [] : [`${path} should say ${want}`]);
+  const pinned = (path: string, actual: string | undefined, want: string) =>
+    actual === want ? [] : [`${path} should say ${want}`];
+  const channel = settingsOf(read('rust-toolchain.toml')).find((s) => s.name === 'toolchain.channel');
+  const rust = /^["']([^"']+)["']\s*(?:#.*)?$/.exec(channel?.value ?? '')?.[1];
   return [
     ...old('pnpm-workspace.yaml', workspaceFile(stack)),
     ...old('Cargo.toml', cargoFile(read('Cargo.toml'), stack)),
-    ...pinned('package.json', `"packageManager": "pnpm@${stack.runtimes.pnpm}"`),
-    ...pinned('.node-version', stack.runtimes.node),
-    ...pinned('rust-toolchain.toml', `channel = "${stack.runtimes.rust}"`),
+    ...pinned('package.json', readJson<Manifest>('package.json').packageManager, `pnpm@${stack.runtimes.pnpm}`),
+    ...pinned('.node-version', read('.node-version').trim(), stack.runtimes.node),
+    ...pinned('rust-toolchain.toml', rust, stack.runtimes.rust),
     ...lockFaults(stack),
     ...crateLockFaults(stack),
     ...files(/(^|\/)package\.json$/).flatMap((path) => manifestFaults(path, stack)),

@@ -31,7 +31,7 @@ const onlyAddsPackages = (path: string, job: Job): boolean => {
   return gone.every((l) => added.includes(l) || isEmpty(l)) && added.every((l) => gone.includes(l) || isPackage(l));
 };
 
-const mayChange = (path: string, job: Job): boolean => {
+export const mayChange = (path: string, job: Job): boolean => {
   const { packet, kind, packets } = job;
   if (kind === 'tests') return inside(path, packet.tests) && !inside(path, `${packet.tests}/found`);
   if (kind === 'check') return inside(path, `${packet.tests}/found`);
@@ -51,7 +51,7 @@ const faultOf = (path: string, job: Job): string | undefined => {
   const isPlan = FROZEN.test(path) && !job.packet.owns.some((own) => inside(path, own));
   if (isPlan)
     return `${path} is part of the plan. Nobody changes it in a job: node build/next.mjs ask ${job.packet.id} "..."`;
-  if (mayChange(path, job) || (MANIFEST.test(path) && onlyAddsPackages(path, job))) return undefined;
+  if (MANIFEST.test(path) ? onlyAddsPackages(path, job) : mayChange(path, job)) return undefined;
   return `${path} isn't yours: it belongs to ${path.startsWith('tests/') ? 'the test writer or the checker' : ownerOf(path, job.packets)}`;
 };
 /** A link could lead out of a folder, and the merge bot would write through it. Nobody needs one. */
