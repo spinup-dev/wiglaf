@@ -45,12 +45,14 @@ const PageCase = ({ children }: { children?: ReactNode }) => {
   );
 };
 /** Safari gives the keyboard to no button that's pressed, and a toolbar over a text takes care that it doesn't. */
-const NoFocusCase = () => (
-  // biome-ignore lint/a11y/noStaticElementInteractions: it only stands for what Safari does by itself
-  <div onMouseDown={(event) => event.preventDefault()}>
-    <PageCase />
-  </div>
-);
+const NoFocusCase = () => {
+  useEffect(() => {
+    const hold = (event: MouseEvent) => event.preventDefault();
+    document.addEventListener('mousedown', hold);
+    return () => document.removeEventListener('mousedown', hold);
+  }, []);
+  return <PageCase />;
+};
 
 type DotsProps = { isMounted?: boolean; label?: string; items: readonly MenuItem[] };
 /** "..." and its menu. With isMounted the menu is only in the page while it's open, as a sheet is. */

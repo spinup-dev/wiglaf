@@ -25,9 +25,8 @@ const configOf = (outDir: string): InlineConfig => ({
 
 export const test = base.extend<{ open: Open }, { address: string }>({
   address: [
-    // biome-ignore lint/correctness/noEmptyPattern: Playwright reads from the pattern what a fixture needs
-    async ({}, use) => {
-      const config = configOf(await realpath(await mkdtemp(join(tmpdir(), 'f22-look-'))));
+    async ({ browserName }, use) => {
+      const config = configOf(await realpath(await mkdtemp(join(tmpdir(), `f22-look-${browserName}-`))));
       await build(config);
       const server = await preview(config);
       await use(`${server.resolvedUrls?.local[0]}harness.html`);

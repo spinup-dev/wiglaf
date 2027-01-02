@@ -53,6 +53,7 @@ No rule asks for these, or few people will meet them. Seen by hand in the same h
 - A Field of kind `secret` with `lines` over 1 is a plain textarea, and shows the secret. Nothing drawn needs one. Don't use it for a key of several lines before that's mended.
 - React writes a held value into the page's `value` attribute, so a secret that's being typed is in the HTML too. It isn't on the screen, but a tool that records the page would keep it (INV-13).
 - A secret Field says no `autocomplete`, so a browser may offer the person's own password in "The key", or offer to keep the key.
+- Check and Switch take no id. So words beside them press them only when a `label` is put around both, or around the part.
 - While a Button works a screen reader hears that it's busy, and hears nothing when it's done. Whoever uses it says the news (MOV-10, B03).
 - Segments doesn't wrap: the six views of Library need more than 320 px, so that page has to give them a box that scrolls.
 - A Picker always opens downwards, and has no height of its own at which it scrolls. It's for a short list.

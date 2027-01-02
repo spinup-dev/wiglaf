@@ -1,4 +1,4 @@
-import { type ReactElement, useEffect, useState } from 'react';
+import { type ReactElement, useEffect, useRef, useState } from 'react';
 import {
   AppIcon,
   Button,
@@ -129,18 +129,20 @@ const ChoicesCase = () => {
   const [isOn, setIsOn] = useState(false);
   const [isTicked, setIsTicked] = useState(false);
   const [isChosen, setIsChosen] = useState(false);
+  const row = useRef<HTMLDivElement>(null);
+  // Check takes no id, so the one who writes the words beside it gives the box its own.
+  useEffect(() => row.current?.querySelector('input')?.setAttribute('id', 'tick'), []);
   return (
     <div className="flex flex-col items-start gap-20 p-20">
       <Segments label="Kinds of files" items={VIEWS.files} value={view} onChange={setView} />
-      <label htmlFor="none" className="flex gap-8" id="switch-row">
-        Ask before sending
-      </label>
+      <span>Ask before sending</span>
       <Switch label="Ask before sending" value={isOn} onChange={setIsOn} />
-      {/* biome-ignore lint/a11y/noLabelWithoutControl: the tick is in it, inside the part */}
-      <label className="flex gap-8" id="check-row">
+      <div ref={row} className="flex gap-8">
         <Check label="Send the number along" value={isTicked} onChange={setIsTicked} />
-        <span id="words">Send the number along</span>
-      </label>
+        <label htmlFor="tick" id="words">
+          Send the number along
+        </label>
+      </div>
       <Chip label="Only mine" isChosen={isChosen} onPress={() => setIsChosen(!isChosen)} />
     </div>
   );
