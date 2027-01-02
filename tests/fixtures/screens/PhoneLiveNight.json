@@ -1,0 +1,44 @@
+{
+  "id": "live_day_over",
+  "catalog": "parts@1",
+  "why": "day_over",
+  "title": "That’s everything for today",
+  "line": "Nothing needs you until the morning.",
+  "queries": {},
+  "parts": [
+    {
+      "id": "done",
+      "size": "main",
+      "body": {
+        "part": "done_list",
+        "refs": ["item://today/done/1", "item://today/done/2", "item://today/done/3", "item://today/done/4"]
+      }
+    },
+    {
+      "id": "tomorrow",
+      "size": "main",
+      "body": {
+        "part": "next",
+        "label": "First thing tomorrow, 9 AM",
+        "ref": "item://today/next/pick-the-photographer",
+        "text": "Scout narrowed it to two. You’ll see pictures and prices here."
+      }
+    }
+  ],
+  "chips": ["Move it to 10", "Read it to me"],
+  "madeFrom": [
+    {
+      "text": "What was done today",
+      "ref": "item://today/done/1"
+    },
+    {
+      "text": "Scout’s photographers",
+      "ref": "item://tasks/task/task-photographers"
+    }
+  ],
+  "picks": {},
+  "privacy": "private_no_train",
+  "madeBy": "rules",
+  "madeAt": 1799165400000,
+  "kept": false
+}

@@ -2,6 +2,8 @@
 // Builds the database from contracts/postgres/*.sql, reads it back with drizzle-kit,
 // compares it with packages/db's Drizzle schema, and verifies the difference is empty
 // (and that a planted drift is caught).
+// Foreign keys are the one thing not read with drizzle-kit: its read-back lists the columns of a two-column
+// key in table order and loses which goes with which. Their pairs come from pg_constraint in the same database.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -37,6 +39,7 @@ type SnapTable = {
 type Snapshot = {
   tables: Record<string, SnapTable>;
 };
+type FkSignatures = Map<string, string[]>;
 
 const TYPE_ALIASES: Record<string, string> = {
   'timestamp with time zone': 'timestamptz',
@@ -77,15 +80,23 @@ const primaryKeyCols = (table: SnapTable): string[] => {
   return [...cols].sort();
 };
 
-const fkSignatures = (table: SnapTable): string[] =>
+/** One foreign key as its column pairs. The pairs are sorted, so only which column goes with which counts. */
+const fkSignature = (columnsFrom: string[], tableTo: string, columnsTo: string[]): string =>
+  `${tableTo}(${columnsFrom
+    .map((from, i) => `${from}=${columnsTo[i]}`)
+    .sort()
+    .join(',')})`;
+
+const authoredFks = (table: SnapTable): string[] =>
   Object.values(table.foreignKeys ?? {})
-    .map((fk) => `${fk.columnsFrom.join(',')}->${fk.tableTo}(${fk.columnsTo.join(',')})`)
+    .map((fk) => fkSignature(fk.columnsFrom, fk.tableTo, fk.columnsTo))
     .sort();
 
+// drizzle-kit writes the public schema as "".
 const publicTables = (snap: Snapshot): Map<string, SnapTable> => {
   const map = new Map<string, SnapTable>();
   for (const table of Object.values(snap.tables)) {
-    if ((table.schema ?? 'public') !== 'public' || IGNORED_TABLES.has(table.name)) continue;
+    if ((table.schema || 'public') !== 'public' || IGNORED_TABLES.has(table.name)) continue;
     map.set(table.name, table);
   }
   return map;
@@ -109,7 +120,7 @@ const diffColumn = (tableName: string, sqlCol: SnapColumn, tsCol: SnapColumn): s
   return diffs;
 };
 
-const diffTable = (sqlTable: SnapTable, tsTable: SnapTable): string[] => {
+const diffTable = (sqlTable: SnapTable, sqlFks: string[], tsTable: SnapTable): string[] => {
   const diffs: string[] = [];
   const sqlCols = new Map(Object.values(sqlTable.columns).map((c) => [c.name, c]));
   const tsCols = new Map(Object.values(tsTable.columns).map((c) => [c.name, c]));
@@ -127,22 +138,21 @@ const diffTable = (sqlTable: SnapTable, tsTable: SnapTable): string[] => {
   if (JSON.stringify(sqlPk) !== JSON.stringify(tsPk)) {
     diffs.push(`${sqlTable.name}: SQL PK [${sqlPk.join(',')}] != Drizzle PK [${tsPk.join(',')}]`);
   }
-  const sqlFks = fkSignatures(sqlTable);
-  const tsFks = fkSignatures(tsTable);
+  const tsFks = authoredFks(tsTable);
   if (JSON.stringify(sqlFks) !== JSON.stringify(tsFks)) {
     diffs.push(`${sqlTable.name}: SQL FKs [${sqlFks.join('; ')}] != Drizzle FKs [${tsFks.join('; ')}]`);
   }
   return diffs;
 };
 
-const diffSnapshots = (sqlSnap: Snapshot, tsSnap: Snapshot): string[] => {
+const diffSnapshots = (sqlSnap: Snapshot, sqlFks: FkSignatures, tsSnap: Snapshot): string[] => {
   const diffs: string[] = [];
   const sqlTables = publicTables(sqlSnap);
   const tsTables = publicTables(tsSnap);
   for (const [name, table] of sqlTables) {
     const match = tsTables.get(name);
     if (!match) diffs.push(`table ${name}: missing from Drizzle schema`);
-    else diffs.push(...diffTable(table, match));
+    else diffs.push(...diffTable(table, sqlFks.get(name) ?? [], match));
   }
   for (const name of tsTables.keys()) {
     if (!sqlTables.has(name)) diffs.push(`table ${name}: extra in Drizzle schema`);
@@ -217,6 +227,34 @@ const applyContractSql = (dbName: string): void => {
   }
 };
 
+const FK_PAIRS_SQL = `COPY (
+  SELECT json_build_object(
+    'table', source.relname,
+    'tableTo', target.relname,
+    'columnsFrom', json_agg(source_col.attname ORDER BY pair.position),
+    'columnsTo', json_agg(target_col.attname ORDER BY pair.position))
+  FROM pg_constraint fk
+  JOIN pg_class source ON source.oid = fk.conrelid
+  JOIN pg_class target ON target.oid = fk.confrelid
+  CROSS JOIN LATERAL unnest(fk.conkey, fk.confkey) WITH ORDINALITY AS pair(source_num, target_num, position)
+  JOIN pg_attribute source_col ON source_col.attrelid = fk.conrelid AND source_col.attnum = pair.source_num
+  JOIN pg_attribute target_col ON target_col.attrelid = fk.confrelid AND target_col.attnum = pair.target_num
+  WHERE fk.contype = 'f' AND source.relnamespace = 'public'::regnamespace
+  GROUP BY fk.oid, source.relname, target.relname
+) TO STDOUT;`;
+
+const databaseFks = (dbName: string): FkSignatures => {
+  const ran = pg().psql(dbName, FK_PAIRS_SQL);
+  if (!ran.ok) throw new Error(`Failed reading the foreign keys: ${ran.out}`);
+  const byTable: FkSignatures = new Map();
+  for (const line of ran.out.split('\n').filter(Boolean)) {
+    const fk = JSON.parse(line) as SnapFk & { table: string };
+    const signature = fkSignature(fk.columnsFrom, fk.tableTo, fk.columnsTo);
+    byTable.set(fk.table, [...(byTable.get(fk.table) ?? []), signature].sort());
+  }
+  return byTable;
+};
+
 describe('DAT-4', () => {
   it('matches the SQL database when read back with drizzle-kit', async () => {
     const mod = await openDbPackage();
@@ -231,7 +269,7 @@ describe('DAT-4', () => {
     const pulled = pullSnapshot(bin, ownerUrl);
     const authored = generateSnapshot(bin, schema);
     expect(publicTables(pulled).size).toBeGreaterThanOrEqual(40);
-    expect(diffSnapshots(pulled, authored)).toEqual([]);
+    expect(diffSnapshots(pulled, databaseFks(name), authored)).toEqual([]);
   }, 90_000);
 
   it('catches a planted SQL drift against the Drizzle schema', async () => {
@@ -250,8 +288,30 @@ describe('DAT-4', () => {
 
     const pulled = pullSnapshot(bin, ownerUrl);
     const authored = generateSnapshot(bin, schema);
-    const diffs = diffSnapshots(pulled, authored);
+    const diffs = diffSnapshots(pulled, databaseFks(name), authored);
     expect(diffs.some((line) => line.includes('users.planted_drift'))).toBe(true);
     expect(diffs.some((line) => line.includes('workspaces.instructions'))).toBe(true);
+  }, 90_000);
+
+  it('catches a planted foreign key with its column pairs crossed', async () => {
+    await openDbPackage();
+    const { schema } = await dbSchemaConfig();
+    const bin = drizzleKitBin();
+
+    const server = pg();
+    const { name, ownerUrl } = server.createDb('dat4_crossed');
+    applyContractSql(name);
+    const crossed = server.psql(
+      name,
+      `ALTER TABLE agent_members DROP CONSTRAINT agent_members_workspace_id_agent_id_fkey;
+       ALTER TABLE agent_members ADD FOREIGN KEY (workspace_id, agent_id) REFERENCES agents(id, workspace_id) ON DELETE CASCADE;`,
+    );
+    expect(crossed.ok, crossed.out).toBe(true);
+
+    const diffs = diffSnapshots(pullSnapshot(bin, ownerUrl), databaseFks(name), generateSnapshot(bin, schema));
+    expect(diffs).toEqual([
+      'agent_members: SQL FKs [agents(agent_id=workspace_id,workspace_id=id); users(user_id=id)]' +
+        ' != Drizzle FKs [agents(agent_id=id,workspace_id=workspace_id); users(user_id=id)]',
+    ]);
   }, 90_000);
 });
