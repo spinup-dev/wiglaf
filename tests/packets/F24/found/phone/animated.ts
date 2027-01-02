@@ -1,19 +1,40 @@
 // React Native's Animated with a real clock, so that a movement can be looked at while it goes.
-import { createElement, type FC, useEffect, useReducer } from 'react';
+import { createElement, type FC, useEffect, useLayoutEffect, useReducer } from 'react';
 import { heard, settings } from './settings.ts';
 import { type Live, livesIn } from './style.ts';
 
 type Ends = (end: { finished: boolean }) => void;
 type Going = { start(done?: Ends): void; stop(): void };
-type Spec = { toValue: number; duration?: number; delay?: number; easing?: (n: number) => number };
+type Spec = {
+  useNativeDriver?: boolean;
+  toValue: number;
+  duration?: number;
+  delay?: number;
+  easing?: (n: number) => number;
+};
 type Ranges = { inputRange: number[]; outputRange: (number | string)[] };
 
+/** Every number in the style of one box. */
+type Group = { goNative(): void };
+const MIXED =
+  'Attempting to run JS driven animation on animated node that has been moved to "native" earlier by starting an ' +
+  'animation with `useNativeDriver: true`';
+
+/** A number that the phone itself moves takes along every other number in the same style, and from then on none of them can
+ *  be moved from here. So says React Native 0.88: __makeNative in Libraries/Animated/nodes, and start in animations/Animation.js. */
 class Value implements Live {
+  isNative = false;
+  readonly groups = new Set<Group>();
   private at: number;
   private readonly tells = new Set<() => void>();
   halt: (() => void) | undefined;
   constructor(at: number) {
     this.at = at;
+  }
+  goNative(): void {
+    if (this.isNative) return;
+    this.isNative = true;
+    for (const group of this.groups) group.goNative();
   }
   read = (): number => this.at;
   follow = (tell: () => void): (() => void) => {
@@ -41,7 +62,7 @@ class Value implements Live {
       const value = Number.parseFloat(String(from)) * (1 - part) + Number.parseFloat(String(to)) * part;
       return unit ? `${value}${unit}` : value;
     };
-    return { read, follow: this.follow };
+    return { read, follow: this.follow, of: this };
   }
 }
 
@@ -49,6 +70,8 @@ class Value implements Live {
 const partOf = (gone: number, duration: number): number => (duration ? Math.min(1, Math.max(0, gone / duration)) : 1);
 const timing = (value: Value, { toValue, easing = (n) => n, ...spec }: Spec): Going => ({
   start: (done) => {
+    if (spec.useNativeDriver) value.goNative();
+    else if (value.isNative) throw new Error(MIXED);
     const [duration, delay] = [(spec.duration ?? 500) * settings.slow, (spec.delay ?? 0) * settings.slow];
     value.stopAnimation();
     const from = value.read();
@@ -93,10 +116,26 @@ const parallel = (all: Going[]): Going => ({
   },
 });
 
+/** Ties the numbers of one style to each other for as long as the box stands. */
+const together = (lives: Live[]): (() => void) => {
+  const values = lives.map((live) => live.of ?? live).filter((one) => one instanceof Value);
+  const group: Group = {
+    goNative: () => {
+      for (const value of values) value.goNative();
+    },
+  };
+  for (const value of values) value.groups.add(group);
+  if (values.some((value) => value.isNative)) group.goNative();
+  return () => {
+    for (const value of values) value.groups.delete(group);
+  };
+};
+
 /** A box whose style moves is drawn again each time a number in it changes. */
 export const moving = <P extends { style?: unknown }>(Plain: FC<P>): FC<P> => {
   const Moving: FC<P> = (props) => {
     const [, again] = useReducer((n: number) => n + 1, 0);
+    useLayoutEffect(() => together(livesIn(props.style)));
     useEffect(() => {
       const stops = livesIn(props.style).map((live) => live.follow(again));
       return () => {

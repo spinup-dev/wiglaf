@@ -5,7 +5,7 @@ import { settings } from './settings.ts';
 export type Style = Record<string, unknown>;
 type Given = Style | Given[] | false | null | undefined;
 /** A moving number: a thing with a value now, that tells when it changes. */
-export type Live = { read(): number | string; follow(tell: () => void): () => void };
+export type Live = { read(): number | string; follow(tell: () => void): () => void; of?: unknown };
 
 export const isLive = (value: unknown): value is Live =>
   typeof value === 'object' && value !== null && 'read' in value && 'follow' in value;

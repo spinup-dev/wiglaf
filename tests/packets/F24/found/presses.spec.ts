@@ -13,7 +13,7 @@ const WHEN = [
   { id: 'off', label: 'Off' },
 ];
 const MENU = [
-  { label: 'Rename', icon: 'pencil', onPress: 'call' },
+  { label: 'Rename', icon: 'pencil' },
   { label: 'Delete', icon: 'trash', bad: true },
 ];
 
@@ -102,7 +102,7 @@ test('a Field keeps what is typed when the page does not hold its words', async 
 });
 
 test('held: a Field that the page holds keeps its words when it is drawn again with an error', async ({ page }) => {
-  await open(page);
+  await open(page, { still: true });
   await show(page, 'Field', { label: 'Your email', value: '', onChange: 'call' }, true);
   await page.locator('.input').click();
   await page.keyboard.type('meera@lantern');

@@ -29,6 +29,22 @@ const follow = (page: Page, part: string): Promise<void> =>
 const seen = (page: Page): Promise<Edge[]> => page.evaluate(() => (window as unknown as { seen: Edge[] }).seen);
 const menu = (page: Page, isOpen: boolean) => show(page, 'Menu', { label: 'More', items: MENU, isOpen });
 
+/** The worst one: React Native throws here, React takes the whole page away, and the person looks at nothing.
+ *  The reason's height is moved from our code and its opacity by the phone, in one style. SPEC.md 14.5 says how: "Where
+ *  motion.json names a width or a height, the library gets there by scaling." */
+test('a page stays when a Field says what is wrong, and when it is right again', async ({ page }) => {
+  const thrown: string[] = [];
+  page.on('pageerror', (error) => thrown.push(error.message));
+  await open(page);
+  const field = (error: string | undefined) => show(page, 'Field', { label: 'Your email', value: 'meera@', error });
+  await field(undefined);
+  await field('Not complete');
+  await expect.soft(page.getByText('Not complete')).toBeVisible();
+  await field('');
+  await expect.soft(page.getByText('Your email')).toBeVisible();
+  expect(thrown).toEqual([]);
+});
+
 /** menu: "It grows from the corner at the button", which is the one at the top and the end. */
 test('a Menu grows from the corner at its button', async ({ page }) => {
   await open(page, { slow: 8 });

@@ -18,7 +18,7 @@ test('a Picker says what is picked, not only its name', async ({ page }) => {
 });
 
 test('a Field says its hint and what is wrong, also to whoever comes back to it', async ({ page }) => {
-  await open(page);
+  await open(page, { still: true });
   const heardAt = async (props: Record<string, unknown>): Promise<string> => {
     await show(page, 'Field', { label: 'Your email', value: 'meera@lantern', ...props });
     const { label, hint, value } = await saidBy(page.locator('.input'));
@@ -26,6 +26,13 @@ test('a Field says its hint and what is wrong, also to whoever comes back to it'
   };
   expect.soft(await heardAt({ hint: 'We write only about sign-ins' })).toContain('We write only about sign-ins');
   expect(await heardAt({ error: 'The part after the @ isn’t complete' })).toContain('isn’t complete');
+});
+
+/** Our own forms hand over an empty error while nothing is wrong, as moves/drawn.tsx does. */
+test('a Field keeps its hint while its error is empty', async ({ page }) => {
+  await open(page);
+  await show(page, 'Field', { label: 'Your email', value: '', hint: 'We write only about sign-ins', error: '' });
+  await expect(page.getByText('We write only about sign-ins')).toBeVisible();
 });
 
 /** On an iPhone a box with a name but without `accessible` is passed over: RCTViewComponentView gives its
