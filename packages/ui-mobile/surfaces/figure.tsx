@@ -3,7 +3,7 @@ import { useId } from 'react';
 import { View } from 'react-native';
 import Svg, { Circle, ClipPath, Defs, Ellipse, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { cx } from './classes.ts';
-import { HUE_TINT, TRADE_HUE } from './motion.ts';
+import { hueTint, TRADE_HUE } from './motion.ts';
 import { useTone } from './theme.ts';
 
 const FIGURE_RATIO = 62 / 64;
@@ -94,7 +94,7 @@ export const HelperTile = ({
     className={cx(
       'shrink-0 items-end justify-center overflow-hidden',
       TILE[size].box,
-      HUE_TINT[TRADE_HUE[trade]],
+      hueTint(TRADE_HUE[trade]),
       className,
     )}
   >

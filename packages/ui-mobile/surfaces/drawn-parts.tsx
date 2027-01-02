@@ -31,7 +31,7 @@ import { Toast } from './toast.tsx';
 
 const noopPress = noop;
 
-export const PhoneButton = ({
+export const ActionButton = ({
   label,
   className,
   textClass,
@@ -45,13 +45,13 @@ export const PhoneButton = ({
   </Pressable>
 );
 
-const ChevronEnd = () => (
+const Chevron = () => (
   <View className="relative flex shrink-0 flex-row items-center">
     <Icon name="chevron-right" size={16} ink="--color-ink-quiet" />
   </View>
 );
 
-const PanelSample = ({
+const PanelCard = ({
   isPressed = false,
   isFocused = false,
   isChosen = false,
@@ -81,7 +81,7 @@ const PanelSample = ({
   </Panel>
 );
 
-const BarMoreButton = () => (
+const MoreButton = () => (
   <Pressable
     accessibilityRole="button"
     accessibilityLabel={COPY.more}
@@ -92,24 +92,24 @@ const BarMoreButton = () => (
   </Pressable>
 );
 
-const BarSample = ({ titleOnly = false }: { titleOnly?: boolean }) => (
+const TopBar = ({ titleOnly = false }: { titleOnly?: boolean }) => (
   <Bar
     title={titleOnly ? COPY.barOnlyTitle : COPY.barTitle}
     sub={titleOnly ? undefined : COPY.barSub}
     back="/library"
     onBack={noopPress}
-    actions={titleOnly ? undefined : <BarMoreButton />}
+    actions={titleOnly ? undefined : <MoreButton />}
     className="w-390"
   />
 );
 
-const TabsSample = ({ here, unread, focused }: { here: string; unread?: boolean; focused?: 'tasks' }) => (
+const TabBar = ({ here, unread, focused }: { here: string; unread?: boolean; focused?: 'tasks' }) => (
   <View className="relative flex h-84 w-390 shrink-0 flex-col">
     <Tabs here={here} unread={unread ?? false} focused={focused} onGo={noopPress} />
   </View>
 );
 
-const RowSample = ({
+const RowLine = ({
   isDisabled = false,
   isChosen = false,
   isUnread = false,
@@ -133,12 +133,12 @@ const RowSample = ({
       isPressed={isPressed}
       isFocused={isFocused}
       onPress={noopPress}
-      end={<ChevronEnd />}
+      end={<Chevron />}
     />
   </View>
 );
 
-const SmallRowSample = ({ isChosen = false }: { isChosen?: boolean }) => (
+const SmallRowLine = ({ isChosen = false }: { isChosen?: boolean }) => (
   <Row
     size="small"
     isChosen={isChosen}
@@ -154,7 +154,7 @@ const SmallRowSample = ({ isChosen = false }: { isChosen?: boolean }) => (
   />
 );
 
-const SheetBody = () => {
+const SheetRows = () => {
   const rows = SHEET_ACTIONS.map((item) => (
     <View key={item.icon} className="relative flex h-48 shrink-0 flex-row items-center gap-14">
       <Icon name={item.icon} size={20} ink="--color-ink-soft" />
@@ -164,30 +164,30 @@ const SheetBody = () => {
   return <>{rows}</>;
 };
 
-const SheetOpen = () => (
+const OpenSheet = () => (
   <View className="relative flex w-390 shrink-0 flex-col">
     <Sheet title={COPY.sheetTitle} onClose={noopPress}>
-      <SheetBody />
+      <SheetRows />
     </Sheet>
   </View>
 );
 
-const SheetDragging = () => (
+const DraggingSheet = () => (
   <View className="relative flex h-190 w-390 shrink-0 flex-col overflow-hidden bg-scrim pt-60">
     <Sheet title={COPY.sheetTitle} onClose={noopPress}>
-      <SheetBody />
+      <SheetRows />
     </Sheet>
   </View>
 );
 
-const DialogOpen = () => (
+const OpenDialog = () => (
   <Dialog
     title={COPY.dialogTitle}
     onClose={noopPress}
     actions={
       <>
-        <PhoneButton label={COPY.keepIt} className={PHONE_BUTTON_CLASS} textClass="text-ui font-semibold text-ink" />
-        <PhoneButton label={COPY.del} className={PHONE_DANGER_CLASS} textClass="text-ui font-semibold text-bad" />
+        <ActionButton label={COPY.keepIt} className={PHONE_BUTTON_CLASS} textClass="text-ui font-semibold text-ink" />
+        <ActionButton label={COPY.del} className={PHONE_DANGER_CLASS} textClass="text-ui font-semibold text-bad" />
       </>
     }
   >
@@ -195,7 +195,7 @@ const DialogOpen = () => (
   </Dialog>
 );
 
-const SpentStopped = () => (
+const StoppedSpent = () => (
   <Spent
     spent={2}
     limit={2}
@@ -204,45 +204,49 @@ const SpentStopped = () => (
     amountText={COPY.spentFull}
     actions={
       <>
-        <PhoneButton label={COPY.allowMore} className={PHONE_BUTTON_CLASS} textClass="text-ui font-semibold text-ink" />
-        <PhoneButton label={COPY.leaveIt} className={PHONE_BUTTON_CLASS} textClass="text-ui font-semibold text-ink" />
+        <ActionButton
+          label={COPY.allowMore}
+          className={PHONE_BUTTON_CLASS}
+          textClass="text-ui font-semibold text-ink"
+        />
+        <ActionButton label={COPY.leaveIt} className={PHONE_BUTTON_CLASS} textClass="text-ui font-semibold text-ink" />
       </>
     }
     className="w-358"
   />
 );
 
-const EmptyAction = () => (
-  <PhoneButton label={COPY.addFile} className={PHONE_PRIMARY_CLASS} textClass="text-ui font-semibold text-on-ink" />
+const EmptyButton = () => (
+  <ActionButton label={COPY.addFile} className={PHONE_PRIMARY_CLASS} textClass="text-ui font-semibold text-on-ink" />
 );
 
 export const surfaceParts: Record<string, Record<string, ComponentType>> = {
   Panel: {
-    rest: () => <PanelSample />,
-    pressed: () => <PanelSample isPressed />,
-    focus: () => <PanelSample isFocused />,
-    disabled: () => <PanelSample isDisabled />,
-    chosen: () => <PanelSample isChosen />,
+    rest: () => <PanelCard />,
+    pressed: () => <PanelCard isPressed />,
+    focus: () => <PanelCard isFocused />,
+    disabled: () => <PanelCard isDisabled />,
+    chosen: () => <PanelCard isChosen />,
   },
   Bar: {
-    rest: () => <BarSample />,
-    'titleOnly.rest': () => <BarSample titleOnly />,
+    rest: () => <TopBar />,
+    'titleOnly.rest': () => <TopBar titleOnly />,
   },
   Tabs: {
-    rest: () => <TabsSample here="/library" />,
-    here: () => <TabsSample here="/tasks" />,
-    focus: () => <TabsSample here="/library" focused="tasks" />,
-    unread: () => <TabsSample here="/today" unread />,
+    rest: () => <TabBar here="/library" />,
+    here: () => <TabBar here="/tasks" />,
+    focus: () => <TabBar here="/library" focused="tasks" />,
+    unread: () => <TabBar here="/today" unread />,
   },
   Row: {
-    rest: () => <RowSample />,
-    pressed: () => <RowSample isPressed />,
-    focus: () => <RowSample isFocused />,
-    disabled: () => <RowSample isDisabled />,
-    chosen: () => <RowSample isChosen />,
-    unread: () => <RowSample isUnread />,
-    'small.rest': () => <SmallRowSample />,
-    'small.chosen': () => <SmallRowSample isChosen />,
+    rest: () => <RowLine />,
+    pressed: () => <RowLine isPressed />,
+    focus: () => <RowLine isFocused />,
+    unread: () => <RowLine isUnread />,
+    'small.rest': () => <SmallRowLine />,
+    'small.chosen': () => <SmallRowLine isChosen />,
+    disabled: () => <RowLine isDisabled />,
+    chosen: () => <RowLine isChosen />,
   },
   Table: {
     rest: () => <Table columns={TABLE_COLUMNS} rows={TABLE_ROWS} onRow={noopPress} className="w-358" />,
@@ -268,12 +272,12 @@ export const surfaceParts: Record<string, Record<string, ComponentType>> = {
     loading: () => <Table columns={TABLE_COLUMNS} rows={[]} isLoading className="w-358" />,
   },
   Sheet: {
-    open: () => <SheetOpen />,
-    dragging: () => <SheetDragging />,
+    open: () => <OpenSheet />,
+    dragging: () => <DraggingSheet />,
     closed: () => null,
   },
   Dialog: {
-    open: () => <DialogOpen />,
+    open: () => <OpenDialog />,
     closed: () => null,
   },
   Toast: {
@@ -321,11 +325,11 @@ export const surfaceParts: Record<string, Record<string, ComponentType>> = {
         className="w-358"
       />
     ),
-    stopped: SpentStopped,
+    stopped: StoppedSpent,
   },
   Empty: {
     rest: () => (
-      <Empty face="people" title={COPY.emptyTitle} text={COPY.emptyText} action={<EmptyAction />} className="w-358" />
+      <Empty face="people" title={COPY.emptyTitle} text={COPY.emptyText} action={<EmptyButton />} className="w-358" />
     ),
   },
   Skeleton: {

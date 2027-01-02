@@ -7,13 +7,13 @@ import type { DrawnMove } from '../../../contracts/protocol/drawn.ts';
 import { Dialog } from './dialog.tsx';
 import { COPY, noop, PHONE_BUTTON_CLASS, PHONE_DANGER_CLASS } from './drawn-data.ts';
 import {
-  LIMIT_FULL_AT,
+  LIMIT_FULL_DELAY,
   LimitScene,
-  playLimit,
-  playRows,
-  ROW_ADDED_AT,
-  ROWS_SETTLED_AT,
+  ROWS_ADDED_DELAY,
+  ROWS_SETTLED_DELAY,
   RowsScene,
+  startLimit,
+  startRows,
 } from './drawn-limit.tsx';
 import { PhoneButton } from './drawn-parts.tsx';
 import { useDriven } from './driven.ts';
@@ -23,31 +23,22 @@ import { Skeleton } from './skeleton.tsx';
 import { type ToastEntry, ToastStack } from './toast.tsx';
 
 // ---- MOVE-dialog-F25 ----
-let setDialogOpen: (open: boolean) => void = () => undefined;
+let openDialog: (open: boolean) => void = () => undefined;
 
 const DialogScene = () => {
   const [isOpen, setIsOpen] = useState(false);
   useEffect(() => {
-    setDialogOpen = setIsOpen;
+    openDialog = setIsOpen;
   }, []);
+  const actions = (
+    <>
+      <PhoneButton label={COPY.keepIt} className={PHONE_BUTTON_CLASS} textClass="text-ui font-semibold text-ink" />
+      <PhoneButton label={COPY.del} className={PHONE_DANGER_CLASS} textClass="text-ui font-semibold text-bad" />
+    </>
+  );
   return (
     <View className="relative flex h-full w-full flex-row items-center justify-center">
-      <Dialog
-        title={COPY.dialogTitle}
-        isOpen={isOpen}
-        withBackdrop
-        onClose={() => setIsOpen(false)}
-        actions={
-          <>
-            <PhoneButton
-              label={COPY.keepIt}
-              className={PHONE_BUTTON_CLASS}
-              textClass="text-ui font-semibold text-ink"
-            />
-            <PhoneButton label={COPY.del} className={PHONE_DANGER_CLASS} textClass="text-ui font-semibold text-bad" />
-          </>
-        }
-      >
+      <Dialog title={COPY.dialogTitle} isOpen={isOpen} withBackdrop onClose={() => setIsOpen(false)} actions={actions}>
         <Text className="text-body leading-150 text-ink-soft">{COPY.dialogBody}</Text>
       </Dialog>
     </View>
@@ -55,14 +46,14 @@ const DialogScene = () => {
 };
 
 // ---- MOVE-toast-F25 ----
-let setToasts: (items: ToastEntry[]) => void = () => undefined;
-const FIRST_TOAST: ToastEntry = {
+let stackToasts: (items: ToastEntry[]) => void = () => undefined;
+const SAVED_TOAST: ToastEntry = {
   id: 'first',
   moveName: 'first',
   text: COPY.toastSaved,
   className: 'w-358',
 };
-const SECOND_TOAST: ToastEntry = {
+const DELETED_TOAST: ToastEntry = {
   id: 'second',
   moveName: 'second',
   text: COPY.toastDeleted,
@@ -74,7 +65,7 @@ const SECOND_TOAST: ToastEntry = {
 const ToastScene = () => {
   const [items, setItems] = useState<ToastEntry[]>([]);
   useEffect(() => {
-    setToasts = setItems;
+    stackToasts = setItems;
   }, []);
   return (
     <View className="relative flex h-full w-full flex-row items-end justify-center pb-20">
@@ -84,28 +75,29 @@ const ToastScene = () => {
 };
 
 // ---- MOVE-waiting-F25 ----
+const waitFade = (nth: number) => transition('waiting', 'grey', 'opacity', nth);
 type WaitPhase = 'idle' | 'up' | 'down' | 'again' | 'real';
-const WAIT_UP = transition('waiting', 'grey', 'opacity', 0);
-const WAIT_DOWN = transition('waiting', 'grey', 'opacity', 1);
-const WAIT_AGAIN = transition('waiting', 'grey', 'opacity', 2);
-const WAIT_OUT = transition('waiting', 'grey', 'opacity', 3);
-const WAIT_REAL = transition('waiting', 'real', 'opacity', 1);
-const WAIT_FROM = Number(WAIT_UP.from);
-const WAIT_UP_MOVE = timingOf(WAIT_UP);
-const WAIT_DOWN_MOVE = timingOf(WAIT_DOWN, WAIT_DOWN.delay);
-const WAIT_AGAIN_MOVE = timingOf(WAIT_AGAIN, WAIT_AGAIN.delay);
-const WAIT_OUT_MOVE = timingOf(WAIT_OUT, WAIT_OUT.delay);
-const WAIT_REAL_MOVE = timingOf(WAIT_REAL, WAIT_REAL.delay);
+const waitLighter = waitFade(0);
+const waitDarker = waitFade(1);
+const waitAgain = waitFade(2);
+const waitOut = waitFade(3);
+const waitReal = transition('waiting', 'real', 'opacity', 1);
+const waitStart = Number(waitLighter.from);
+const waitLighterMove = timingOf(waitLighter);
+const waitDarkerMove = timingOf(waitDarker, waitDarker.delay);
+const waitAgainMove = timingOf(waitAgain, waitAgain.delay);
+const waitOutMove = timingOf(waitOut, waitOut.delay);
+const waitRealMove = timingOf(waitReal, waitReal.delay);
 
-const WAIT_SPEC = {
-  idle: { opacity: WAIT_FROM, move: STILL },
-  up: { opacity: Number(WAIT_UP.to), move: WAIT_UP_MOVE },
-  down: { opacity: Number(WAIT_DOWN.to), move: WAIT_DOWN_MOVE },
-  again: { opacity: Number(WAIT_AGAIN.to), move: WAIT_AGAIN_MOVE },
-  real: { opacity: 0, move: WAIT_OUT_MOVE },
+const WAIT_LOOK = {
+  idle: { opacity: waitStart, move: STILL },
+  up: { opacity: Number(waitLighter.to), move: waitLighterMove },
+  down: { opacity: Number(waitDarker.to), move: waitDarkerMove },
+  again: { opacity: Number(waitAgain.to), move: waitAgainMove },
+  real: { opacity: 0, move: waitOutMove },
 } as const;
 
-let setWaitPhase: (phase: WaitPhase) => void = () => undefined;
+let showWaitPhase: (phase: WaitPhase) => void = () => undefined;
 
 const WaitReal = () => (
   <View className="relative flex flex-col">
@@ -118,14 +110,10 @@ const WaitReal = () => (
   </View>
 );
 
-const WaitingScene = () => {
-  const [phase, setPhase] = useState<WaitPhase>('idle');
-  useEffect(() => {
-    setWaitPhase = setPhase;
-  }, []);
-  const spec = WAIT_SPEC[phase];
-  const greyOpacity = useDriven(spec.opacity, spec.move, WAIT_FROM);
-  const realOpacity = useDriven(phase === 'real' ? 1 : 0, phase === 'real' ? WAIT_REAL_MOVE : STILL, 0);
+const WaitingBody = ({ phase }: { phase: WaitPhase }) => {
+  const look = WAIT_LOOK[phase];
+  const greyOpacity = useDriven(look.opacity, look.move, waitStart);
+  const realOpacity = useDriven(phase === 'real' ? 1 : 0, phase === 'real' ? waitRealMove : STILL, 0);
   const greyStyle = useAnimatedStyle(() => ({ opacity: greyOpacity.value }));
   const realStyle = useAnimatedStyle(() => ({ opacity: realOpacity.value }));
   return (
@@ -142,44 +130,52 @@ const WaitingScene = () => {
   );
 };
 
-export const surfaceMoves: Record<string, DrawnMove<ComponentType>> = {
+const WaitingScene = () => {
+  const [phase, setPhase] = useState<WaitPhase>('idle');
+  useEffect(() => {
+    showWaitPhase = setPhase;
+  }, []);
+  return <WaitingBody phase={phase} />;
+};
+
+export const phoneMoves: Record<string, DrawnMove<ComponentType>> = {
   dialog: {
     Scene: DialogScene,
     play: [
-      { at: 0, run: () => setDialogOpen(true) },
-      { at: 1000, run: () => setDialogOpen(false) },
+      { at: 0, run: () => openDialog(true) },
+      { at: 1000, run: () => openDialog(false) },
     ],
   },
   toast: {
     Scene: ToastScene,
     play: [
-      { at: 0, run: () => setToasts([FIRST_TOAST]) },
-      { at: 1000, run: () => setToasts([FIRST_TOAST, SECOND_TOAST]) },
-      { at: 2000, run: () => setToasts([SECOND_TOAST]) },
+      { at: 0, run: () => stackToasts([SAVED_TOAST]) },
+      { at: 1000, run: () => stackToasts([SAVED_TOAST, DELETED_TOAST]) },
+      { at: 2000, run: () => stackToasts([DELETED_TOAST]) },
     ],
   },
   waiting: {
     Scene: WaitingScene,
     play: [
-      { at: 0, run: () => setWaitPhase('up') },
-      { at: WAIT_DOWN.delay, run: () => setWaitPhase('down') },
-      { at: WAIT_AGAIN.delay, run: () => setWaitPhase('again') },
-      { at: WAIT_OUT.delay, run: () => setWaitPhase('real') },
+      { at: 0, run: () => showWaitPhase('up') },
+      { at: waitDarker.delay, run: () => showWaitPhase('down') },
+      { at: waitAgain.delay, run: () => showWaitPhase('again') },
+      { at: waitOut.delay, run: () => showWaitPhase('real') },
     ],
   },
   rows: {
     Scene: RowsScene,
     play: [
-      { at: 0, run: () => playRows('removed') },
-      { at: ROW_ADDED_AT, run: () => playRows('added') },
-      { at: ROWS_SETTLED_AT, run: () => playRows('settled') },
+      { at: 0, run: () => startRows('removed') },
+      { at: ROWS_ADDED_DELAY, run: () => startRows('added') },
+      { at: ROWS_SETTLED_DELAY, run: () => startRows('settled') },
     ],
   },
   limit: {
     Scene: LimitScene,
     play: [
-      { at: 0, run: () => playLimit('near') },
-      { at: LIMIT_FULL_AT, run: () => playLimit('full') },
+      { at: 0, run: () => startLimit('near') },
+      { at: LIMIT_FULL_DELAY, run: () => startLimit('full') },
     ],
   },
 };

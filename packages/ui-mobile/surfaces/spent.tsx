@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import { cx } from './classes.ts';
-import { HUE_BG, type Hue } from './motion.ts';
+import { type Hue, hueBg } from './motion.ts';
 import { percentOf, type SpentState, shareOf, spentState } from './state.ts';
 
 export type { SpentState };
@@ -33,7 +33,7 @@ export const Spent = ({
   const share = shareOf(spent, limit);
   const shown = spentState(share, state);
   const isStopped = shown === 'stopped';
-  const barColor = shown === 'near' ? 'bg-amber' : HUE_BG[hue];
+  const barColor = shown === 'near' ? 'bg-amber' : hueBg(hue);
   const bar = isStopped ? (
     <View className="h-5 w-full shrink-0 rounded-full bg-bad" />
   ) : (

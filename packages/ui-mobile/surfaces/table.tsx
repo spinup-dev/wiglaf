@@ -4,32 +4,32 @@ import { cx } from './classes.ts';
 import { Icon } from './icon.tsx';
 
 export type TableColumn = {
-  id: string;
   label: string;
+  id: string;
   kind?: 'primary' | 'quiet' | 'money' | 'mono';
 };
 
 export type TableRow = {
-  id: string;
   cells: Readonly<Record<string, ReactNode>>;
+  id: string;
 };
 
 export type TableSort = {
-  columnId: string;
   direction: 'asc' | 'desc';
+  columnId: string;
 };
 
 export type TableProps = {
-  columns: readonly TableColumn[];
-  rows: readonly TableRow[];
-  sort?: TableSort;
-  chosenId?: string;
-  isLoading?: boolean;
-  emptyTitle?: string;
-  emptySub?: string;
-  onSort?: (columnId: string) => void;
-  onRow?: (rowId: string) => void;
   className?: string;
+  onRow?: (rowId: string) => void;
+  onSort?: (columnId: string) => void;
+  emptySub?: string;
+  emptyTitle?: string;
+  isLoading?: boolean;
+  chosenId?: string;
+  sort?: TableSort;
+  rows: readonly TableRow[];
+  columns: readonly TableColumn[];
 };
 
 const LOADING_WIDTHS = ['w-140', 'w-110', 'w-126'] as const;
@@ -43,17 +43,14 @@ const cellClass = (column: TableColumn, index: number): string => {
   return cx(widthClass(index), 'text-ui font-normal leading-140 text-ink-quiet');
 };
 
-const TableHeadCell = ({
-  column,
-  index,
-  sort,
-  onSort,
-}: {
+type HeadCellProps = {
   column: TableColumn;
   index: number;
   sort?: TableSort;
   onSort?: (columnId: string) => void;
-}) => {
+};
+
+const HeadCell = ({ column, index, sort, onSort }: HeadCellProps) => {
   const isSorted = sort?.columnId === column.id;
   const sortIcon = isSorted ? (
     <Icon name={sort?.direction === 'asc' ? 'chevron-up' : 'chevron-down'} size={13} ink="--color-ink" />
@@ -88,17 +85,14 @@ const TableHeadCell = ({
   );
 };
 
-const TableDataRow = ({
-  row,
-  columns,
-  isChosen,
-  onRow,
-}: {
-  row: TableRow;
+type DataRowProps = {
   columns: readonly TableColumn[];
+  row: TableRow;
   isChosen: boolean;
   onRow?: (rowId: string) => void;
-}) => {
+};
+
+const DataRow = ({ columns, row, isChosen, onRow }: DataRowProps) => {
   const tone = isChosen ? 'bg-fill-strong' : onRow ? 'active:bg-fill' : '';
   const classes = cx('relative flex h-52 shrink-0 flex-row items-center gap-12 border-t border-line px-14', tone);
   const cells = columns.map((column, index) => (
@@ -140,16 +134,16 @@ const TableFrame = ({ className = '', children }: { className?: string; children
 
 /** Rows and columns. On the phone two columns fit; the rest wait for a wider page. */
 export const Table = ({
-  columns,
-  rows,
-  sort,
-  chosenId,
-  isLoading = false,
-  emptyTitle,
-  emptySub,
-  onSort,
-  onRow,
   className = '',
+  onRow,
+  onSort,
+  emptySub,
+  emptyTitle,
+  isLoading = false,
+  chosenId,
+  sort,
+  rows,
+  columns,
 }: TableProps) => {
   if (!isLoading && rows.length === 0) {
     const emptyTitleLine = emptyTitle ? <Text className="text-row leading-140 text-ink">{emptyTitle}</Text> : null;
@@ -162,7 +156,7 @@ export const Table = ({
     );
   }
   const headCells = columns.map((column, index) => (
-    <TableHeadCell key={column.id} column={column} index={index} sort={sort} onSort={onSort} />
+    <HeadCell key={column.id} column={column} index={index} sort={sort} onSort={onSort} />
   ));
   const loadingRows = LOADING_WIDTHS.map((width) => (
     <View key={width} className="relative flex h-52 shrink-0 flex-row items-center gap-12 border-t border-line px-14">
@@ -172,7 +166,7 @@ export const Table = ({
     </View>
   ));
   const dataRows = rows.map((row) => (
-    <TableDataRow key={row.id} row={row} columns={columns} isChosen={chosenId === row.id} onRow={onRow} />
+    <DataRow key={row.id} row={row} columns={columns} isChosen={chosenId === row.id} onRow={onRow} />
   ));
   const body = isLoading ? loadingRows : dataRows;
   return (

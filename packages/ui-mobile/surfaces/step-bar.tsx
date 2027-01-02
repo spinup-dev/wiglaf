@@ -1,23 +1,23 @@
 import { View } from 'react-native';
 import { cx } from './classes.ts';
-import { HUE_BG, type Hue } from './motion.ts';
+import { type Hue, hueBg } from './motion.ts';
 import { type StepBarState, stepBarFill } from './state.ts';
 
 export type { StepBarState };
 
 export type StepBarProps = {
+  className?: string;
+  state?: StepBarState;
+  label: string;
+  hue: Hue;
   done: number;
   of: number;
-  hue: Hue;
-  label: string;
-  state?: StepBarState;
-  className?: string;
 };
 
 /** How many steps of how many. */
-export const StepBar = ({ done, of: total, hue, label, state = 'working', className = '' }: StepBarProps) => {
+export const StepBar = ({ className = '', state = 'working', label, hue, done, of: total }: StepBarProps) => {
   const { count, filled } = stepBarFill(done, total, state);
-  const filledColor = state === 'done' ? 'bg-mint' : state === 'asOf' ? 'bg-ink-quiet' : HUE_BG[hue];
+  const filledColor = state === 'done' ? 'bg-mint' : state === 'asOf' ? 'bg-ink-quiet' : hueBg(hue);
   const segments = Array.from({ length: count }, (_, index) => (
     <View
       key={index}

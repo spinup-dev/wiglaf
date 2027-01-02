@@ -87,10 +87,10 @@ export const COPY = {
 
 /** What the running sum says as the limit comes near: $1.42 of $2.00. */
 export const formatLimitSum = (value: number): string => {
-  const cents = Math.round(value * 100);
-  const whole = Math.floor(cents / 100);
-  const rem = String(cents % 100).padStart(2, '0');
-  return `$${whole}.${rem} of $2.00`;
+  const hundredths = Math.round(value * 100);
+  const whole = Math.trunc(hundredths / 100);
+  const part = `${hundredths - whole * 100}`.padStart(2, '0');
+  return ['$', whole, '.', part, ' of $2.00'].join('');
 };
 
 const PHONE_BUTTON =

@@ -1,6 +1,7 @@
 import { themes, transition } from '@app/tokens';
 import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
+import type { WithTimingConfig } from 'react-native-reanimated';
 import Animated, { interpolateColor, runOnJS, useAnimatedReaction, useAnimatedStyle } from 'react-native-reanimated';
 import { COPY, formatLimitSum } from './drawn-data.ts';
 import { useDriven } from './driven.ts';
@@ -11,71 +12,71 @@ const SKY = themes.light.sky;
 const AMBER = themes.light.amber;
 const WHOLE = 100;
 
+const rowsAt = (part: string, prop: string, nth: number) => transition('rows', part, prop, nth);
+
 // ---- MOVE-rows-F25 ----
 type RowStep = 'init' | 'removed' | 'added' | 'settled';
-const ROW1_Y = Number(transition('rows', 'row1', 'y', 0).from);
-const ROW1_OUT = transition('rows', 'row1', 'opacity', 0);
-const ROW2_UP = transition('rows', 'row2', 'y', 0);
-const ROW0_DOWN = transition('rows', 'row0', 'y', 1);
-const ROW2_DOWN = transition('rows', 'row2', 'y', 1);
-const ROW3_IN = transition('rows', 'row3', 'opacity', 1);
-const TINT3_IN = transition('rows', 'tint3', 'opacity', 1);
-const TINT3_OUT = transition('rows', 'tint3', 'opacity', 2);
-const ROW1_OUT_MOVE = timingOf(ROW1_OUT);
-const ROW2_UP_MOVE = timingOf(ROW2_UP);
-const ROW0_DOWN_MOVE = timingOf(ROW0_DOWN, ROW0_DOWN.delay);
-const ROW2_DOWN_MOVE = timingOf(ROW2_DOWN, ROW2_DOWN.delay);
-const ROW3_IN_MOVE = timingOf(ROW3_IN, ROW0_DOWN.delay);
-const TINT3_IN_MOVE = timingOf(TINT3_IN, ROW0_DOWN.delay);
-const TINT3_OUT_MOVE = timingOf(TINT3_OUT, TINT3_OUT.delay);
+const addedAt = rowsAt('row0', 'y', 1).delay;
+const rowOneTop = Number(rowsAt('row1', 'y', 0).from);
+const rowTwoStart = Number(rowsAt('row2', 'y', 0).from);
+const rowTwoEnd = Number(rowsAt('row2', 'y', 1).to);
+const fadeRowOne = timingOf(rowsAt('row1', 'opacity', 0));
+const liftRowTwo = timingOf(rowsAt('row2', 'y', 0));
+const dropRowZero = timingOf(rowsAt('row0', 'y', 1), addedAt);
+const dropRowTwo = timingOf(rowsAt('row2', 'y', 1), addedAt);
+const enterRowThree = timingOf(rowsAt('row3', 'opacity', 1), addedAt);
+const tintIn = timingOf(rowsAt('tint3', 'opacity', 1), addedAt);
+const settledAt = rowsAt('tint3', 'opacity', 2).delay;
+const tintOut = timingOf(rowsAt('tint3', 'opacity', 2), settledAt);
 
-const ROW2_SPEC = {
-  init: { y: Number(ROW2_UP.from), move: STILL },
-  removed: { y: Number(ROW2_UP.to), move: ROW2_UP_MOVE },
-  added: { y: Number(ROW2_DOWN.to), move: ROW2_DOWN_MOVE },
-  settled: { y: Number(ROW2_DOWN.to), move: STILL },
+const ROW_TWO = {
+  init: { y: rowTwoStart, move: STILL },
+  removed: { y: Number(rowsAt('row2', 'y', 0).to), move: liftRowTwo },
+  added: { y: rowTwoEnd, move: dropRowTwo },
+  settled: { y: rowTwoEnd, move: STILL },
 } as const;
-const TINT3_SPEC = {
+
+const TINT_THREE = {
   init: { opacity: 0, move: STILL },
   removed: { opacity: 0, move: STILL },
-  added: { opacity: 1, move: TINT3_IN_MOVE },
-  settled: { opacity: 0, move: TINT3_OUT_MOVE },
+  added: { opacity: 1, move: tintIn },
+  settled: { opacity: 0, move: tintOut },
 } as const;
 
 const ROW_BOX = 'absolute start-0 end-0 top-0 flex flex-row';
 const TINT_BOX = 'absolute inset-0 rounded-chip bg-sky-wash';
 
-let setRowStep: (step: RowStep) => void = () => undefined;
+let chooseRowStep: (step: RowStep) => void = () => undefined;
 
 const RowsBody = ({ step }: { step: RowStep }) => {
-  const isDown = step === 'added' || step === 'settled';
-  const row0Y = useDriven(isDown ? Number(ROW0_DOWN.to) : 0, step === 'added' ? ROW0_DOWN_MOVE : STILL, 0);
-  const row1Opacity = useDriven(step === 'init' ? 1 : 0, step === 'removed' ? ROW1_OUT_MOVE : STILL, 1);
-  const row2Y = useDriven(ROW2_SPEC[step].y, ROW2_SPEC[step].move, Number(ROW2_UP.from));
-  const row3Opacity = useDriven(isDown ? 1 : 0, step === 'added' ? ROW3_IN_MOVE : STILL, 0);
-  const tint3Opacity = useDriven(TINT3_SPEC[step].opacity, TINT3_SPEC[step].move, 0);
-  const row0Style = useAnimatedStyle(() => ({ transform: [{ translateY: row0Y.value }] }));
-  const row1Style = useAnimatedStyle(() => ({ opacity: row1Opacity.value, transform: [{ translateY: ROW1_Y }] }));
-  const row2Style = useAnimatedStyle(() => ({ transform: [{ translateY: row2Y.value }] }));
-  const row3Style = useAnimatedStyle(() => ({ opacity: row3Opacity.value }));
-  const tint3Style = useAnimatedStyle(() => ({ opacity: tint3Opacity.value }));
+  const isLowered = step === 'added' || step === 'settled';
+  const zeroY = useDriven(isLowered ? Number(rowsAt('row0', 'y', 1).to) : 0, step === 'added' ? dropRowZero : STILL, 0);
+  const oneOpacity = useDriven(step === 'init' ? 1 : 0, step === 'removed' ? fadeRowOne : STILL, 1);
+  const twoY = useDriven(ROW_TWO[step].y, ROW_TWO[step].move, rowTwoStart);
+  const threeOpacity = useDriven(isLowered ? 1 : 0, step === 'added' ? enterRowThree : STILL, 0);
+  const tintThreeOpacity = useDriven(TINT_THREE[step].opacity, TINT_THREE[step].move, 0);
+  const zeroStyle = useAnimatedStyle(() => ({ transform: [{ translateY: zeroY.value }] }));
+  const oneStyle = useAnimatedStyle(() => ({ opacity: oneOpacity.value, transform: [{ translateY: rowOneTop }] }));
+  const twoStyle = useAnimatedStyle(() => ({ transform: [{ translateY: twoY.value }] }));
+  const threeStyle = useAnimatedStyle(() => ({ opacity: threeOpacity.value }));
+  const tintThreeStyle = useAnimatedStyle(() => ({ opacity: tintThreeOpacity.value }));
   return (
     <View className="relative h-full w-full">
       <View className="relative w-420">
-        <Animated.View testID="row0" style={row0Style} className={ROW_BOX}>
+        <Animated.View testID="row0" style={zeroStyle} className={ROW_BOX}>
           <View testID="tint0" className={TINT_BOX} />
           <Row title={COPY.smallRowTitle} sub={COPY.waitEnd} />
         </Animated.View>
-        <Animated.View testID="row1" style={row1Style} className={ROW_BOX}>
+        <Animated.View testID="row1" style={oneStyle} className={ROW_BOX}>
           <View testID="tint1" className={TINT_BOX} />
           <Row title={COPY.row1Title} sub={COPY.row1Sub} />
         </Animated.View>
-        <Animated.View testID="row2" style={row2Style} className={ROW_BOX}>
+        <Animated.View testID="row2" style={twoStyle} className={ROW_BOX}>
           <View testID="tint2" className={TINT_BOX} />
           <Row title={COPY.waitTitle} sub={COPY.row2Sub} />
         </Animated.View>
-        <Animated.View testID="row3" style={row3Style} className={ROW_BOX}>
-          <Animated.View testID="tint3" style={tint3Style} className={TINT_BOX} />
+        <Animated.View testID="row3" style={threeStyle} className={ROW_BOX}>
+          <Animated.View testID="tint3" style={tintThreeStyle} className={TINT_BOX} />
           <Row title={COPY.row3Title} sub={COPY.row3Sub} />
         </Animated.View>
       </View>
@@ -86,92 +87,110 @@ const RowsBody = ({ step }: { step: RowStep }) => {
 export const RowsScene = () => {
   const [step, setStep] = useState<RowStep>('init');
   useEffect(() => {
-    setRowStep = setStep;
+    chooseRowStep = setStep;
   }, []);
   return <RowsBody step={step} />;
 };
 
-export const playRows = (step: RowStep) => setRowStep(step);
-export const ROW_ADDED_AT = ROW0_DOWN.delay;
-export const ROWS_SETTLED_AT = TINT3_OUT.delay;
+export const startRows = (step: RowStep) => chooseRowStep(step);
+export const ROWS_ADDED_DELAY = addedAt;
+export const ROWS_SETTLED_DELAY = settledAt;
 
 // ---- MOVE-limit-F25 ----
+const limitAt = (part: string, prop: string, nth: number) => transition('limit', part, prop, nth);
 type LimitPhase = 'start' | 'near' | 'full';
-const BAR_NEAR = transition('limit', 'bar', 'sx', 0);
-const BAR_FULL = transition('limit', 'bar', 'sx', 1);
-const BAR_COLOR = transition('limit', 'bar', 'fill', 0);
-const SUM_NEAR = transition('limit', 'sum', 'text', 0);
-const SUM_FULL = transition('limit', 'sum', 'text', 1);
-const SAY0_OUT = transition('limit', 'say0', 'opacity', 0);
-const SAY1_IN = transition('limit', 'say1', 'opacity', 0);
-const SAY1_OUT = transition('limit', 'say1', 'opacity', 1);
-const SAY2_IN = transition('limit', 'say2', 'opacity', 0);
-const BAR_NEAR_MOVE = timingOf(BAR_NEAR);
-const BAR_FULL_MOVE = timingOf(BAR_FULL, BAR_FULL.delay);
-const BAR_COLOR_MOVE = timingOf(BAR_COLOR);
-const SUM_NEAR_MOVE = timingOf(SUM_NEAR);
-const SUM_FULL_MOVE = timingOf(SUM_FULL, SUM_FULL.delay);
-const SAY0_OUT_MOVE = timingOf(SAY0_OUT);
-const SAY1_IN_MOVE = timingOf(SAY1_IN);
-const SAY1_OUT_MOVE = timingOf(SAY1_OUT, BAR_FULL.delay);
-const SAY2_IN_MOVE = timingOf(SAY2_IN, BAR_FULL.delay);
 
-const LIMIT_SPEC = {
+const barNear = limitAt('bar', 'sx', 0);
+const barFull = limitAt('bar', 'sx', 1);
+const barTint = limitAt('bar', 'fill', 0);
+const sumNear = limitAt('sum', 'text', 0);
+const sumFull = limitAt('sum', 'text', 1);
+const sayZeroOut = limitAt('say0', 'opacity', 0);
+const sayOneIn = limitAt('say1', 'opacity', 0);
+const sayOneOut = limitAt('say1', 'opacity', 1);
+const sayTwoIn = limitAt('say2', 'opacity', 0);
+
+const barNearMove = timingOf(barNear);
+const barFullMove = timingOf(barFull, barFull.delay);
+const barTintMove = timingOf(barTint);
+const sumNearMove = timingOf(sumNear);
+const sumFullMove = timingOf(sumFull, sumFull.delay);
+const sayZeroOutMove = timingOf(sayZeroOut);
+const sayOneInMove = timingOf(sayOneIn);
+const sayOneOutMove = timingOf(sayOneOut, barFull.delay);
+const sayTwoInMove = timingOf(sayTwoIn, barFull.delay);
+
+type LimitLook = {
+  scale: number;
+  scaleMove: WithTimingConfig;
+  amber: number;
+  amberMove: WithTimingConfig;
+  amount: number;
+  amountMove: WithTimingConfig;
+  line0: number;
+  line0Move: WithTimingConfig;
+  line1: number;
+  line1Move: WithTimingConfig;
+  line2: number;
+  line2Move: WithTimingConfig;
+};
+
+const LIMIT_AT: Record<LimitPhase, LimitLook> = {
   start: {
-    bar: Number(BAR_NEAR.from),
-    barMove: STILL,
-    sum: Number(SUM_NEAR.from),
-    sumMove: STILL,
+    scale: Number(barNear.from),
+    scaleMove: STILL,
     amber: 0,
     amberMove: STILL,
-    say0: 1,
-    say0Move: STILL,
-    say1: 0,
-    say1Move: STILL,
-    say2: 0,
-    say2Move: STILL,
+    amount: Number(sumNear.from),
+    amountMove: STILL,
+    line0: 1,
+    line0Move: STILL,
+    line1: 0,
+    line1Move: STILL,
+    line2: 0,
+    line2Move: STILL,
   },
   near: {
-    bar: Number(BAR_NEAR.to),
-    barMove: BAR_NEAR_MOVE,
-    sum: Number(SUM_NEAR.to),
-    sumMove: SUM_NEAR_MOVE,
+    scale: Number(barNear.to),
+    scaleMove: barNearMove,
     amber: WHOLE,
-    amberMove: BAR_COLOR_MOVE,
-    say0: 0,
-    say0Move: SAY0_OUT_MOVE,
-    say1: 1,
-    say1Move: SAY1_IN_MOVE,
-    say2: 0,
-    say2Move: STILL,
+    amberMove: barTintMove,
+    amount: Number(sumNear.to),
+    amountMove: sumNearMove,
+    line0: 0,
+    line0Move: sayZeroOutMove,
+    line1: 1,
+    line1Move: sayOneInMove,
+    line2: 0,
+    line2Move: STILL,
   },
   full: {
-    bar: Number(BAR_FULL.to),
-    barMove: BAR_FULL_MOVE,
-    sum: Number(SUM_FULL.to),
-    sumMove: SUM_FULL_MOVE,
+    scale: Number(barFull.to),
+    scaleMove: barFullMove,
     amber: WHOLE,
     amberMove: STILL,
-    say0: 0,
-    say0Move: STILL,
-    say1: 0,
-    say1Move: SAY1_OUT_MOVE,
-    say2: 1,
-    say2Move: SAY2_IN_MOVE,
+    amount: Number(sumFull.to),
+    amountMove: sumFullMove,
+    line0: 0,
+    line0Move: STILL,
+    line1: 0,
+    line1Move: sayOneOutMove,
+    line2: 1,
+    line2Move: sayTwoInMove,
   },
-} as const;
+};
 
-let setLimitPhase: (phase: LimitPhase) => void = () => undefined;
+let chooseLimitPhase: (phase: LimitPhase) => void = () => undefined;
 
 const LimitBody = ({ phase }: { phase: LimitPhase }) => {
-  const spec = LIMIT_SPEC[phase];
-  const barScale = useDriven(spec.bar, spec.barMove, Number(BAR_NEAR.from));
-  const amberPct = useDriven(spec.amber, spec.amberMove, 0);
-  const sumValue = useDriven(spec.sum, spec.sumMove, Number(SUM_NEAR.from));
-  const say0 = useDriven(spec.say0, spec.say0Move, 1);
-  const say1 = useDriven(spec.say1, spec.say1Move, 0);
-  const say2 = useDriven(spec.say2, spec.say2Move, 0);
-  const [sumText, setSumText] = useState(() => formatLimitSum(Number(SUM_NEAR.from)));
+  const look = LIMIT_AT[phase];
+  const barScale = useDriven(look.scale, look.scaleMove, Number(barNear.from));
+  const amberPct = useDriven(look.amber, look.amberMove, 0);
+  const sumValue = useDriven(look.amount, look.amountMove, Number(sumNear.from));
+  const say0 = useDriven(look.line0, look.line0Move, 1);
+  const say1 = useDriven(look.line1, look.line1Move, 0);
+  const say2 = useDriven(look.line2, look.line2Move, 0);
+  const [sumText, setSumText] = useState(() => formatLimitSum(Number(sumNear.from)));
 
   useAnimatedReaction(
     () => sumValue.value,
@@ -233,10 +252,10 @@ const LimitBody = ({ phase }: { phase: LimitPhase }) => {
 export const LimitScene = () => {
   const [phase, setPhase] = useState<LimitPhase>('start');
   useEffect(() => {
-    setLimitPhase = setPhase;
+    chooseLimitPhase = setPhase;
   }, []);
   return <LimitBody phase={phase} />;
 };
 
-export const playLimit = (phase: LimitPhase) => setLimitPhase(phase);
-export const LIMIT_FULL_AT = BAR_FULL.delay;
+export const startLimit = (phase: LimitPhase) => chooseLimitPhase(phase);
+export const LIMIT_FULL_DELAY = barFull.delay;

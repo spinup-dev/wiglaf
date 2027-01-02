@@ -4,25 +4,19 @@ import { Easing, type WithTimingConfig } from 'react-native-reanimated';
 
 export type Hue = 'coral' | 'sky' | 'mint' | 'amber' | 'pink' | 'violet' | 'own';
 
-export const HUE_BG: Record<Hue, string> = {
-  coral: 'bg-coral',
-  sky: 'bg-sky',
-  mint: 'bg-mint',
-  amber: 'bg-amber',
-  pink: 'bg-pink',
-  violet: 'bg-violet',
-  own: 'bg-own',
+/** Each hue's class for a solid mark, and for the tint behind it. */
+const HUE_CLASS: Record<Hue, { bg: string; tint: string }> = {
+  coral: { bg: 'bg-coral', tint: 'bg-coral-tint' },
+  sky: { bg: 'bg-sky', tint: 'bg-sky-tint' },
+  mint: { bg: 'bg-mint', tint: 'bg-mint-tint' },
+  amber: { bg: 'bg-amber', tint: 'bg-amber-tint' },
+  pink: { bg: 'bg-pink', tint: 'bg-pink-tint' },
+  violet: { bg: 'bg-violet', tint: 'bg-violet-tint' },
+  own: { bg: 'bg-own', tint: 'bg-own-tint' },
 };
 
-export const HUE_TINT: Record<Hue, string> = {
-  coral: 'bg-coral-tint',
-  sky: 'bg-sky-tint',
-  mint: 'bg-mint-tint',
-  amber: 'bg-amber-tint',
-  pink: 'bg-pink-tint',
-  violet: 'bg-violet-tint',
-  own: 'bg-own-tint',
-};
+export const hueBg = (hue: Hue): string => HUE_CLASS[hue].bg;
+export const hueTint = (hue: Hue): string => HUE_CLASS[hue].tint;
 
 /** The hue of each helper. The one of the product itself takes its name from brand. */
 export const TRADE_HUE = {

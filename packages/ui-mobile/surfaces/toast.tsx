@@ -107,22 +107,19 @@ const STEP_Y = Number(PUSH.to);
 
 type TrackedToast = { entry: ToastEntry; isExiting: boolean; offset: number };
 
+/** Keeps the toast that were shown, pushes the older ones up, and adds the new ones at the lower edge. */
 const mergeSlots = (prev: readonly TrackedToast[], items: readonly ToastEntry[]): TrackedToast[] => {
-  const active = new Map(
-    items.map((entry, index) => [entry.id, { entry, offset: (items.length - 1 - index) * STEP_Y }]),
-  );
-  const next: TrackedToast[] = [];
-  for (const slot of prev) {
-    const found = active.get(slot.entry.id);
-    if (found) {
-      next.push({ entry: found.entry, isExiting: false, offset: found.offset });
-      active.delete(slot.entry.id);
-    } else {
-      next.push({ ...slot, isExiting: true });
-    }
-  }
-  for (const { entry, offset } of active.values()) next.push({ entry, isExiting: false, offset });
-  return next;
+  const wanted = new Set(items.map((entry) => entry.id));
+  const lift = (at: number): number => (items.length - 1 - at) * STEP_Y;
+  const kept: TrackedToast[] = prev.map((slot) => {
+    if (!wanted.has(slot.entry.id)) return { ...slot, isExiting: true };
+    const at = items.findIndex((entry) => entry.id === slot.entry.id);
+    return { entry: slot.entry, isExiting: false, offset: lift(at) };
+  });
+  const fresh: TrackedToast[] = items
+    .filter((entry) => !prev.some((slot) => slot.entry.id === entry.id))
+    .map((entry) => ({ entry, isExiting: false, offset: lift(items.indexOf(entry)) }));
+  return [...kept, ...fresh];
 };
 
 type ToastValues = { y: SharedValue<number>; opacity: SharedValue<number> };
@@ -170,17 +167,19 @@ const ToastSlot = ({ slot, onDone }: { slot: TrackedToast; onDone: (id: string) 
   );
 };
 
+export type ToastStackProps = { items: readonly ToastEntry[]; className?: string };
+
 /** Stacks toasts from the lower edge so each new one pushes older ones up. */
-export const ToastStack = ({ items, className = '' }: { items: readonly ToastEntry[]; className?: string }) => {
-  const [slots, setSlots] = useState<TrackedToast[]>(() => mergeSlots([], items));
+export const ToastStack = ({ items, className = '' }: ToastStackProps) => {
+  const [shown, setShown] = useState<TrackedToast[]>(() => mergeSlots([], items));
   useEffect(() => {
-    setSlots((prev) => mergeSlots(prev, items));
+    setShown((prev) => mergeSlots(prev, items));
   }, [items]);
-  const remove = (id: string) => setSlots((prev) => prev.filter((slot) => slot.entry.id !== id));
+  const dismiss = (id: string) => setShown((prev) => prev.filter((slot) => slot.entry.id !== id));
   return (
     <View className={cx('relative flex h-full w-full shrink-0 items-end justify-center', className)}>
-      {slots.map((slot) => (
-        <ToastSlot key={slot.entry.id} slot={slot} onDone={remove} />
+      {shown.map((slot) => (
+        <ToastSlot key={slot.entry.id} slot={slot} onDone={dismiss} />
       ))}
     </View>
   );

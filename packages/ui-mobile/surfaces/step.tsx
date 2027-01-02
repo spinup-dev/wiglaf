@@ -1,7 +1,7 @@
 import { Text, View } from 'react-native';
 import { cx } from './classes.ts';
 import { Icon } from './icon.tsx';
-import { HUE_BG, HUE_TINT, type Hue } from './motion.ts';
+import { type Hue, hueBg, hueTint } from './motion.ts';
 
 export type StepState = 'done' | 'now' | 'next' | 'stopped';
 
@@ -32,8 +32,8 @@ const StepDot = ({ state, hue }: { state: StepState; hue: Hue }) => {
   }
   if (state === 'now') {
     return (
-      <View className={cx(DOT, HUE_TINT[hue])}>
-        <View className={cx('h-8 w-8 rounded-full', HUE_BG[hue])} />
+      <View className={cx(DOT, hueTint(hue))}>
+        <View className={cx('h-8 w-8 rounded-full', hueBg(hue))} />
       </View>
     );
   }
