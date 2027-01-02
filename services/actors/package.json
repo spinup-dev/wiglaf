@@ -1,0 +1,9 @@
+{
+  "name": "@app/actors",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./quota": "./src/quota/index.ts"
+  }
+}
