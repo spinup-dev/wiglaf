@@ -16,7 +16,7 @@ const halls = (): { world: World; open: () => void } => {
   const opened = new Promise<void>((done) => {
     open = done;
   });
-  world.out.give({ name: 'halls.list', risk: 'read', run: async () => (await opened, ok({ halls: 9 })) });
+  world.out.give({ name: 'halls.list', risk: 'read', run: () => opened.then(() => ok({ halls: 9 })) });
   const steps = [
     { calls: [{ name: 'halls.list', args: {} }] },
     { calls: [{ name: 'web.read', args: { url: 'https://halls.example' } }] },
@@ -40,7 +40,9 @@ it('it is saved at once, read before the next step, and used once', async () => 
 
   const steer = { type: 'steer', to: { turnId: turn }, text: ADDED, ...world.key() } as const;
   expect(await life.send(steer)).toMatchObject({ ok: true });
-  expect(steers(world), 'saved while the tool is still at work').toEqual([{ turn_id: turn, text: ADDED, used_at: null }]);
+  expect(steers(world), 'saved while the tool is still at work').toEqual([
+    { turn_id: turn, text: ADDED, used_at: null },
+  ]);
   expect(world.out.asks, 'what is under way is not cut short').toHaveLength(1);
 
   open();

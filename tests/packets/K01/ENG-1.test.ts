@@ -91,7 +91,9 @@ it('the turn also ends when somebody behind the tool made the card', async () =>
 it('the gate hears what the person said, the exact act and its effect, and no word of the page that was read', async () => {
   const world = new World();
   world.out.script = (request) =>
-    resultsSince(request, SEND) ? sendsMail(request) : { calls: [{ name: 'web.read', args: { url: 'https://halls.example' } }] };
+    resultsSince(request, SEND)
+      ? sendsMail(request)
+      : { calls: [{ name: 'web.read', args: { url: 'https://halls.example' } }] };
   const life = await world.wake();
   await world.ended(await world.say(life, SEND));
 

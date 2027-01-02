@@ -13,6 +13,23 @@ interface Story<T> {
   /** A new life on the same file, and what must hold then. `died` says after which call, for the message of a failure. */
   after(at: { world: World; life: Life; what: T; died: string }): Promise<void>;
 }
+/** The same for the waking itself, when the process has done nothing else yet. */
+export const atEachCallOfWaking = async (
+  before: () => World,
+  after: (world: World, died: string) => void,
+): Promise<void> => {
+  for (let n = 1; n <= MOST_CALLS; n += 1) {
+    const world = before();
+    const { power } = await world.wake((fresh) => fresh.dieAtCall(n));
+    const died = `after call ${n - 1}, ${power.calls.at(-1) ?? 'nothing'}`;
+    await world.wake();
+    after(world, died);
+    if (power.calls.length < n) continue;
+    expect(n, 'places where the process can die').toBeGreaterThan(2);
+    return;
+  }
+  throw new Error(`Waking takes more than ${MOST_CALLS} calls of a door`);
+};
 const MOST_CALLS = 2_000;
 
 export const atEachCall = async <T>(story: Story<T>): Promise<void> => {
@@ -28,7 +45,9 @@ export const atEachCall = async <T>(story: Story<T>): Promise<void> => {
     await until('the process died, or got through', () => power.isCut || (isAnswered && story.isDone(at)));
     const gotThrough = !power.isCut;
     if (gotThrough) await acted;
-    const died = gotThrough ? 'after everything, before the answer arrived' : `after call ${n - 1}, ${power.calls.at(-1)}`;
+    const died = gotThrough
+      ? 'after everything, before the answer arrived'
+      : `after call ${n - 1}, ${power.calls.at(-1)}`;
     const life = await at.world.wake();
     await story.after({ ...at, life, died });
     if (!gotThrough) continue;

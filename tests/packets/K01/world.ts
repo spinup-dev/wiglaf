@@ -20,8 +20,8 @@ import {
   type Change,
 } from './built.ts';
 import { doorsOf } from './doors.ts';
-import { addTask, AgentFile } from './file.ts';
-import { byPerson, MEERA, MEERAS_AGENT, no, ok, Outside, WS } from './outside.ts';
+import { AgentFile, addTask } from './file.ts';
+import { byPerson, MEERA, MEERAS_AGENT, no, Outside, ok, WS } from './outside.ts';
 import { Power, until } from './power.ts';
 
 interface Setting {
@@ -50,7 +50,9 @@ export interface TurnRow {
 }
 /** The messages that other packets answer. */
 export const ELSEWHERE = Object.entries(ANSWERED_BY).flatMap(([type, packet]) =>
-  packet === 'K01' || /^(resume|watch_|unwatch_|hand_signal|hand_input|doc_)/.test(type) ? [] : [type as AnsweredElsewhere],
+  packet === 'K01' || /^(resume|watch_|unwatch_|hand_signal|hand_input|doc_)/.test(type)
+    ? []
+    : [type as AnsweredElsewhere],
 );
 const nobodyAnswers = Object.fromEntries(ELSEWHERE.map((type) => [type, async () => no('NOT_ALLOWED_HERE')]));
 

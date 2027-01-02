@@ -1,8 +1,8 @@
 // WIR-7: whatever the client sends again after a lost answer is done once. Each keyed message twice, with the process killed before the answer.
 // A second card, screen or run never appears. The process dies at each place where it can, and the last one is just before the answer.
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { ApprovalId, Caller, ClientCommand, QuestionId, TaskId } from '../../../packages/protocol/src/index.ts';
-import { type AgentDb, type AnsweredElsewhere, type Answerer } from './built.ts';
+import type { ApprovalId, ClientCommand, QuestionId, TaskId } from '../../../packages/protocol/src/index.ts';
+import type { AgentDb, AnsweredElsewhere, Answerer } from './built.ts';
 import { atEachCall } from './crash.ts';
 import { addCard, addQuestion, addTask, BADGES } from './file.ts';
 import { lastWords, MEERA, ok, resultsSince } from './outside.ts';
@@ -20,13 +20,17 @@ interface Case {
   once?: readonly string[];
   /** What may be there once or not at all: an act that the crash cut in two is not done again, and the person is asked. */
   notTwice?: (world: World) => number;
+  never?: (world: World) => number;
 }
 
 const PERSONS_MESSAGE = "messages WHERE author_kind = 'person'";
 const askingFor = (text: string): ClientCommand => ({ type: 'send_turn', text, ...KEY });
 /** A turn whose model would go on for an hour. */
 const longTurn = async (world: World, life: Life) => {
-  world.out.script = (request) => ({ text: 'Once upon a time there was a hall.', forAnHour: lastWords(request) === ASK });
+  world.out.script = (request) => ({
+    text: 'Once upon a time there was a hall.',
+    forAnHour: lastWords(request) === ASK,
+  });
   const turnId = await world.say(life, ASK);
   await until('the model is writing', () => world.out.asks.length === 1);
   return turnId;
@@ -39,7 +43,7 @@ const OURS: Readonly<Record<string, Case>> = {
       return askingFor('Send the badge email');
     },
     once: ['turns', PERSONS_MESSAGE, 'approvals'],
-    notTwice: (world) => world.out.outbox.length * 2,
+    never: (world) => world.out.outbox.length,
   },
   'send_turn, and a helper begins': {
     before: (world) => {
@@ -128,7 +132,7 @@ const worldFor = (type?: AnsweredElsewhere): World => {
   return world;
 };
 
-const sentTwice = async (make: () => World, { before, once = [], notTwice }: Case): Promise<void> => {
+const sentTwice = async (make: () => World, { before, once = [], notTwice, never }: Case): Promise<void> => {
   await atEachCall({
     before: async () => {
       const world = make();
@@ -145,6 +149,7 @@ const sentTwice = async (make: () => World, { before, once = [], notTwice }: Cas
       await settle();
       for (const from of once) expect(world.file.count(from), `${died}: ${from}`).toBe(1);
       if (notTwice) expect(notTwice(world), died).toBeLessThanOrEqual(1);
+      if (never) expect(never(world), died).toBe(0);
     },
   });
 };
@@ -184,9 +189,11 @@ it('the same key with other content is refused with KEY_REUSED, and changes noth
 it('two copies at the same moment are one', async () => {
   const world = worldFor('open_screen');
   const life = await world.wake();
-  const who: Caller | undefined = undefined;
-  for (const command of [askingFor(ASK), { ...messageOf('open_screen'), idempotencyKey: 'another-press' } as ClientCommand]) {
-    const [first, second] = await Promise.all([life.send(command, who), life.send(command, who)]);
+  for (const command of [
+    askingFor(ASK),
+    { ...messageOf('open_screen'), idempotencyKey: 'another-press' } as ClientCommand,
+  ]) {
+    const [first, second] = await Promise.all([life.send(command), life.send(command)]);
     expect(first).toMatchObject({ ok: true });
     expect(second).toEqual(first);
   }

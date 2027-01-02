@@ -111,6 +111,8 @@ export class Outside {
   readonly order: string[] = [];
   readonly told: ServerEvent[] = [];
   readonly files = new Map<string, Uint8Array>();
+  /** What stands in an item, for doors.files. */
+  readonly bodies = new Map<Ref, string>();
   /** What the bus answered, by key. It does the same key once. */
   readonly done = new Map<string, Result<unknown>>();
   /** Calls that would wake a computer. */

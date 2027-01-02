@@ -45,7 +45,10 @@ const isTidy = (world: World, before: Step[], old: string[], when: string): void
     const left = now.filter((step) => step.turn_id === turn);
     const had = before.filter((step) => step.turn_id === turn);
     const kept = had.filter((step) => KEY_STEPS.includes(step.kind));
-    expect(left.map(({ seq, kind }) => ({ seq, kind })), when).toEqual(kept.map(({ seq, kind }) => ({ seq, kind })));
+    expect(
+      left.map(({ seq, kind }) => ({ seq, kind })),
+      when,
+    ).toEqual(kept.map(({ seq, kind }) => ({ seq, kind })));
     const keys = [...new Set(left.flatMap((step) => step.archive_key ?? []))];
     expect(keys.length, `${when}: archive_key says where the rest is`).toBeGreaterThan(0);
     for (const key of keys) expect(key.startsWith(`${WS}/`), when).toBe(true);

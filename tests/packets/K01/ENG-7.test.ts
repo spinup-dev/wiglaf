@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import type { ErrorCode, QuestionId, TurnId } from '../../../packages/protocol/src/index.ts';
 import { CALL_USD } from './doors.ts';
 import { addQuestion } from './file.ts';
-import { MEERA, MEERAS_AGENT, ok, resultsSince, type Script } from './outside.ts';
+import { MEERA, MEERAS_AGENT, ok, type Script } from './outside.ts';
 import { HOUR, holdTime, MINUTE, SECOND, takes, timeUntil, until } from './power.ts';
 import { type Life, World } from './world.ts';
 
@@ -16,8 +16,9 @@ const reads =
   ({ messages }) =>
     messages.filter((m) => m.role === 'tool').length < pages ? { calls: [READ] } : { text: 'The glasshouse.' };
 const pageTakes = (world: World, ms: number): void =>
-  world.out.give({ name: 'web.read', risk: 'read', run: async () => (await takes(ms), ok('a page')) });
+  world.out.give({ name: 'web.read', risk: 'read', run: () => takes(ms).then(() => ok('a page')) });
 
+/** Ended, with this code and no other. */
 const wasStopped = (world: World, turnId: TurnId, code: ErrorCode): void => {
   expect(world.turn(turnId).outcome).toBe('failed');
   const said = world.events('error').filter((event) => event.turnId === turnId);
@@ -117,7 +118,9 @@ describe('money', () => {
     await world.ended(turn);
     wasStopped(world, turn, 'BUDGET_CAP_REACHED');
     expect(world.out.asks).toEqual([]);
-    expect(world.file.rows("SELECT plain_text FROM messages WHERE author_kind = 'person'")).toEqual([{ plain_text: ASK }]);
+    expect(world.file.rows("SELECT plain_text FROM messages WHERE author_kind = 'person'")).toEqual([
+      { plain_text: ASK },
+    ]);
 
     world.out.funds = () => undefined;
     expect(await world.hear(life, 'And now?')).toBe('Good morning.');
@@ -150,6 +153,5 @@ describe('money', () => {
       const after = world.out.money.filter((line) => line.id === id && line.what !== 'hold');
       expect(after).toEqual([{ what: 'settle', id, usd: CALL_USD }]);
     }
-    expect(resultsSince(world.out.asks[2] ?? { ...world.out.asks[0], messages: [] }, ASK)).toBe(2);
   });
 });

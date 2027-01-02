@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import {
   type Access,
   type ActorKey,
+  type Artifact,
   argsHash,
   type Budget,
   type Caller,
@@ -16,6 +17,7 @@ import {
   type ReservationId,
   type Result,
   RIGHTS,
+  type Right,
   type RunId,
   type Runs,
   type Tool,
@@ -43,7 +45,9 @@ const router = (out: Outside, power: Power): Doors['router'] => {
     const usage = { input: 100, cached: 0, output: 20 };
     const end: ModelChunk = { type: 'end', usage, usd: CALL_USD, model: 'fake/open-weight', paidBy: 'house' };
     const last = [...words(text.slice(half)), ...asked, end];
-    return forAnHour ? { first: words(text.slice(0, half)), rest: last } : { first: words(text.slice(0, half)).concat(last), rest: [] };
+    return forAnHour
+      ? { first: words(text.slice(0, half)), rest: last }
+      : { first: words(text.slice(0, half)).concat(last), rest: [] };
   };
   async function* say(said: Said, signal: AbortSignal | undefined): AsyncGenerator<ModelChunk> {
     const { first, rest } = chunksOf(said);
@@ -174,15 +178,15 @@ const runs = (out: Outside, power: Power, file: AgentFile): Runs => {
 const access = (out: Outside, power: Power): Access => {
   const ownerOf = (on: string | ActorKey): string | undefined =>
     typeof on === 'string' ? out.owned.get(on as never) : on[2];
+  /** An agent never approves, and never grants. */
+  const has = ({ by, role }: Caller, right: Right): boolean =>
+    RIGHTS[right][role] !== 'no' && (by.kind === 'person' || right === 'use');
   return {
     require: (caller, right, on) =>
       power.use('access', () => {
         const owner = on && ownerOf(on);
         if (caller.workspaceId !== WS || (owner && !out.sees(caller, owner))) return no('NOT_FOUND');
-        const isAgent = caller.by.kind === 'agent';
-        // An agent never approves, and never grants.
-        if (RIGHTS[right][caller.role] === 'no' || (isAgent && right !== 'use')) return no('NOT_ALLOWED');
-        return ok(undefined);
+        return has(caller, right) ? ok(undefined) : no('NOT_ALLOWED');
       }),
     shut: async () => {},
   };
@@ -203,6 +207,24 @@ const store = (out: Outside, power: Power): Doors['store'] => ({
   signedUrl: async () => 'https://files.example/once',
   delete: (_ws, key) => power.use('store.delete', () => void out.files.delete(key)),
   deleteAll: async () => ({ deleted: 0 }),
+});
+
+/** It gives a file to whoever asks: nobody tells this door who that is, so whether they may has to be asked before. */
+const filesOf = (out: Outside, power: Power, others: Doors['files']): Doors['files'] => ({
+  ...others,
+  read: (ref) =>
+    power.use('files.read', () => {
+      const text = out.bodies.get(ref);
+      if (text === undefined) return no('NOT_FOUND');
+      const hash = createHash('sha256').update(text).digest('hex');
+      const id = ref.split('/').at(-1) as Artifact['id'];
+      const made = { version: 1, privacy: 'private_no_train', madeBy: 'Meera', pinned: false, updatedAt: 0 } as const;
+      return ok({
+        body: new TextEncoder().encode(text),
+        hash,
+        artifact: { id, kind: 'file', title: text, hash, ...made },
+      });
+    }),
 });
 
 const gate = (out: Outside, power: Power): Doors['gate'] => ({
@@ -256,6 +278,7 @@ export const doorsOf = (out: Outside, file: AgentFile, power: Power): Doors => {
     budget: budget(out, power),
     bus: { run: bus(out, power, file), list: () => [] },
     catalog,
+    files: filesOf(out, power, others.files),
     gate: gate(out, power),
     hands: hands(out, others.hands),
     prompt,

@@ -2,7 +2,7 @@
 // change ran once.
 import { beforeEach, expect, it } from 'vitest';
 import type { Change } from './built.ts';
-import { atEachCall } from './crash.ts';
+import { atEachCallOfWaking } from './crash.ts';
 import { AgentFile, addCard, addTask } from './file.ts';
 import { MEERA } from './outside.ts';
 import { HOUR, holdTime } from './power.ts';
@@ -33,7 +33,13 @@ const oldFile = (world: World): void => {
   const at = Date.now() - HOUR;
   const turn = { id: 'turn-1', channel_id: 'main', person_id: MEERA, state: 'completed', outcome: 'done' };
   file.add('turns', { ...turn, created_at: at, completed_at: at + 1 });
-  file.add('step_events', { turn_id: 'turn-1', kind: 'TurnCompleted', payload_json: '{}', status: 'ok', created_at: at });
+  file.add('step_events', {
+    turn_id: 'turn-1',
+    kind: 'TurnCompleted',
+    payload_json: '{}',
+    status: 'ok',
+    created_at: at,
+  });
   const said = { channel_id: 'main', turn_id: 'turn-1', created_at: at, updated_at: at };
   const wrote = (id: string, author_kind: string, text: string): void => {
     const parts_json = JSON.stringify([{ kind: 'text', text }]);
@@ -78,7 +84,10 @@ it('a version 2 file only gets the third', async () => {
   const world = new World({ changes: CHANGES });
   oldFile(world);
   const before = everything(world);
-  for (const sql of ['CREATE TABLE counted (message_id TEXT NOT NULL, at INTEGER NOT NULL)', 'ALTER TABLE messages ADD COLUMN mood TEXT'])
+  for (const sql of [
+    'CREATE TABLE counted (message_id TEXT NOT NULL, at INTEGER NOT NULL)',
+    'ALTER TABLE messages ADD COLUMN mood TEXT',
+  ])
     world.file.set(sql);
   world.file.set('UPDATE schema_version SET version = 2');
   await world.wake();
@@ -86,19 +95,14 @@ it('a version 2 file only gets the third', async () => {
 });
 
 it('the process dies at any moment of it, and still each change ran once', async () => {
-  await atEachCall({
-    before: async () => {
-      const world = new World({ changes: CHANGES });
-      oldFile(world);
-      const what = everything(world);
-      // The first life is the one that wakes here, so the story begins before anybody has looked at the file.
-      const life = await world.wake((power) => power.dieAtCall(1));
-      return { world, life, what };
-    },
-    act: async () => {},
-    isDone: () => true,
-    after: async ({ world, what, died }) => isVersion3(world, what, died),
-  });
+  let before: Record<string, unknown[]> = {};
+  const make = (): World => {
+    const world = new World({ changes: CHANGES });
+    oldFile(world);
+    before = everything(world);
+    return world;
+  };
+  await atEachCallOfWaking(make, (world, died) => isVersion3(world, before, died));
 });
 
 it('an empty file gets every table of contracts/sqlite/agent.sql, and the agent works', async () => {
