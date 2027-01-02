@@ -1,0 +1,118 @@
+import type { ReactNode } from 'react';
+
+export type RowProps = {
+  lead?: ReactNode | undefined;
+  title: string;
+  sub?: string | undefined;
+  end?: ReactNode | undefined;
+  href?: string;
+  size?: 'normal' | 'small';
+  isChosen?: boolean;
+  isUnread?: boolean;
+  isDisabled?: boolean;
+  onPress?: () => void;
+  className?: string;
+};
+
+const normalTone = (isChosen: boolean, isDisabled: boolean, isInteractive: boolean): string => {
+  if (isChosen) return 'border-transparent bg-fill-strong';
+  if (isDisabled) return 'border-line opacity-50 pointer-events-none';
+  if (isInteractive)
+    return 'border-line hover:bg-fill hover:border-transparent active:bg-fill-strong active:border-transparent cursor-pointer';
+  return 'border-line';
+};
+
+const smallTone = (isChosen: boolean, isDisabled: boolean, isInteractive: boolean): string => {
+  if (isChosen) return 'bg-fill-strong';
+  if (isDisabled) return 'opacity-50 pointer-events-none';
+  return isInteractive ? 'hover:bg-fill active:bg-fill-strong cursor-pointer' : '';
+};
+
+type RowBodyProps = {
+  size: RowProps['size'];
+  lead?: ReactNode | undefined;
+  title: string;
+  sub?: string | undefined;
+  end?: ReactNode | undefined;
+  isUnread: boolean;
+};
+
+const RowBody = ({ size, lead, title, sub, end, isUnread }: RowBodyProps) => {
+  if (size === 'small') {
+    return (
+      <>
+        {lead}
+        <span className="min-w-0 flex-1 truncate text-ui leading-140 text-ink">{title}</span>
+        {end}
+      </>
+    );
+  }
+  return (
+    <>
+      {lead}
+      <span className="relative flex min-w-0 flex-1 shrink-0 flex-col gap-1">
+        <span className="text-row leading-140 text-ink">{title}</span>
+        {sub ? <span className="text-small leading-140 text-ink-quiet">{sub}</span> : null}
+      </span>
+      {isUnread || end ? (
+        <span className="relative flex shrink-0 items-center gap-10">
+          {isUnread ? <span aria-hidden className="h-9 w-9 shrink-0 rounded-full bg-coral" /> : null}
+          {end}
+        </span>
+      ) : null}
+    </>
+  );
+};
+
+/** A line in a list: a sign, a name, a line under it, something at the end. */
+export const Row = ({
+  lead,
+  title,
+  sub,
+  end,
+  href,
+  size = 'normal',
+  isChosen = false,
+  isUnread = false,
+  isDisabled = false,
+  onPress,
+  className = '',
+}: RowProps) => {
+  const isSmall = size === 'small';
+  const isInteractive = Boolean(href || onPress);
+  const base = isSmall
+    ? 'relative flex h-34 shrink-0 items-center gap-10 rounded-chip px-10 text-start text-ink transition-colors time-leave ease-press focus-visible:focus-ring'
+    : 'relative flex min-h-58 min-w-0 flex-1 shrink-0 items-center gap-12 rounded-chip border-b px-10 py-9 text-start text-ink transition-colors time-leave ease-press focus-visible:focus-ring';
+  const tone = isSmall
+    ? smallTone(isChosen, isDisabled, isInteractive)
+    : normalTone(isChosen, isDisabled, isInteractive);
+  const classes = `${base} ${tone} ${className}`.trim();
+  const body = <RowBody size={size} lead={lead} title={title} sub={sub} end={end} isUnread={isUnread} />;
+
+  if (href && !isDisabled) {
+    return (
+      <a href={href} data-part="row" aria-current={isChosen ? 'true' : undefined} onClick={onPress} className={classes}>
+        {body}
+      </a>
+    );
+  }
+  if (onPress) {
+    return (
+      <button
+        type="button"
+        data-part="row"
+        disabled={isDisabled}
+        aria-pressed={isChosen || undefined}
+        onClick={onPress}
+        className={classes}
+      >
+        {body}
+      </button>
+    );
+  }
+  return (
+    <div data-part="row" aria-disabled={isDisabled || undefined} className={classes}>
+      {body}
+    </div>
+  );
+};
