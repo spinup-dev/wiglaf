@@ -20,6 +20,7 @@ test.each([
   ['a name in letters of HTML', '<p>Sent by Bloom &amp; Zara</p>', 'Bloom & Zara'],
   ['an amount in a column without its sign', '<td>7,77,777</td>', '7,77,777'],
   ['a small amount with its sign', '<p>$1.85 today</p>', '$1.85'],
+  ['an amount in a money the story never has', '<p>€185 a night</p>', '€185'],
   ['a lakh that rounds to something else', '<p>₹1.86L</p>', '₹1.86L'],
   ['a lakh in Hindi', '<p>₹1.86 लाख</p>', '₹1.86 लाख'],
   ['a day written the other way around', '<p>on 19 August</p>', '19 August'],

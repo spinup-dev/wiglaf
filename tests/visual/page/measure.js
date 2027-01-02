@@ -80,13 +80,32 @@
         !el.closest('[data-picture], [data-part="system"]') &&
         isShown(el),
     );
+  /**
+   * The room for words in a field, inside its line and its padding. In Chromium the padding of an input belongs to a box within it,
+   * so there clientLeft and clientWidth already leave it out, and those of a textarea or a button don't. So neither is used to find where it begins.
+   */
+  const roomOf = (field) => {
+    const style = getComputedStyle(field);
+    const box = field.getBoundingClientRect();
+    const inset = (side) => px(style[`border${side}Width`]) + px(style[`padding${side}`]);
+    // Only a textarea has a bar to scroll with.
+    const bar =
+      field instanceof HTMLTextAreaElement
+        ? field.offsetWidth - field.clientWidth - px(style.borderLeftWidth) - px(style.borderRightWidth)
+        : 0;
+    return {
+      left: box.left + inset('Left'),
+      top: box.top + inset('Top'),
+      width: box.width - inset('Left') - inset('Right') - bar,
+      height: box.height - inset('Top') - inset('Bottom'),
+    };
+  };
   // A range cannot read the browser's private text node inside a field.
   const fieldWords = (field) => {
     const style = getComputedStyle(field);
     const letters = field.value ? style : getComputedStyle(field, '::placeholder');
-    const box = field.getBoundingClientRect();
+    const room = roomOf(field);
     const mirror = document.createElement('span');
-    const width = field.clientWidth - px(style.paddingLeft) - px(style.paddingRight);
     const multiline = field instanceof HTMLTextAreaElement;
     Object.assign(mirror.style, {
       position: 'fixed',
@@ -95,21 +114,24 @@
       margin: '0',
       padding: '0',
       border: 'none',
-      left: `${box.left + field.clientLeft + px(style.paddingLeft) - field.scrollLeft}px`,
-      top: `${box.top + field.clientTop + px(style.paddingTop) - field.scrollTop}px`,
-      width: `${width}px`,
+      left: `${room.left - field.scrollLeft}px`,
+      top: `${room.top - field.scrollTop}px`,
+      width: `${room.width}px`,
       whiteSpace: multiline ? 'pre-wrap' : 'pre',
       overflowWrap: 'break-word',
       font: letters.font,
       lineHeight: style.lineHeight,
       letterSpacing: letters.letterSpacing,
+      wordSpacing: letters.wordSpacing,
+      textIndent: letters.textIndent,
+      textTransform: letters.textTransform,
       textAlign: style.textAlign,
       direction: style.direction,
       color: letters.color,
     });
     mirror.textContent = field.value || field.placeholder;
     document.body.append(mirror);
-    if (!multiline) mirror.style.top = `${box.top + (box.height - mirror.offsetHeight) / 2}px`;
+    if (!multiline) mirror.style.top = `${room.top + (room.height - mirror.offsetHeight) / 2}px`;
     const words = mirror.firstChild ? eachWord(mirror.firstChild, field) : [];
     mirror.remove();
     return words;
@@ -274,5 +296,5 @@
   };
   window.measure = { look, lookAt, moving };
   // For rules.js, which comes after this file.
-  window.read = { ABSENT, SIDES, fieldsOf, fieldWords, boxOf, colorOf, hasOwnWords, isShown, px, stopsOf };
+  window.read = { ABSENT, SIDES, fieldsOf, fieldWords, roomOf, boxOf, colorOf, hasOwnWords, isShown, px, stopsOf };
 })();

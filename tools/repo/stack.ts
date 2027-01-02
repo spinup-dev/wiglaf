@@ -4,7 +4,7 @@
 import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { cratesIn, settingsOf } from './cargo.ts';
-import { entriesOf } from './compose.ts';
+import { entriesOf, unquote } from './compose.ts';
 import { imagesIn } from './images.ts';
 import { command, files, ROOT, read, readJson, there } from './run.ts';
 
@@ -21,9 +21,17 @@ export type Stack = {
 };
 const CATALOGS = ['web', 'server', 'phone', 'tools'] as const;
 const FOLDERS = ['apps/*', 'services/*', 'packages/*', 'packages/blocks/*', 'packages/connectors/*', 'tests'];
+/** Packages whose install script stays off: we looked, and they work without it. pnpm never runs a script nobody allowed, and stops at one that isn't here. */
+const SCRIPTS_OFF: Record<string, string> = {
+  esbuild: "It only swaps its starter for the machine's own program, which arrives as a package of its own",
+};
 const MARK = 'Made from build/stack.json by pnpm check:stack --write. Change it there.';
 
 const quoted = (value: string): string => `'${value}'`;
+const scriptsOff = (): string =>
+  Object.entries(SCRIPTS_OFF)
+    .map(([name, why]) => `  # ${why}\n  ${quoted(name)}: false`)
+    .join('\n');
 const lines = (versions: Versions, indent: string): string =>
   Object.entries(versions)
     .map(([name, version]) => `${indent}${quoted(name)}: ${quoted(version)}`)
@@ -36,6 +44,7 @@ export const workspaceFile = (stack: Stack): string =>
     `catalogs:\n${CATALOGS.map((name) => `  ${name}:\n${lines(stack[name], '    ')}`).join('\n')}`,
     `overrides:\n${lines(stack.pnpm.overrides, '  ')}`,
     `ignoredOptionalDependencies:\n${stack.pnpm.ignoredOptionalDependencies.map((n) => `  - ${quoted(n)}`).join('\n')}`,
+    `# Whose install scripts stay off. This list stands in tools/repo/stack.ts.\nallowBuilds:\n${scriptsOff()}`,
     'catalogMode: strict\nlinkWorkspacePackages: true\nsaveExact: true\nautoInstallPeers: false\n',
   ].join('\n');
 
@@ -72,11 +81,11 @@ const manifestFaults = (path: string, stack: Stack): string[] => {
 };
 const crateFaults = (path: string): string[] =>
   cratesIn(path === 'Cargo.toml' ? read(path).replace(CRATES, '') : read(path))
-    .filter((c) => c.hasVersion)
-    .map(
-      ({ crate }) =>
-        `${path}: ${crate} has a version of its own. Write ${crate}.workspace = true, and the version in stack.json`,
-    );
+    .filter((c) => c.hasVersion || c.isFromGit)
+    .map(({ crate, isFromGit }) => {
+      const fault = isFromGit ? 'comes straight from git' : 'has a version of its own';
+      return `${path}: ${crate} ${fault}. Write ${crate}.workspace = true, and the version in stack.json`;
+    });
 
 const imageFaults = (path: string, stack: Stack): string[] =>
   imagesIn(path, read(path)).flatMap(({ image, tag }) => {
@@ -136,10 +145,20 @@ const satisfies = (want: string, version: string): boolean => {
   return Boolean(have) && inRange(want, have ?? []);
 };
 
-const lockFaults = (stack: Stack): string[] => {
-  if (!there('pnpm-lock.yaml')) return ['pnpm-lock.yaml is missing'];
-  const lock = read('pnpm-lock.yaml');
-  return CATALOGS.flatMap((name) =>
+/** pnpm writes every override at the top of its lock file, also one that nothing needs today. */
+const overrideFaults = (lock: string, wanted: Versions): string[] => {
+  const pairs = [...lockBlock(lock, 'overrides').matchAll(/^ {2}('[^']+'|"[^"]+"|\S+): (.+)$/gm)];
+  const locked = new Map(pairs.map(([, name = '', version = '']) => [unquote(name), unquote(version)]));
+  return [...new Set([...Object.keys(wanted), ...locked.keys()])]
+    .filter((name) => locked.get(name) !== wanted[name])
+    .map((name) => {
+      const [has, wants] = [locked.get(name) ?? 'missing', wanted[name] ?? 'nothing about it'];
+      return `pnpm-lock.yaml: the override ${name} is ${has}, and stack.json says ${wants}. Run pnpm install`;
+    });
+};
+
+const catalogFaults = (lock: string, stack: Stack): string[] =>
+  CATALOGS.flatMap((name) =>
     [...catalogOf(lock, name).matchAll(/^ {4}'?([^':]+)'?:\n {6}specifier: (.+)\n {6}version: (.+)$/gm)]
       .map((m) => m.slice(1).map((word) => word.replaceAll("'", '')))
       .filter(([dependency = '', specifier = '', version = '']) => {
@@ -148,6 +167,11 @@ const lockFaults = (stack: Stack): string[] => {
       })
       .map(([dependency, , version]) => `pnpm-lock.yaml: ${dependency} is ${version} under ${name}. Run pnpm install`),
   );
+
+const lockFaults = (stack: Stack): string[] => {
+  if (!there('pnpm-lock.yaml')) return ['pnpm-lock.yaml is missing'];
+  const lock = read('pnpm-lock.yaml');
+  return [...catalogFaults(lock, stack), ...overrideFaults(lock, stack.pnpm.overrides)];
 };
 
 const hasCrate = (): boolean => files(/(^|\/)Cargo\.toml$/).some((path) => /^\s*\[package\]/m.test(read(path)));
@@ -166,7 +190,8 @@ const crateLockFaults = (stack: Stack): string[] => {
 };
 
 const COMPOSE = /(^|\/)(docker-)?compose[^/]*\.ya?ml$/;
-const DOCKERFILE = /(^|\/)Dockerfile[^/]*$/;
+/** Dockerfile, Dockerfile.dev, gateway.Dockerfile, and the last one in small letters too. */
+const DOCKERFILE = /(^|\/)(([^/]+\.)?Dockerfile[^/]*|([^/]+\.)?dockerfile)$/;
 
 type Build = { context?: string; dockerfile?: string };
 
