@@ -7,8 +7,9 @@ import { World } from './world.ts';
 
 const KB = 1024;
 const STEP = 20;
-/** Some 80,000 letters, in pieces as small as a model's. On the line that's over 1 MB, of which the slow one reads 160 KB meanwhile. */
-const PIECES = 8000;
+/** Eight minutes of writing, in pieces as small as a model's. That's 2 MB on the line, of which the slow one reads 480 KB meanwhile. So any
+ *  sensible limit to what may wait for one client is long passed, also when the door puts a few pieces together. */
+const PIECES = 24_000;
 
 interface Told {
   at: number;
@@ -80,11 +81,9 @@ describe.each([
     }
   });
 
-  it('what waits for the slow one stays far below what the others got', () => {
+  it('what waits for the slow one stays far below all that was written, which is some 85 bytes a piece', () => {
     built();
-    const whole = others[0]?.line.readBytes ?? 0;
-    expect(whole).toBeGreaterThan(PIECES * 100);
-    expect(slow.line.mostWaiting).toBeLessThan(whole / 2);
+    expect(slow.line.mostWaiting).toBeLessThan(PIECES * 40);
   });
 
   it('the slow one gets a snapshot in place of the pieces, and its text is exact as soon as it caught up', async () => {

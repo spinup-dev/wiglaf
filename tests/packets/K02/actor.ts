@@ -81,11 +81,15 @@ export class Actor implements LiveActor {
   // ---------------------------------------------------------------- what happens in it
   /** The row first, then the word. */
   happens(news: News): StoredEvent {
-    this.seq += 1;
-    const event = { ...news, seq: this.seq, at: this.now() } as StoredEvent;
-    this.rows.push(event);
-    this.tell(event);
+    const event = { ...news, seq: this.seq + 1, at: this.now() } as StoredEvent;
+    this.keeps(event);
     return event;
+  }
+  /** The same with a row that's given whole. */
+  keeps(row: StoredEvent): void {
+    this.seq = row.seq;
+    this.rows.push(row);
+    this.tell(row);
   }
   /** A chat was closed, and its rows went with it. So there's a hole in the seq. */
   forgets(seq: number): void {
@@ -105,8 +109,12 @@ export class Actor implements LiveActor {
     this.tell({ type: 'text_restart', messageId, keep });
   }
   finishes(messageId = ANSWER): void {
-    this.texts.set(messageId, { text: this.textOf(messageId), isOpen: false });
+    this.closesText(messageId);
     this.happens({ type: 'message_completed', messageId, channelId: MAIN });
+  }
+  /** The text is done, and its event comes next. */
+  closesText(messageId = ANSWER): void {
+    this.texts.set(messageId, { text: this.textOf(messageId), isOpen: false });
   }
   tells(event: ServerEvent): void {
     this.tell(event);

@@ -1,0 +1,227 @@
+{
+  "protocol": 1,
+  "about": "A phone asks something, loses its line in the middle of the answer, and comes back twice.",
+  "steps": [
+    {
+      "stored": {
+        "seq": 1,
+        "at": 1799120400000,
+        "type": "message_completed",
+        "messageId": "message-0",
+        "channelId": "main"
+      }
+    },
+    {
+      "opens": true
+    },
+    {
+      "hears": [
+        {
+          "type": "hello",
+          "seq": 1
+        }
+      ]
+    },
+    {
+      "says": {
+        "type": "resume",
+        "lastSeq": 1
+      }
+    },
+    {
+      "hears": [
+        {
+          "type": "replay_done",
+          "seq": 1
+        }
+      ]
+    },
+    {
+      "says": {
+        "type": "send_turn",
+        "text": "Which place has room for 120?",
+        "idempotencyKey": "key-1"
+      }
+    },
+    {
+      "reaches": {
+        "type": "send_turn",
+        "text": "Which place has room for 120?",
+        "idempotencyKey": "key-1"
+      }
+    },
+    {
+      "hears": [
+        {
+          "type": "command_answer",
+          "idempotencyKey": "key-1",
+          "answer": {
+            "kind": "done"
+          }
+        }
+      ]
+    },
+    {
+      "stored": {
+        "seq": 2,
+        "at": 1799120401000,
+        "type": "turn_started",
+        "turnId": "turn-1",
+        "channelId": "main",
+        "taint": "private_no_train"
+      }
+    },
+    {
+      "writes": "Glasshouse "
+    },
+    {
+      "writes": "has room "
+    },
+    {
+      "hears": [
+        {
+          "seq": 2,
+          "at": 1799120401000,
+          "type": "turn_started",
+          "turnId": "turn-1",
+          "channelId": "main",
+          "taint": "private_no_train"
+        },
+        {
+          "type": "token_delta",
+          "turnId": "turn-1",
+          "messageId": "message-1",
+          "delta": "Glasshouse has room "
+        }
+      ]
+    },
+    {
+      "cuts": true
+    },
+    {
+      "stored": {
+        "seq": 3,
+        "at": 1799120402000,
+        "type": "task_updated",
+        "taskId": "task-1",
+        "status": "working"
+      }
+    },
+    {
+      "writes": "for 120"
+    },
+    {
+      "opens": true
+    },
+    {
+      "says": {
+        "type": "resume",
+        "lastSeq": 2
+      }
+    },
+    {
+      "hears": [
+        {
+          "type": "hello",
+          "seq": 3
+        },
+        {
+          "seq": 3,
+          "at": 1799120402000,
+          "type": "task_updated",
+          "taskId": "task-1",
+          "status": "working"
+        },
+        {
+          "type": "message_snapshot",
+          "messageId": "message-1",
+          "body": [
+            {
+              "kind": "text",
+              "text": "Glasshouse has room for 120"
+            }
+          ],
+          "state": "streaming"
+        },
+        {
+          "type": "replay_done",
+          "seq": 3
+        }
+      ]
+    },
+    {
+      "writes": ", until Friday."
+    },
+    {
+      "hears": [
+        {
+          "type": "token_delta",
+          "turnId": "turn-1",
+          "messageId": "message-1",
+          "delta": ", until Friday."
+        }
+      ]
+    },
+    {
+      "cuts": true
+    },
+    {
+      "closes_text": true
+    },
+    {
+      "stored": {
+        "seq": 4,
+        "at": 1799120403000,
+        "type": "message_completed",
+        "messageId": "message-1",
+        "channelId": "main"
+      }
+    },
+    {
+      "stored": {
+        "seq": 5,
+        "at": 1799120404000,
+        "type": "turn_completed",
+        "turnId": "turn-1",
+        "outcome": "done",
+        "modelUsed": "sonnet"
+      }
+    },
+    {
+      "opens": true
+    },
+    {
+      "says": {
+        "type": "resume",
+        "lastSeq": 3
+      }
+    },
+    {
+      "hears": [
+        {
+          "type": "hello",
+          "seq": 5
+        },
+        {
+          "seq": 4,
+          "at": 1799120403000,
+          "type": "message_completed",
+          "messageId": "message-1",
+          "channelId": "main"
+        },
+        {
+          "seq": 5,
+          "at": 1799120404000,
+          "type": "turn_completed",
+          "turnId": "turn-1",
+          "outcome": "done",
+          "modelUsed": "sonnet"
+        },
+        {
+          "type": "replay_done",
+          "seq": 5
+        }
+      ]
+    }
+  ]
+}
