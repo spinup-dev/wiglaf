@@ -51,20 +51,21 @@ export const endsValue = (tokens: Token[], index: number): boolean => {
   return token !== undefined && ['number', 'string', 'regex', 'templateEnd'].includes(token.kind);
 };
 
-const headOf = (tokens: Token[], end: number): number => {
-  if (isPunct(tokens[end], '!')) return valueStart(tokens, end - 1);
-  const open = sideOf(tokens[end]) < 0 ? matchOf(tokens, end) : undefined;
-  if (open === undefined) return end;
-  if (!isPunct(tokens[open], '(', '[')) return open;
-  const before = isPunct(tokens[open - 1], '?.') ? open - 2 : open - 1;
-  return endsValue(tokens, before) ? valueStart(tokens, before) : open;
+/** One step to the left in a value: what this is called on or taken from, as where that ends. Or the first token, if it's that. */
+const stepLeft = (tokens: Token[], end: number): { start: number; goesOnAt?: number } => {
+  if (isPunct(tokens[end], '!')) return { start: end, goesOnAt: end - 1 };
+  const start = (sideOf(tokens[end]) < 0 ? matchOf(tokens, end) : undefined) ?? end;
+  const before = isPunct(tokens[start - 1], '?.') ? start - 2 : start - 1;
+  if (isPunct(tokens[start], '(', '[') && endsValue(tokens, before)) return { start, goesOnAt: before };
+  return start >= 2 && isPunct(tokens[start - 1], '.', '?.') ? { start, goesOnAt: start - 2 } : { start };
 };
 
 /** Where the value that ends here begins: its name, and what it was called on. */
-export function valueStart(tokens: Token[], end: number): number {
-  const head = headOf(tokens, end);
-  return head >= 2 && isPunct(tokens[head - 1], '.', '?.') ? valueStart(tokens, head - 2) : head;
-}
+export const valueStart = (tokens: Token[], end: number): number => {
+  let step = stepLeft(tokens, end);
+  while (step.goesOnAt !== undefined && step.goesOnAt >= 0) step = stepLeft(tokens, step.goesOnAt);
+  return step.start;
+};
 
 const postfixStep = (tokens: Token[], at: number): number | undefined => {
   const token = tokens[at];

@@ -116,8 +116,9 @@ const throughCall = (walk: Walk, group: Span, name: number, sure: boolean): Plac
 /** Out of the brackets, the call or the template that the value is in. */
 const outOf = (walk: Walk, place: Place): Place | undefined => {
   const { tokens } = walk;
+  if (!handsOn(tokens, place)) return undefined;
   const open = openerBefore(tokens, place.start);
-  if (!handsOn(tokens, place) || !choiceFrom(tokens, open ?? -1, place.start)) return undefined;
+  if (!choiceFrom(tokens, open ?? -1, place.start)) return undefined;
   if (open === undefined) {
     arrive(walk, 'end', place.start, place.sure);
     return undefined;
