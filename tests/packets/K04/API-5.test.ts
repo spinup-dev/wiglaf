@@ -96,7 +96,7 @@ describe('API-5 a page', () => {
       const { status } = await api.press(id, { ...rest, ...(limit && { limit }) });
       if (status === 400 && limit === 101) continue;
       expect([id, limit, status]).toEqual([id, limit, 200]);
-      const { limit: asked, ...others } = api.reached[0]?.input as Ask;
+      const { limit: asked, ...others } = (api.reached[0]?.input ?? {}) as Ask;
       expect([id, others]).toEqual([id, rest]);
       expect([id, limit, Number(asked) >= 1 && Number(asked) <= MOST]).toEqual([id, limit, true]);
     }
