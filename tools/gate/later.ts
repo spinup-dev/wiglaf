@@ -6,6 +6,15 @@ import { files, passedOver, ROOT, run, there } from '../repo/run.ts';
 import { changedFiles, type Job, type Test } from './job.ts';
 import type { Result } from './tests.ts';
 
+export const rustTests = (folders: string[]): string[] =>
+  folders
+    .map((folder) => `${folder}/Cargo.toml`)
+    .filter(there)
+    .flatMap((path) => {
+      const ran = run('cargo', ['test', '--locked', '--manifest-path', path]);
+      return ran.ok ? [] : [`${path}: ${ran.out.slice(-6000)}`];
+    });
+
 /** Vitest follows the imports: a test runs when anything below it changed. */
 export const unitFaults = ({ base }: Job): string[] => {
   const ran = run('vitest', ['run', 'packages', 'services', 'apps', 'products', '--changed', base]);

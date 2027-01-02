@@ -4,7 +4,7 @@
 import { appendFileSync, cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { findJob, type Job } from '../gate/job.ts';
-import { pictureFaults, pictureResults } from '../gate/later.ts';
+import { pictureFaults, pictureResults, rustTests } from '../gate/later.ts';
 import { mayChange } from '../gate/scope.ts';
 import { runVitest } from '../gate/tests.ts';
 import { listed, ROOT, readJson, run } from '../repo/run.ts';
@@ -50,7 +50,7 @@ const inspect = (head: string, branch: Ready): string | undefined => {
     return changed && `${changed} isn't part of the plan`;
   }
   const job = findJob(jobOf(branch));
-  const changed = paths.find((p) => guarded.test(p) && !mayChange(p, job));
+  const changed = paths.find((p) => (guarded.test(p) || /^tests\/(packets|visual)\//.test(p)) && !mayChange(p, job));
   return changed && `${changed} isn't yours to change`;
 };
 const mergeChecked = (branch: Ready): string | undefined => {
@@ -96,6 +96,8 @@ const passes = (main: string, branches: Ready[]): string | undefined => {
   const gate = run('node', ['tools/gate/main.ts'], { GATE_BASE: main });
   if (!gate.ok) return gate.out.slice(-3000);
   const folders = builtPackets(branches);
+  const rust = rustTests(folders);
+  if (rust.length) return rust.join('\n');
   const tests = folders.length ? run('vitest', ['run', ...folders, ...foundBy(branches)]) : { ok: true, out: '' };
   return tests.ok ? undefined : tests.out.slice(-3000);
 };

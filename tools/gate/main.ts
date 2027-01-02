@@ -12,7 +12,15 @@ import { secretFaults, secretNotes } from '../repo/secrets.ts';
 import { sizeFaults } from '../repo/sizes.ts';
 import { stackFaults } from '../repo/stack.ts';
 import { baseOf, findJob, type Job } from './job.ts';
-import { mutationFaults, mutationNotes, pictureFaults, pictureNotes, pictureResults, unitFaults } from './later.ts';
+import {
+  mutationFaults,
+  mutationNotes,
+  pictureFaults,
+  pictureNotes,
+  pictureResults,
+  rustTests,
+  unitFaults,
+} from './later.ts';
 import { scopeFaults } from './scope.ts';
 import { missingTests, otherRunners, type Result, runVitest, tooEarly, writeResults } from './tests.ts';
 
@@ -108,15 +116,6 @@ const testsOf = (job: Job): Stage => {
         : [],
   };
 };
-const rustTests = (folders: string[]): string[] =>
-  folders
-    .map((folder) => `${folder}/Cargo.toml`)
-    .filter(there)
-    .flatMap((path) => {
-      const ran = run('cargo', ['test', '--locked', '--manifest-path', path]);
-      return ran.ok ? [] : [`${path}: ${ran.out.slice(-6000)}`];
-    });
-
 const forCode = (job: Job): Stage[] => [
   shape,
   order,

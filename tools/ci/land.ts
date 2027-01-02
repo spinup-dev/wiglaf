@@ -86,8 +86,15 @@ const writeLedger = ({ good, reopen }: Group): void => {
   const now = { merged, ...(mending.length ? { mending } : {}) };
   writeFileSync(join(ROOT, 'build/ledger.json'), `${JSON.stringify(now, null, 1)}\n`);
 };
+const maySign = (jobs: Set<string>, reopen: string[], packet: string, id: string): boolean => {
+  const checked = jobs.has(`${packet}-check`);
+  if (id === `LOOK-${packet}`) return checked && !reopen.includes(packet);
+  return checked || jobs.has(`${packet}-build`);
+};
+
 /** The score counts only what is signed. Without the key everything is merged all the same, and the score stays where it is. */
-const signResults = (from: string): void => {
+const signResults = (from: string, group: Group): void => {
+  const jobs = new Set(group.good.filter((b) => !isPlan(b)).map(jobOf));
   const path = join(from, 'results.jsonl');
   const lines = existsSync(path) ? readFileSync(path, 'utf8').split('\n').filter(Boolean) : [];
   if (!process.env.RESULTS_KEY) {
@@ -98,8 +105,9 @@ const signResults = (from: string): void => {
   }
   for (const line of lines) {
     const { id, status, packet } = JSON.parse(line) as Record<string, string>;
+    if (!packet || !id || !status || !maySign(jobs, group.reopen, packet, id)) continue;
     try {
-      node('build/record.mjs', id ?? '', status ?? '', packet ?? '');
+      node('build/record.mjs', id, status, packet);
     } catch (error) {
       process.stdout.write(`One result doesn't count: ${String(error).slice(0, 200)}\n`);
     }
@@ -136,7 +144,7 @@ const main = async (from: string): Promise<void> => {
   addMade(from);
   writeLedger(group);
   commitRest('What pnpm gen makes, the lock files and the ledger');
-  signResults(from);
+  signResults(from, group);
   commitRest('The score');
   const faults = rangeFaults(`${group.main}..HEAD`);
   if (faults.length) throw new Error(faults.join('\n'));
