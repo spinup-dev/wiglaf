@@ -1,17 +1,28 @@
-import type { Mailer, NetGuard, Notifier, Redactor, SpeechWriter, UserId } from '../../protocol/src/index.ts';
+import type { Audit, Mailer, Notifier, SpeechWriter } from '../../protocol/src/index.ts';
 import type { PortSuite } from './clock.ts';
-import { expectOk, fail, ok, okVoid } from './core.ts';
+import { fail, ok, okVoid } from './core.ts';
+import { assert, expectErr, expectOk } from './expect.ts';
+import { Rows } from './rows.ts';
 import { USER } from './samples.ts';
 
-export const fakeNotifier = (): Notifier => {
-  const notices = new Map<string, { userId: UserId; reason: string; ref: string; dedupeKey: string }>();
+type Notice = Parameters<Notifier['notify']>[0];
+type Mail = Parameters<Mailer['send']>[0];
+type AuditLine = Parameters<Audit['append']>[0];
+
+export interface FakeNotifier extends Notifier {
+  /** What still stands on the person's devices. */
+  shown(): readonly Notice[];
+}
+export const fakeNotifier = (): FakeNotifier => {
+  const notices = new Rows<Notice>();
   return {
     notify: async (n) => {
-      notices.set(`${n.userId}\0${n.dedupeKey}`, n);
+      notices.put(`${n.userId}\0${n.dedupeKey}`, n);
     },
     clear: async (userId, dedupeKey) => {
-      notices.delete(`${userId}\0${dedupeKey}`);
+      notices.remove(`${userId}\0${dedupeKey}`);
     },
+    shown: () => notices.all(),
   };
 };
 
@@ -21,22 +32,56 @@ export const notifierSuite: PortSuite<Notifier> = async (make) => {
   await notifier.clear(USER, 'k1');
 };
 
-export const fakeMailer = (): Mailer => ({
-  send: async (mail) => (mail.to ? okVoid() : fail('BAD_INPUT', 'a recipient is required')),
-});
+export interface FakeMailer extends Mailer {
+  /** Every mail that went out, each once. */
+  sent(): readonly Mail[];
+}
+export const fakeMailer = (): FakeMailer => {
+  const mails = new Rows<Mail>();
+  return {
+    send: async (mail) => {
+      if (!mail.to.includes('@')) return fail('BAD_INPUT', 'an address is required');
+      if (!mails.get(mail.dedupeKey)) mails.put(mail.dedupeKey, mail);
+      return okVoid();
+    },
+    sent: () => mails.all(),
+  };
+};
 
 export const mailerSuite: PortSuite<Mailer> = async (make) => {
   const mailer = await make();
-  expectOk(
-    await mailer.send({
-      to: 'person@example.invalid',
-      template: 'sign_in',
-      language: 'en',
-      values: { code: '123456' },
-      dedupeKey: 'mail-1',
-    }),
-    'Mailer.send',
-  );
+  const mail: Mail = {
+    to: 'person@example.invalid',
+    template: 'sign_in',
+    language: 'en',
+    values: { code: '123456' },
+    dedupeKey: 'mail-1',
+  };
+  expectOk(await mailer.send(mail), 'Mailer.send');
+  assert(!(await mailer.send({ ...mail, to: '', dedupeKey: 'mail-2' })).ok, 'Mailer.send must refuse an empty address');
+};
+
+export interface FakeAudit extends Audit {
+  lines(): readonly AuditLine[];
+}
+export const fakeAudit = (): FakeAudit => {
+  const lines = new Rows<AuditLine>();
+  let seq = 0;
+  return {
+    append: async (line) => {
+      seq += 1;
+      lines.put(String(seq), line);
+      return seq;
+    },
+    lines: () => lines.all(),
+  };
+};
+
+export const auditSuite: PortSuite<Audit> = async (make) => {
+  const audit = await make();
+  const one = await audit.append({ by: { type: 'person', id: 'user-1' }, action: 'suite.one' });
+  const two = await audit.append({ by: { type: 'person', id: 'user-1' }, action: 'suite.two' });
+  assert(two > one, 'Audit.append must give rising numbers');
 };
 
 export const fakeSpeechWriter = (): SpeechWriter => ({
@@ -48,44 +93,9 @@ export const fakeSpeechWriter = (): SpeechWriter => ({
 
 export const speechWriterSuite: PortSuite<SpeechWriter> = async (make) => {
   const speech = await make();
-  const heard = expectOk(
-    await speech.write({ sound: new Uint8Array([1, 2, 3]), mime: 'audio/webm', sources: 'private' }),
-    'SpeechWriter.write',
-  );
-  if (!heard.text || !heard.language) throw new Error('SpeechWriter.write must return words and a language');
-};
-
-export const fakeNetGuard = (): NetGuard => ({
-  fetch: async (url) => {
-    try {
-      const parsed = new URL(url);
-      if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
-        return fail('SSRF_BLOCKED', `protocol ${parsed.protocol}`);
-      }
-      return ok(new Response(`fake response from ${url}`, { status: 200 }));
-    } catch {
-      return fail('BAD_INPUT', `bad url ${url}`);
-    }
-  },
-});
-
-export const netGuardSuite: PortSuite<NetGuard> = async (make) => {
-  const net = await make();
-  const response = expectOk(await net.fetch('https://example.invalid/page'), 'NetGuard.fetch');
-  if (!(response instanceof Response)) throw new Error('NetGuard.fetch must return a Response');
-};
-
-export const fakeRedactor = (): Redactor => ({
-  clean: (text) => ({ text, found: [] }),
-  stream: () => new TransformStream<string, string>(),
-});
-
-export const redactorSuite: PortSuite<Redactor> = async (make) => {
-  const redactor = await make();
-  const cleaned = redactor.clean('hello');
-  if (cleaned.text !== 'hello' || !Array.isArray(cleaned.found)) {
-    throw new Error('Redactor.clean must return text and found entries');
-  }
-  const stream = redactor.stream();
-  if (!(stream instanceof TransformStream)) throw new Error('Redactor.stream must return a TransformStream');
+  const sound = new Uint8Array([1, 2, 3]);
+  const heard = expectOk(await speech.write({ sound, mime: 'audio/webm', sources: 'private' }), 'SpeechWriter.write');
+  assert(heard.text && heard.language, 'SpeechWriter.write must return words and a language');
+  const empty = await speech.write({ sound: new Uint8Array(), mime: 'audio/webm', sources: 'private' });
+  expectErr(empty, 'BAD_INPUT', 'SpeechWriter.write without sound');
 };

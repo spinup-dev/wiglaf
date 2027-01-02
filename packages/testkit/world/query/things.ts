@@ -12,14 +12,21 @@ const isShown = (letter: MailLine, show: 'needs_answer' | 'all' | 'sent', world:
   return show === 'needs_answer' ? letter.needsAnswer : !isMine(letter, world);
 };
 
+const isEmpty = (held: unknown): boolean => held === null || held === undefined || held === '';
+/** Numbers as numbers, and days such as '2026-12-13' as text, which is in the order of time. Nothing is before or after an empty cell. */
+const isAfter = (a: unknown, b: unknown): boolean => {
+  if (isEmpty(a) || isEmpty(b)) return false;
+  return typeof a === 'number' || typeof b === 'number' ? Number(a) > Number(b) : String(a) > String(b);
+};
+
 type Where = NonNullable<RecordQuery['where']>[number];
 const TESTS: Readonly<Record<Where['is'], (held: unknown, value: unknown) => boolean>> = {
   equal: (held, value) => held === value,
   not: (held, value) => held !== value,
-  more: (held, value) => Number(held) > Number(value),
-  less: (held, value) => Number(held) < Number(value),
+  more: (held, value) => isAfter(held, value),
+  less: (held, value) => isAfter(value, held),
   contains: (held, value) => hasWords(String(held), String(value)),
-  empty: (held) => held === null || held === undefined || held === '',
+  empty: isEmpty,
 };
 const holds =
   (query: RecordQuery) =>
@@ -120,12 +127,11 @@ export const thingAnswers: Answers = {
   },
   'library.list': (world, { kind, words, from, ...ask }) => {
     const people = new Set(world.people.map(({ name }) => name.split(' ')[0]));
+    const isFrom = ({ madeBy = '' }: LibraryItem): boolean =>
+      from === undefined || (from === 'me' ? madeBy === world.workspace.as : !people.has(madeBy));
     return pageOf(
       libraryOf(world).filter(
-        (item) =>
-          (kind === undefined || item.kind === kind) &&
-          (from === undefined || people.has(item.madeBy ?? '') === (from === 'me')) &&
-          hasWords(item.title, words),
+        (item) => (kind === undefined || item.kind === kind) && isFrom(item) && hasWords(item.title, words),
       ),
       ask,
     );

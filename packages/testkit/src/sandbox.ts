@@ -1,250 +1,156 @@
-import type {
-  ExecResult,
-  HandId,
-  HandInput,
-  Lease,
-  Millis,
-  Result,
-  SandboxDriver,
-  ScreenPicture,
-} from '../../protocol/src/index.ts';
-import type { PortSuite } from './clock.ts';
-import { assert, encode, expectErr, expectOk, fail, NOW, ok, okVoid, sha256Hex } from './core.ts';
-import { AGENT, HAND, WS } from './samples.ts';
+import type { HandId, Lease, MachineLoad, Result, SandboxDriver, ScreenPicture } from '../../protocol/src/index.ts';
+import { fail, inTurn, nowOf, ok, okVoid, type Timed } from './core.ts';
+import { checkLease } from './lease.ts';
+import { Disk, insideOf, Machine } from './machine.ts';
 
-type StoredFile = { body: Uint8Array; hash: string };
-type Machine = {
-  externalId: string;
-  handId: HandId;
-  state: 'starting' | 'running' | 'stopped';
-  startedAt: Millis;
-  epoch: number;
-  files: Map<string, StoredFile>;
-  execs: Map<string, ExecResult>;
-};
-type ProvisionSpec = Parameters<SandboxDriver['provision']>[0];
-type ExecOpts = Parameters<SandboxDriver['exec']>[2];
-type WatchOpts = { maxPerSecond: number; maxWidth: number; signal: AbortSignal };
-type CloneResult = Result<{ externalId: string }[]>;
+/** The machines of a provider, and the copies of their disks. */
+class Farm {
+  readonly #machines = new Map<string, Machine>();
+  readonly #copies = new Map<string, Disk>();
+  readonly now: () => number;
+  #made = 0;
 
-const exitOf = (command: string): number => {
-  const match = /^exit (\d+)/.exec(command);
-  return match ? Number(match[1]) : 0;
-};
-
-class SandboxFake implements SandboxDriver {
-  readonly id = 'fake';
-  known = new Map<string, Machine>();
-  byHand = new Map<string, Machine>();
-  snapshots = new Map<string, Map<string, StoredFile>>();
-  snaps = 0;
-  clones = 0;
-
-  machineOf(lease: Lease): Machine | undefined {
-    return this.known.get(lease.externalId);
+  constructor(now: () => number) {
+    this.now = now;
   }
 
-  leaseFailure(lease: Lease): Result<never> | null {
-    const machine = this.machineOf(lease);
-    if (!machine) return fail('NOT_FOUND', 'no machine');
-    if (machine.epoch !== lease.epoch) return fail('STALE_LEASE', 'lease epoch is stale');
-    return null;
+  make(handId: HandId | null, disk?: Disk): Machine {
+    this.#made += 1;
+    const hand = handId ?? (`hand-clone-${this.#made}` as HandId);
+    const machine = new Machine({ externalId: `sandbox-${this.#made}`, handId: hand, startedAt: this.now(), disk });
+    this.#machines.set(machine.externalId, machine);
+    return machine;
   }
 
-  filesOf(lease: Lease): Map<string, StoredFile> {
-    return this.machineOf(lease)?.files ?? new Map<string, StoredFile>();
+  all(): Machine[] {
+    return [...this.#machines.values()];
   }
 
-  async provision(spec: ProvisionSpec): Promise<Result<{ externalId: string }>> {
-    const existing = this.byHand.get(spec.handId);
-    if (existing) return ok({ externalId: existing.externalId });
-    const externalId = `sandbox-${spec.handId}`;
-    const machine: Machine = {
-      externalId,
-      handId: spec.handId,
-      state: 'starting',
-      startedAt: NOW,
-      epoch: 1,
-      files: new Map(),
-      execs: new Map(),
-    };
-    this.known.set(externalId, machine);
-    this.byHand.set(spec.handId, machine);
-    return ok({ externalId });
+  /** The machine behind a lease, for who holds the newest number. */
+  of(lease: Lease): Result<Machine> {
+    const machine = this.#machines.get(lease.externalId);
+    if (!machine) return fail('NOT_FOUND', 'no such machine');
+    const held = checkLease(machine, lease);
+    return held.ok ? ok(machine) : held;
   }
 
-  async start(lease: Lease): Promise<Result<void>> {
-    const bad = this.leaseFailure(lease);
-    if (bad) return bad;
-    const machine = this.machineOf(lease);
-    if (machine) machine.state = 'running';
-    return okVoid();
+  /** SB-28: a call to a stopped machine gives an error, and doesn't start it. */
+  running(lease: Lease): Result<Machine> {
+    const machine = this.of(lease);
+    return !machine.ok || machine.value.state === 'running' ? machine : fail('CONFLICT', 'the machine is not running');
   }
 
-  async exec(lease: Lease, command: string, opts: ExecOpts): Promise<Result<ExecResult>> {
-    const bad = this.leaseFailure(lease);
-    if (bad) return bad;
-    const machine = this.machineOf(lease);
-    if (!machine) return fail('NOT_FOUND', 'no machine');
-    const cached = machine.execs.get(opts.idempotencyKey);
-    if (cached) return ok(cached);
-    const stdout = command.startsWith('echo ') ? `${command.slice(5)}\n` : '';
-    const result: ExecResult = { exitCode: exitOf(command), stdout, stderr: '' };
-    if (stdout) opts.onOutput?.(stdout);
-    machine.execs.set(opts.idempotencyKey, result);
-    return ok(result);
+  remove(machine: Machine): void {
+    this.#machines.delete(machine.externalId);
   }
 
-  async list(lease: Lease): Promise<Result<readonly { path: string; kind: 'file'; bytes: number }[]>> {
-    const bad = this.leaseFailure(lease);
-    if (bad) return bad;
-    const rows = [...this.filesOf(lease).entries()].map(([path, file]) => ({
-      path,
-      kind: 'file' as const,
-      bytes: file.body.length,
-    }));
-    return ok(rows);
+  keep(disk: Disk): string {
+    const id = `snap-${this.#copies.size + 1}`;
+    this.#copies.set(id, new Disk(disk));
+    return id;
   }
 
-  async read(lease: Lease, path: string): Promise<Result<{ body: Uint8Array; hash: string }>> {
-    const bad = this.leaseFailure(lease);
-    if (bad) return bad;
-    const file = this.filesOf(lease).get(path);
-    return file ? ok({ body: file.body.slice(), hash: file.hash }) : fail('NOT_FOUND', `no file ${path}`);
-  }
-
-  async write(lease: Lease, path: string, body: Uint8Array, baseHash?: string): Promise<Result<{ hash: string }>> {
-    const bad = this.leaseFailure(lease);
-    if (bad) return bad;
-    const files = this.filesOf(lease);
-    const current = files.get(path);
-    if (baseHash !== undefined && baseHash !== current?.hash) {
-      return fail('CONFLICT', 'base hash does not match', { current: { hash: current?.hash ?? '' } });
-    }
-    const hash = sha256Hex(body);
-    files.set(path, { body: body.slice(), hash });
-    return ok({ hash });
-  }
-
-  async remove(lease: Lease, path: string): Promise<Result<void>> {
-    const bad = this.leaseFailure(lease);
-    if (bad) return bad;
-    return this.filesOf(lease).delete(path) ? okVoid() : fail('NOT_FOUND', `no file ${path}`);
-  }
-
-  async load(lease: Lease): Promise<Result<{ cpuShare: number; memoryBytes: number; diskBytes: number; at: Millis }>> {
-    const bad = this.leaseFailure(lease);
-    if (bad) return bad;
-    return ok({ cpuShare: 0, memoryBytes: 0, diskBytes: 0, at: NOW });
-  }
-
-  async snapshot(lease: Lease): Promise<Result<{ snapshotId: string }>> {
-    const bad = this.leaseFailure(lease);
-    if (bad) return bad;
-    this.snaps += 1;
-    const snapshotId = `snap-${this.snaps}`;
-    this.snapshots.set(snapshotId, new Map([...this.filesOf(lease).entries()].map(([k, v]) => [k, { ...v }])));
-    return ok({ snapshotId });
-  }
-
-  cloneOne(source: Map<string, StoredFile>): { externalId: string } {
-    this.clones += 1;
-    const externalId = `sandbox-clone-${this.clones}`;
-    this.known.set(externalId, {
-      externalId,
-      handId: `hand-clone-${this.clones}` as HandId,
-      state: 'starting',
-      startedAt: NOW,
-      epoch: 1,
-      files: new Map(source),
-      execs: new Map(),
-    });
-    return { externalId };
-  }
-
-  async clone(snapshotId: string, count: number): Promise<CloneResult> {
-    const source = this.snapshots.get(snapshotId);
-    if (!source) return fail('NOT_FOUND', 'no snapshot');
-    return ok(Array.from({ length: count }, () => this.cloneOne(source)));
-  }
-
-  async *watch(_lease: Lease, opts: WatchOpts): AsyncGenerator<ScreenPicture> {
-    if (opts.signal.aborted) return;
-    await Promise.resolve();
-    yield { n: 1, at: NOW, width: opts.maxWidth, height: 1, data: '' };
-  }
-
-  async input(_lease: Lease, _input: HandInput): Promise<Result<void>> {
-    return okVoid();
-  }
-
-  async stop(lease: Lease): Promise<Result<void>> {
-    const bad = this.leaseFailure(lease);
-    if (bad) return bad;
-    const machine = this.machineOf(lease);
-    if (machine) machine.state = 'stopped';
-    return okVoid();
-  }
-
-  async destroy(lease: Lease): Promise<Result<void>> {
-    const machine = this.machineOf(lease);
-    if (machine) {
-      this.known.delete(machine.externalId);
-      this.byHand.delete(machine.handId);
-    }
-    return okVoid();
-  }
-
-  async machines(): Promise<
-    Result<
-      readonly { externalId: string; handId: HandId; state: 'starting' | 'running' | 'stopped'; startedAt: Millis }[]
-    >
-  > {
-    const rows = [...this.known.values()].map((m) => ({
-      externalId: m.externalId,
-      handId: m.handId,
-      state: m.state,
-      startedAt: m.startedAt,
-    }));
-    return ok(rows);
+  copy(id: string): Result<Disk> {
+    const disk = this.#copies.get(id);
+    return disk ? ok(disk) : fail('NOT_FOUND', 'no such copy');
   }
 }
 
-export const fakeSandboxDriver = (): SandboxDriver => new SandboxFake();
+type Life = 'provision' | 'start' | 'stop' | 'destroy' | 'machines';
+type Copies = 'snapshot' | 'clone';
 
-export const sandboxDriverSuite: PortSuite<SandboxDriver> = async (make) => {
-  const driver = await make();
-  assert(driver.id.length > 0, 'SandboxDriver.id must be set');
-  const spec = { handId: HAND, workspaceId: WS, agentId: AGENT, tier: 2 as const, egress: [] };
-  const provisioned = expectOk(await driver.provision(spec), 'SandboxDriver.provision');
-  const lease: Lease = { handId: HAND, epoch: 1, externalId: provisioned.externalId };
-  expectOk(await driver.start(lease), 'SandboxDriver.start');
-  const body = encode('hello sandbox');
-  const written = expectOk(await driver.write(lease, 'notes.txt', body), 'SandboxDriver.write');
-  const read = expectOk(await driver.read(lease, 'notes.txt'), 'SandboxDriver.read');
-  assert(read.hash === written.hash, 'SandboxDriver.read must return the written hash');
-  assert(read.body.length === body.length, 'SandboxDriver.read must return the bytes');
-  expectErr(
-    await driver.write(lease, 'notes.txt', encode('bad'), 'wrong-hash'),
-    'CONFLICT',
-    'SandboxDriver.write conflict',
-  );
-  expectOk(await driver.list(lease, '/'), 'SandboxDriver.list');
-  expectOk(await driver.exec(lease, 'echo ok', { timeoutMs: 1000, idempotencyKey: 'suite-1' }), 'SandboxDriver.exec');
-  expectOk(await driver.load(lease), 'SandboxDriver.load');
-  const snap = expectOk(await driver.snapshot(lease), 'SandboxDriver.snapshot');
-  if (driver.clone) expectOk(await driver.clone(snap.snapshotId, 1), 'SandboxDriver.clone');
-  if (driver.watch) {
-    const iterable = driver.watch(lease, { maxPerSecond: 1, maxWidth: 64, signal: new AbortController().signal });
-    assert(typeof iterable[Symbol.asyncIterator] === 'function', 'SandboxDriver.watch must be async iterable');
-  }
-  if (driver.input)
-    expectOk(await driver.input(lease, { kind: 'key', key: 'Enter', down: true }), 'SandboxDriver.input');
-  expectOk(await driver.stop(lease), 'SandboxDriver.stop');
-  expectOk(await driver.start(lease), 'SandboxDriver.start after stop');
-  expectOk(await driver.remove(lease, 'notes.txt'), 'SandboxDriver.remove');
-  expectErr(await driver.read(lease, 'notes.txt'), 'NOT_FOUND', 'SandboxDriver.read removed');
-  expectOk(await driver.destroy(lease), 'SandboxDriver.destroy');
-  expectErr(await driver.read(lease, 'notes.txt'), 'NOT_FOUND', 'SandboxDriver.read destroyed');
-  expectOk(await driver.machines(), 'SandboxDriver.machines');
+const filesOf = (farm: Farm): Pick<SandboxDriver, 'list' | 'read' | 'write' | 'remove' | 'load'> => {
+  const turn = inTurn();
+  const at = <T>(
+    lease: Lease,
+    path: string,
+    work: (disk: Disk, inside: string) => Result<T> | Promise<Result<T>>,
+  ): Promise<Result<T>> =>
+    turn(async () => {
+      const machine = farm.running(lease);
+      if (!machine.ok) return machine;
+      const inside = insideOf(path);
+      return inside.ok ? work(machine.value.disk, inside.value) : inside;
+    });
+  return {
+    list: (lease, path) => at(lease, path, (disk, inside) => disk.list(inside)),
+    read: (lease, path) => at(lease, path, (disk, inside) => disk.read(inside)),
+    write: (lease, path, body, baseHash) => {
+      const own = body.slice();
+      return at(lease, path, (disk, inside) => disk.write(inside, own, baseHash));
+    },
+    remove: (lease, path) => at(lease, path, (disk, inside) => disk.remove(inside)),
+    load: (lease) =>
+      at(lease, '.', (disk) => {
+        const load: MachineLoad = { cpuShare: 0, memoryBytes: 0, diskBytes: disk.bytes, at: farm.now() };
+        return ok(load);
+      }),
+  };
+};
+
+const lifeOf = (farm: Farm): Pick<SandboxDriver, Life> => ({
+  /** The hand's id is the key. After destroy() the same hand gets a new machine. */
+  provision: async ({ handId, fromSnapshot }) => {
+    const there = farm.all().find((machine) => machine.handId === handId);
+    if (there) return ok({ externalId: there.externalId });
+    const copy = fromSnapshot === undefined ? undefined : farm.copy(fromSnapshot);
+    if (copy?.ok === false) return copy;
+    return ok({ externalId: farm.make(handId, copy?.value).externalId });
+  },
+  start: async (lease) => {
+    const machine = farm.of(lease);
+    if (!machine.ok) return machine;
+    machine.value.state = 'running';
+    return okVoid();
+  },
+  stop: async (lease) => {
+    const machine = farm.of(lease);
+    if (!machine.ok) return machine;
+    machine.value.state = 'stopped';
+    return okVoid();
+  },
+  /** SB-29: a second time succeeds too. */
+  destroy: async (lease) => {
+    const machine = farm.of(lease);
+    if (machine.ok) farm.remove(machine.value);
+    return machine.ok || machine.error.code === 'NOT_FOUND' ? okVoid() : machine;
+  },
+  machines: async () =>
+    ok(farm.all().map(({ externalId, handId, state, startedAt }) => ({ externalId, handId, state, startedAt }))),
+});
+
+const copiesOf = (farm: Farm): Required<Pick<SandboxDriver, Copies>> => ({
+  snapshot: async (lease) => {
+    const machine = farm.running(lease);
+    return machine.ok ? ok({ snapshotId: farm.keep(machine.value.disk) }) : machine;
+  },
+  clone: async (id, count) => {
+    const copy = farm.copy(id);
+    if (!copy.ok) return copy;
+    return ok(Array.from({ length: count }, () => ({ externalId: farm.make(null, copy.value).externalId })));
+  },
+});
+
+/** Rented computers in the memory. Each has files, and a shell that knows `echo`, `exit` and `sleep`. */
+export const fakeSandboxDriver = (options: Timed = {}): SandboxDriver => {
+  const farm = new Farm(nowOf(options));
+  return {
+    id: 'fake',
+    ...lifeOf(farm),
+    ...filesOf(farm),
+    ...copiesOf(farm),
+    exec: async (lease, command, { idempotencyKey, ...o }) => {
+      const machine = farm.running(lease);
+      return machine.ok ? machine.value.exec(command, idempotencyKey, o) : machine;
+    },
+    /** The port gives no Result here, so who may not look gets no picture. */
+    watch: async function* (lease, { maxWidth, signal }): AsyncGenerator<ScreenPicture> {
+      if (signal.aborted || !farm.running(lease).ok) return;
+      yield { n: 1, at: farm.now(), width: maxWidth, height: 1, data: '' };
+    },
+    input: async (lease) => {
+      const machine = farm.running(lease);
+      return machine.ok ? okVoid() : machine;
+    },
+  };
 };

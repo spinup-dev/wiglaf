@@ -1,7 +1,7 @@
 import type { ZodType } from 'zod';
 import { z } from 'zod';
 import { errorCode, handInput, screenPicture } from './schemas-core.ts';
-import { id, type Mode, o, record, u } from './schemas-kit.ts';
+import { given, id, type Mode, o, record, u } from './schemas-kit.ts';
 
 const system = () => z.enum(['mac', 'windows', 'linux']);
 const why = () => z.enum(['turned_off', 'unpaired', 'replaced']);
@@ -109,6 +109,6 @@ export const fromExtension = (m: Mode): ZodType =>
     o(m, { type: z.literal('hello'), deviceId: id<'device'>(), program: z.string(), name: z.string() }),
     o(m, { type: z.literal('tab_lent'), title: z.string(), url: z.string() }),
     o(m, { type: z.literal('tab_back'), by: z.enum(['person', 'closed']) }),
-    o(m, { type: z.literal('tab_answer'), value: z.unknown(), covered: z.number() }),
+    o(m, { type: z.literal('tab_answer'), value: given(), covered: z.number() }),
     o(m, { type: z.literal('error'), code: errorCode(), detail: z.string() }),
   ]);
