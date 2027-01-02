@@ -8,7 +8,8 @@ import { FOCUS_RING } from './focus.ts';
 import { ofMotion, useDriven } from './motion.ts';
 import { Row } from './row.tsx';
 import { Skeleton } from './skeleton.tsx';
-import { type ToastEntry, ToastStack } from './toast.tsx';
+import type { ToastEntry } from './toast-slots.ts';
+import { ToastStack } from './toast-stack.tsx';
 
 const STILL = { duration: 0 } as const;
 
