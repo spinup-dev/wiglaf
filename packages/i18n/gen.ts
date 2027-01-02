@@ -43,6 +43,16 @@ const fromFile = (path: string): { prefix: string; language: string; words: Reco
   return { prefix, language, words: named };
 };
 
+/** A module and not a .json: Node wants an import attribute for JSON, and a module needs nothing in Node, Vite or Metro. */
+const moduleOf = (table: Table): string =>
+  [
+    "// Made by pnpm gen from each package's words/<language>.json. Change the words there.",
+    "import type { WordsTable } from '../domain/words.ts';",
+    '',
+    `export const words: WordsTable = ${JSON.stringify(table, null, 2)};`,
+    '',
+  ].join('\n');
+
 /** pnpm gen calls this. One made file with the words of every package, block, service and app. */
 export const make = (): Record<string, string> => {
   const table: Table = {};
@@ -61,5 +71,5 @@ export const make = (): Record<string, string> => {
     const entries = Object.entries(table[language] ?? {}).sort(([a], [b]) => (a < b ? -1 : 1));
     sorted[language] = Object.fromEntries(entries);
   }
-  return { 'packages/i18n/generated/words.json': `${JSON.stringify(sorted, null, 2)}\n` };
+  return { 'packages/i18n/generated/words.ts': moduleOf(sorted) };
 };

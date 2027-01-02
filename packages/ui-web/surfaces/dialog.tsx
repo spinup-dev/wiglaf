@@ -1,6 +1,7 @@
 import { transition } from '@app/tokens';
 import { motion } from 'motion/react';
-import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
+import { Modal, ModalBox, ModalTitle } from './modal.tsx';
 import { ofMotion, useDriven } from './motion.ts';
 
 export type DialogProps = {
@@ -25,33 +26,19 @@ const STILL = { duration: 0 } as const;
 
 const DialogBox = ({
   title,
-  titleId,
   children,
   actions,
   className,
-  boxRef,
-}: {
-  title: string;
-  titleId: string;
-  children: ReactNode;
-  actions: ReactNode;
-  className: string;
-  boxRef: React.RefObject<HTMLDivElement | null>;
-}) => (
-  <div
-    ref={boxRef}
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby={titleId}
-    data-part="dialog"
+}: Pick<DialogProps, 'title' | 'children' | 'actions'> & { className: string }) => (
+  <ModalBox
+    part="dialog"
+    firstFocus="control"
     className={`relative flex w-440 shrink-0 flex-col gap-8 overflow-hidden rounded-panel border border-line bg-panel p-20 text-ink shadow-lift ${className}`.trim()}
   >
-    <h2 id={titleId} className="m-0 text-h3 leading-120 text-ink">
-      {title}
-    </h2>
+    <ModalTitle className="m-0 text-h3 leading-120 text-ink">{title}</ModalTitle>
     {children}
     <div className="relative flex shrink-0 justify-end gap-8 pt-10">{actions}</div>
-  </div>
+  </ModalBox>
 );
 
 const DialogBackdrop = ({
@@ -99,40 +86,28 @@ export const Dialog = ({
   onClose,
   className = '',
 }: DialogProps) => {
-  const titleId = useId();
-  const boxRef = useRef<HTMLDivElement | null>(null);
   const [isMounted, setIsMounted] = useState(isOpen);
 
   useEffect(() => {
     if (isOpen) setIsMounted(true);
   }, [isOpen]);
 
-  useEffect(() => {
-    if (!isOpen) return undefined;
-    const safe = boxRef.current?.querySelector<HTMLElement>('[data-safe], button');
-    safe?.focus();
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [isOpen, onClose]);
+  if (!isOpen && !(withBackdrop && isMounted)) return null;
 
-  if (!withBackdrop) {
-    return isOpen ? (
-      <DialogBox title={title} titleId={titleId} actions={actions} className={className} boxRef={boxRef}>
-        {children}
-      </DialogBox>
-    ) : null;
-  }
-
-  if (!isMounted && !isOpen) return null;
-
+  const box = (
+    <DialogBox title={title} actions={actions} className={className}>
+      {children}
+    </DialogBox>
+  );
   return (
-    <DialogBackdrop isOpen={isOpen} onExited={() => setIsMounted(false)} onClose={onClose}>
-      <DialogBox title={title} titleId={titleId} actions={actions} className={className} boxRef={boxRef}>
-        {children}
-      </DialogBox>
-    </DialogBackdrop>
+    <Modal isOpen={isOpen} isPageHeld={withBackdrop} onClose={onClose}>
+      {withBackdrop ? (
+        <DialogBackdrop isOpen={isOpen} onExited={() => setIsMounted(false)} onClose={onClose}>
+          {box}
+        </DialogBackdrop>
+      ) : (
+        box
+      )}
+    </Modal>
   );
 };
