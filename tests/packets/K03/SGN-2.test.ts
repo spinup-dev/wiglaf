@@ -47,7 +47,7 @@ test.each(WITHOUT)('with %s nothing is made, by any way in', async (_, note) => 
   };
   for (const [name, way] of Object.entries(ways)) {
     const before = countAll(w);
-    const browser = new Browser(w.gateway());
+    const browser = new Browser(w.gateway);
     await way(browser, newAddress('silent'));
     expect(countAll(w), name).toEqual(before);
     expect(await me(browser), name).toBeUndefined();
@@ -57,7 +57,7 @@ test.each(WITHOUT)('with %s nothing is made, by any way in', async (_, note) => 
 test('the yes is kept with its version', async () => {
   const w = await world();
   const email = newAddress('meera');
-  await comeInByLink(w, new Browser(w.gateway()), email);
+  await comeInByLink(w, new Browser(w.gateway), email);
   expect(onePersonAt(w, email).agreements).toEqual([
     { document: 'privacy', version: '2027-01-01' },
     { document: 'terms', version: '2027-01-01' },
@@ -67,14 +67,14 @@ test('the yes is kept with its version', async () => {
 test('a new version asks each person once', async () => {
   const w = await world();
   const [meera, dev] = [newAddress('meera'), newAddress('dev')];
-  const [laptop, phone, devs] = [new Browser(w.gateway()), new Browser(w.gateway()), new Browser(w.gateway())];
+  const [laptop, phone, devs] = [new Browser(w.gateway), new Browser(w.gateway), new Browser(w.gateway)];
   await comeInByLink(w, laptop, meera);
   await comeInByLink(w, phone, meera);
   await comeInByLink(w, devs, dev);
   const due = async (browser: Browser) => (await me(browser))?.mustAgree;
   expect(await due(laptop)).toEqual([]);
 
-  const next = w.gateway(NEW_TERMS);
+  const next = w.start(NEW_TERMS);
   for (const browser of [laptop, phone, devs]) browser.gateway = next;
   // Only the paper that changed.
   expect(await due(laptop)).toEqual([NEW_TERMS[0]]);
@@ -102,6 +102,6 @@ test('a new version asks each person once', async () => {
 test('a yes from nobody is no yes', async () => {
   const w = await world();
   const before = countAll(w);
-  expect((await agree(new Browser(w.gateway()), PAPERS, 'nobody')).status).toBe(401);
+  expect((await agree(new Browser(w.gateway), PAPERS, 'nobody')).status).toBe(401);
   expect(countAll(w)).toEqual(before);
 });

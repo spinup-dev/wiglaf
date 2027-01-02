@@ -49,8 +49,10 @@ export class Mailbox implements Mailer {
 }
 
 export type World = {
-  /** One program that answers. Two of them on one database are two machines, or the same one after a new version came out. */
-  gateway: (papers?: readonly Paper[]) => Gateway;
+  /** The program that answers. */
+  gateway: Gateway;
+  /** Starts one more on the same database: a second machine, or the same one after a new version of the papers came out. */
+  start: (papers?: readonly Paper[]) => Gateway;
   mailbox: Mailbox;
   google: Provider;
   apple: Provider;
@@ -84,13 +86,13 @@ const startWorld = async (): Promise<World> => {
     if (!ran.ok) throw new Error(`The test's own SQL failed: ${ran.out}`);
     return ran.out.trim();
   };
-  const gateway = (papers: readonly Paper[] = PAPERS): Gateway =>
+  const start = (papers: readonly Paper[] = PAPERS): Gateway =>
     createSessions({
       ...{ db, mailer: mailbox, clock: { now: () => Date.now() }, papers },
       ...{ appUrl: APP_URL, secret: 'only for the tests of K03, and nowhere else' },
       ...{ google: google.app(), apple: apple.app() },
     });
-  return { gateway, mailbox, google, apple, sql, look: (query) => JSON.parse(sql(query)) };
+  return { gateway: start(), start, mailbox, google, apple, sql, look: (query) => JSON.parse(sql(query)) };
 };
 
 const afterWorld: (() => Promise<unknown>)[] = [];

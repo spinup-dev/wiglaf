@@ -9,13 +9,13 @@ const KINDS = ['a new', 'a known'] as const;
 /** An address that nobody has, or one of a person who was here before. */
 const address = async (w: World, kind: (typeof KINDS)[number]): Promise<string> => {
   const email = newAddress('link');
-  if (kind === 'a known') await comeInByLink(w, new Browser(w.gateway()), email);
+  if (kind === 'a known') await comeInByLink(w, new Browser(w.gateway), email);
   return email;
 };
 
 test.each(KINDS)('a link for %s address works for the whole 10 minutes', async (kind) => {
   const w = await world();
-  const browser = new Browser(w.gateway());
+  const browser = new Browser(w.gateway);
   const email = await address(w, kind);
   const link = await getLink(w, browser, email);
   wait(10 * MINUTE - SECOND);
@@ -25,7 +25,7 @@ test.each(KINDS)('a link for %s address works for the whole 10 minutes', async (
 
 test.each(KINDS)('a link for %s address is over after 10 minutes', async (kind) => {
   const w = await world();
-  const browser = new Browser(w.gateway());
+  const browser = new Browser(w.gateway);
   const link = await getLink(w, browser, await address(w, kind));
   const before = countAll(w);
   wait(10 * MINUTE + SECOND);
@@ -36,7 +36,7 @@ test.each(KINDS)('a link for %s address is over after 10 minutes', async (kind) 
 
 test.each(KINDS)('a link for %s address works once, also on the same device', async (kind) => {
   const w = await world();
-  const browser = new Browser(w.gateway());
+  const browser = new Browser(w.gateway);
   const email = await address(w, kind);
   const link = await getLink(w, browser, email);
   const before = browser.copy();
@@ -51,7 +51,7 @@ test.each(KINDS)('a link for %s address works once, also on the same device', as
 
 test('a link that is opened many times in the same moment lets in once', async () => {
   const w = await world();
-  const browser = new Browser(w.gateway());
+  const browser = new Browser(w.gateway);
   const email = await address(w, 'a known');
   const link = await getLink(w, browser, email);
   const had = onePersonAt(w, email).sessions.length;
@@ -64,11 +64,11 @@ test('a link that is opened many times in the same moment lets in once', async (
 
 test.each(KINDS)('a link for %s address lets in no other browser', async (kind) => {
   const w = await world();
-  const asker = new Browser(w.gateway());
+  const asker = new Browser(w.gateway);
   const link = await getLink(w, asker, await address(w, kind));
   const before = countAll(w);
   // Behind the same network, and with the same name in its headers. It's another device all the same.
-  const other = new Browser(w.gateway(), { network: asker.network });
+  const other = new Browser(w.gateway, { network: asker.network });
   await openLink(other, link);
   expect(await me(other)).toBeUndefined();
   expect(countAll(w)).toEqual(before);
@@ -76,7 +76,7 @@ test.each(KINDS)('a link for %s address lets in no other browser', async (kind) 
 
 test('a browser that asked for a link of its own can not open another one’s', async () => {
   const w = await world();
-  const [asker, other] = [new Browser(w.gateway()), new Browser(w.gateway())];
+  const [asker, other] = [new Browser(w.gateway), new Browser(w.gateway)];
   const email = await address(w, 'a known');
   const link = await getLink(w, asker, email);
   // It asked too, for its own address and then even for the same one.

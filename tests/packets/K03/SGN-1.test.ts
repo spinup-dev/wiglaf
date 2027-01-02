@@ -55,7 +55,7 @@ const expectOneOfEach = (person: Person): void => {
 
 test.each(WAYS)('a new person who comes in by %s has one of everything, and is in', async (way) => {
   const w = await world();
-  const browser = new Browser(w.gateway(), { language: 'hi-IN,hi;q=0.9,en;q=0.8' });
+  const browser = new Browser(w.gateway, { language: 'hi-IN,hi;q=0.9,en;q=0.8' });
   const email = newAddress('meera');
   await comeIn(w, browser, email, way);
 
@@ -72,7 +72,7 @@ test.each(WAYS)('a new person who comes in by %s has one of everything, and is i
 test('the workspace begins with the limits of the Free plan', async () => {
   const w = await world();
   const email = newAddress('meera');
-  await comeInByLink(w, new Browser(w.gateway()), email);
+  await comeInByLink(w, new Browser(w.gateway), email);
   const free = plans.plans.find(({ plan }) => plan === 'free');
   expect(onePersonAt(w, email).workspaces[0]).toMatchObject({
     ...{ type: 'personal', plan: 'free' },
@@ -87,7 +87,7 @@ test('the workspace begins with the limits of the Free plan', async () => {
 test('two tabs that finish the same link in the same moment make one of each', async () => {
   const w = await world();
   for (let round = 0; round < 6; round += 1) {
-    const browser = new Browser(w.gateway());
+    const browser = new Browser(w.gateway);
     const email = newAddress('tabs');
     const link = await getLink(w, browser, email);
     await Promise.all([openLink(browser, link), openLink(browser, link)]);
@@ -99,7 +99,7 @@ test('two tabs that finish the same link in the same moment make one of each', a
 test('two links for one new address, opened in the same moment, make one of each', async () => {
   const w = await world();
   for (let round = 0; round < 6; round += 1) {
-    const browser = new Browser(w.gateway());
+    const browser = new Browser(w.gateway);
     const email = newAddress('links');
     const links = [await getLink(w, browser, email), await getLink(w, browser, email)];
     await Promise.all(links.map((link) => openLink(browser, link)));
@@ -118,7 +118,7 @@ test.each(
   'when $table can not be written, coming in by $way leaves none of it, and works afterwards',
   async ({ table, way }) => {
     const w = await world();
-    const browser = new Browser(w.gateway());
+    const browser = new Browser(w.gateway);
     const email = newAddress('unlucky');
     const before = countAll(w);
     const again = refuse(w, table, table === 'helpers' ? 4 : 0);
@@ -140,7 +140,7 @@ test.each(
 test('coming back makes nothing more, by any way and with any capital letters', async () => {
   const w = await world();
   const email = newAddress('back');
-  const first = new Browser(w.gateway());
+  const first = new Browser(w.gateway);
   await comeInByLink(w, first, email);
   const passkey = new Passkey(APP_URL);
   await makePasskey(first, passkey);
@@ -154,7 +154,7 @@ test('coming back makes nothing more, by any way and with any capital letters', 
     ['the passkey', (browser) => usePasskey(browser, passkey)],
   ];
   for (const [name, way] of ways) {
-    const browser = new Browser(w.gateway());
+    const browser = new Browser(w.gateway);
     await way(browser);
     expect(await me(browser), name).toMatchObject({ id, email });
     const person = onePersonAt(w, email);
@@ -166,7 +166,7 @@ test('coming back makes nothing more, by any way and with any capital letters', 
 test('welcome(), asked again and twice at once, gives what the first one made', async () => {
   const w = await world();
   const email = newAddress('again');
-  const gateway = w.gateway();
+  const gateway = w.gateway;
   await comeInByLink(w, new Browser(gateway), email);
   const person = onePersonAt(w, email);
   const answers = await Promise.all([1, 2].map(() => gateway.welcome(person.id as UserId, NOTE.timeZone, 'en')));
@@ -180,10 +180,10 @@ test.each(['member', 'guest'] as const)(
   async (role) => {
     const w = await world();
     const host = newAddress('host');
-    await comeInByLink(w, new Browser(w.gateway()), host);
+    await comeInByLink(w, new Browser(w.gateway), host);
     const email = newAddress('kabir');
     const { token, workspaceId } = invite(w, onePersonAt(w, host), email, role);
-    const browser = new Browser(w.gateway());
+    const browser = new Browser(w.gateway);
     const link = await getLink(w, browser, email, { ...NOTE, invitation: token });
     await Promise.all([openLink(browser, link), openLink(browser, link)]);
 

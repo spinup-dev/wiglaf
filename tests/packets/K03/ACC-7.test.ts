@@ -46,8 +46,8 @@ const OUT = {
 /** One person on a laptop and a phone, whose requests reach two different machines. Both were busy a moment ago. */
 const twoDevices = async (w: World) => {
   const email = newAddress('meera');
-  const laptop = await signIn(w, w.gateway(), email);
-  const phone = await signIn(w, w.gateway(), email);
+  const laptop = await signIn(w, w.gateway, email);
+  const phone = await signIn(w, w.start(), email);
   const person = onePersonAt(w, email);
   const ws = person.workspaces[0]?.id as WorkspaceId;
   expect(await answersTo(laptop, ws)).toEqual(IN);

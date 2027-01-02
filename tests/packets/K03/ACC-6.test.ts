@@ -49,7 +49,7 @@ const seen = async (answer: Response): Promise<object> => ({
 
 const knownAddress = async (w: World): Promise<string> => {
   const email = newAddress('known');
-  await comeInByLink(w, new Browser(w.gateway()), email);
+  await comeInByLink(w, new Browser(w.gateway), email);
   return email;
 };
 
@@ -58,14 +58,14 @@ test('the 11th link for one address is refused, from wherever it is asked, and w
   const email = newAddress('busy');
   // Each from another network, and every second one in capital letters: it's still one address.
   for (const n of TEN) {
-    const answer = await askForLink(new Browser(w.gateway()), n % 2 ? email.toUpperCase() : email);
+    const answer = await askForLink(new Browser(w.gateway), n % 2 ? email.toUpperCase() : email);
     expect(answer.status, `try ${n + 1}`).toBe(200);
   }
-  await expectRefused(await askForLink(new Browser(w.gateway()), email));
-  expect((await askForLink(new Browser(w.gateway()), newAddress('calm'))).status, 'another address').toBe(200);
+  await expectRefused(await askForLink(new Browser(w.gateway), email));
+  expect((await askForLink(new Browser(w.gateway), newAddress('calm'))).status, 'another address').toBe(200);
 
   wait(HOUR + MINUTE);
-  const browser = new Browser(w.gateway());
+  const browser = new Browser(w.gateway);
   const answer = await askForLink(browser, email);
   expect(answer.status).toBe(200);
   const link = await w.mailbox.link(email, 10);
@@ -79,31 +79,30 @@ test('a new and a known address get the same words, up to the 11th try and with 
   const [known, fresh] = [await knownAddress(w), newAddress('fresh')];
   wait(HOUR + MINUTE);
   const without: Partial<Note> = { timeZone: NOTE.timeZone, agreed: [] };
-  const ask = async (email: string, note: Partial<Note>) =>
-    seen(await askForLink(new Browser(w.gateway()), email, note));
+  const ask = async (email: string, note: Partial<Note>) => seen(await askForLink(new Browser(w.gateway), email, note));
 
   expect(await ask(fresh, without), 'with no yes').toEqual(await ask(known, without));
   for (const n of [...TEN, 10]) expect(await ask(fresh, NOTE), `try ${n + 2}`).toEqual(await ask(known, NOTE));
-  await expectRefused(await askForLink(new Browser(w.gateway()), fresh));
-  await expectRefused(await askForLink(new Browser(w.gateway()), known));
+  await expectRefused(await askForLink(new Browser(w.gateway), fresh));
+  await expectRefused(await askForLink(new Browser(w.gateway), known));
 });
 
 test('after ten wrong links a network is refused, also with a right one', async () => {
   const w = await world();
   const network = newNetwork();
   const email = await knownAddress(w);
-  const browser = new Browser(w.gateway(), { network });
+  const browser = new Browser(w.gateway, { network });
   const link = await getLink(w, browser, email);
   for (const n of TEN) {
     // Each try from a fresh browser, so it's the network that counts.
-    const landed = await openLink(new Browser(w.gateway(), { network }), guess(link, n));
+    const landed = await openLink(new Browser(w.gateway, { network }), guess(link, n));
     expect(landed.status, `try ${n + 1}`).not.toBe(429);
   }
   // If only wrong ones were refused, a guesser could go on and would notice the right one.
   await expectRefused((await openLink(browser, link)).response);
   expect(await me(browser)).toBeUndefined();
 
-  const elsewhere = new Browser(w.gateway());
+  const elsewhere = new Browser(w.gateway);
   await comeInByLink(w, elsewhere, email);
   expect(await me(elsewhere), 'the same person from another network').toMatchObject({ email });
   wait(HOUR + MINUTE);
@@ -115,13 +114,13 @@ test('wrong links and wrong passkeys count together', async () => {
   const w = await world();
   const network = newNetwork();
   const email = newAddress('mixed');
-  const owner = new Browser(w.gateway());
+  const owner = new Browser(w.gateway);
   await comeInByLink(w, owner, email);
   const passkey = new Passkey(APP_URL);
   await makePasskey(owner, passkey);
   const link = await getLink(w, owner, email);
 
-  const stranger = () => new Browser(w.gateway(), { network });
+  const stranger = () => new Browser(w.gateway, { network });
   for (const n of TEN) {
     const answer =
       n % 2
@@ -137,7 +136,7 @@ test('right tries are not counted: an office of 30 behind one network comes in',
   const network = newNetwork();
   for (let n = 0; n < 30; n += 1) {
     const email = newAddress('office');
-    const browser = new Browser(w.gateway(), { network });
+    const browser = new Browser(w.gateway, { network });
     await comeInByLink(w, browser, email);
     expect(await me(browser), `person ${n + 1}`).toMatchObject({ email });
   }
