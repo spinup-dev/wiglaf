@@ -1,7 +1,6 @@
 import type { ZodType } from 'zod';
 import { z } from 'zod';
 import { type Side, schemas } from './schemas.ts';
-import { recordSchemaOf } from './schemas-kit.ts';
 
 const MESSAGES = [
   'ClientCommand',
@@ -15,15 +14,7 @@ const MESSAGES = [
 
 type MessageName = (typeof MESSAGES)[number];
 
-const plain = (schema: ZodType): unknown =>
-  z.toJSONSchema(schema, {
-    io: 'input',
-    unrepresentable: 'any',
-    override: ({ zodSchema, jsonSchema }) => {
-      const record = recordSchemaOf(zodSchema);
-      if (record !== undefined) Object.assign(jsonSchema, record);
-    },
-  });
+const plain = (schema: ZodType): unknown => z.toJSONSchema(schema, { io: 'input', unrepresentable: 'any' });
 
 const oneSide = (side: Side): Record<string, unknown> =>
   Object.fromEntries(MESSAGES.map((name: MessageName) => [name, plain(schemas[side][name])]));

@@ -267,10 +267,10 @@ export const screenQuery = (m: Mode): ZodType =>
 export const liveScreen = (m: Mode): ZodType =>
   o(m, {
     id: id<'live_screen'>(), catalog: z.string(), why: momentKind(), title: z.string(), line: z.string().optional(),
-    queries: z.record(z.string(), screenQuery(m)),
+    queries: record(screenQuery(m)),
     parts: z.array(o(m, { id: z.string(), size: z.enum(['main', 'side']), body: screenPart(m) })),
     chips: z.array(z.string()), madeFrom: z.array(o(m, { text: z.string(), ref: ref() })),
-    picks: z.record(z.string(), z.record(z.string(), u([z.number(), z.literal(true)]))),
+    picks: record(record(u([z.number(), z.literal(true)]))),
     privacy: privacyTier(), madeBy: z.enum(['rules', 'model']), madeAt: z.number(), kept: z.boolean(),
     route: z.string().optional(), previousId: id<'live_screen'>().optional(),
     lastChange: o(m, { text: z.string() }).optional(),
