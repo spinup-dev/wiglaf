@@ -8,6 +8,7 @@ import {
   type MessagePart,
   type Result,
   type ServerEvent,
+  type TaskId,
   type TurnId,
 } from '../../../packages/protocol/src/index.ts';
 import {
@@ -19,8 +20,8 @@ import {
   type Change,
 } from './built.ts';
 import { doorsOf } from './doors.ts';
-import { AgentFile } from './file.ts';
-import { byPerson, MEERA, MEERAS_AGENT, no, Outside, WS } from './outside.ts';
+import { addTask, AgentFile } from './file.ts';
+import { byPerson, MEERA, MEERAS_AGENT, no, ok, Outside, WS } from './outside.ts';
 import { Power, until } from './power.ts';
 
 interface Setting {
@@ -30,6 +31,7 @@ interface Setting {
   changes?: readonly Change[];
   answerers?: Partial<Record<AnsweredElsewhere, Answerer>>;
 }
+const SCOUT = '0194a000-0000-7000-8000-00000000c001';
 const MEERAS: Setting = { owner: { kind: 'person', id: MEERA }, agentId: MEERAS_AGENT };
 
 export interface Life {
@@ -97,6 +99,26 @@ export class World {
       },
       ...(changes ? { changes } : {}),
     };
+  }
+
+  /** Gives the tool `helpers.start`, as K15 makes it: it begins a helper in a task and answers with its run at once. What the model calls for it. */
+  startsHelper(taskId: TaskId): { name: string; args: unknown } {
+    this.out.give({
+      name: 'helpers.start',
+      risk: 'change',
+      run: async ({ key }) => {
+        const before = this.out.done.get(key);
+        if (before) return before;
+        if (!this.file.count('tasks WHERE id = ?', taskId)) addTask(this.file, taskId);
+        const row = { task_id: taskId, job: 'Look at halls', state: 'working', cap_usd: 1, started_at: Date.now() };
+        const runId = this.out.nextId();
+        this.file.add('helper_runs', { ...row, id: runId, helper_id: SCOUT });
+        const started = ok({ runId });
+        this.out.done.set(key, started);
+        return started;
+      },
+    });
+    return { name: 'helpers.start', args: { job: 'Look at halls', results: 'Three halls' } };
   }
 
   /** A key that a device would make for one press. */

@@ -111,6 +111,8 @@ export class Outside {
   readonly order: string[] = [];
   readonly told: ServerEvent[] = [];
   readonly files = new Map<string, Uint8Array>();
+  /** What the bus answered, by key. It does the same key once. */
+  readonly done = new Map<string, Result<unknown>>();
   /** Calls that would wake a computer. */
   hands = 0;
   /** Things with one owner: a person, or a channel. Others are told that there's nothing there. */

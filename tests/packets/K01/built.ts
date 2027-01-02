@@ -9,9 +9,10 @@
 //    happens, no call before or after it ever answers, and an open transaction is rolled back.
 // 3. Time. The tests hold Date, setTimeout and setInterval still (vi.useFakeTimers) and `clock` reads the same time. So wait
 //    with the global setTimeout. AbortSignal.timeout and node:timers run on real time, and no test waits for that.
-// 4. Tools run through doors.tools: get(name, caller), then the tool's effect() and call(). doors.bus is for K15, behind the tool.
-//    The act of a yes is called with the card's id as its idempotencyKey, because that's how the bus (F09) finds the card.
-//    A call may itself answer NEEDS_YES with an approvalId: somebody behind the tool made the card.
+// 4. In a turn, tools run through doors.tools: get(name, caller), then the tool's effect() and call(). When the gate asks, the engine
+//    makes the card. A call may also answer NEEDS_YES with an approvalId: then somebody behind the tool made it.
+//    The act of a yes runs as the top of tests/packets/F09/built.ts says: doors.bus.run(caller, card.tool, card.args, card.id).
+//    The card's id is its key, and the bus looks at the card itself once more.
 // 5. What the chat and the cards show is read from the tables, since contracts/sqlite says what stands where. Steps have the
 //    six kinds named there, and a limit that ends a turn is an 'error' in `ui_events`, with its code and turnId.
 // 6. One step is one call of a model or one call of a tool, or a model's call and its tools together. Both fit the tests.

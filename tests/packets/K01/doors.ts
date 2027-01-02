@@ -3,9 +3,12 @@ import { createHash } from 'node:crypto';
 import {
   type Access,
   type ActorKey,
+  argsHash,
   type Budget,
   type Caller,
+  type CommandBus,
   type Doors,
+  type ErrorCode,
   type HelperRun,
   type Hold,
   type ModelChunk,
@@ -83,6 +86,31 @@ const toolBox = (out: Outside, power: Power): ToolBox => {
     find: () => power.use('tools.find', () => []),
     get: (name, caller) => power.use('tools.get', () => get(name, caller)),
   };
+};
+
+/** Runs the act of a card that has its yes, once. Everything else goes through the tool box here, so the bus refuses it. */
+const bus = (out: Outside, power: Power, file: AgentFile): CommandBus['run'] => {
+  const faultOf = (commandId: string, input: unknown, key: string): ErrorCode | undefined => {
+    const sql = "SELECT args_hash AS hash FROM approvals WHERE id = ? AND status = 'approved' AND expires_at > ?";
+    const [card] = file.rows<{ hash: string }>(sql, key, Date.now());
+    if (!card) return 'NOT_ALLOWED_HERE';
+    return card.hash === argsHash(commandId, '1', input) ? undefined : 'APPROVAL_ARGS_MISMATCH';
+  };
+  const act = async (caller: Caller, commandId: string, input: unknown, key: string): Promise<Result<unknown>> => {
+    const fault = faultOf(commandId, input, key);
+    const fake = out.tool(commandId);
+    if (fault || !fake) return no(fault ?? 'NOT_FOUND');
+    const call = { tool: commandId, args: input, key, signal: new AbortController().signal, caller };
+    out.calls.push(call);
+    out.order.push(`tool ${commandId}`);
+    return fake.run(call);
+  };
+  return (caller, commandId, input, key) =>
+    power.use(`bus ${commandId}`, async () => {
+      const answer = out.done.get(key) ?? (await act(caller, commandId, input, key));
+      if (answer.ok) out.done.set(key, answer);
+      return answer.ok ? { kind: 'done', output: answer.value } : { kind: 'failed', error: answer.error };
+    });
 };
 
 const budget = (out: Outside, power: Power): Budget => {
@@ -226,8 +254,7 @@ export const doorsOf = (out: Outside, file: AgentFile, power: Power): Doors => {
     ...others,
     access: access(out, power),
     budget: budget(out, power),
-    // Only the tool box runs commands. A yes doesn't get past it here.
-    bus: { ...others.bus, run: async () => ({ kind: 'failed', error: { code: 'NOT_ALLOWED_HERE' } }) },
+    bus: { run: bus(out, power, file), list: () => [] },
     catalog,
     gate: gate(out, power),
     hands: hands(out, others.hands),
