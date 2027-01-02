@@ -1,7 +1,13 @@
 // The other side: one actor with its list of events and its done_commands, as SPEC.md 5.3 and contracts/protocol/wire.ts say.
 // It does nothing by itself. A test tells it what to answer, when to hold an answer back, and when to lose one.
-import type { Millis } from '../../../contracts/protocol/ids.ts';
-import type { ClientCommand, CommandAnswer, LiveEvent, ServerEvent, StoredEvent } from '../../../contracts/protocol/wire.ts';
+import type {
+  ClientCommand,
+  CommandAnswer,
+  LiveEvent,
+  Millis,
+  ServerEvent,
+  StoredEvent,
+} from '../../../packages/protocol/src/index.ts';
 import { COMMANDS, schemas } from '../../../packages/protocol/src/index.ts';
 import type { LineListener } from './built.ts';
 
@@ -143,7 +149,7 @@ export class Actor {
         : { key, what: type, input };
     this.whenReleased(() => {
       const answer = this.act(act);
-      this.heard.push(message);
+      if (answer || this.#done.has(key)) this.heard.push(message);
       if (answer) line.say({ type: 'command_answer', idempotencyKey: key, answer });
       else line.end(1006);
     });

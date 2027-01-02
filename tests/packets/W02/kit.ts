@@ -1,6 +1,5 @@
 // What a test of the client without React stands on: a clock that stands still, a device, and the server. Nothing waits for real time.
-import type { Ref, WorkspaceId } from '../../../contracts/protocol/ids.ts';
-import type { ClientCommand, ServerEvent } from '../../../contracts/protocol/wire.ts';
+import type { ClientCommand, Ref, ServerEvent, WorkspaceId } from '../../../packages/protocol/src/index.ts';
 import type { Actor } from './actor.ts';
 import { type ClientNeeds, type DeviceStore, type OpenClient, openDoor, type Refused } from './built.ts';
 import { id, LANTERN, MARK, MINUTE, NINE_TWELVE, SECOND } from './people.ts';
@@ -48,9 +47,13 @@ export class OpenStore implements DeviceStore {
   };
   keys = async (): Promise<readonly string[]> => [...this.kept.keys()];
   clear = async (): Promise<void> => this.kept.clear();
-  /** Everything there is, names too. */
-  all = (): string => JSON.stringify([...this.kept]);
 }
+
+export const openDoorWith = async (needs: ClientNeeds): Promise<OpenClient> => {
+  const made = await (await openDoor()).createClient(needs);
+  if (!made.ok) throw new Error(`createClient() said ${made.error.code}`);
+  return made.value;
+};
 
 export class Stage {
   readonly clock = new StillClock();
@@ -89,10 +92,9 @@ export class Stage {
   }
   /** A tab or an app that opens. */
   async open(): Promise<OpenClient> {
-    const made = await (await openDoor()).createClient(this.needs());
-    if (!made.ok) throw new Error(`createClient() said ${made.error.code}`);
+    const client = await openDoorWith(this.needs());
     await settle();
-    return made.value;
+    return client;
   }
   /** Flight mode: the device knows that it has no connection. */
   async fly(): Promise<void> {
@@ -126,7 +128,12 @@ export const opened = async (): Promise<Stage & { client: OpenClient }> => {
 
 export const turn = (text: string) => ({ type: 'send_turn', text }) as const;
 export const yes = (card: string) =>
-  ({ type: 'decide_approval', approvalId: id<'approval'>(card), decision: 'approve', argsHash: 'a'.repeat(64) }) as const;
+  ({
+    type: 'decide_approval',
+    approvalId: id<'approval'>(card),
+    decision: 'approve',
+    argsHash: 'a'.repeat(64),
+  }) as const;
 export const typed = (text: string) =>
   ({ type: 'hand_input', takeoverId: id<'takeover'>('takeover-1'), n: 1, input: [{ kind: 'text', text }] }) as const;
 export const PRIVATE_WORDS = `Ask ${MARK} about the badges`;

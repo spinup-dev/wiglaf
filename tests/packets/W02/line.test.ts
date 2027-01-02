@@ -1,7 +1,7 @@
 // The client's half of WIR-1, WIR-3 and WIR-4, and what CLI-1 stands on: no event and no word of an answer is lost or doubled, whatever the line does.
 import { expect, it } from 'vitest';
-import type { ServerEvent } from '../../../contracts/protocol/wire.ts';
-import { listen, opened, resumesOf, settle, type Stage } from './kit.ts';
+import type { ServerEvent, StoredEvent } from '../../../packages/protocol/src/index.ts';
+import { listen, opened, resumesOf, type Stage, settle } from './kit.ts';
 import { delta, id, MINUTE, SECOND, snapshot } from './people.ts';
 
 const TASK = id<'task'>('task-1');
@@ -113,16 +113,17 @@ it('passes over what it cannot read, and goes on', async () => {
   const say = (text: string): void => line?.listener.heard(text);
   say('{"type":"token_delta","turnId":"turn-1","mess');
   say('null');
-  say('{"type":"something_new","seq":1,"at":0,"of":"a later version"}');
   say(JSON.stringify({ type: 'token_delta', turnId: 'turn-1', messageId: 'message-1', delta: 7 }));
-  say(JSON.stringify({ ...numbered(2), aFieldOfALaterVersion: true }));
-  await on.clock.pass(SECOND);
+  // Two that a later version stored: a type nobody here knows, and a field nobody here knows.
+  const later = [{ type: 'something_new', seq: 1, at: 0 } as unknown as StoredEvent, { ...numbered(2), isNew: true }];
+  on.agent.events.push(...later);
   on.agent.seq = 2;
+  for (const event of later) on.agent.live(event);
   tell(on, 1);
   await on.clock.pass(SECOND);
-  const types = new Set(heard.events.map((event) => event.type));
-  expect(types.has('token_delta')).toBe(false);
+  expect(heard.events.filter((event) => event.type === 'token_delta')).toEqual([]);
   expect(heard.seqs().filter((seq) => seq > 1)).toEqual([2, 3]);
+  expect(on.client.connection().line).toBe('online');
 });
 
 it('starts again from now when it is more than 500 events behind', async () => {

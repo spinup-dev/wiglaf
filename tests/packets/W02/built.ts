@@ -22,6 +22,10 @@
 //   After reload_needed the screen asks its reads again, once, and the flow goes on from the seq of that line's hello.
 // - Every message with a key gets one command_answer with that key, also a turn and a yes. That's when "the actor has it".
 // - Commands go over the line, or by POST /api/v1/workspaces/:ws/commands/:id with the Idempotency-Key. Everything else with a key goes over the line.
+// - After a break, what has no answer yet goes out again with its own key, and only after replay_done: a card may have changed meanwhile.
+// - POST .../uploads takes the file itself as the body, with its type in Content-Type and its name in X-File-Name, as encodeURIComponent(name).
+//   Every POST that isn't a read carries an Idempotency-Key, this one and .../speech and .../start too.
+// - An error's body is { error: { code, ... } } on every route.
 // - POST /api/auth/sign-out ends the session.
 //
 // What the spec is silent about, and these tests decide:
@@ -30,13 +34,21 @@
 //   They're kept on the device, so a closed tab loses none. What was pressed twice is two messages, also with the same words.
 // - Without a line, a command with risk 'consequential' and a yes don't wait. They fail at once, and nothing of them goes out later.
 // - Keys and pointer moves for a computer (hand_input) are never kept, and never sent late.
+// - A client whose session has ended elsewhere (401) also removes everything from the device, as after signOut().
 // - RATE_LIMITED with `retryAt` isn't the end of a message. It goes again at that time, before the ones behind it.
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import type { Client, Hooks, Me } from '../../../contracts/protocol/client.ts';
-import type { AppError, Result } from '../../../contracts/protocol/errors.ts';
-import type { Millis, Ref, WorkspaceId } from '../../../contracts/protocol/ids.ts';
+import type {
+  AppError,
+  Client,
+  Hooks,
+  Me,
+  Millis,
+  Ref,
+  Result,
+  WorkspaceId,
+} from '../../../packages/protocol/src/index.ts';
 
 /** One line to an actor, such as a WebSocket. */
 export interface Line {

@@ -1,9 +1,6 @@
 // The gateway in front of the actors: who's signed in, tokens, commands over HTTP, and the lines. All of it in memory, with the test's own clock.
-import type { Me } from '../../../contracts/protocol/client.ts';
-import type { ErrorCode } from '../../../contracts/protocol/errors.ts';
-import { ERROR_STATUS } from '../../../contracts/protocol/errors.ts';
-import type { Millis, WorkspaceId } from '../../../contracts/protocol/ids.ts';
-import type { CommandAnswer } from '../../../contracts/protocol/wire.ts';
+import type { CommandAnswer, ErrorCode, Me, Millis, WorkspaceId } from '../../../packages/protocol/src/index.ts';
+import { ERROR_STATUS } from '../../../packages/protocol/src/index.ts';
 import { Actor, Connection } from './actor.ts';
 import type { Answered, Asked, Line, LineListener } from './built.ts';
 import { agentOf, MEERA, MINUTE } from './people.ts';
