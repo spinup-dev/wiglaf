@@ -106,8 +106,10 @@ export class Entrance {
     { caller, key }: Pick<Asked<unknown>, 'caller' | 'key'>,
   ): Promise<Answer<void>> {
     if (limit === 'reads') return this.#presses.look(caller);
-    visit.uncount = () => this.#presses.forget(caller, key);
-    return this.#presses.press(limit, caller, key);
+    // The same letters at another address are no copy, or one key would be enough for everything.
+    const press = `${visit.c.req.path} ${key}`;
+    visit.uncount = () => this.#presses.forget(caller, press);
+    return this.#presses.press(limit, caller, press);
   }
 
   /** An id in the address. */

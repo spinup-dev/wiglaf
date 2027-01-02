@@ -26,22 +26,23 @@ export class Presses {
     return this.#limits.take('reads', caller.onBehalfOf);
   }
 
-  async press(limit: Counted, caller: Caller, key: string): Promise<Result<void>> {
+  /** `press` is its key and its address. */
+  async press(limit: Counted, caller: Caller, press: string): Promise<Result<void>> {
     const now = this.#clock.now();
     this.#dropOld(now);
-    const place = placeOf(caller, key);
+    const place = placeOf(caller, press);
     const known = this.#known.get(place);
     if (known) return known.may;
     const may = Promise.resolve(this.#limits.take(limit, caller.onBehalfOf));
     this.#known.set(place, { until: now + REMEMBERED_MS, may });
     const answer = await may;
-    if (!answer.ok) this.forget(caller, key);
+    if (!answer.ok) this.forget(caller, press);
     return answer;
   }
 
   /** What came to nothing isn't a first one with copies. The next try with this key counts again. */
-  forget(caller: Caller, key: string): void {
-    this.#known.delete(placeOf(caller, key));
+  forget(caller: Caller, press: string): void {
+    this.#known.delete(placeOf(caller, press));
   }
 
   /** The oldest stand first, because each is kept equally long. */
@@ -53,4 +54,4 @@ export class Presses {
   }
 }
 
-const placeOf = ({ workspaceId, onBehalfOf }: Caller, key: string): string => `${workspaceId} ${onBehalfOf} ${key}`;
+const placeOf = ({ workspaceId, onBehalfOf }: Caller, press: string): string => `${workspaceId} ${onBehalfOf} ${press}`;

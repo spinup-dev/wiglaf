@@ -113,6 +113,12 @@ describe('a body', () => {
 });
 
 describe('a command', () => {
+  it('with one key for everything is still counted for each thing it does', async () => {
+    const api = open();
+    const statuses: number[] = [];
+    for (let i = 0; i < 61; i++) statuses.push((await api.tell(`${ON}/turns/turn-${i}/abort`, {}, 'one-key')).status);
+    expect(statuses.at(-1)).toBe(429);
+  });
   it('that is only for a helper is not for a person', async () => {
     const answer = await open().tell(`${IN}/commands/tools.invoke`, { input: { name: 'mail.send', args: {} } });
     expect([answer.status, await codeOf(answer)]).toEqual([403, 'NOT_ALLOWED']);
