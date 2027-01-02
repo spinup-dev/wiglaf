@@ -1,9 +1,9 @@
-import { shownStringPositions } from './expression.ts';
-import { type ExprPart, type JsSlot, type JsxElement, parseTsx } from './tsx.ts';
+import { drawnText } from './entities.ts';
+import { shownStringPositions, spreadStringPositions } from './expression.ts';
+import { type ExprPart, type JsSlot, type JsxElement, parseTsx, VISIBLE_PROPS } from './tsx.ts';
 import { type Files, lineOfEntry, readWordFile } from './word-files.ts';
 
 const BANNED = /\b(actor|sandbox|token|tier|llm)s?\b/i;
-const VISIBLE = new Set(['label', 'title', 'placeholder', 'alt', 'aria-label', 'accessibilityLabel']);
 const hasLetter = (text: string): boolean => /\p{L}/u.test(text);
 
 const lineAt = (source: string, index: number): number => {
@@ -44,7 +44,7 @@ const addFault = (ctx: Ctx, pos: number, why: string): void => {
 };
 
 const addText = (ctx: Ctx, text: string, pos: number): void => {
-  if (hasLetter(text)) addFault(ctx, pos, WHY);
+  if (hasLetter(drawnText(text))) addFault(ctx, pos, WHY);
 };
 
 const walkSlot = (ctx: Ctx, slot: JsSlot): void => {
@@ -58,10 +58,18 @@ const walkParts = (ctx: Ctx, parts: readonly ExprPart[]): void => {
   }
 };
 
-const walkAttr = (ctx: Ctx, attr: JsxElement['attrs'][number]): void => {
-  if (!VISIBLE.has(attr.name)) return;
-  if (attr.kind === 'string') addText(ctx, attr.text ?? '', attr.pos + 1);
-  if (attr.kind === 'expr' && attr.parts) walkParts(ctx, attr.parts);
+const walkElements = (ctx: Ctx, parts: readonly ExprPart[]): void => {
+  for (const part of parts) if (part.kind === 'element') walkElement(ctx, part.element);
+};
+
+const walkAttr = (ctx: Ctx, { name, kind, text = '', pos, parts = [] }: JsxElement['attrs'][number]): void => {
+  if (kind === 'spread') for (const at of spreadStringPositions(parts)) addFault(ctx, at, WHY);
+  if (!VISIBLE_PROPS.has(name)) {
+    walkElements(ctx, parts);
+    return;
+  }
+  if (kind === 'string') addText(ctx, text, pos + 1);
+  walkParts(ctx, parts);
 };
 
 const walkChild = (ctx: Ctx, child: JsxElement['children'][number]): void => {

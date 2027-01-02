@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import type { AppError } from '../../contracts/protocol/errors.ts';
 import type { Line } from '../../contracts/protocol/ids.ts';
-import { clockParts, dayPartOf, formatAmount, formatDay, formatNumber } from './domain/format.ts';
+import { clockParts, dayPartOf, formatAmount, formatDay, formatNumber, isTime } from './domain/format.ts';
 import { interpolate, resolveEntry, type Values, type WordsTable } from './domain/words.ts';
 
 /** Who reads. The language is one of LANGUAGES, and the clock and dates follow timeZone. */
@@ -17,7 +17,7 @@ const templateFor = (words: WordsTable, language: string, key: string): string =
   resolveEntry(words, language, key)?.text ?? '';
 
 const formatHour = (at: number, reader: Reader, words: WordsTable): string => {
-  if (!Number.isFinite(at)) return '';
+  if (!isTime(at)) return '';
   const { clock, period, hour } = clockParts(at, reader.language, reader.timeZone);
   const part = dayPartOf(hour);
   const template = templateFor(words, reader.language, `i18n.hour.${part}`) || '{{clock}} {{period}}';
