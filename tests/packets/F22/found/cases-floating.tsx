@@ -1,4 +1,4 @@
-import { type ReactElement, type ReactNode, useState } from 'react';
+import { type ReactElement, type ReactNode, useEffect, useState } from 'react';
 import {
   Button,
   Field,
@@ -23,19 +23,27 @@ const Makers = ({ label = 'Who it’s from' }: { label?: string }) => {
   return <Picker label={label} items={MAKERS} value={value} onChange={setValue} className="w-full" />;
 };
 
-const PageCase = ({ children }: { children?: ReactNode }) => (
-  <div className="flex flex-col gap-20 p-20">
-    <div className="w-280">
-      <Makers />
+/** Its parent hears news 50 times a second, also while a list is open. */
+const PageCase = ({ children }: { children?: ReactNode }) => {
+  const [beats, setBeats] = useState(0);
+  useEffect(() => {
+    const beat = setInterval(() => setBeats((was) => was + 1), 20);
+    return () => clearInterval(beat);
+  }, []);
+  return (
+    <div className="flex flex-col gap-20 p-20" data-beats={beats}>
+      <div className="w-280">
+        <Makers />
+      </div>
+      {children}
+      <div style={{ height: 260 }} />
+      <button type="button" id="beside">
+        Beside
+      </button>
+      <p id="words">Words that can’t be focused</p>
     </div>
-    {children}
-    <div style={{ height: 260 }} />
-    <button type="button" id="beside">
-      Beside
-    </button>
-    <p id="words">Words that can’t be focused</p>
-  </div>
-);
+  );
+};
 /** Safari gives the keyboard to no button that's pressed, and a toolbar over a text takes care that it doesn't. */
 const NoFocusCase = () => (
   // biome-ignore lint/a11y/noStaticElementInteractions: it only stands for what Safari does by itself

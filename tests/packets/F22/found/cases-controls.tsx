@@ -1,5 +1,6 @@
 import { type ReactElement, useEffect, useState } from 'react';
 import {
+  AppIcon,
   Button,
   type ButtonProps,
   Check,
@@ -8,6 +9,7 @@ import {
   Face,
   Field,
   Person,
+  Picture,
   Segments,
   Switch,
 } from '../../../../packages/ui-web/controls/index.ts';
@@ -145,12 +147,23 @@ const ChoicesCase = () => {
 };
 
 const GONE = '/gone/nobody.png';
-const PicturesCase = () => (
-  <div className="flex gap-20 p-20">
-    <Person name="Dev Shah" picture={GONE} />
-    <Company name="Lantern Events" picture={GONE} />
-  </div>
-);
+const THERE = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"/>';
+const PicturesCase = () => {
+  const [source, setSource] = useState(GONE);
+  return (
+    <div className="flex gap-20 p-20">
+      <div id="who">
+        <Person name="Dev Shah" picture={GONE} />
+        <Company name="Lantern Events" picture={GONE} />
+      </div>
+      <AppIcon service="nobody" icon={GONE} label="Nobody" />
+      <Picture source={source} alt="The hall" failedLabel="It didn’t open" />
+      <button type="button" id="again" onClick={() => setSource(THERE)}>
+        again
+      </button>
+    </div>
+  );
+};
 
 const SeenCase = () => (
   <div>

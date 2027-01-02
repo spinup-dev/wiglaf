@@ -7,10 +7,11 @@ test('typing in the middle holds while the parent draws again and again', async 
   const name = page.getByRole('textbox', { name: 'Name' });
   await name.pressSequentially('Mera', { delay: 15 });
   await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('ArrowLeft');
   await page.keyboard.type('e', { delay: 15 });
   await page.waitForTimeout(100);
   await page.keyboard.type('!', { delay: 15 });
-  await expect(name).toHaveValue('Meer!a');
+  await expect(name).toHaveValue('Mee!ra');
   await expect(name).toBeFocused();
   await expect(name).toHaveAccessibleDescription(/No ! at/);
   await page.getByRole('button', { name: 'Fill it' }).click();
@@ -38,6 +39,24 @@ test('a Field without a value from outside keeps its own, line breaks too', asyn
   await expect(note).toHaveValue('One\nTwo');
   expect((await told(page)).at(-1)).toBe('One\nTwo');
 });
+
+for (const theme of ['dark', 'light'])
+  test(`a Field that the browser fills in keeps its own ground, ${theme}`, async ({ page, open }) => {
+    await open('typing');
+    await page.evaluate((to) => document.documentElement.setAttribute('data-theme', to), theme);
+    const name = page.getByRole('textbox', { name: 'Name' });
+    const ground = () => name.evaluate((el) => [getComputedStyle(el).backgroundColor, getComputedStyle(el).boxShadow]);
+    const [before] = await ground();
+    const client = await page.context().newCDPSession(page);
+    await client.send('DOM.enable');
+    await client.send('CSS.enable');
+    const { root } = await client.send('DOM.getDocument', { depth: -1 });
+    const { nodeId } = await client.send('DOM.querySelector', { nodeId: root.nodeId, selector: 'input' });
+    await client.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: ['autofill'] });
+    expect(await name.evaluate((el) => el.matches(':autofill')), 'the browser filled it in').toBe(true);
+    // Its own color, or an inner shadow over the browser's, which is the other way to do it.
+    await expect.poll(async () => (await ground())[0] === before || (await ground())[1]?.includes('inset')).toBe(true);
+  });
 
 test('what is wrong is said, and the hint comes back when it is right', async ({ page, open }) => {
   await open('error');
@@ -110,7 +129,7 @@ test('a Segments bar that gets other views marks the chosen one', async ({ page,
   await page.waitForTimeout(500);
   const chosen = await page.getByRole('tab', { selected: true }).boundingBox();
   const mark = await page.locator('[data-move=mark]').boundingBox();
-  expect(mark).toEqual({ ...chosen, y: mark?.y, height: mark?.height });
+  expect({ x: mark?.x, width: mark?.width }).toEqual({ x: chosen?.x, width: chosen?.width });
 });
 
 test('a screen reader hears what was chosen', async ({ page, open }) => {
@@ -131,31 +150,46 @@ test('a screen reader hears what was chosen', async ({ page, open }) => {
   await expect(page.getByRole('button', { name: 'Only mine', pressed: true })).toBeVisible();
 });
 
-for (const direction of ['ltr', 'rtl'])
-  test(`what slides stays in its part, ${direction}`, async ({ page, open }) => {
-    await open('choices');
-    await page.evaluate((dir) => document.documentElement.setAttribute('dir', dir), direction);
+for (const direction of ['ltr', 'rtl'] as const) {
+  test(`the mark of Segments lies on the chosen one, ${direction}`, async ({ page, open }) => {
+    await open('choices', direction);
     await page.getByRole('tab', { name: 'Sheets' }).click();
-    await page.getByRole('switch').click();
     await page.waitForTimeout(500);
     const chosen = await page.getByRole('tab', { selected: true }).boundingBox();
-    expect((await page.locator('[data-move=mark]').boundingBox())?.x, 'the mark').toBeCloseTo(chosen?.x ?? 0, 0);
+    expect((await page.locator('[data-move=mark]').boundingBox())?.x).toBeCloseTo(chosen?.x ?? 0, 0);
+  });
+
+  test(`the dot of a Switch stays in it, ${direction}`, async ({ page, open }) => {
+    await open('choices', direction);
+    await page.getByRole('switch').click();
+    await page.waitForTimeout(500);
     const box = await page.getByRole('switch').boundingBox();
     const dot = await page.locator('[data-move=switch-dot]').boundingBox();
     if (!box || !dot) throw new Error('no switch');
     expect(dot.x, 'the start of the dot').toBeGreaterThanOrEqual(box.x);
     expect(dot.x + dot.width, 'the end of the dot').toBeLessThanOrEqual(box.x + box.width);
   });
+}
 
 test('a person or a company whose picture is gone still has its letter', async ({ page, open }) => {
   await open('pictures');
   await page.waitForTimeout(300);
   const broken = await page
-    .locator('img')
+    .locator('#who img')
     .evaluateAll((all) =>
       all.filter((img) => (img as HTMLImageElement).naturalWidth === 0).map((img) => img.outerHTML),
     );
   expect(broken, 'the broken sign of the browser').toEqual([]);
+});
+
+test('an app and a picture that are gone say so, and a new address starts again', async ({ page, open }) => {
+  await open('pictures');
+  await expect(page.getByText('It didn’t open')).toBeVisible();
+  const sign = page.getByRole('img', { name: 'Nobody' });
+  await expect.poll(() => sign.evaluate((img) => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  await page.locator('#again').click();
+  await expect(page.getByText('It didn’t open')).toHaveCount(0);
+  await expect(page.locator('img[alt="The hall"]')).toHaveCSS('opacity', '1');
 });
 
 test('a figure at work stands still when nobody sees it, and so does the ring of a Button', async ({ page, open }) => {
@@ -177,8 +211,8 @@ test('Hindi fits in 320 px', async ({ page, open }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await open('long');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
-  const heights = await page
-    .getByRole('button')
-    .evaluateAll((all) => all.map((el) => (el.firstElementChild ?? el).getBoundingClientRect().height));
-  for (const height of heights) expect(height).toBeLessThan(36);
+  const cut = await page
+    .locator('button, input')
+    .evaluateAll((all) => all.filter((el) => el.scrollHeight > el.clientHeight).map((el) => el.outerHTML));
+  expect(cut).toEqual([]);
 });

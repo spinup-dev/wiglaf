@@ -1,38 +1,40 @@
-// Opens the harness, and keeps every warning that React or the browser writes meanwhile.
+// Builds the harness once for each worker, opens it, and keeps every warning that React or the browser writes meanwhile.
 import { mkdtemp, realpath, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test as base, expect, type Page } from '@playwright/test';
 import tailwind from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import { createServer } from 'vite';
+import { build, type InlineConfig, preview } from 'vite';
 
-const HERE = import.meta.dirname;
-type Open = (name: string) => Promise<void>;
+type Open = (name: string, direction?: 'ltr' | 'rtl') => Promise<void>;
 
 /** What the page says when a picture isn't there. That's the case, and no warning. */
 const EXPECTED = /Failed to load resource|React DevTools/;
+
+const configOf = (outDir: string): InlineConfig => ({
+  root: import.meta.dirname,
+  configFile: false,
+  logLevel: 'error',
+  plugins: [react(), tailwind()],
+  // React only warns in development.
+  define: { 'process.env.NODE_ENV': '"development"' },
+  build: { outDir, minify: false, chunkSizeWarningLimit: 9000, rollupOptions: { input: 'harness.html' } },
+  preview: { port: 0 },
+});
 
 export const test = base.extend<{ open: Open }, { address: string }>({
   address: [
     // biome-ignore lint/correctness/noEmptyPattern: Playwright reads from the pattern what a fixture needs
     async ({}, use) => {
-      // A store of its own, so two workers never write into the same one.
-      const cacheDir = await realpath(await mkdtemp(join(tmpdir(), 'f22-look-')));
-      const server = await createServer({
-        root: HERE,
-        cacheDir,
-        configFile: false,
-        logLevel: 'error',
-        plugins: [react(), tailwind()],
-        server: { port: 0, strictPort: false, hmr: false, fs: { allow: [join(HERE, '../../../..'), cacheDir] } },
-      });
-      await server.listen();
+      const config = configOf(await realpath(await mkdtemp(join(tmpdir(), 'f22-look-'))));
+      await build(config);
+      const server = await preview(config);
       await use(`${server.resolvedUrls?.local[0]}harness.html`);
       await server.close();
-      await rm(cacheDir, { recursive: true, force: true });
+      await rm(config.build?.outDir ?? '', { recursive: true });
     },
-    { scope: 'worker' },
+    { scope: 'worker', timeout: 120_000 },
   ],
   open: async ({ page, address }, use) => {
     const warnings: string[] = [];
@@ -40,9 +42,9 @@ export const test = base.extend<{ open: Open }, { address: string }>({
       if (['error', 'warning'].includes(said.type()) && !EXPECTED.test(said.text())) warnings.push(said.text());
     });
     page.on('pageerror', (error) => warnings.push(String(error)));
-    await use(async (name) => {
+    await use(async (name, direction = 'ltr') => {
       await page.goto(address);
-      await page.waitForFunction(() => 'mountCase' in window);
+      await page.evaluate((dir) => document.documentElement.setAttribute('dir', dir), direction);
       await page.evaluate((one) => window.mountCase(one), name);
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(60);

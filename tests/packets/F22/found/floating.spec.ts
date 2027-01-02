@@ -191,10 +191,30 @@ for (const width of [320, 1440])
     expect((box?.x ?? 0) + (box?.width ?? 0), 'the end of the hint').toBeLessThanOrEqual(width);
   });
 
-test('a Tip comes for the keyboard, goes by Esc, and never comes for a finger', async ({ page, open }) => {
+test('a Tip comes for the keyboard and goes by Esc', async ({ page, open }) => {
   await open('tip-edge');
   await page.keyboard.press('Tab');
   await expect(page.getByRole('tooltip')).toHaveText('Search everywhere');
   await page.keyboard.press('Escape');
   await expect(page.getByRole('tooltip')).toHaveCount(0);
+});
+
+test('with a finger no hint comes, a choice counts once, and a press beside closes', async ({ browser, address }) => {
+  const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 800 } });
+  const page = await context.newPage();
+  await page.goto(address);
+  await page.evaluate(() => window.mountCase('tip-edge'));
+  await page.getByRole('button', { name: /Share/ }).tap();
+  await page.waitForTimeout(700);
+  await expect(page.getByRole('tooltip')).toHaveCount(0);
+  await page.evaluate(() => window.mountCase('menu'));
+  await page.getByRole('button', { name: 'More' }).tap();
+  await page.getByRole('menuitem', { name: 'Share' }).tap();
+  await expect(page.getByRole('menu')).toHaveCount(0);
+  expect(await told(page)).toEqual(['share']);
+  await page.getByRole('button', { name: 'More' }).tap();
+  await expect(page.getByRole('menu')).toBeVisible();
+  await page.touchscreen.tap(20, 700);
+  await expect(page.getByRole('menu')).toHaveCount(0);
+  await context.close();
 });
