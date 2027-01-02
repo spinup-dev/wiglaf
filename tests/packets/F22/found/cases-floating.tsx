@@ -176,14 +176,14 @@ const ScrollCase = () => (
 );
 
 export const floatingCases: Record<string, () => ReactElement> = {
-  picker: PageCase,
+  picker: () => <PageCase />,
   'picker-no-focus': NoFocusCase,
   'two-pickers': () => (
     <PageCase>
       <Makers label="Then" />
     </PageCase>
   ),
-  menu: MenuCase,
+  menu: () => <MenuCase />,
   'menu-mounted': () => <MenuCase isMounted />,
   delete: DeleteCase,
   'key-dialog': KeyDialogCase,
