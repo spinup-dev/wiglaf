@@ -2,7 +2,7 @@
 
 /** What an image stands after: in a compose file, in FROM, and where a step takes files from another image. */
 const IMAGE =
-  /^\s*(?:image:\s*|FROM\s+(?:--\S+\s+)*|COPY\s+(?:--\S+\s+)*?--from=|RUN\s+(?:--\S+\s+)*?--mount=\S*?\bfrom=)["']?((?:\$\{[^}]*\}|[^\s"'#,])+)/gim;
+  /(?:(?:^|[,{])[ \t]*(?:image|"image"|'image')[ \t]*:\s*|^[ \t]*(?:FROM\s+(?:--\S+\s+)*|COPY\s+(?:--\S+\s+)*?--from=|RUN\s+(?:--\S+\s+)*?--mount=\S*?\bfrom=))["']?((?:\$\{[^}]*\}|[^\s"'#,}])+)/gim;
 const ARG = /^\s*ARG\s+(\w+)=["']?([^\s"']+)/gim;
 
 /** Puts what is known in place of a name: the value of its ARG, or else what stands in when nothing is set, as in ${NODE:-node:20}. */

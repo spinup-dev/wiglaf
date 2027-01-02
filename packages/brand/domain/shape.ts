@@ -28,5 +28,5 @@ export const svgText = ({ viewBox, shapes, clip, gradient }: Drawing, id = 'w'):
   const body = shapes
     .map((shape) => (shape.clip ? `<g clip-path="url(#${id}-clip)">${text(shape)}</g>` : text(shape)))
     .join('');
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}"><defs>${fill}${edge}</defs>${body.replaceAll('url(#body)', `url(#${id}-body)`)}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}"><defs>${fill}${edge}</defs>${body.replaceAll('url(#body)', () => `url(#${id}-body)`)}</svg>`;
 };

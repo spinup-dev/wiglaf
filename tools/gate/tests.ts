@@ -13,9 +13,9 @@ export type Result = {
 };
 type Assertion = { fullName: string; status: string; failureMessages?: string[] };
 type Report = {
-  testResults: { name: string; message?: string; assertionResults: Assertion[] }[];
+  testResults: { name: string; status: string; message?: string; assertionResults: Assertion[] }[];
 };
-const ENDINGS = ['.test.ts', '.spec.ts', '.flow.yaml', '.sql', '.rs'];
+const ENDINGS = ['.test.ts', '.spec.ts', '.flow.yaml', '.rs'];
 const WITH_A_FILE = new Set(['rule', 'suite']);
 
 const fileOf = (test: Test, folder: string): string | undefined => {
@@ -34,32 +34,27 @@ export const missingTests = ({ packet, tests }: Job): string[] =>
     );
 
 const OUT = 'test-results';
-const report = (
-  program: string,
-  args: string[],
-  env: Record<string, string>,
-  file: string,
-): { found?: Report; out: string } => {
-  const path = join(ROOT, OUT, file);
-  rmSync(path, { force: true });
-  const ran = run(program, args, env);
-  return existsSync(path)
-    ? { found: JSON.parse(readFileSync(path, 'utf8')) as Report, out: ran.out }
-    : { out: ran.out };
-};
+/** The other runners must be named explicitly when the tests job only starts Vitest. */
+export const otherRunners = ({ packet, tests }: Job): string[] =>
+  tests
+    .filter((t) => WITH_A_FILE.has(t.from))
+    .flatMap((t) => {
+      const file = fileOf(t, packet.tests);
+      return file && !file.endsWith('.test.ts') ? [`${t.id} was not run by Vitest (${file})`] : [];
+    });
+
 /** Runs the .test.ts files of a folder. One result for each file, named after it. */
 export const runVitest = (folder: string): Result[] => {
   if (!files(/\.test\.ts$/).some((f) => f.startsWith(`${folder}/`))) return [];
-  const { found, out } = report(
-    'vitest',
-    ['run', folder, '--reporter=json', `--outputFile=${OUT}/vitest.json`],
-    {},
-    'vitest.json',
-  );
-  if (!found) return [{ id: folder, status: 'fail', why: out.slice(-3000) }];
-  return found.testResults.map((file) => {
+  const path = join(ROOT, OUT, 'vitest.json');
+  rmSync(path, { force: true });
+  const ran = run('vitest', ['run', folder, '--reporter=json', `--outputFile=${OUT}/vitest.json`]);
+  const failure: Result = { id: folder, status: 'fail', why: ran.out.slice(-3000) };
+  if (!existsSync(path)) return [failure];
+  const found = JSON.parse(readFileSync(path, 'utf8')) as Report;
+  const results = found.testResults.map((file): Result => {
     const bad = file.assertionResults.filter((a) => a.status !== 'passed');
-    const isGood = !bad.length && file.assertionResults.length > 0;
+    const isGood = file.status === 'passed' && !bad.length && file.assertionResults.length > 0;
     const whys = bad.length
       ? bad.map((a) => a.failureMessages?.join('\n') || a.status)
       : [file.message || 'It has no test in it'];
@@ -72,11 +67,13 @@ export const runVitest = (folder: string): Result[] => {
     const failing = bad.length ? bad.map((a) => `${path}: ${a.fullName}`) : [path];
     return isGood ? { id, status: 'pass' } : { id, status: 'fail', why: whys.join('\n'), whys, failing };
   });
+  if (!results.length || (!ran.ok && !results.some((r) => r.status === 'fail'))) results.push(failure);
+  return results;
 };
 
 /** One line for each test, for CI to sign. */
 export const writeResults = (job: Job, results: Result[]): void => {
-  const known = new Set(job.tests.map((t) => t.id));
+  const known = new Set(job.tests.filter((t) => t.from !== 'second look').map((t) => t.id));
   mkdirSync(join(ROOT, OUT), { recursive: true });
   const lines = results
     .filter((r) => known.has(r.id))
