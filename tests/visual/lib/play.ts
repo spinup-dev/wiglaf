@@ -19,7 +19,7 @@ const pointerActs = (page: Page, step: DrawnStep): Act[] | undefined => {
       { at: step.at, do: () => page.mouse.up() },
     ];
   if ('hover' in step) return [{ at: step.at, do: () => to(step.hover) }];
-  return 'leave' in step ? [{ at: step.at, do: () => page.mouse.move(0, 0) }] : undefined;
+  return 'leave' in step ? [{ at: step.at, do: () => page.mouse.move(-1, -1) }] : undefined;
 };
 const actsOf = (page: Page, step: DrawnStep, index: number): Act[] => {
   const pointed = pointerActs(page, step);
