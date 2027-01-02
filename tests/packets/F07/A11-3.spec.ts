@@ -2,7 +2,7 @@
 // Each drawn state of each web part is made grey. Two states of one part that differ in color may not become the same
 // picture. Two that are the same picture in color too are no fault of this rule: color tells nobody anything there.
 // Face is drawn so, here and resting: both may say "Resting" (SPEC.md 10.3), and only one of them moves ("faces" in
-// design/motion.json).
+// design/motion.json). Row is too, pressed and chosen: a press looks at once like what it leads to.
 import { type Browser, expect, type Page, test } from '@playwright/test';
 import { PNG } from 'pngjs';
 import { actState, mountPart, openPartPage, partsWithStates, release, THEMES, type Theme } from './kit.ts';
