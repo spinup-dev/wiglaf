@@ -8,6 +8,24 @@
   const timers = new Map();
   let frames = new Map();
   const started = new WeakMap();
+  const stopped = new WeakSet();
+  const native = {
+    pause: Animation.prototype.pause,
+    play: Animation.prototype.play,
+    reverse: Animation.prototype.reverse,
+  };
+  Animation.prototype.pause = function () {
+    stopped.add(this);
+    return native.pause.call(this);
+  };
+  Animation.prototype.play = function () {
+    stopped.delete(this);
+    return native.play.call(this);
+  };
+  Animation.prototype.reverse = function () {
+    stopped.delete(this);
+    return native.reverse.call(this);
+  };
 
   const RealDate = Date;
   class HeldDate extends RealDate {
@@ -65,7 +83,7 @@
     if (animation.playState === 'paused') return previous;
     if (previous && animation.playState === 'finished') return previous;
     const offset = previous?.position ?? 0;
-    animation.pause();
+    native.pause.call(animation);
     const state = { at: now, position: resumeAt(animation.playbackRate, offset, end) };
     started.set(animation, state);
     return state;
@@ -73,6 +91,14 @@
   const atEnd = (rate, next, end) => (rate > 0 ? next >= end : rate < 0 && next <= 0);
   const place = (animation) => {
     const end = Number(animation.effect?.getComputedTiming().endTime ?? 0);
+    if (stopped.has(animation)) {
+      const state = started.get(animation);
+      if (state && !state.finished) {
+        state.at = now;
+        animation.currentTime = state.position;
+      }
+      return;
+    }
     const state = begin(animation, end);
     if (!state || state.finished) return;
     const rate = animation.playbackRate;
