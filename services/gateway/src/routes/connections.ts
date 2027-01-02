@@ -3,12 +3,12 @@
 import { type Caller, type ConnectionId, canonicalize } from '@app/protocol';
 import { getCookie } from 'hono/cookie';
 import { z } from 'zod';
+import type { Asked, Entrance, Rules, Visit } from '../middleware/entrance.ts';
 import type { Journal } from '../middleware/journal.ts';
+import { keptOnce, sha256 } from '../middleware/kept.ts';
+import type { ApiNeeds } from '../middleware/needs.ts';
 import type { KeptAnswer, Once } from '../middleware/once.ts';
 import { type Answer, no, ok, type Refusal } from '../middleware/refusals.ts';
-import type { Asked, Entrance, Rules, Visit } from './entrance.ts';
-import { keptOnce, sha256 } from './kept.ts';
-import type { ApiNeeds } from './needs.ts';
 
 const PROVIDER = /^[a-z0-9][a-z0-9_-]{0,63}$/;
 const LASTS_SECONDS = 10 * 60;

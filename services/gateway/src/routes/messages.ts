@@ -2,9 +2,9 @@
 // Each body is its ClientCommand of wire.ts without what the address and the headers say.
 import { type ClientCommand, schemas } from '@app/protocol';
 import { z } from 'zod';
+import { agentKey, type Entrance, type Rules, type Visit } from '../middleware/entrance.ts';
+import type { ApiNeeds } from '../middleware/needs.ts';
 import { type Answer, ok } from '../middleware/refusals.ts';
-import { agentKey, type Entrance, type Rules, type Visit } from './entrance.ts';
-import type { ApiNeeds } from './needs.ts';
 
 type Body = Record<string, unknown>;
 type Told = 'send_turn' | 'abort_turn' | 'reconcile' | 'decide_approval' | 'revise_approval';

@@ -1,7 +1,9 @@
 // The API of SPEC.md 5.2. Each route is one line here, and its work is in a file of its own.
 import { type Context, Hono } from 'hono';
+import { Entrance, type Visit } from '../middleware/entrance.ts';
 import { createLimits } from '../middleware/index.ts';
 import { Journal, type Trail } from '../middleware/journal.ts';
+import type { ApiNeeds } from '../middleware/needs.ts';
 import { Once } from '../middleware/once.ts';
 import { Presses } from '../middleware/presses.ts';
 import { type Answer, ok, refusalOf } from '../middleware/refusals.ts';
@@ -11,13 +13,11 @@ import { TokenDoor } from './actor-token.ts';
 import { ArtifactDoor } from './artifacts.ts';
 import { CommandDoor } from './commands.ts';
 import { ConnectionDoor } from './connections.ts';
-import { Entrance, type Visit } from './entrance.ts';
 import { MessageDoor } from './messages.ts';
-import type { ApiNeeds } from './needs.ts';
-import { openApi } from './open-api.ts';
-import { UploadDoor } from './uploads.ts';
+import { openApi } from './open-api/index.ts';
+import { UploadDoor } from './uploads/index.ts';
 
-export type { ApiNeeds } from './needs.ts';
+export type { ApiNeeds } from '../middleware/needs.ts';
 
 type Work = (visit: Visit) => Promise<Answer<Response>>;
 type Routes = Readonly<Record<string, Work>>;

@@ -1,9 +1,17 @@
 // A change that no actor remembers: its key is kept in the database, with a hash of everything that came in.
 import { createHash } from 'node:crypto';
 import { canonicalize, type Sha256 } from '@app/protocol';
-import type { KeptAnswer, Once } from '../middleware/once.ts';
-import type { Answer } from '../middleware/refusals.ts';
-import type { Asked, Visit } from './entrance.ts';
+import type { Asked, Entrance, Visit } from './entrance.ts';
+import type { KeptAnswer, Once } from './once.ts';
+import type { Answer } from './refusals.ts';
+import type { Turnstile } from './turnstile.ts';
+
+/** What the routes that take a whole file share. */
+export interface FileParts {
+  readonly entrance: Entrance;
+  readonly once: Once;
+  readonly turnstile: Turnstile;
+}
 
 export const sha256 = (content: string | Uint8Array): Sha256 => createHash('sha256').update(content).digest('hex');
 

@@ -1,13 +1,12 @@
 // GET and PUT .../artifacts/:id   what's in a file: read it, or save it on what it was made from.
 import type { Artifact, ArtifactId, Ref } from '@app/protocol';
 import { readFile } from '../middleware/bodies.ts';
+import type { Asked, Entrance, Rules, Visit } from '../middleware/entrance.ts';
+import { type FileParts, keptOnce, sha256 } from '../middleware/kept.ts';
+import type { ApiNeeds } from '../middleware/needs.ts';
 import type { KeptAnswer, Once } from '../middleware/once.ts';
 import { type Answer, badInput, ok } from '../middleware/refusals.ts';
 import type { Turnstile } from '../middleware/turnstile.ts';
-import type { Asked, Entrance, Rules, Visit } from './entrance.ts';
-import { keptOnce, sha256 } from './kept.ts';
-import type { ApiNeeds } from './needs.ts';
-import type { FileParts } from './uploads.ts';
 
 const USE = { right: 'use', on: 'agent' } as const;
 const READ: Rules<undefined> = { may: USE, limit: 'reads' };

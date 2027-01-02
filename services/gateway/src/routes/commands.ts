@@ -2,11 +2,11 @@
 // It never runs an act: it asks the actor, and what needs a yes comes back as a card.
 import { type ActorKey, type Caller, COMMANDS, type CommandAnswer, type CommandId, schemas } from '@app/protocol';
 import { z } from 'zod';
+import { actorKey, isInWorkspace, keyFrom } from '../middleware/actor-keys.ts';
+import { agentKey, type Entrance, type Visit } from '../middleware/entrance.ts';
 import type { Counted } from '../middleware/index.ts';
+import type { ApiNeeds } from '../middleware/needs.ts';
 import { type Answer, badInput, no, ok } from '../middleware/refusals.ts';
-import { actorKey, isInWorkspace, keyFrom } from './actor-keys.ts';
-import { agentKey, type Entrance, type Visit } from './entrance.ts';
-import type { ApiNeeds } from './needs.ts';
 
 /** API-5: a page of results is at most this long. */
 const LONGEST_PAGE = 100;

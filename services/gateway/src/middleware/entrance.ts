@@ -2,12 +2,12 @@
 import type { ActorKey, AgentId, Caller, Right, WorkspaceId } from '@app/protocol';
 import type { Context } from 'hono';
 import type { ZodType } from 'zod';
-import { readJson } from '../middleware/bodies.ts';
-import type { Counted } from '../middleware/index.ts';
-import type { Trail } from '../middleware/journal.ts';
-import type { Presses } from '../middleware/presses.ts';
-import { type Answer, badInput, no, ok } from '../middleware/refusals.ts';
+import { readJson } from './bodies.ts';
+import type { Counted } from './index.ts';
+import type { Trail } from './journal.ts';
 import type { ApiNeeds } from './needs.ts';
+import type { Presses } from './presses.ts';
+import { type Answer, badInput, no, ok } from './refusals.ts';
 
 /** Every id of ours fits. What doesn't is as good as not there, and never gets to a database. */
 const ID = /^[\w-]{1,64}$/;

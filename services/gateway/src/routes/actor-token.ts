@@ -1,11 +1,11 @@
 // POST /workspaces/:ws/actor-token   15 minutes for the actors that are named, and for nobody else's.
 import type { ActorKey, ActorToken, Caller } from '@app/protocol';
 import { z } from 'zod';
+import { isInWorkspace, keyFrom } from '../middleware/actor-keys.ts';
+import { agentKey, type Entrance, type Visit } from '../middleware/entrance.ts';
 import numbers from '../middleware/limits.json' with { type: 'json' };
+import type { ApiNeeds } from '../middleware/needs.ts';
 import { type Answer, badInput, no, ok } from '../middleware/refusals.ts';
-import { isInWorkspace, keyFrom } from './actor-keys.ts';
-import { agentKey, type Entrance, type Visit } from './entrance.ts';
-import type { ApiNeeds } from './needs.ts';
 
 const LASTS_SECONDS = 15 * 60;
 /** One socket for each actor, so more names than sockets help nobody. */

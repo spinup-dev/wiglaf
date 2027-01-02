@@ -1,12 +1,12 @@
-// The OpenAPI file, made from the same schemas that the routes check with. openapi.json beside it is this, written down.
+// The OpenAPI file, made from the same schemas that the routes check with. ../openapi.json is this, written down.
 // After a change, write it anew from the top of the repo:
-//   node -e "import('./services/gateway/src/routes/open-api.ts').then((m) => console.log(JSON.stringify(m.openApi())))" > openapi.tmp
+//   node -e "import('./services/gateway/src/routes/open-api/index.ts').then((m) => console.log(JSON.stringify(m.openApi())))" > openapi.tmp
 //   mv openapi.tmp services/gateway/src/routes/openapi.json && pnpm exec biome format --write services/gateway/src/routes/openapi.json
 import { COMMANDS, type CommandId, ERROR_STATUS, schemas } from '@app/protocol';
 import { z } from 'zod';
-import { tokenBody } from './actor-token.ts';
-import { startBody } from './connections.ts';
-import { TELLINGS } from './messages.ts';
+import { tokenBody } from '../actor-token.ts';
+import { startBody } from '../connections.ts';
+import { TELLINGS } from '../messages.ts';
 import { shared } from './shared-shapes.ts';
 
 type Shape = Readonly<Record<string, unknown>>;

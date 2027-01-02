@@ -1,7 +1,7 @@
 // What the API needs from the others. compose/ puts the real ones in.
 import type { ActorToken, AgentId, Caller, Clock, Doors, IdSource, Result } from '@app/protocol';
-import type { Limits } from '../middleware/index.ts';
-import type { KeptKeys } from '../middleware/once.ts';
+import type { Limits } from './index.ts';
+import type { KeptKeys } from './once.ts';
 
 export interface ApiNeeds {
   sessions: Pick<Doors['sessions'], 'caller'>;

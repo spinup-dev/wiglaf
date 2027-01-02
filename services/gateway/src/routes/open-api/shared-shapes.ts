@@ -1,5 +1,5 @@
 // A shape that stands in the OpenAPI file again and again is written once, and pointed to. Without this the file is twice as long.
-import { sha256 } from './kept.ts';
+import { sha256 } from '../../middleware/kept.ts';
 
 type Json = Readonly<Record<string, unknown>>;
 /** Shorter ones are as quick to read where they stand as a name is. */
