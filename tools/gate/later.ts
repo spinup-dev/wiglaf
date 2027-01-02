@@ -38,6 +38,22 @@ export const pictureNotes = (job: Job): string[] =>
   wantedOf(job).some((t) => t.on !== 'phone') && !hasBrowser()
     ? passedOver('pictures and movements', 'Chromium for Playwright')
     : [];
+const webFaults = (job: Job, ofWeb: Test[], specs: string[]): string[] => {
+  if (!ofWeb.length && !specs.length) return [];
+  if (!there(CONFIG.web)) return [`${CONFIG.web} isn't there yet. F06 makes it`];
+  if (!hasBrowser()) return process.env.CI ? ['This machine has no Chromium for Playwright'] : [];
+  const ran = run('tests/node_modules/.bin/playwright', ['test', '-c', CONFIG.web, '--pass-with-no-tests'], {
+    PACKET: job.packet.id,
+  });
+  if (ran.ok || onlyFoundFailed(job, specs)) return notLookedAt(ofWeb);
+  return [ran.out.slice(-6000)];
+};
+const phoneFaults = (job: Job, ofPhone: Test[]): string[] => {
+  if (!ofPhone.length) return [];
+  const ran = run(CONFIG.phone, [], { PACKET: job.packet.id });
+  if (!ran.ok) return [ran.out.slice(-6000)];
+  return notLookedAt(ofPhone);
+};
 /** Every picture, part and movement of the packet, and its own .spec.ts files. */
 export const pictureFaults = (job: Job): string[] => {
   rmSync(join(ROOT, PICTURES), { force: true });
@@ -46,14 +62,10 @@ export const pictureFaults = (job: Job): string[] => {
   const ofPhone = wanted.filter((t) => t.on === 'phone');
   const ofWeb = wanted.filter((t) => t.on !== 'phone');
   const phone = ofPhone.length && !there(CONFIG.phone) ? [`${CONFIG.phone} isn't there yet. F18 makes it`] : [];
-  if (!ofWeb.length && !specs.length) return phone;
-  if (!there(CONFIG.web)) return [...phone, `${CONFIG.web} isn't there yet. F06 makes it`];
-  if (!hasBrowser()) return [...phone, ...(process.env.CI ? ['This machine has no Chromium for Playwright'] : [])];
-  const ran = run('tests/node_modules/.bin/playwright', ['test', '-c', CONFIG.web, '--pass-with-no-tests'], {
-    PACKET: job.packet.id,
-  });
-  if (ran.ok || onlyFoundFailed(job, specs)) return [...phone, ...notLookedAt(ofWeb)];
-  return [...phone, ran.out.slice(-6000)];
+  // Web first, then the phone, so each is judged by the results it wrote.
+  const web = webFaults(job, ofWeb, specs);
+  const handset = phone.length ? [] : phoneFaults(job, ofPhone);
+  return [...phone, ...web, ...handset];
 };
 const onlyFoundFailed = (job: Job, specs: string[]): boolean => {
   if (job.kind !== 'check') return false;

@@ -69,7 +69,7 @@ const order: Stage = {
     licences: licenceFaults,
     'known holes': knownHoles,
     secrets: secretFaults,
-    commits: () => rangeFaults(`${baseOf()}..HEAD`),
+    commits: () => rangeFaults(process.argv[2] ? `${baseOf()}..HEAD` : 'HEAD'),
   },
   notes: () => [...secretNotes(), ...holeNotes()],
 };
