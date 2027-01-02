@@ -18,10 +18,11 @@ export async function composeLoaderContract(program: ProgramSpec): Promise<void>
   const dir = mkdtempSync(join(tmpdir(), 'f15-compose-'));
   try {
     writeFileSync(join(dir, 'package.json'), JSON.stringify({ type: 'module' }));
-    writeFileSync(join(dir, 'g1-a.js'), FIXTURE_A);
     writeFileSync(join(dir, 'g2-b.js'), FIXTURE_B);
+    writeFileSync(join(dir, 'g1-a.js'), FIXTURE_A);
     writeFileSync(join(dir, 'notes.txt'), 'not a module');
     writeFileSync(join(dir, 'g3.test.js'), 'export default { id: "test" };\n');
+    writeFileSync(join(dir, 'g5.d.ts'), 'export {};\n');
     mkdirSync(join(dir, 'nested'));
     writeFileSync(join(dir, 'nested', 'g4.js'), 'export default { id: "nested" };\n');
 
@@ -32,6 +33,9 @@ export async function composeLoaderContract(program: ProgramSpec): Promise<void>
     expect(pieces.map((piece) => piece?.id)).toEqual(['g1', 'g2']);
     expect(pieces[0]?.order).toBe(1);
     expect(pieces[1]?.order).toBe(2);
+
+    expect(loader.composeEntries(join(dir, 'missing')), 'a missing folder is an empty list').toEqual([]);
+    await expect(loader.loadCompose(join(dir, 'missing'))).resolves.toEqual([]);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

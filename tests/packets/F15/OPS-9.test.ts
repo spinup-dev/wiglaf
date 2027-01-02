@@ -3,78 +3,37 @@
 // create the app_web sign-in and its three SET ROLE roles.
 //
 // The exact file/function/HTTP contract these cases drive is written at the top of ./built.ts.
-// Before F15 is built every case fails with "not built: F15" (or a failed expectation); the gate
-// checks that first line. Postgres cases use the same ephemeral Docker container approach as F03.
-import { describe, expect, it } from 'vitest';
-import { mainEntry, migrateEntry, programOf } from './built.ts';
+// Before F15 is built every case fails with "not built: F15", before it touches Docker.
+import { describe, it } from 'vitest';
+import { PROGRAMS } from './built.ts';
 import { composeLoaderContract } from './compose-contract.ts';
 import { composeWiringContract, imageContract } from './image-contract.ts';
-import { lifecycleRounds } from './lifecycle-contract.ts';
-import { migratesOnceAsOwner, refusesUnprivilegedMigrate } from './migrate-contract.ts';
-import { eachNeedTakenAway, startsAndReports, stopsBothPrograms } from './program-contract.ts';
+import { lateStepIsNeverHalf, lifecycleRounds, lostStepIsNotAClean } from './lifecycle-contract.ts';
+import { migratesAsOwner, refusesUnprivilegedMigrate, runsEachMigrationOnce } from './migrate-contract.ts';
+import { eachNeedTakenAway, startsAndReports } from './program-contract.ts';
+import { idleStop, twentyStops } from './stop-contract.ts';
 
-const gateway = programOf('gateway');
-const actors = programOf('actors');
+const MINUTE = 60_000;
 
-describe('OPS-9 the two programs', () => {
-  it('have a runnable main entry (src/main.ts, built to dist/main.js)', () => {
-    expect(mainEntry(gateway)).toContain('services/gateway');
-    expect(mainEntry(actors)).toContain('services/actors');
+describe('OPS-9 the migrations', () => {
+  it('run as app_owner and make app_web, which can do nothing without a role', migratesAsOwner, 3 * MINUTE);
+  it('run once each, also when a new one comes later', runsEachMigrationOnce, 3 * MINUTE);
+  it('are refused to app_web', refusesUnprivilegedMigrate, 3 * MINUTE);
+});
+
+describe.each(PROGRAMS)('OPS-9 the program $id', (program) => {
+  it('has a pinned image that matches compose.yaml', () => {
+    imageContract(program);
+    composeWiringContract(program);
   });
+  it('reads its compose/ folder in the order of the names', () => composeLoaderContract(program));
 
-  it('the gateway image is pinned, runs main and migrate, and matches compose', () => {
-    imageContract(gateway);
-    composeWiringContract(gateway);
-  });
+  it('saves the step that runs, at each of 20 stops', () => lifecycleRounds(program));
+  it('never does a late step by half', () => lateStepIsNeverHalf(program));
+  it('does not call it a clean stop when a step was lost', () => lostStepIsNotAClean(program));
 
-  it('the actors image is pinned, runs main, and matches compose', () => {
-    imageContract(actors);
-    composeWiringContract(actors);
-  });
-
-  it('the gateway compose.ts reads its compose/ folder in filename order', async () => {
-    await composeLoaderContract(gateway);
-  });
-
-  it('the actors compose.ts reads its compose/ folder in filename order', async () => {
-    await composeLoaderContract(actors);
-  });
-
-  it('the gateway lifecycle survives 20 stops in the middle of a step', async () => {
-    await lifecycleRounds(gateway);
-  }, 60_000);
-
-  it('the actors lifecycle survives 20 stops in the middle of a step', async () => {
-    await lifecycleRounds(actors);
-  }, 60_000);
-
-  it('migrations run once as app_owner and create app_web with the three roles', async () => {
-    migrateEntry(); // fail before any container when the command is not built
-    await migratesOnceAsOwner();
-  }, 150_000);
-
-  it('the unprivileged app_web sign-in cannot migrate the schema', async () => {
-    migrateEntry();
-    await refusesUnprivilegedMigrate();
-  }, 120_000);
-
-  it('the gateway starts and reports /health and a checked /ready', async () => {
-    await startsAndReports(gateway);
-  }, 120_000);
-
-  it('the actors start and report /health and a checked /ready', async () => {
-    await startsAndReports(actors);
-  }, 120_000);
-
-  it('gateway: each need taken away in turn flips /ready, and return restores it', async () => {
-    await eachNeedTakenAway(gateway);
-  }, 240_000);
-
-  it('actors: each need taken away in turn flips /ready, and return restores it', async () => {
-    await eachNeedTakenAway(actors);
-  }, 240_000);
-
-  it('both programs stop during work with exit 0 and close their database pool', async () => {
-    await stopsBothPrograms();
-  }, 180_000);
+  it('starts, and reports /health and a checked /ready', () => startsAndReports(program), 3 * MINUTE);
+  it('is not ready while any one need is away', () => eachNeedTakenAway(program), 5 * MINUTE);
+  it('answers the request under way at each of 20 stops', () => twentyStops(program), 8 * MINUTE);
+  it('stops at once when idle', () => idleStop(program), 3 * MINUTE);
 });

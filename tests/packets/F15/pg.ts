@@ -1,26 +1,25 @@
 // One ephemeral Postgres 18 container for OPS-9, with no npm dependency.
 // Unlike F03's helper this container is not --rm: the need-removal matrix stops and starts it.
-import { execFileSync, spawnSync } from 'node:child_process';
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
 import { afterAll } from 'vitest';
-import { HERE, stackImages } from './built.ts';
+import { stackImages } from './built.ts';
+import { freePort } from './probe.ts';
 
 const OWNER_USER = 'app_owner';
 const OWNER_PASS = 'f15_owner_pass';
 export const APP_WEB_PASS = 'f15_app_web_pass';
-const CONTAINER = 'f15-ops9-pg';
+/** Its own name for each run, because several copies of this repo test on one machine. */
+const CONTAINER = `f15-ops9-${process.pid}-${randomBytes(4).toString('hex')}`;
 
 export type PsqlResult = { ok: boolean; out: string; code: number };
 
 export type PgServer = {
-  port: number;
   createDb: (name: string) => { name: string; ownerUrl: string; appWebUrl: string };
   psql: (dbName: string, sql: string, user?: string) => PsqlResult;
   scalar: (dbName: string, sql: string, user?: string) => string;
   stop: () => void;
   start: () => void;
-  remove: () => void;
 };
 
 const docker = (args: string[], input?: string): PsqlResult => {
@@ -61,133 +60,73 @@ const waitReady = (): void => {
   throw new Error(`Postgres container ${CONTAINER} did not become ready in 40 s`);
 };
 
-const hostPort = (): number => {
-  const raw = execFileSync('docker', ['port', CONTAINER, '5432/tcp'], { encoding: 'utf8' }).trim();
-  const match = /:(\d+)\s*$/.exec(raw.split('\n')[0] ?? '');
-  if (!match?.[1]) throw new Error(`Could not read mapped Postgres port: ${raw}`);
-  return Number(match[1]);
-};
-
 const passwordFor = (user: string): string => (user === OWNER_USER ? OWNER_PASS : APP_WEB_PASS);
 
-export const startPostgres = (): PgServer => {
-  docker(['rm', '-f', CONTAINER]);
-  const started = docker([
-    'run',
-    '-d',
-    '--name',
-    CONTAINER,
-    '-p',
-    '127.0.0.1::5432',
-    '-e',
-    `POSTGRES_USER=${OWNER_USER}`,
-    '-e',
-    `POSTGRES_PASSWORD=${OWNER_PASS}`,
-    '-e',
-    'POSTGRES_DB=postgres',
-    pickImage(),
-  ]);
-  if (!started.ok) throw new Error(`Could not start Postgres: ${started.out}`);
-
-  let port = 0;
-  try {
-    waitReady();
-    port = hostPort();
-  } catch (error) {
-    docker(['rm', '-f', CONTAINER]);
-    throw error;
+const startContainer = (port: number): void => {
+  const env = [`POSTGRES_USER=${OWNER_USER}`, `POSTGRES_PASSWORD=${OWNER_PASS}`, 'POSTGRES_DB=postgres'];
+  // The port is chosen here. One that Docker chooses changes at each start, and the programs would look at the old one.
+  const where = ['--name', CONTAINER, '-p', `127.0.0.1:${port}:5432`];
+  const started = docker(['run', '-d', ...where, ...env.flatMap((pair) => ['-e', pair]), pickImage()]);
+  if (!started.ok) {
+    remove();
+    throw new Error(`Could not start Postgres: ${started.out}`);
   }
-
-  const urlFor = (dbName: string, user = OWNER_USER, password = passwordFor(user)): string =>
-    `postgres://${encodeURIComponent(user)}:${encodeURIComponent(password)}@127.0.0.1:${port}/${dbName}`;
-
-  const psql: PgServer['psql'] = (dbName, sql, user = OWNER_USER) =>
-    docker(
-      [
-        'exec',
-        '-i',
-        '-e',
-        `PGPASSWORD=${passwordFor(user)}`,
-        CONTAINER,
-        'psql',
-        '-h',
-        '127.0.0.1',
-        '-U',
-        user,
-        '-d',
-        dbName,
-        '-v',
-        'ON_ERROR_STOP=1',
-        '-X',
-      ],
-      sql,
-    );
-
-  const scalar: PgServer['scalar'] = (dbName, sql, user = OWNER_USER) => {
-    const ran = docker(
-      [
-        'exec',
-        '-i',
-        '-e',
-        `PGPASSWORD=${passwordFor(user)}`,
-        CONTAINER,
-        'psql',
-        '-h',
-        '127.0.0.1',
-        '-U',
-        user,
-        '-d',
-        dbName,
-        '-tA',
-        '-F',
-        '|',
-        '-X',
-      ],
-      sql,
-    );
-    if (!ran.ok) throw new Error(`psql scalar failed: ${ran.out}`);
-    return ran.out.trim();
-  };
-
-  const createDb: PgServer['createDb'] = (name) => {
-    const made = psql('postgres', `CREATE DATABASE "${name}";`);
-    if (!made.ok && !made.out.includes('already exists')) throw new Error(`Create database ${name}: ${made.out}`);
-    return { name, ownerUrl: urlFor(name), appWebUrl: urlFor(name, 'app_web', APP_WEB_PASS) };
-  };
-
-  const stop = (): void => {
-    const ran = docker(['stop', CONTAINER]);
-    if (!ran.ok) throw new Error(`Could not stop Postgres: ${ran.out}`);
-  };
-  const start = (): void => {
-    const ran = docker(['start', CONTAINER]);
-    if (!ran.ok) throw new Error(`Could not start Postgres: ${ran.out}`);
-    waitReady();
-  };
-  const remove = (): void => {
-    docker(['rm', '-f', CONTAINER]);
-  };
-
-  return { port, createDb, psql, scalar, stop, start, remove };
 };
 
-let server: PgServer | undefined;
+/** With its volume, or each run would leave one behind. */
+const remove = (): void => {
+  docker(['rm', '-f', '-v', CONTAINER]);
+};
+
+const runPsql = (dbName: string, sql: string, user: string, more: string[] = []): PsqlResult =>
+  docker(
+    [
+      ...['exec', '-i', '-e', `PGPASSWORD=${passwordFor(user)}`, CONTAINER],
+      ...['psql', '-h', '127.0.0.1', '-U', user, '-d', dbName, '-v', 'ON_ERROR_STOP=1', '-X', ...more],
+    ],
+    sql,
+  );
+
+const startPostgres = async (): Promise<PgServer> => {
+  const port = await freePort();
+  startContainer(port);
+  waitReady();
+
+  const urlFor = (dbName: string, user: string): string =>
+    `postgres://${user}:${passwordFor(user)}@127.0.0.1:${port}/${dbName}`;
+  const act = (what: 'stop' | 'start'): void => {
+    const ran = docker([what, CONTAINER]);
+    if (!ran.ok) throw new Error(`Could not ${what} Postgres: ${ran.out}`);
+  };
+
+  return {
+    psql: (dbName, sql, user = OWNER_USER) => runPsql(dbName, sql, user),
+    scalar: (dbName, sql, user = OWNER_USER) => {
+      const ran = runPsql(dbName, sql, user, ['-tA']);
+      if (!ran.ok) throw new Error(`psql scalar failed: ${ran.out}`);
+      return ran.out.trim();
+    },
+    createDb: (name) => {
+      const made = runPsql('postgres', `CREATE DATABASE "${name}";`, OWNER_USER);
+      if (!made.ok) throw new Error(`Create database ${name}: ${made.out}`);
+      return { name, ownerUrl: urlFor(name, OWNER_USER), appWebUrl: urlFor(name, 'app_web') };
+    },
+    stop: () => act('stop'),
+    start: () => {
+      act('start');
+      waitReady();
+    },
+  };
+};
+
+let server: Promise<PgServer> | undefined;
 /** One container for the whole file, started lazily so a red "not built" test never reaches Docker. */
-export const oncePostgres = (): PgServer => {
+export const oncePostgres = (): Promise<PgServer> => {
   server ??= startPostgres();
   return server;
 };
 
-afterAll(() => {
-  server?.remove();
+afterAll(async () => {
+  await server?.then(remove, remove);
   server = undefined;
 });
-
-/** The SQL files the migration command must apply, in order (same filter as the F03 contract). */
-export const migrationFiles = (): string[] =>
-  readdirSync(join(HERE, 'contracts/postgres'))
-    .filter((file) => file.endsWith('.sql') && !file.startsWith('test_'))
-    .sort();
-
-/** Reads a contract SQL file for the checks that load it directly. */
-export const readSql = (name: string): string => readFileSync(join(HERE, 'contracts/postgres', name), 'utf8');

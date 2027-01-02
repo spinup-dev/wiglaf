@@ -1,7 +1,13 @@
 // Starting and stopping the real program processes, probing their HTTP doors without global fetch
 // (the repo's lint keeps fetch in packages/net-guard), and small fake servers for the needs.
 import { type ChildProcess, spawn } from 'node:child_process';
-import { createServer as createHttpServer, request as httpRequest, type Server } from 'node:http';
+import {
+  createServer as createHttpServer,
+  request as httpRequest,
+  type IncomingMessage,
+  type Server,
+  type ServerResponse,
+} from 'node:http';
 import { createServer as createNetServer, type Socket } from 'node:net';
 import { afterAll } from 'vitest';
 import { HERE } from './built.ts';
@@ -11,11 +17,16 @@ export interface Probe {
   body: string;
 }
 
+export interface Exit {
+  code: number | null;
+  signal: NodeJS.Signals | null;
+}
+
 export interface ProgramHandle {
   child: ChildProcess;
   port: number;
   logs: () => string;
-  stop: (graceMs?: number) => Promise<{ code: number | null; signal: NodeJS.Signals | null }>;
+  stop: (graceMs?: number, signal?: NodeJS.Signals) => Promise<Exit>;
 }
 
 const children = new Set<ChildProcess>();
@@ -38,8 +49,8 @@ export const freePort = (): Promise<number> =>
     });
   });
 
-/** One HTTP GET that never throws: a refused connection is status 0 so callers can poll. */
-export const probe = (port: number, path: string, timeoutMs = 2_500): Promise<Probe> =>
+/** One HTTP GET that never throws: a refused or cut connection is status 0, so callers can poll. It waits as long as compose.yaml does. */
+export const probe = (port: number, path: string, timeoutMs = 3_000): Promise<Probe> =>
   new Promise((resolve) => {
     const req = httpRequest(
       { host: '127.0.0.1', port, path, method: 'GET', headers: { connection: 'close' } },
@@ -50,6 +61,7 @@ export const probe = (port: number, path: string, timeoutMs = 2_500): Promise<Pr
           body = `${body}${chunk}`.slice(-20_000);
         });
         res.on('end', () => resolve({ status: res.statusCode ?? 0, body }));
+        res.on('error', () => resolve({ status: 0, body: `cut off after: ${body}` }));
       },
     );
     req.on('error', (error: Error & { code?: string }) => resolve({ status: 0, body: error.message }));
@@ -82,12 +94,15 @@ export async function waitForProbe(port: number, path: string, options: WaitForO
   );
 }
 
-/** A dependency that answers every path, and can disappear and come back on the same port. */
+/** A dependency that answers every path, can go away and come back on the same port, and can keep a caller waiting. */
 export class FakeNeed {
   readonly name: string;
+  /** Calls that are waiting for an answer now. */
+  waiting = 0;
+  port = 0;
   private server: Server | undefined;
   private sockets = new Set<Socket>();
-  port = 0;
+  private held: { until: Promise<void>; release: () => void } | undefined;
 
   constructor(name: string) {
     this.name = name;
@@ -102,21 +117,39 @@ export class FakeNeed {
     return this.url.replace('http://', `http://default:${token}@`);
   }
 
-  async start(): Promise<void> {
-    const server = createHttpServer((req, res) => {
-      req.resume();
-      req.on('end', () => {
-        res.writeHead(200, { 'content-type': 'application/json' });
-        res.end(JSON.stringify({ status: 'ok', service: this.name, version: 'v2.10.0' }));
-      });
+  /** From now on it takes each call and says nothing, until release(). */
+  hold(): void {
+    let release = (): void => {};
+    const until = new Promise<void>((done) => {
+      release = done;
     });
+    this.held = { until, release };
+  }
+
+  release(): void {
+    this.held?.release();
+    this.held = undefined;
+  }
+
+  private async answer(req: IncomingMessage, res: ServerResponse): Promise<void> {
+    req.resume();
+    this.waiting += 1;
+    await this.held?.until;
+    this.waiting -= 1;
+    res.writeHead(200, { 'content-type': 'application/json' });
+    res.end(JSON.stringify({ status: 'ok', service: this.name }));
+  }
+
+  async up(): Promise<void> {
+    if (this.server) return;
+    const server = createHttpServer((req, res) => void this.answer(req, res));
     server.on('connection', (socket) => {
       this.sockets.add(socket);
       socket.once('close', () => this.sockets.delete(socket));
     });
     await new Promise<void>((resolve, reject) => {
       server.once('error', reject);
-      server.listen(0, '127.0.0.1', () => resolve());
+      server.listen(this.port, '127.0.0.1', () => resolve());
     });
     this.server = server;
     const address = server.address();
@@ -124,42 +157,17 @@ export class FakeNeed {
   }
 
   async down(): Promise<void> {
-    for (const socket of this.sockets) socket.destroy();
-    this.sockets.clear();
-    await new Promise<void>((resolve) => {
-      if (!this.server) return resolve();
-      this.server.close(() => resolve());
-    });
+    this.release();
+    const server = this.server;
     this.server = undefined;
-  }
-
-  async up(): Promise<void> {
-    if (this.server) return;
-    await this.startOn(this.port);
-  }
-
-  private async startOn(port: number): Promise<void> {
-    const server = createHttpServer((req, res) => {
-      req.resume();
-      req.on('end', () => {
-        res.writeHead(200, { 'content-type': 'application/json' });
-        res.end(JSON.stringify({ status: 'ok', service: this.name }));
-      });
-    });
-    server.on('connection', (socket) => {
-      this.sockets.add(socket);
-      socket.once('close', () => this.sockets.delete(socket));
-    });
-    await new Promise<void>((resolve, reject) => {
-      server.once('error', reject);
-      server.listen(port, '127.0.0.1', () => resolve());
-    });
-    this.server = server;
-    this.port = port;
+    if (!server) return;
+    const closed = new Promise<void>((resolve) => server.close(() => resolve()));
+    for (const socket of this.sockets) socket.destroy();
+    await closed;
   }
 }
 
-/** Starts one program entry (TypeScript source on Node 24 stripping, or built dist/*.js). */
+/** Starts one program entry: TypeScript, which Node runs as it is. */
 export function startProgram(entry: string, env: NodeJS.ProcessEnv, port: number): ProgramHandle {
   const child = spawn(process.execPath, [entry], {
     cwd: HERE,
@@ -175,7 +183,7 @@ export function startProgram(entry: string, env: NodeJS.ProcessEnv, port: number
   child.stderr?.on('data', keep);
   child.once('exit', () => children.delete(child));
 
-  const stop = (graceMs = 25_000): Promise<{ code: number | null; signal: NodeJS.Signals | null }> =>
+  const stop: ProgramHandle['stop'] = (graceMs = 25_000, wanted = 'SIGTERM') =>
     new Promise((resolve) => {
       if (child.exitCode !== null || child.signalCode !== null) {
         resolve({ code: child.exitCode, signal: child.signalCode });
@@ -186,7 +194,7 @@ export function startProgram(entry: string, env: NodeJS.ProcessEnv, port: number
         clearTimeout(timer);
         resolve({ code, signal });
       });
-      child.kill('SIGTERM');
+      child.kill(wanted);
     });
 
   return { child, port, logs: () => logs, stop };
