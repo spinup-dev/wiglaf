@@ -25,6 +25,9 @@ const KINDS = {
   date: { type: 'date' },
   secret: { type: 'password' },
 } as const satisfies Record<FieldKind, { type: string; inputMode?: 'decimal' }>;
+/** A browser lays its own blue over a field that it fills in, and nothing may take that away. So it's cut to the shape of the letters, and our ground is drawn over it as an inner line that's wider than any field is high. */
+const FILLED_IN =
+  'autofill:bg-clip-text autofill:inset-ring-fill autofill:inset-ring-48 autofill:caret-ink autofill:[-webkit-text-fill-color:var(--ink)]';
 /** A browser sets the letters of a small field a pixel lower than those of a box. Two below lift them to their place. */
 const SIZES = { normal: 'h-36 pb-2 text-ui', main: 'h-48 text-body' };
 
@@ -106,7 +109,7 @@ export const Field = ({
       {lines > 1 ? (
         <textarea {...field} rows={lines} className={`${field.className} resize-none py-8 text-ui`} />
       ) : (
-        <input {...field} {...KINDS[kind]} className={`${field.className} ${SIZES[size]}`} />
+        <input {...field} {...KINDS[kind]} className={`${field.className} ${FILLED_IN} ${SIZES[size]}`} />
       )}
       <Why id={`${id}-why`} error={error} />
       {hint && !error ? (
