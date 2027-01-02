@@ -31,12 +31,12 @@
     return layers.reverse().reduce((below, top) => over(top, below), [255, 255, 255, 255]);
   };
 
-  const ABSENT = '[data-part="system"], [data-picture], script, style, template, noscript, svg title';
+  const ABSENT = '[data-part="system"], [data-picture], script, style, template, noscript, svg title, textarea';
   const isShown = (el) => {
     const box = el.getBoundingClientRect();
+    if (box.width <= 1 && box.height <= 1 && getComputedStyle(el).overflow === 'hidden') return false;
     return box.width > 0 && box.height > 0 && el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
   };
-  const split = (text) => text.split(/\s+/).filter(Boolean);
   /** A text that nobody can see, such as one only for a screen reader, is no bigger than a pixel. */
   const isSeen = (text) => {
     const parent = text.parentElement;
@@ -52,20 +52,69 @@
     while (walker.nextNode()) if (isSeen(walker.currentNode)) texts.push(walker.currentNode);
     return texts;
   };
-  const wordsOf = (root) => {
-    const fields = [...root.querySelectorAll('input, textarea')].map((field) => field.value || field.placeholder);
-    return [...textsOf(root).map((text) => text.textContent), ...fields].flatMap(split);
+  const fieldsOf = (root) =>
+    [root, ...root.querySelectorAll('input, textarea')].filter(
+      (el) =>
+        el.matches(
+          'textarea, input:is([type="text"], [type="search"], [type="email"], [type="url"], [type="tel"], [type="number"], :not([type]))',
+        ) &&
+        !el.closest('[data-picture], [data-part="system"]') &&
+        isShown(el),
+    );
+  // A range cannot read the browser's private text node inside a field.
+  const fieldWords = (field) => {
+    const style = getComputedStyle(field);
+    const letters = field.value ? style : getComputedStyle(field, '::placeholder');
+    const box = field.getBoundingClientRect();
+    const mirror = document.createElement('span');
+    const width = field.clientWidth - px(style.paddingLeft) - px(style.paddingRight);
+    const multiline = field instanceof HTMLTextAreaElement;
+    Object.assign(mirror.style, {
+      position: 'fixed',
+      pointerEvents: 'none',
+      opacity: '0',
+      margin: '0',
+      padding: '0',
+      border: 'none',
+      left: `${box.left + field.clientLeft + px(style.paddingLeft) - field.scrollLeft}px`,
+      top: `${box.top + field.clientTop + px(style.paddingTop) - field.scrollTop}px`,
+      width: `${width}px`,
+      whiteSpace: multiline ? 'pre-wrap' : 'pre',
+      overflowWrap: 'break-word',
+      font: letters.font,
+      lineHeight: style.lineHeight,
+      letterSpacing: letters.letterSpacing,
+      textAlign: style.textAlign,
+      direction: style.direction,
+      color: letters.color,
+    });
+    mirror.textContent = field.value || field.placeholder;
+    document.body.append(mirror);
+    if (!multiline) mirror.style.top = `${box.top + (box.height - mirror.offsetHeight) / 2}px`;
+    const words = mirror.firstChild ? eachWord(mirror.firstChild, field) : [];
+    mirror.remove();
+    return words;
+  };
+  const covered = (el, rect) => {
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    for (const layer of document.elementsFromPoint(x, y)) {
+      if (layer === el || layer.contains(el)) break;
+      if (colorOf(getComputedStyle(layer).backgroundColor)[3] === 255 && isShown(layer)) return true;
+    }
+    return false;
   };
   const placeOf = ({ left, top, width, height }) => ({ left, top, width, height });
   /** Each word by itself, wherever it stands: its place, its color and its letters. */
-  const eachWord = (text) => {
+  const eachWord = (text, owner = text.parentElement) => {
     const style = getComputedStyle(text.parentElement);
-    const ink = over(colorOf(style.color), groundOf(text.parentElement));
+    const ink = over(colorOf(style.color), groundOf(owner));
     const range = document.createRange();
-    return [...text.textContent.matchAll(/\S+/g)].map((found) => {
+    return [...text.textContent.matchAll(/\S+/g)].flatMap((found) => {
       range.setStart(text, found.index);
       range.setEnd(text, found.index + found[0].length);
       const place = placeOf(range.getBoundingClientRect());
+      if (covered(owner, place)) return [];
       return { name: found[0], ...place, ink, size: px(style.fontSize), weight: Number(style.fontWeight) };
     });
   };
@@ -109,6 +158,8 @@
       }),
       ground: groundOf(el),
       isPicture: style.backgroundImage !== 'none',
+      gradient: style.backgroundImage.includes('gradient') ? style.backgroundImage : undefined,
+      opacity: Number(style.opacity),
       lines: line.map((l) =>
         l.wide && colorOf(l.color)[3] ? [l.wide, ...over(colorOf(l.color), groundOf(el)).slice(0, 3)] : [0, 0, 0, 0],
       ),
@@ -123,13 +174,16 @@
     };
   };
   /** Every box with a name, in the order you read. */
-  const look = (root = document.body) => ({
-    boxes: [...root.querySelectorAll('[data-part]')]
-      .filter((el) => el.dataset.part !== 'system' && !el.parentElement?.closest(ABSENT) && isShown(el))
-      .map(boxOf),
-    words: wordsOf(root),
-    things: [...textsOf(root).flatMap(eachWord), ...iconsOf(root)],
-  });
+  const look = (root = document.body) => {
+    const words = [...textsOf(root).flatMap((text) => eachWord(text)), ...fieldsOf(root).flatMap(fieldWords)];
+    return {
+      boxes: [...root.querySelectorAll('[data-part]')]
+        .filter((el) => el.dataset.part !== 'system' && !el.parentElement?.closest(ABSENT) && isShown(el))
+        .map(boxOf),
+      words: words.map((word) => word.name),
+      things: [...words, ...iconsOf(root)],
+    };
+  };
   /** One part by itself: the box, and the boxes in it, counted from its own corner. */
   const lookAt = (el) => {
     const { boxes, words, things } = look(el);
@@ -164,7 +218,10 @@
     for (const el of document.querySelectorAll(`[${attribute}]`)) {
       const style = getComputedStyle(el);
       const box = el.getBoundingClientRect();
-      const shown = style.display !== 'none' && style.visibility !== 'hidden' && el.checkVisibility();
+      const shown =
+        style.display !== 'none' &&
+        style.visibility !== 'hidden' &&
+        el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
       const name = el.getAttribute(attribute);
       out[name] ??= [];
       const inside = [];
@@ -190,5 +247,5 @@
   };
   window.measure = { look, lookAt, moving };
   // For rules.js, which comes after this file.
-  window.read = { ABSENT, SIDES, boxOf, colorOf, hasOwnWords, isShown, px };
+  window.read = { ABSENT, SIDES, fieldsOf, fieldWords, boxOf, colorOf, hasOwnWords, isShown, px };
 })();

@@ -14,7 +14,7 @@ const MESSAGES = [
 
 type MessageName = (typeof MESSAGES)[number];
 
-const plain = (schema: ZodType): unknown => z.toJSONSchema(schema, { unrepresentable: 'any' });
+const plain = (schema: ZodType): unknown => z.toJSONSchema(schema, { io: 'input', unrepresentable: 'any' });
 
 const oneSide = (side: Side): Record<string, unknown> =>
   Object.fromEntries(MESSAGES.map((name: MessageName) => [name, plain(schemas[side][name])]));
