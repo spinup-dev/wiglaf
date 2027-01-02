@@ -144,19 +144,24 @@ const compareExtras = (ctx: Ctx, last: Json, now: Json, path: string): void => {
   if (before !== after) compare(ctx, before, after, `${path}/additionalProperties`);
 };
 
+const compareField = (ctx: Ctx, key: string, value: unknown, now: Json, at: string): void => {
+  if (!Object.hasOwn(now, key)) {
+    ctx.faults.push(`${at} is gone`);
+    return;
+  }
+  const next = now[key];
+  if (maps.has(key) && isObject(value) && isObject(next)) compareNames(ctx, value, next, at);
+  else if (key === 'prefixItems') compareTuple(ctx, value, next, at);
+  else compare(ctx, value, next, at);
+};
+
 const compareFields = (ctx: Ctx, last: Json, now: Json, path: string): void => {
   compareExtras(ctx, last, now, path);
   checkRestrictions(last, now, path, ctx.faults);
   compareRequired(last.required, now.required, path, ctx.faults);
   if (last.enum !== undefined) compareWords(last.enum, now.enum, path, ctx.faults);
   for (const [key, value] of Object.entries(last)) {
-    if (skipKey(key)) continue;
-    const next = now[key];
-    const at = `${path}/${key}`;
-    if (!Object.hasOwn(now, key)) ctx.faults.push(`${at} is gone`);
-    else if (maps.has(key) && isObject(value) && isObject(next)) compareNames(ctx, value, next, at);
-    else if (key === 'prefixItems') compareTuple(ctx, value, next, at);
-    else compare(ctx, value, next, at);
+    if (!skipKey(key)) compareField(ctx, key, value, now, `${path}/${key}`);
   }
 };
 
