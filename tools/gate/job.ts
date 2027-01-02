@@ -38,7 +38,7 @@ export const findJob = (name: string): Job => {
   if (!packet) throw new Error(`There's no packet ${id}. See: node build/next.mjs`);
   const { rules } = readRules();
   const kinds = jobsOf(packet, rules) as string[];
-  if (!kinds.includes(kind)) throw new Error(`${id} has these jobs: ${kinds.join(', ')}`);
+  if (name !== `${id}-${kind}` || !kinds.includes(kind)) throw new Error(`${id} has these jobs: ${kinds.join(', ')}`);
   const all = makeTests(rules, packets, screens, motions, parts) as Test[];
   // Without main nothing would count as changed, and the gate would let everything through.
   if (!isHere(nameOfMain())) throw new Error(`${nameOfMain()} isn't here. Run: git fetch origin main`);
