@@ -1,4 +1,4 @@
-import type { Mood, Trade } from '@app/brand';
+import { brand, type Mood, type Trade } from '@app/brand';
 import { type ComponentProps, useRef } from 'react';
 import { type FaceState, useFaceMoves } from './face-moves.ts';
 import { Figure } from './figure.tsx';
@@ -62,7 +62,7 @@ const Free = ({ size: _, hue: __, ...rest }: BoxProps) => <span {...rest} classN
 export const Face = ({ trade, helper, state = 'here', mood, size = 40, tile = true, label, move = '' }: FaceProps) => {
   const figure = useRef<SVGSVGElement>(null);
   const isAlive = useFaceMoves(figure, state, helper);
-  const ofTrade = trade === 'main' ? 'wiglaf' : trade;
+  const ofTrade = trade === 'main' ? brand.written : trade;
   const { look, shut } = LOOKS[state];
   const Box = tile ? Tile : Free;
   return (

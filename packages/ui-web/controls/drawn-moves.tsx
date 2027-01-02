@@ -27,7 +27,7 @@ const news = <T,>(first: T) => {
 
 const FACES: readonly (Pick<FaceProps, 'trade' | 'state' | 'mood'> & { at: string; says: string })[] = [
   { at: 'a', trade: 'web', state: 'working', says: 'Working' },
-  { at: 'b', trade: 'wiglaf', state: 'needsYou', says: 'Needs you' },
+  { at: 'b', trade: 'main', state: 'needsYou', says: 'Needs you' },
   { at: 'c', trade: 'numbers', state: 'notSure', says: 'Not sure' },
   { at: 'd', trade: 'code', state: 'notLooking', says: 'Can’t see' },
   { at: 'e', trade: 'writing', state: 'here', mood: 'smile', says: 'Done' },

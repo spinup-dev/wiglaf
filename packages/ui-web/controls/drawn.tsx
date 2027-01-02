@@ -1,3 +1,4 @@
+import { brand } from '@app/brand';
 import { type ComponentType, useEffect, useRef } from 'react';
 import type { Drawn } from '../../../contracts/protocol/drawn.ts';
 import { AppIcon } from './app-icon.tsx';
@@ -173,7 +174,7 @@ const looked: Drawn<ComponentType>['parts'] = {
     notSure: scout({ state: 'notSure' }),
     notLooking: scout({ state: 'notLooking' }),
     resting: scout({ state: 'resting' }),
-    'wiglaf.here': alone('wiglaf'),
+    [`${brand.written}.here`]: alone('main'),
     'web.here': alone('web'),
     'code.here': alone('code'),
     'numbers.here': alone('numbers'),
