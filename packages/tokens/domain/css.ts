@@ -139,9 +139,24 @@ const endless = ({ motions }: MotionFile): string => {
   @keyframes wait { from { opacity: ${grey.from}; } to { opacity: ${grey.to}; } }
 }`;
 };
-/** An outline, since a shadow is gone when the person uses the colors of their system. */
-const focus = (ink: string): string => `@utility focus-ring {
-  outline: 2px solid var(${ink});
+/** In the order of Tailwind's own list, so a class that gives a shadow and the ring go together, whichever comes first. */
+const SHADOWS = ['inset-shadow', 'inset-ring-shadow', 'ring-offset-shadow', 'ring-shadow', 'shadow'];
+/** As drawn: a gap in the color of the page, then a line of ink. Both are shadows, since an outline rounds its corners in another way.
+ * A shadow is gone when the person uses the colors of their system. There an outline takes over, and the system gives it its color.
+ * It waits for that, or transition-all would show it fading away each time. */
+const webFocus = `@utility focus-ring {
+  --tw-ring-offset-shadow: 0 0 0 2px var(--pane);
+  --tw-ring-shadow: 0 0 0 4px var(--ink);
+  box-shadow: ${SHADOWS.map((name) => `var(--tw-${name}, 0 0 #0000)`).join(', ')};
+  outline-style: none;
+  @media (forced-colors: active) {
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+  }
+}`;
+/** An outline, which the phone draws by itself. */
+const phoneFocus = `@utility focus-ring {
+  outline: 2px solid var(--color-ink);
   outline-offset: 2px;
 }`;
 const LESS = `@media (prefers-reduced-motion: reduce) {
@@ -171,7 +186,7 @@ ${DARK}
 }
 ${timeClasses(motion)}
 ${endless(motion)}
-${focus('--ink')}
+${webFocus}
 ${indic(tokens)}
 ${LESS}
 `;
@@ -201,6 +216,6 @@ ${edgeLines(tokens).join('\n')}
 ${THEMES.map(inTheme).join('\n')}
   }
 }
-${focus('--color-ink')}
+${phoneFocus}
 `;
 };

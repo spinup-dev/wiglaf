@@ -1,4 +1,5 @@
 import type { CardModel, Millis, Ref } from '../../../protocol/src/index.ts';
+import { amountsIn } from '../check/values.ts';
 import { hasCome, isOver } from '../clock.ts';
 import { cardOf, refOf } from '../items.ts';
 import type { Story } from '../story.ts';
@@ -70,7 +71,7 @@ const meerasMoments = (story: Story, at: Millis): CardModel[] => {
   const { ask, night, cab } = story.live;
   const [, tomorrow, more] = night.tomorrow;
   return [
-    ...(hasCome(at, '11:40') ? callPlan() : []),
+    ...(hasCome(at, '11:40') ? callPlan(story) : []),
     ...(hasCome(at, '14:15')
       ? [
           cardOf(refOf('mail/folder', 'Nobody answered'), '11 emails', '3 threads with no answer'),
@@ -88,12 +89,26 @@ const meerasMoments = (story: Story, at: Millis): CardModel[] => {
       : []),
   ];
 };
-const callPlan = (): CardModel[] => [
+/** What the menu costs, as the story itself writes it when Meera's day is over. */
+const menuPrice = ({ live, menu }: Story): string => {
+  const price = live.night.done.flatMap(amountsIn).find(({ value }) => value === menu.total);
+  if (!price) throw new Error(`The story never writes out what the menu costs: ${menu.total}`);
+  return price.text;
+};
+const callPlan = (story: Story): CardModel[] => [
   cardOf(refOf('today/after-call', 'menu'), 'The menu goes to Rohan', 'You read the email first'),
-  cardOf(refOf('today/after-call', 'price'), 'The price goes into the budget', '₹96,000 for 80 people'),
+  cardOf(
+    refOf('today/after-call', 'price'),
+    'The price goes into the budget',
+    `${menuPrice(story)} for ${story.menu.people} people`,
+  ),
   cardOf(refOf('today/after-call', 'channel'), 'march-launch hears what you decided', 'One line, when you say so'),
   cardOf(refOf('contacts/agreement', 'Rohan’s Kitchen'), 'Last year’s agreement', 'Set up by 4 PM on the day'),
-  cardOf(refOf('today/fact', 'catering'), '₹96,000 in the budget', 'For 80 people, buffet'),
+  cardOf(
+    refOf('today/fact', 'catering'),
+    `${menuPrice(story)} in the budget`,
+    `For ${story.menu.people} people, ${story.menu.picked}`,
+  ),
 ];
 
 const devsMoments = (story: Story, at: Millis): CardModel[] => [

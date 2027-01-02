@@ -17,4 +17,6 @@ queryWorld(world, { command: 'tasks.list', args: { show: 'now' } });            
 - **The nine recorded screens** are in `tests/fixtures/screens/`. Their data comes from this world alone.
 - **`mockupFaults`** lists what a mockup says and the story doesn't, and the words of the story no contract has a field for
   (`check/story-homes.ts`). A single capital word that opens a sentence isn't judged: it may be any word.
+- **It opens in a browser.** `gen.ts` puts the story and the hash of each file's versions in `generated.ts`, so run `pnpm gen`
+  first, and again when `design/story.json` changes. `browser.test.ts` fails on anything that only Node has.
 - Something new in the story? Add it to `story.ts`, and to the file of `make/` that it belongs to.
