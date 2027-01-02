@@ -96,7 +96,7 @@ export const Field = ({
     'data-part': 'field',
     'data-move': 'field',
     onChange: (event: { target: { value: string } }) => onChange?.(event.target.value),
-    className: `block w-full shrink-0 rounded-button border bg-fill px-14 font-normal text-ink leading-140 outline-hidden transition-[border-color] ease-press placeholder:text-ink-quiet placeholder:opacity-100 focus:border-picked ${error ? 'border-bad time-swap' : 'border-line time-tap focus:border-ink'}`,
+    className: `block w-full shrink-0 rounded-button border bg-fill px-14 font-normal text-ink leading-140 outline-hidden transition-[border-color] ease-press placeholder:text-ink-quiet placeholder:opacity-100 focus:border-picked focus:border-ink ${error ? 'border-bad time-swap' : 'border-line time-tap'}`,
   };
   return (
     <div className={`relative flex shrink-0 flex-col text-ink ${isDisabled ? 'opacity-50' : ''} ${className}`}>

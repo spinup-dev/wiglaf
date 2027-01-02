@@ -34,7 +34,7 @@ export const Check = ({ label, value, onChange, isDisabled = false }: CheckProps
         checked={value}
         disabled={isDisabled}
         onChange={(event) => onChange?.(event.target.checked)}
-        className="absolute size-20 cursor-pointer appearance-none rounded-chip focus-visible:outline-transparent disabled:pointer-events-none"
+        className="absolute size-20 cursor-pointer appearance-none rounded-chip focus-visible:outline-2 focus-visible:outline-transparent disabled:pointer-events-none"
       />
       <motion.span
         aria-hidden
