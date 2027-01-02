@@ -1,5 +1,6 @@
 import type { Base, Field, FieldType, Millis, RecordRow } from '../../../protocol/src/index.ts';
-import { DAY, dateOf, hasCome, isOver, MINUTE, momentOf } from '../clock.ts';
+import { monthName, weekdayName } from '../check/calendar-words.ts';
+import { DAY, dateOf, hasCome, isOver, MINUTE, momentOf, weekdayOf } from '../clock.ts';
 import { CUSTOMERS, LAUNCH_BASE } from '../ids.ts';
 import { refOf } from '../items.ts';
 import type { Story } from '../story.ts';
@@ -15,15 +16,13 @@ type Table = {
   since?: string;
 };
 
-const MONTH = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', timeZone: 'Asia/Kolkata' });
-const WEEKDAY = new Intl.DateTimeFormat('en-US', { weekday: 'long', timeZone: 'Asia/Kolkata' });
-
 /** "23 days late, due 2026-12-13" */
 const invoice = (when: string, at: Millis): Values => {
   const due = when.match(/\d{4}-\d\d-\d\d/)?.[0];
   if (!due) throw new Error(`The story has an invoice without a day: "${when}"`);
   const daysLate = Math.round((momentOf(dateOf(at)) - momentOf(due)) / DAY);
-  const day = (daysLate > -7 ? WEEKDAY : MONTH).format(momentOf(due));
+  const [, month, date] = due.split('-').map(Number);
+  const day = daysLate > -7 ? weekdayName(weekdayOf(momentOf(due))) : `${monthName(month ?? 0)} ${date}`;
   return { due, daysLate: Math.max(0, daysLate), line: daysLate > 0 ? `${daysLate} days late` : `Due ${day}` };
 };
 
