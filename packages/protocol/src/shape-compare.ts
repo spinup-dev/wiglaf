@@ -76,14 +76,7 @@ const compareRequired = (last: unknown, now: unknown, path: string, faults: stri
   for (const field of wordsOf(now)) if (!before.includes(field)) faults.push(`${path} now needs ${String(field)}`);
 };
 
-const skipKey = (key: string): boolean =>
-  key === 'required' || key === 'enum' || key === 'anyOf' || key === 'oneOf' || META.has(key);
-
-const compareChoicesOf = (ctx: Ctx, last: Json, now: Json, path: string): void => {
-  for (const key of ['anyOf', 'oneOf'])
-    if (Array.isArray(last[key]) && Array.isArray(now[key]))
-      compareChoices(ctx, last[key], now[key], `${path}/${key}`);
-};
+const skipKey = (key: string): boolean => key === 'required' || key === 'enum' || META.has(key);
 
 // Names inside these maps are data, even when they spell a schema keyword.
 const maps = new Set(['properties', 'patternProperties', '$defs', 'definitions']);
@@ -112,7 +105,6 @@ const compareFields = (ctx: Ctx, last: Json, now: Json, path: string): void => {
   checkRestrictions(last, now, path, ctx.faults);
   compareRequired(last.required, now.required, path, ctx.faults);
   if (last.enum !== undefined) compareWords(last.enum, now.enum, path, ctx.faults);
-  compareChoicesOf(ctx, last, now, path);
   for (const [key, value] of Object.entries(last)) {
     if (skipKey(key)) continue;
     const next = now[key];
