@@ -43,6 +43,9 @@ const untilRead = async (world: World, slow: Device): Promise<void> => {
   }
 };
 
+/** A token that outlasts the test: a slow client may need longer than 15 minutes to catch up. */
+const LONG = { isQuick: true, seconds: 2 * 60 * 60 };
+
 describe.each([
   ['reads 1 KB a second', KB],
   ['has stopped reading', 0],
@@ -57,9 +60,9 @@ describe.each([
   beforeAll(async () => {
     try {
       world = new World();
-      others = [await world.open({ isQuick: true }), await world.open({ isQuick: true })];
-      slow = await world.open({ isQuick: true, rate });
-      others.push(await world.open({ isQuick: true }), await world.open({ isQuick: true }));
+      others = [await world.open(LONG), await world.open(LONG)];
+      slow = await world.open({ ...LONG, rate });
+      others.push(await world.open(LONG), await world.open(LONG));
       await world.advance(1000);
       told = await write(world, PIECES);
     } catch (error) {

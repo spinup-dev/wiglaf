@@ -44,7 +44,10 @@ describe('WIR-1, a long answer', () => {
       const device = world.opens({ lastSeq: 0 });
       // Every other time the server doesn't hear of it, as when a phone goes into a tunnel.
       device.line.cutAfter(1 + random(bytes - 1), point % 2 === 0);
+      const first = device.line;
       await writeWithOneCut(world, device, random(40));
+      await world.quiet();
+      expect(first.isCut, `point ${point} is on the line`).toBe(true);
       if (device.line.isCut) device.comesBack();
       await world.quiet();
       expectExact(device, world.actor(), `point ${point}`);
@@ -95,9 +98,13 @@ describe('WIR-1, a long answer', () => {
     expectExact(device, actor, 'after three broken snapshots');
   });
 
-  it.each(['before', 'after'] as const)(
-    'is exact when it goes on while what was missed is being read, and the read has the rows of %s',
-    async (sees) => {
+  it.each([
+    ['before', false],
+    ['after', false],
+    ['before', true],
+  ] as const)(
+    'is exact when it goes on while what was missed is being read (the rows of %s, another model takes over: %s)',
+    async (sees, isTakenOver) => {
       const world = new World();
       const actor = world.actor();
       for (let n = 0; n < 30; n += 1) writePiece(actor, n);
@@ -105,7 +112,7 @@ describe('WIR-1, a long answer', () => {
       const device = await world.open({ lastSeq: 1 });
       expect(held.isAsked, 'the door reads what was missed').toBe(true);
       for (let n = 30; n < 60; n += 1) writePiece(actor, n);
-      actor.startsAgain(200);
+      if (isTakenOver) actor.startsAgain(200);
       writePiece(actor, 60);
       held.letGo();
       await world.settle();
