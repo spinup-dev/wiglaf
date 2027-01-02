@@ -168,7 +168,7 @@ RESET ROLE; UPDATE workspace_budgets SET day = day - 1 WHERE workspace_id = :B; 
 BEGIN; SET LOCAL app.workspace_id = :B; SET LOCAL app.user_id = :DEV;
 DO $$ BEGIN ASSERT (SELECT reservation_id FROM reserve_budget('j7', 0.2)) IS NOT NULL, 'yesterday counts today'; RAISE NOTICE 'ok 18 the limits of a task and of a day hold, and the next day is free again'; END $$; COMMIT;
 BEGIN; SET LOCAL app.workspace_id = :B; SET LOCAL app.user_id = :BEN;
-UPDATE memberships SET month_cap_usd = 0.5 WHERE user_id = :BEN; UPDATE workspaces SET month_cap_usd = 1;
+UPDATE memberships SET month_cap_usd = 0.5 WHERE user_id = :BEN; UPDATE workspaces SET month_cap_usd = 1 + (SELECT COALESCE(sum(b.spent_usd + b.held_usd), 0) FROM workspace_budgets b WHERE b.day >= date_trunc('month', now() AT TIME ZONE 'UTC')::date AND b.day < (now() AT TIME ZONE 'UTC')::date);
 DO $$ BEGIN ASSERT (SELECT reservation_id FROM reserve_budget('k', 0.4)) IS NOT NULL; ASSERT (SELECT stopped_by FROM reserve_budget('k', 0.2)) = 'person', 'one person can use up everyone''s month'; END $$;
 SET LOCAL app.user_id = :DEV;
 DO $$ BEGIN ASSERT (SELECT stopped_by FROM reserve_budget('k', 0.5)) = 'month'; RAISE NOTICE 'ok 19 a person''s own limit holds, and so does the month''s'; END $$;

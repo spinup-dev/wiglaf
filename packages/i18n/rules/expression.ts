@@ -1,131 +1,17 @@
-export type Token = { type: 'string' | 'template' | 'ident' | 'op' | 'punct'; value: string; pos: number };
+import { SAY } from './flow.ts';
+import { isPunct, matchOf, openerBefore } from './operand.ts';
+import { type Token, tokenize } from './tokenizer.ts';
+import { type ExprPart, VISIBLE_PROPS } from './tsx.ts';
 
-const isIdStart = (c: string): boolean => /[A-Za-z_$]/.test(c);
-const isIdPart = (c: string): boolean => /[\w$]/.test(c);
+const COMPARE = new Set(['===', '!==', '==', '!=']);
+
 const hasLetter = (text: string): boolean => /\p{L}/u.test(text);
-const isQuote = (c: string): boolean => c === "'" || c === '"' || c === '`';
-
-const skipComment = (source: string, start: number): number => {
-  if (source[start + 1] === '/') {
-    const end = source.indexOf('\n', start);
-    return end < 0 ? source.length : end;
-  }
-  const end = source.indexOf('*/', start + 2);
-  return end < 0 ? source.length : end + 2;
-};
-
-const readString = (source: string, start: number): { token: Token; next: number } => {
-  const quote = source[start];
-  let i = start + 1;
-  while (i < source.length) {
-    if (source[i] === '\\') i += 2;
-    else if (source[i] === quote) break;
-    else i++;
-  }
-  const value = source.slice(start + 1, i);
-  return { token: { type: 'string', value, pos: start }, next: Math.min(i + 1, source.length) };
-};
-
-type DepthStep = { next: number; depth: number; done: boolean };
-
-const templateExprStep = (source: string, i: number, depth: number): DepthStep => {
-  const c = source[i] ?? '';
-  if (isQuote(c)) return { next: readString(source, i).next, depth, done: false };
-  if (c === '{') return { next: i + 1, depth: depth + 1, done: false };
-  if (c !== '}') return { next: i + 1, depth, done: false };
-  const nextDepth = depth - 1;
-  return { next: i + 1, depth: nextDepth, done: nextDepth === 0 };
-};
-
-const skipTemplateExpr = (source: string, start: number): number => {
-  let depth = 0;
-  let i = start;
-  while (i < source.length) {
-    const step = templateExprStep(source, i, depth);
-    if (step.done) return step.next;
-    depth = step.depth;
-    i = step.next;
-  }
-  return source.length;
-};
-
-type TextStep = { next: number; text: string };
-
-const templateTextStep = (source: string, i: number, text: string): TextStep => {
-  const c = source[i] ?? '';
-  if (c === '\\') return { next: i + 2, text: text + (source[i + 1] ?? '') };
-  if (c === '$' && source[i + 1] === '{') return { next: skipTemplateExpr(source, i + 1), text };
-  return { next: i + 1, text: text + c };
-};
-
-const readTemplate = (source: string, start: number): { token: Token; next: number } => {
-  let i = start + 1;
-  let text = '';
-  while (i < source.length) {
-    if (source[i] === '`') return { token: { type: 'template', value: text, pos: start }, next: i + 1 };
-    const step = templateTextStep(source, i, text);
-    text = step.text;
-    i = step.next;
-  }
-  return { token: { type: 'template', value: text, pos: start }, next: source.length };
-};
-
-const MULTI = ['===', '!==', '==', '!=', '&&', '||', '=>', '<=', '>='];
-
-const readIdent = (source: string, start: number): { token: Token; next: number } => {
-  let j = start + 1;
-  while (j < source.length && isIdPart(source[j] ?? '')) j++;
-  return { token: { type: 'ident', value: source.slice(start, j), pos: start }, next: j };
-};
-
-const readSymbol = (source: string, start: number, c: string): { token: Token; next: number } => {
-  const multi = MULTI.find((op) => source.startsWith(op, start));
-  if (multi) return { token: { type: 'op', value: multi, pos: start }, next: start + multi.length };
-  const type = c === '(' || c === ')' ? 'punct' : 'op';
-  return { token: { type, value: c, pos: start }, next: start + 1 };
-};
-
-const readOne = (source: string, start: number, c: string): { token: Token; next: number } => {
-  if (c === "'" || c === '"') return readString(source, start);
-  if (c === '`') return readTemplate(source, start);
-  if (isIdStart(c)) return readIdent(source, start);
-  return readSymbol(source, start, c);
-};
-
-export const tokensOf = (source: string): Token[] => {
-  const tokens: Token[] = [];
-  let i = 0;
-  while (i < source.length) {
-    const c = source[i] ?? '';
-    if (/\s/.test(c)) {
-      i++;
-    } else if (c === '/' && (source[i + 1] === '/' || source[i + 1] === '*')) {
-      i = skipComment(source, i);
-    } else {
-      const read = readOne(source, i, c);
-      tokens.push(read.token);
-      i = read.next;
-    }
-  }
-  return tokens;
-};
-
-const matchingParen = (tokens: Token[], open: number): number => {
-  let depth = 0;
-  for (let i = open; i < tokens.length; i++) {
-    if (tokens[i]?.value === '(') depth++;
-    if (tokens[i]?.value === ')') {
-      depth--;
-      if (depth === 0) return i + 1;
-    }
-  }
-  return tokens.length;
-};
-
 const isSayCall = (tokens: Token[], i: number): boolean =>
-  tokens[i]?.type === 'ident' &&
-  (tokens[i]?.value === 't' || tokens[i]?.value === 'say') &&
-  tokens[i + 1]?.value === '(';
+  tokens[i]?.kind === 'ident' && SAY.has(tokens[i]?.value ?? '') && isPunct(tokens[i + 1], '(');
+
+const markRange = (from: number, to: number, ignored: Set<number>): void => {
+  for (let i = from; i <= to; i++) ignored.add(i);
+};
 
 const markCalls = (tokens: Token[]): Set<number> => {
   const ignored = new Set<number>();
@@ -135,33 +21,83 @@ const markCalls = (tokens: Token[]): Set<number> => {
       i++;
       continue;
     }
-    const end = matchingParen(tokens, i + 1);
-    for (let j = i; j < end; j++) ignored.add(j);
-    i = end;
+    const end = matchOf(tokens, i + 1) ?? tokens.length - 1;
+    markRange(i, end, ignored);
+    i = end + 1;
   }
   return ignored;
 };
 
-const COMPARE = new Set(['===', '!==', '==', '!=']);
-
-const isTextToken = (token: Token | undefined): boolean => token?.type === 'string' || token?.type === 'template';
+const markAdjacentText = (tokens: Token[], ignored: Set<number>, index: number): void => {
+  const token = tokens[index];
+  if (token?.kind === 'string') ignored.add(index);
+  if (token?.kind === 'templateStart') markRange(index, matchOf(tokens, index) ?? index, ignored);
+  if (token?.kind === 'templateEnd') markRange(matchOf(tokens, index) ?? 0, index, ignored);
+};
 
 const markComparisons = (tokens: Token[], ignored: Set<number>): void => {
   for (let j = 0; j < tokens.length; j++) {
-    if (tokens[j]?.type !== 'op' || !COMPARE.has(tokens[j]?.value ?? '')) continue;
-    if (isTextToken(tokens[j + 1])) ignored.add(j + 1);
-    if (isTextToken(tokens[j - 1])) ignored.add(j - 1);
+    const token = tokens[j];
+    if (token?.kind !== 'punct' || !COMPARE.has(token.value)) continue;
+    markAdjacentText(tokens, ignored, j + 1);
+    markAdjacentText(tokens, ignored, j - 1);
   }
 };
 
-export const shownStringPositions = (source: string): number[] => {
-  const tokens = tokensOf(source);
+const shownStrings = (tokens: Token[]): number[] => {
   const ignored = markCalls(tokens);
   markComparisons(tokens, ignored);
-  const positions: number[] = [];
-  for (let j = 0; j < tokens.length; j++) {
-    const token = tokens[j] ?? { type: 'punct', value: '', pos: 0 };
-    if (!ignored.has(j) && isTextToken(token) && hasLetter(token.value)) positions.push(token.pos);
-  }
-  return positions;
+  return tokens.flatMap((token, j) => {
+    const text = token.kind === 'string' || token.kind === 'templateText';
+    return text && !ignored.has(j) && hasLetter(token.value) ? [j] : [];
+  });
+};
+
+const positionsOf = (tokens: Token[], indexes: number[]): number[] => indexes.map((j) => tokens[j]?.pos ?? 0);
+
+export const shownStringPositions = (source: string): number[] => {
+  const tokens = tokenize(source);
+  return positionsOf(tokens, shownStrings(tokens));
+};
+
+/** The code of a spread in one piece, with room where its elements were. */
+const codeOf = (parts: readonly ExprPart[]): { text: string; pos: number } => {
+  const slots = parts.flatMap((part) => (part.kind === 'js' ? [part.slot] : []));
+  const pos = slots[0]?.pos ?? 0;
+  return { text: slots.reduce((text, slot) => text.padEnd(slot.pos - pos) + slot.text, ''), pos };
+};
+
+/** The name of a field, where this is the colon after it. Both { label: and { ['label']: count. */
+const fieldBefore = (tokens: Token[], colon: number): { name: string; at: number } | undefined => {
+  const indexed = isPunct(tokens[colon - 1], ']') && isPunct(tokens[colon - 3], '[');
+  const key = tokens[indexed ? colon - 2 : colon - 1];
+  const at = indexed ? colon - 3 : colon - 1;
+  if (!isPunct(tokens[at - 1], '{', ',') || (key?.kind !== 'ident' && key?.kind !== 'string')) return undefined;
+  return { name: key.value, at };
+};
+
+const bracesAround = (tokens: Token[], index: number): number => {
+  const open = openerBefore(tokens, index);
+  if (open === undefined) return 0;
+  return bracesAround(tokens, open) + (isPunct(tokens[open], '{') ? 1 : 0);
+};
+
+/** The last token of a field's value. */
+const fieldEnd = (tokens: Token[], colon: number): number => {
+  let i = colon + 1;
+  while (i < tokens.length && !isPunct(tokens[i], ',', '}')) i = (matchOf(tokens, i) ?? i) + 1;
+  return i - 1;
+};
+
+/** The words in the props of a spread that a person sees: {...{ label: 'Send' }}. */
+export const spreadStringPositions = (parts: readonly ExprPart[]): number[] => {
+  const { text, pos } = codeOf(parts);
+  const tokens = tokenize(text, pos);
+  const spans = tokens.flatMap((token, colon) => {
+    const field = isPunct(token, ':') ? fieldBefore(tokens, colon) : undefined;
+    if (field === undefined || !VISIBLE_PROPS.has(field.name) || bracesAround(tokens, field.at) !== 1) return [];
+    return [{ start: colon + 1, end: fieldEnd(tokens, colon) }];
+  });
+  const shown = shownStrings(tokens).filter((j) => spans.some(({ start, end }) => j >= start && j <= end));
+  return positionsOf(tokens, shown);
 };

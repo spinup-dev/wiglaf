@@ -1,9 +1,9 @@
-import { shownStringPositions } from './expression.ts';
-import { type JsxElement, jsxElements } from './tsx.ts';
+import { drawnText } from './entities.ts';
+import { shownStringPositions, spreadStringPositions } from './expression.ts';
+import { type ExprPart, type JsSlot, type JsxElement, parseTsx, VISIBLE_PROPS } from './tsx.ts';
 import { type Files, lineOfEntry, readWordFile } from './word-files.ts';
 
 const BANNED = /\b(actor|sandbox|token|tier|llm)s?\b/i;
-const VISIBLE = new Set(['label', 'title', 'placeholder', 'alt', 'aria-label', 'accessibilityLabel']);
 const hasLetter = (text: string): boolean => /\p{L}/u.test(text);
 
 const lineAt = (source: string, index: number): number => {
@@ -23,6 +23,7 @@ const componentFile = (path: string): boolean => {
 const wordFileFaults = (path: string, raw: string): string[] => {
   const parsed = readWordFile(path, raw);
   if (!parsed) return [];
+  if (parsed.parseError) return [`${path}:1 ${parsed.parseError}`];
   const faults: string[] = [];
   for (const [entryPath, value] of Object.entries(parsed.entries)) {
     const clean = value.replace(/\{\{[^}]*\}\}/g, '');
@@ -43,22 +44,37 @@ const addFault = (ctx: Ctx, pos: number, why: string): void => {
 };
 
 const addText = (ctx: Ctx, text: string, pos: number): void => {
-  if (hasLetter(text)) addFault(ctx, pos, WHY);
+  if (hasLetter(drawnText(text))) addFault(ctx, pos, WHY);
 };
 
-const addShown = (ctx: Ctx, inner: string, base: number): void => {
-  for (const pos of shownStringPositions(inner)) addFault(ctx, base + pos, WHY);
+const walkSlot = (ctx: Ctx, slot: JsSlot): void => {
+  for (const pos of shownStringPositions(slot.text)) addFault(ctx, slot.pos + pos, WHY);
 };
 
-const walkAttr = (ctx: Ctx, attr: JsxElement['attrs'][number]): void => {
-  if (!VISIBLE.has(attr.name)) return;
-  if (attr.kind === 'string') addText(ctx, attr.text ?? '', attr.pos + 1);
-  if (attr.kind === 'expr') addShown(ctx, attr.text ?? '', attr.pos + 1);
+const walkParts = (ctx: Ctx, parts: readonly ExprPart[]): void => {
+  for (const part of parts) {
+    if (part.kind === 'js') walkSlot(ctx, part.slot);
+    else walkElement(ctx, part.element);
+  }
+};
+
+const walkElements = (ctx: Ctx, parts: readonly ExprPart[]): void => {
+  for (const part of parts) if (part.kind === 'element') walkElement(ctx, part.element);
+};
+
+const walkAttr = (ctx: Ctx, { name, kind, text = '', pos, parts = [] }: JsxElement['attrs'][number]): void => {
+  if (kind === 'spread') for (const at of spreadStringPositions(parts)) addFault(ctx, at, WHY);
+  if (!VISIBLE_PROPS.has(name)) {
+    walkElements(ctx, parts);
+    return;
+  }
+  if (kind === 'string') addText(ctx, text, pos + 1);
+  walkParts(ctx, parts);
 };
 
 const walkChild = (ctx: Ctx, child: JsxElement['children'][number]): void => {
   if (child.kind === 'text') addText(ctx, child.text, child.pos);
-  if (child.kind === 'expr') addShown(ctx, child.inner, child.pos + 1);
+  if (child.kind === 'expr') walkParts(ctx, child.parts);
   if (child.kind === 'element') walkElement(ctx, child.element);
 };
 
@@ -70,7 +86,7 @@ const walkElement = (ctx: Ctx, element: JsxElement): void => {
 const componentFaults = (path: string, source: string): string[] => {
   const out = new Map<number, string>();
   const ctx: Ctx = { path, source, out };
-  for (const element of jsxElements(source)) walkElement(ctx, element);
+  for (const element of parseTsx(source).elements) walkElement(ctx, element);
   return [...out.entries()].sort(([a], [b]) => a - b).map(([, fault]) => fault);
 };
 

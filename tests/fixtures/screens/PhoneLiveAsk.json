@@ -1,0 +1,107 @@
+{
+  "id": "live_unpaid",
+  "catalog": "parts@1",
+  "why": "asked",
+  "title": "₹2.4L is unpaid, and half of it is late",
+  "queries": {
+    "invoices": {
+      "command": "records.find",
+      "args": {
+        "baseId": "base_customers",
+        "table": "invoices"
+      }
+    },
+    "totals": {
+      "command": "records.find",
+      "args": {
+        "baseId": "base_customers",
+        "table": "invoice_totals"
+      }
+    }
+  },
+  "parts": [
+    {
+      "id": "total",
+      "size": "main",
+      "body": {
+        "part": "number",
+        "label": "Not paid yet",
+        "value": {
+          "query": "totals",
+          "path": "/rows/0/values/amount"
+        },
+        "compare": {
+          "query": "totals",
+          "path": "/rows/1/values/amount"
+        }
+      }
+    },
+    {
+      "id": "invoices",
+      "size": "main",
+      "body": {
+        "part": "table",
+        "rows": {
+          "query": "invoices",
+          "path": "/rows"
+        },
+        "columns": [
+          {
+            "label": "Who",
+            "path": "/values/name",
+            "as": "who"
+          },
+          {
+            "label": "When",
+            "path": "/values/line",
+            "as": "state"
+          },
+          {
+            "label": "Worth",
+            "path": "/values/amount",
+            "as": "money"
+          }
+        ]
+      }
+    },
+    {
+      "id": "call",
+      "size": "main",
+      "body": {
+        "part": "note",
+        "trade": "people",
+        "text": "Sahyadri usually pays after a call. Twice last year, the same day.",
+        "from": "item://records/row/invoices-sahyadri-tours",
+        "button": {
+          "label": "Call them",
+          "action": {
+            "kind": "call",
+            "ref": "item://contacts/company/sahyadri-tours"
+          }
+        }
+      }
+    },
+    {
+      "id": "reminders",
+      "size": "main",
+      "body": {
+        "part": "next",
+        "label": "On Friday at 2, Desk writes the reminders",
+        "ref": "item://workflows/workflow/unpaid-invoices",
+        "text": "You see each one before it goes"
+      }
+    }
+  ],
+  "chips": ["Only the late ones"],
+  "madeFrom": [
+    {
+      "text": "3 invoices that aren’t paid yet",
+      "ref": "item://records/table/invoices"
+    }
+  ],
+  "picks": {},
+  "privacy": "private_no_train",
+  "madeBy": "model",
+  "madeAt": 1799138700000,
+  "kept": false
+}

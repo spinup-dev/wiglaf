@@ -10,7 +10,8 @@ import { schemas, canonicalize, argsHash, jsonSchema, brokenShapes } from '@app/
 
 - `schemas.server` refuses fields it doesn't know. `schemas.client` passes over them, so an old client keeps working.
 - `schemas` has `ClientCommand`, `ServerEvent`, `ScreenPart`, `GatewayMessage`, `CompanionMessage`, `ToExtension`, `FromExtension`, and `commands` by id.
-- `canonicalize` is RFC 8785. `argsHash(tool, toolVersion, args)` is sha256 of its utf8 text.
+- A record in a schema is `record(value)` of `schemas-record.ts`, never `z.record`, which drops a key named `__proto__`. Zod converts it to JSON Schema by itself.
+- `canonicalize` is RFC 8785. `argsHash(tool, toolVersion, args)` is sha256 of its utf8 text. It answers at once, also in a browser and on the phone: `src/sha256.ts` is written from FIPS 180-4, because WebCrypto is asynchronous and `node:crypto` is only in Node. Text with half of a surrogate pair has no canonical form, so both throw.
 - `jsonSchema()` is today's shapes as plain JSON Schema data. `brokenShapes(last, now)` names every change that didn't only add.
 
-No React, no database, no network. Every file in `src/` may only grow.
+No React, no database, no network, and nothing that only Node has: `src/browser.test.ts` bundles the front door for a browser and looks. Every file in `src/` may only grow.
