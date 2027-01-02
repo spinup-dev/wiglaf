@@ -14,7 +14,7 @@ const GOES = transition('tip', 'tip0', 'opacity', 1);
 const NEXT = transition('tip', 'tip1', 'opacity');
 const ease = (name: 'press' | 'arrive') => `var(--ease-${name})`;
 
-type Stand = 'out' | 'waiting' | 'next' | 'focus';
+type Stand = 'out' | 'rested' | 'next' | 'focus';
 /** How it comes in each case: after a rest, right after the one beside it, or at once for the keyboard. */
 const LOOKS: Record<Stand, CSSProperties> = {
   out: {
@@ -22,9 +22,9 @@ const LOOKS: Record<Stand, CSSProperties> = {
     translate: `0 ${SINKS.from}px`,
     transition: `opacity ${GOES.duration}ms ${ease('press')}, translate 0s ${GOES.duration}ms`,
   },
-  waiting: {
+  rested: {
     opacity: 1,
-    transition: `opacity ${COMES.duration}ms ${ease('press')} ${COMES.delay}ms, translate ${SINKS.duration}ms ${ease('arrive')} ${SINKS.delay}ms`,
+    transition: `opacity ${COMES.duration}ms ${ease('press')}, translate ${SINKS.duration}ms ${ease('arrive')}`,
   },
   next: {
     opacity: 1,
@@ -47,24 +47,27 @@ const Bubble = ({ text, move, style }: { text: string; move?: string | undefined
   </span>
 );
 
+/** The wait is no movement, so it's a timer: it's the same for somebody who asked for less motion. */
 const useStand = (sign: RefObject<HTMLElement | null>): Stand => {
   const [stand, setStand] = useState<Stand>('out');
   useEffect(() => {
     const listening = new AbortController();
     const { signal } = listening;
-    let [now, since]: [Stand, number] = ['out', 0];
+    let isSeen = false;
+    let wait: ReturnType<typeof setTimeout> | undefined;
     const turn = (next: Stand) => {
-      [now, since] = [next, performance.now()];
+      clearTimeout(wait);
+      isSeen = next !== 'out';
       setStand(next);
     };
     const go = () => {
-      const isSeen = now === 'waiting' ? performance.now() - since >= COMES.delay : now !== 'out';
       if (isSeen) lastShown = performance.now();
       turn('out');
     };
     const enter = (event: PointerEvent) => {
       if (event.pointerType === 'touch') return;
-      turn(performance.now() - lastShown <= COMES.delay ? 'next' : 'waiting');
+      if (performance.now() - lastShown <= COMES.delay) turn('next');
+      else wait = setTimeout(() => turn('rested'), COMES.delay);
     };
     const focus = () => {
       if (sign.current?.querySelector(':focus-visible')) turn('focus');
@@ -74,7 +77,10 @@ const useStand = (sign: RefObject<HTMLElement | null>): Stand => {
     for (const end of ['pointerleave', 'pointerdown', 'focusout'] as const)
       sign.current?.addEventListener(end, go, { signal });
     document.addEventListener('keydown', ({ key }) => key === 'Escape' && turn('out'), { signal });
-    return () => listening.abort();
+    return () => {
+      clearTimeout(wait);
+      listening.abort();
+    };
   }, [sign]);
   return stand;
 };
