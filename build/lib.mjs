@@ -111,7 +111,7 @@ export function ownerOf(path, packets, nobody = 'F01') {
 }
 
 /** Files that others may touch, or that pnpm gen makes. They don't make a result old. */
-const SHARED_FILE = /(^|\/)(generated[^/]*|package\.json|Cargo\.toml|\.env\.example)(\/|$)|^build\/(results\.jsonl|PROGRESS\.md|ledger\.json|tests\.json)$|^packages\/tokens\/(web|phone)\.css$/;
+const SHARED_FILE = /(^|\/)(generated(?:\.[^/]*)?|package\.json|Cargo\.toml|\.env\.example)(\/|$)|^build\/(results\.jsonl|PROGRESS\.md|ledger\.json|tests\.json)$|^packages\/tokens\/(web|phone)\.css$/;
 /** One fingerprint for everything a packet really owns. A folder inside it that belongs to someone else doesn't count. */
 export function fingerprints(packets, ref = 'HEAD') {
   const lines = new Map(packets.map((p) => [p.id, []]));

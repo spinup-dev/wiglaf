@@ -20,3 +20,57 @@ Thirteen things tried. What held is in `holds.test.ts`, so it can be run again.
 - Every trade, mood, look, size and theme as SVG: `pnpm exec vitest run tests/packets/F05/found/holds.test.ts -t "drawing"`. Whole, and each url() has its id. All 36 files of `design/brand/helper-*` can be drawn exactly, mouth included.
 - The icon of each of the 99 meanings: `pnpm exec vitest run tests/packets/F05/found/holds.test.ts -t "meaning"`. Each draws on the web, and the phone takes the same file of its own package. The phone's weren't drawn: react-native-svg isn't installed.
 - Less motion: `grep -A6 "prefers-reduced-motion" packages/tokens/web.css`. Every movement in CSS stops, at its last state. Movement from code is F07's and F08's (MOV-4, MOV-5).
+
+## Recheck after the builder's fixes
+
+The findings above describe the first pass. All 34 earlier tests passed with `pnpm exec vitest run tests/packets/F05/found` before adding the three cases below.
+
+- A negative part number, `pnpm exec vitest run tests/packets/F05/found/second-pass.test.ts -t negative`: the player ignores part-1, but transition gives it part1's 120 ms delay.
+- Two drawings of the same helper, `pnpm exec vitest run tests/packets/F05/found/second-pass.test.ts -t shield`: changing the first sign's fill also changes the next drawing.
+- A gradient with two dollar signs in its id, `pnpm exec vitest run tests/packets/F05/found/second-pass.test.ts -t gradient`: the reference loses one dollar sign, so the helmet loses its fill.
+
+### Checks that held
+
+Run the block below from the repo root to repeat these checks. Chromium uses the installed font files and Tailwind output.
+
+- Stale copies, `Object.entries(make()).filter(([p,s]) => textOf(p)!==s)`: all six match byte for byte.
+- Mail without CSS, `Object.values(email).filter(x=>typeof x==='string')`: all seven colors are plain hex values.
+- Conjunct and Hindi digits, `CSS.getPlatformFontsForNode`: Chromium used the bundled Noto Sans Devanagari SemiBold and Geist for spaces.
+- Regional language inside a tight title, `getComputedStyle(document.querySelector('span'))`: hi-IN gets 42 px lines for 28 px text and normal spacing.
+- Alpha on a dark system, `getComputedStyle(document.querySelector('p')).backgroundColor`: scrim keeps 0.66 alpha.
+- Negative logical margin, `getComputedStyle(document.querySelector('p')).marginInlineStart`: -ms-6 gives -6 px.
+- Default and explicit transition, `getComputedStyle(e).transitionTimingFunction`: 90 ms on press and 180 ms on arrive, with the expected control points.
+- Light island on a dark system, `getComputedStyle(document.querySelector('b')).backgroundColor`: light fill stays rgb(233, 235, 240).
+
+```sh
+cd tests && node --input-type=module <<'JS'
+import { chromium } from '@playwright/test'
+import { classesOf, textOf } from './packets/F05/found/made.ts'
+import { readFileSync } from 'node:fs'
+import { make } from '../packages/tokens/gen.ts'
+import { email } from '@app/tokens'
+console.log('stale', Object.entries(make()).filter(([p,s]) => textOf(p)!==s).map(([p])=>p))
+console.log('mail', Object.values(email).filter(x=>typeof x==='string'))
+const browser = await chromium.launch()
+const page = await browser.newPage({colorScheme:'dark'})
+const css = await classesOf('web', ['font-sans','text-h1','leading-110','bg-scrim','transition-colors','time-page','ease-arrive','-ms-6','bg-fill','dark:bg-panel'])
+const fonts = textOf('packages/tokens/fonts.css').replace(/url\('(.+?)'\)/g, (_,p)=>'url(data:font/woff2;base64,'+readFileSync('../packages/tokens/'+p,'base64')+')')
+await page.setContent('<style>'+fonts+css+'</style><div class="font-sans text-h1 leading-110"><span lang="hi-IN">क्ष हिन्दी १२३</span></div><p class="bg-scrim transition-colors -ms-6"></p><p class="transition-colors time-page ease-arrive"></p><aside data-theme="light"><b class="bg-fill dark:bg-panel"></b></aside>')
+await page.evaluate(()=>document.fonts.ready.then(()=>true))
+const c = await page.context().newCDPSession(page)
+await c.send('DOM.enable')
+await c.send('CSS.enable')
+const {root} = await c.send('DOM.getDocument')
+const {nodeId} = await c.send('DOM.querySelector',{nodeId:root.nodeId,selector:'span'})
+console.log(await c.send('CSS.getPlatformFontsForNode',{nodeId}))
+console.log(await page.evaluate(()=>Array.from(document.querySelectorAll('span,p,b'), e=>{
+  const s=getComputedStyle(e)
+  return [s.fontSize,s.lineHeight,s.letterSpacing,s.backgroundColor,s.transitionDuration,s.transitionTimingFunction,s.marginInlineStart]
+})))
+await browser.close()
+JS
+```
+
+### Outside this packet
+
+- Repo-wide name check, `pnpm exec vitest run tests/packets/F05/STK-4.test.ts`: the existing test flags the English spend-limit message in packages/i18n/words/en.json:42 and the temporary directory prefix in tools/repo/secrets.ts:35. Their owners need to address them.

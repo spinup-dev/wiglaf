@@ -1,14 +1,42 @@
 // What the Cargo.toml of each crate asks for, for check:stack (STK-1) and for the limits in Rust (COD-11).
 import { files, read } from './run.ts';
 
+type Setting = { name: string; value: string };
+
+/** Only commas outside strings, arrays and nested tables separate inline settings. */
+const inlineFields = (body: string): string[] => {
+  const fields = [];
+  let depth = 0;
+  let start = 0;
+  for (const token of body.matchAll(/"(?:\\.|[^"\\])*"|'[^']*'|[{}[\],]/g)) {
+    const [mark] = token;
+    if (mark === '{' || mark === '[') depth++;
+    if (mark === '}' || mark === ']') depth--;
+    if (mark === ',' && depth === 0) {
+      fields.push(body.slice(start, token.index));
+      start = token.index + 1;
+    }
+  }
+  return [...fields, body.slice(start)];
+};
+
+const expand = (name: string, value: string): Setting[] => {
+  const body = /^\{(.*)\}\s*(?:#.*)?$/.exec(value)?.[1];
+  if (body === undefined) return [{ name, value }];
+  return inlineFields(body).flatMap((field) => {
+    const equal = field.indexOf('=');
+    const key = field.slice(0, equal).replace(/["'\s]/g, '');
+    return equal < 0 ? [] : expand(`${name}.${key}`, field.slice(equal + 1).trim());
+  });
+};
+
 /** Every setting under its whole name, such as dependencies.serde.version, however it's spread over tables, dots and quotes. */
-export const settingsOf = (toml: string): { name: string; value: string }[] =>
+export const settingsOf = (toml: string): Setting[] =>
   toml.split(/^(?=[ \t]*\[)/m).flatMap((table) => {
     const title = /^\s*\[+([^\]]+)\]/.exec(table)?.[1];
-    return [...table.matchAll(/^[ \t]*([\w."' \t-]+?)\s*=\s*(.+)$/gm)].map(([, key = '', value = '']) => ({
-      name: (title ? `${title}.${key}` : key).replace(/["'\s]/g, ''),
-      value,
-    }));
+    return [...table.matchAll(/^[ \t]*([\w."' \t-]+?)\s*=\s*(.+)$/gm)].flatMap(([, key = '', value = '']) =>
+      expand((title ? `${title}.${key}` : key).replace(/["'\s]/g, ''), value),
+    );
   });
 
 const DEPENDENCY = /(?:^|\.)(?:dev-|build-)?dependencies\.([\w-]+)(\.[\w-]+)?$/;
