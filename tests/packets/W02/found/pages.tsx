@@ -1,12 +1,15 @@
 // A few small pages as a block would write them, for what harness.tsx doesn't have: a part that saves when it goes, one that says what was
 // refused, many parts with one question, and parts that come and go. visit.ts puts them into the page of ../page.ts, with the same server.
-import { ClientProvider, createClient, useCommand, useConnection, useRead, useWaiting, useWire } from 'virtual:client';
+import * as client from 'virtual:client';
 import { browserNeeds } from 'virtual:client/web';
 import { type ReactNode, StrictMode, useEffect, useRef, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import type { WorkspaceId } from '../../../../packages/protocol/src/index.ts';
 import type { OpenClient, Refused } from '../built.ts';
 
+const { ClientProvider, createClient, useCommand, useConnection, useRead, useWire } = client;
+/** The builder's fifth one, which ../built.ts doesn't name. */
+const { useWaiting } = client as unknown as { useWaiting(): { waiting: readonly { refused?: Refused }[] } };
 const counts = { drawn: 0, shown: 0, thrown: 0 };
 const FIND = { words: 'kiran' };
 const DOC = 'item://docs/doc/venues';
@@ -75,19 +78,19 @@ const PAGES: Record<string, ReactNode> = {
 };
 
 let root: Root | undefined;
-let client: OpenClient | undefined;
+let opened: OpenClient | undefined;
 const show = (page: string): void => {
-  if (!client) throw new Error('open() comes first');
+  if (!opened) throw new Error('open() comes first');
   root?.render(
     <StrictMode>
-      <ClientProvider client={client}>{PAGES[page]}</ClientProvider>
+      <ClientProvider client={opened}>{PAGES[page]}</ClientProvider>
     </StrictMode>,
   );
 };
 const open = async (page: string): Promise<string> => {
   const made = await createClient(browserNeeds({ address: location.origin, open: () => undefined }));
   if (!made.ok) return made.error.code;
-  client = made.value;
+  opened = made.value;
   const place = document.createElement('div');
   document.body.append(place);
   root = createRoot(place);
@@ -100,11 +103,11 @@ const visit = {
   counts,
   close: async () => {
     root?.unmount();
-    await client?.close();
+    await opened?.close();
   },
-  signOut: async () => client?.signOut(),
-  switchTo: async (ws: WorkspaceId) => client?.switchTo(ws),
-  here: () => client?.connection(),
+  signOut: async () => opened?.signOut(),
+  switchTo: async (ws: WorkspaceId) => opened?.switchTo(ws),
+  here: () => opened?.connection(),
 };
 declare global {
   interface Window {
