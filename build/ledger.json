@@ -7,6 +7,7 @@
   "F03-tests",
   "F04-tests",
   "F05-build",
+  "F05-check",
   "F05-tests",
   "F06-build",
   "F06-check",
@@ -26,7 +27,6 @@
  "mending": [
   "F01",
   "F02",
-  "F05",
   "F10",
   "F19"
  ]
