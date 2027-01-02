@@ -1,77 +1,83 @@
-// pnpm gen calls make(): the block, actor, route and product registries, read from their folders.
-// Nobody edits a shared list: add the folder (or the product file) and run pnpm gen.
-//
-// Where each kind lives, and the file that says a folder is one of that kind (see tests/packets/F14/built.ts):
-//   block   packages/blocks/<id>/manifest.ts
-//   actor   services/actors/src/<kind>/index.ts
-//   route   services/gateway/src/routes/<name>/index.ts
-//   product products/<id>.ts
+// pnpm gen calls make(): the lists of blocks, actors, routes, channels and products, read from their folders.
+// It only looks at names. Nothing it lists is run while the lists are made.
 import { existsSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { RegistryEntry, RegistryGroups } from './types.ts';
 
-/** The one file this maker writes. It lies under this package and has "generated" in its name, as the gen rules require. */
 export const OUTPUT = 'packages/registry/generated.ts';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
-const SKIP = new Set(['node_modules', '.git']);
-const PRODUCT_SUFFIX = '.ts';
-const NOT_A_PRODUCT = /\.(test|spec|d)\.ts$/;
+const ROUTES = 'services/gateway/src/routes';
+/** What all channels share lies beside them, and is no channel: packet K27. */
+const SHARED_BY_CHANNELS = 'core';
+const CODE = /^(?!index\.)[^.]+\.ts$/;
+const PRODUCT_ID = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
 
-const byId = (a: RegistryEntry, b: RegistryEntry): number => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
-const posix = (...parts: string[]): string => parts.join('/');
-const quote = (value: string): string => JSON.stringify(value);
+const byId = (a: RegistryEntry, b: RegistryEntry): number => (a.id < b.id ? -1 : 1);
+const childrenOf = (root: string, folder: string) =>
+  existsSync(join(root, folder)) ? readdirSync(join(root, folder), { withFileTypes: true }) : [];
 
-/** Child folders of `folder` that hold `marker`. The folder name is the id. A stray folder without the marker is not one. */
-export const folderEntries = (root: string, folder: string, marker: string): RegistryEntry[] => {
-  const at = join(root, ...folder.split('/'));
-  if (!existsSync(at)) return [];
-  return readdirSync(at, { withFileTypes: true })
-    .filter((child) => child.isDirectory() && !SKIP.has(child.name) && existsSync(join(at, child.name, marker)))
-    .map((child) => ({ id: child.name, path: posix(folder, child.name, marker) }))
+/** Each folder that holds the marker. One without it isn't ready, or is something else. */
+const foldersWith = (root: string, folder: string, marker: string): RegistryEntry[] =>
+  childrenOf(root, folder)
+    .filter((child) => child.isDirectory() && existsSync(join(root, folder, child.name, marker)))
+    .map(({ name }) => ({ id: name, path: `${folder}/${name}/${marker}` }))
     .sort(byId);
+
+/** Each <id>.ts. An index, a test and a .d.ts are none. */
+const filesOf = (root: string, folder: string): RegistryEntry[] =>
+  childrenOf(root, folder)
+    .filter((child) => child.isFile() && CODE.test(child.name))
+    .map(({ name }) => ({ id: name.slice(0, -'.ts'.length), path: `${folder}/${name}` }))
+    .sort(byId);
+
+const routesOf = (root: string): RegistryEntry[] => {
+  const all = [...foldersWith(root, ROUTES, 'index.ts'), ...filesOf(root, ROUTES)].sort(byId);
+  const twice = all.find(({ id }, i) => id === all[i + 1]?.id);
+  if (twice) throw new Error(`${ROUTES} has both ${twice.id}.ts and ${twice.id}/index.ts. Keep one`);
+  return all;
 };
 
-/** Product files directly in products/: <id>.ts. Test and declaration files are not products. */
-export const productEntries = (root: string): RegistryEntry[] => {
-  const folder = 'products';
-  const at = join(root, folder);
-  if (!existsSync(at)) return [];
-  return readdirSync(at, { withFileTypes: true })
-    .filter((child) => child.isFile() && child.name.endsWith(PRODUCT_SUFFIX) && !NOT_A_PRODUCT.test(child.name))
-    .map((child) => ({ id: child.name.slice(0, -PRODUCT_SUFFIX.length), path: posix(folder, child.name) }))
-    .sort(byId);
-};
-
-/** Reads the four folders of a repo. Kept apart from make() so a unit test can point it at a small tree. */
+/** Takes the top of a repo, so a test can point it at a small one. */
 export const collect = (root: string): RegistryGroups => ({
-  blocks: folderEntries(root, 'packages/blocks', 'manifest.ts'),
-  actors: folderEntries(root, 'services/actors/src', 'index.ts'),
-  routes: folderEntries(root, 'services/gateway/src/routes', 'index.ts'),
-  products: productEntries(root),
+  blocks: foldersWith(root, 'packages/blocks', 'manifest.ts'),
+  actors: foldersWith(root, 'services/actors/src', 'index.ts'),
+  routes: routesOf(root),
+  channels: foldersWith(root, 'services/gateway/src/channels', 'index.ts').filter(
+    ({ id }) => id !== SHARED_BY_CHANNELS,
+  ),
+  products: filesOf(root, 'products'),
 });
 
-const renderEntry = (entry: RegistryEntry): string => `  { id: ${quote(entry.id)}, path: ${quote(entry.path)} },`;
+/** What products/<id>.ts exports: 'team-space' is teamSpace. */
+const exportOf = ({ id, path }: RegistryEntry): string => {
+  if (!PRODUCT_ID.test(id)) throw new Error(`${path}: a product is named in small letters, with - between words`);
+  return id.replace(/-(.)/g, (_, letter: string) => letter.toUpperCase());
+};
+const list = (name: string, type: string, lines: string[]): string =>
+  [`export const ${name}: readonly ${type}[] = [`, ...lines, '];', ''].join('\n');
+const entry = ({ id, path }: RegistryEntry, more = ''): string =>
+  `  { id: ${JSON.stringify(id)}, path: ${JSON.stringify(path)}${more} },`;
 
-const renderList = (name: string, entries: readonly RegistryEntry[]): string =>
-  `export const ${name}: readonly RegistryEntry[] = [\n${entries.map(renderEntry).join('\n')}${entries.length ? '\n' : ''}];`;
-
-/** The generated module: data only, no imports from the folders it lists, so it stays safe to load in every program. */
-export const render = (groups: RegistryGroups): string =>
+export const render = ({ products, ...others }: RegistryGroups): string =>
   [
     '// Made by packages/registry/gen.ts from the folders. Do not edit: run `pnpm gen`.',
-    "import type { RegistryEntry } from './types.ts';",
+    ...products.map((one) => `import { ${exportOf(one)} } from ${JSON.stringify(`../../${one.path}`)};`),
+    "import type { ProductEntry, RegistryEntry } from './types.ts';",
     '',
-    renderList('blocks', groups.blocks),
-    '',
-    renderList('actors', groups.actors),
-    '',
-    renderList('routes', groups.routes),
-    '',
-    renderList('products', groups.products),
-    '',
+    ...Object.entries(others).map(([name, entries]: [string, readonly RegistryEntry[]]) =>
+      list(
+        name,
+        'RegistryEntry',
+        entries.map((one) => entry(one)),
+      ),
+    ),
+    list(
+      'products',
+      'ProductEntry',
+      products.map((one) => entry(one, `, definition: ${exportOf(one)}`)),
+    ),
   ].join('\n');
 
-/** pnpm gen's maker: the path it writes and what that file holds. */
 export const make = (): Record<string, string> => ({ [OUTPUT]: render(collect(ROOT)) });

@@ -1,67 +1,119 @@
-// The registry maker reads folders. These tests build a small tree and check what it finds,
-// plus that the file gen makes in this repo names the two products. The packet rule is SHP-2.
+// What the maker finds in a small tree. SHP-2 itself is in tests/packets/F14.
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { afterAll, expect, test } from 'vitest';
+import { afterEach, expect, test } from 'vitest';
 import { collect, make, OUTPUT, render } from './gen.ts';
 
-const REPO = join(dirname(fileURLToPath(import.meta.url)), '../..');
-
 const roots: string[] = [];
-const tree = (): string => {
-  const root = mkdtempSync(join(tmpdir(), 'f14-registry-'));
+const treeOf = (...paths: string[]): string => {
+  const root = mkdtempSync(join(tmpdir(), 'registry-'));
   roots.push(root);
+  for (const path of paths) {
+    mkdirSync(dirname(join(root, path)), { recursive: true });
+    writeFileSync(join(root, path), '');
+  }
   return root;
 };
-const put = (root: string, path: string, body = ''): void => {
-  mkdirSync(join(root, path.split('/').slice(0, -1).join('/')), { recursive: true });
-  writeFileSync(join(root, path), body);
-};
+const idsOf = (entries: readonly { id: string }[]): string[] => entries.map(({ id }) => id);
 
-afterAll(() => {
-  for (const root of roots) rmSync(root, { recursive: true, force: true });
+afterEach(() => {
+  for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
 });
 
-test('finds a block, actor, route and product by their folder markers, sorted by id', () => {
-  const root = tree();
-  put(root, 'packages/blocks/beta/manifest.ts');
-  put(root, 'packages/blocks/alpha/manifest.ts');
-  put(root, 'packages/blocks/stray-without-manifest/notes.txt');
-  put(root, 'services/actors/src/zed/index.ts');
-  put(root, 'services/gateway/src/routes/onboarding/index.ts');
-  put(root, 'products/one.ts');
-  put(root, 'products/two.test.ts');
-
-  const found = collect(root);
-
-  expect(found.blocks.map((e) => e.id)).toEqual(['alpha', 'beta']);
-  expect(found.blocks[0]).toEqual({ id: 'alpha', path: 'packages/blocks/alpha/manifest.ts' });
-  expect(found.actors).toEqual([{ id: 'zed', path: 'services/actors/src/zed/index.ts' }]);
-  expect(found.routes).toEqual([{ id: 'onboarding', path: 'services/gateway/src/routes/onboarding/index.ts' }]);
-  expect(found.products.map((e) => e.id)).toEqual(['one']);
+test('finds each kind by the file that marks it', () => {
+  const root = treeOf(
+    'packages/blocks/tasks/manifest.ts',
+    'services/actors/src/agent/index.ts',
+    'services/gateway/src/routes/commands/index.ts',
+    'services/gateway/src/channels/slack/index.ts',
+    'products/sales.ts',
+  );
+  expect(collect(root)).toEqual({
+    blocks: [{ id: 'tasks', path: 'packages/blocks/tasks/manifest.ts' }],
+    actors: [{ id: 'agent', path: 'services/actors/src/agent/index.ts' }],
+    routes: [{ id: 'commands', path: 'services/gateway/src/routes/commands/index.ts' }],
+    channels: [{ id: 'slack', path: 'services/gateway/src/channels/slack/index.ts' }],
+    products: [{ id: 'sales', path: 'products/sales.ts' }],
+  });
 });
 
-test('an absent folder is an empty list, never a throw', () => {
-  const root = tree();
-  expect(collect(root)).toEqual({ blocks: [], actors: [], routes: [], products: [] });
+test('gives the same order on every machine', () => {
+  const root = treeOf(...['c', 'a', 'b'].flatMap((id) => [`packages/blocks/${id}/manifest.ts`, `products/${id}.ts`]));
+  expect(idsOf(collect(root).blocks)).toEqual(['a', 'b', 'c']);
+  expect(idsOf(collect(root).products)).toEqual(['a', 'b', 'c']);
 });
 
-test('renders a generated module that names every id and declares the entry type', () => {
-  const root = tree();
-  put(root, 'products/probe-product.ts');
-  const text = render(collect(root));
-  expect(text).toContain("import type { RegistryEntry } from './types.ts';");
-  expect(text).toContain('export const products: readonly RegistryEntry[] = [');
-  expect(text).toContain('id: "probe-product"');
+test('passes over what only looks like one', () => {
+  const root = treeOf(
+    'packages/blocks/started/notes.md',
+    'packages/blocks/manifest.ts',
+    'services/actors/src/compose/g1.ts',
+    'services/gateway/src/routes/index.ts',
+    'services/gateway/src/channels/core/index.ts',
+    'products/index.ts',
+    'products/sales.test.ts',
+    'products/sales.d.ts',
+    'products/sales.json',
+    'products/old/sales.ts',
+  );
+  expect(collect(root)).toEqual({ blocks: [], actors: [], routes: [], channels: [], products: [] });
 });
 
-test('make() writes only the generated registry, and this repo names assistant and sales', () => {
+test('finds nothing where there are no folders yet', () => {
+  expect(collect(treeOf())).toEqual({ blocks: [], actors: [], routes: [], channels: [], products: [] });
+});
+
+test('takes a route that is one file, among those that are folders', () => {
+  const routes = 'services/gateway/src/routes';
+  const root = treeOf(`${routes}/uploads/index.ts`, `${routes}/speech.ts`, `${routes}/commands/index.ts`);
+  expect(collect(root).routes).toEqual([
+    { id: 'commands', path: `${routes}/commands/index.ts` },
+    { id: 'speech', path: `${routes}/speech.ts` },
+    { id: 'uploads', path: `${routes}/uploads/index.ts` },
+  ]);
+});
+
+test('refuses one route in two places', () => {
+  const routes = 'services/gateway/src/routes';
+  const root = treeOf(`${routes}/speech.ts`, `${routes}/speech/index.ts`, `${routes}/uploads.ts`);
+  expect(() => collect(root)).toThrow(`${routes} has both speech.ts and speech/index.ts. Keep one`);
+});
+
+test('writes the lists as code, and a product with what its file exports', () => {
+  const root = treeOf('packages/blocks/tasks/manifest.ts', 'products/new-team-space.ts');
+  expect(
+    render(collect(root)),
+  ).toBe(`// Made by packages/registry/gen.ts from the folders. Do not edit: run \`pnpm gen\`.
+import { newTeamSpace } from "../../products/new-team-space.ts";
+import type { ProductEntry, RegistryEntry } from './types.ts';
+
+export const blocks: readonly RegistryEntry[] = [
+  { id: "tasks", path: "packages/blocks/tasks/manifest.ts" },
+];
+
+export const actors: readonly RegistryEntry[] = [
+];
+
+export const routes: readonly RegistryEntry[] = [
+];
+
+export const channels: readonly RegistryEntry[] = [
+];
+
+export const products: readonly ProductEntry[] = [
+  { id: "new-team-space", path: "products/new-team-space.ts", definition: newTeamSpace },
+];
+`);
+});
+
+test.each(['Sales', '2sales', 'sales-', 'sales_eu', 'my sales'])('refuses a product named %s', (id) => {
+  const root = treeOf(`products/${id}.ts`);
+  expect(() => render(collect(root))).toThrow(`products/${id}.ts: a product is named in small letters`);
+});
+
+test('makes one file, from this repo', () => {
   const made = make();
   expect(Object.keys(made)).toEqual([OUTPUT]);
-  const text = made[OUTPUT] ?? '';
-  expect(text).toContain('id: "assistant"');
-  expect(text).toContain('id: "sales"');
-  expect(text).toBe(render(collect(REPO)));
+  expect(made[OUTPUT]).toContain('path: "products/assistant.ts", definition: assistant');
 });

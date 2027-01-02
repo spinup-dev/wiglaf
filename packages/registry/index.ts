@@ -1,5 +1,4 @@
-// The front door of the registry. The lists themselves are made by gen.ts from the folders
-// (packages/blocks, services/actors/src, services/gateway/src/routes, products); this file only names them.
-// Add a block, actor, route or product in its folder, then run `pnpm gen`.
-export { actors, blocks, products, routes } from './generated.ts';
-export type { RegistryEntry, RegistryGroups } from './types.ts';
+// The lists are made from the folders by gen.ts. Add a folder and run `pnpm gen`: nobody edits them.
+export { type Address, pickProduct } from './domain/pick-product.ts';
+export { actors, blocks, channels, products, routes } from './generated.ts';
+export type { ProductEntry, RegistryEntry } from './types.ts';

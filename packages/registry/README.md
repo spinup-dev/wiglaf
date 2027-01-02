@@ -1,19 +1,31 @@
 # registry
 
-The one list of what exists: blocks, actors, routes and products. **Nobody edits the list by hand.** It is read from the folders and written by `pnpm gen` into `generated.ts`, which `index.ts` re-exports.
+The one list of what exists. **Nobody edits it.** `pnpm gen` reads the folders and writes `generated.ts`, which is never committed on a job's branch.
 
-| Kind | Folder | Marker |
+| List | Found as | But not |
 | --- | --- | --- |
-| Block | `packages/blocks/<id>/` | `manifest.ts` |
-| Actor | `services/actors/src/<kind>/` | `index.ts` |
-| Route | `services/gateway/src/routes/<name>/` | `index.ts` |
-| Product | `products/<id>.ts` | the file itself |
+| `blocks` | `packages/blocks/<id>/manifest.ts` | |
+| `actors` | `services/actors/src/<kind>/index.ts` | |
+| `routes` | `services/gateway/src/routes/<name>/index.ts`, or `<name>.ts` | `routes/index.ts` |
+| `channels` | `services/gateway/src/channels/<app>/index.ts` | `core`, which they share |
+| `products` | `products/<id>.ts` | |
 
 ```ts
-import { blocks, products, actors, routes } from '@app/registry';
+import { blocks, pickProduct, products } from '@app/registry';
+
+blocks;                                                         // [{ id, path }]
+const lists = products.map((product) => product.definition);
+pickProduct(lists, { host: 'sales.example.com', appDomain });   // the sales product, or undefined
 ```
 
-- Each entry is `{ id, path }`: the folder or file name, and the marker file it was found in.
-- Add a folder (or a product file), then run `pnpm gen`. `pnpm gen --check` fails until the made file is new again.
-- `gen.ts` is the maker the gen tool calls. It scans the tree with `node:fs` and imports nothing from the folders it lists, so making the registry never runs a block or a product.
-- The product lists themselves live in `products/` at the repo root; this package only records where they are.
+- Add the folder or the file, then run `pnpm gen`. `pnpm gen --check` fails until you do.
+- Blocks, actors, routes and channels are listed by id and path only. Importing them here would close a circle, since an agent reads this list too.
+- A product is plain data, so its whole list comes along.
+
+## A product
+
+`products/<id>.ts` exports one `ProductDefinition`, named after the file: `team-space.ts` exports `teamSpace`.
+
+- `hosts` holds `{$APP_DOMAIN}` in place of the domain, since that's a setting. `www.` belongs to the website.
+- `blocks` names every block it has, also one that isn't built yet. Show those that are in `blocks` too. So the packet that builds a block never touches a product.
+- `pinned` ones stand in the left bar until the person changes it.
