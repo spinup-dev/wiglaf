@@ -82,9 +82,17 @@ export const docOp = (m: Mode): ZodType =>
 
 export const cellValue = (): ZodType => u([z.string(), z.number(), z.boolean(), z.null()]);
 
+// NodeOp.put.node is `{ id: string } & Record<string, unknown>`: an id is required, other keys are open data.
+const isNode = (value: unknown): value is { id: string } & Record<string, unknown> =>
+  typeof value === 'object' &&
+  value !== null &&
+  !Array.isArray(value) &&
+  Object.hasOwn(value, 'id') &&
+  typeof (value as Record<string, unknown>).id === 'string';
+
 export const nodeOp = (m: Mode): ZodType =>
   u([
-    o(m, { op: z.literal('put'), node: z.record(z.string(), z.unknown()) }),
+    o(m, { op: z.literal('put'), node: z.custom<{ id: string } & Record<string, unknown>>(isNode) }),
     o(m, { op: z.literal('remove'), id: z.string() }),
   ]);
 
