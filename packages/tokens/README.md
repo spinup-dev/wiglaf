@@ -6,6 +6,7 @@ Every color, size, corner, icon and time of Wiglaf, made from `design/` by `pnpm
 | --- | --- |
 | A style on the web | The classes of `web.css`: `bg-panel`, `text-ink-quiet`, `border-line`, `rounded-panel`, `text-ui`, `h-36 gap-10` (numbers are px), `time-page ease-arrive` |
 | The line around what's picked or open | `border-picked`, `border-t-picked`, `border-s-picked`, on the phone too |
+| The ring around what has the focus | `focus-visible:focus-ring`. An element with a shadow keeps it. With the colors of the system it's an outline, so put no `outline-none` beside it |
 | Where the web page changes | `max-side:` and `max-narrow:`, in CSS `@variant max-side { }`, in code `sizes.widths` |
 | Another color on dark | `bg-panel dark:bg-fill`. It goes by `data-theme`, and by the computer only when nothing is picked |
 | A style on the phone | The same classes for colors, sizes, corners, lines, shadows and text, from `phone.css` |
