@@ -54,7 +54,17 @@ const Ring = () => (
   </svg>
 );
 
-const Words = ({ move, isSeen, change, children }: { move: string; isSeen: boolean; change: Change; children: ReactNode }) => {
+const Words = ({
+  move,
+  isSeen,
+  change,
+  children,
+}: {
+  move: string;
+  isSeen: boolean;
+  change: Change;
+  children: ReactNode;
+}) => {
   const isReduced = useReducedMotion();
   return (
     <motion.span

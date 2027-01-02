@@ -1,8 +1,8 @@
 import { transition } from '@app/tokens';
 import { motion, useReducedMotion } from 'motion/react';
 import type { ReactNode } from 'react';
-import { ofMotion, orInstant } from '../controls/motion.ts';
 import { Button, Face, Icon } from '../controls/index.ts';
+import { ofMotion, orInstant } from '../controls/motion.ts';
 import type { Act } from './act.ts';
 import { OtherButton } from './act-button.tsx';
 import { NEWS } from './approval-moves.ts';
@@ -43,11 +43,13 @@ const LineSign = ({ kind }: { kind: LineOutcome['kind'] }) => {
   if (kind === 'refused')
     return (
       <span className="flex shrink-0 text-ink-quiet">
-        <Icon name="archive" size={18} />
+        <Icon name="hand" size={18} />
       </span>
     );
   return (
-    <span className={`${ROUND} size-32 ${kind === 'sent' ? 'bg-mint-tint text-mint-text' : 'bg-fill-strong text-ink-soft'}`}>
+    <span
+      className={`${ROUND} size-32 ${kind === 'sent' ? 'bg-mint-tint text-mint-text' : 'bg-fill-strong text-ink-soft'}`}
+    >
       <Tick>
         <Icon name="check" size={16} />
       </Tick>
@@ -73,7 +75,9 @@ type BoxOutcome = Exclude<ApprovalOutcome, LineOutcome>;
 const BoxSign = ({ kind }: { kind: BoxOutcome['kind'] }) => {
   if (kind === 'notSure') return <Face trade="main" size={36} />;
   return (
-    <span className={`${ROUND} size-36 ${kind === 'ranOut' ? 'bg-amber-tint text-amber-text' : 'bg-fill-strong text-ink-soft'}`}>
+    <span
+      className={`${ROUND} size-36 ${kind === 'ranOut' ? 'bg-amber-tint text-amber-text' : 'bg-fill-strong text-ink-soft'}`}
+    >
       <Icon name={kind === 'ranOut' ? 'clock' : 'pencil'} size={18} />
     </span>
   );
