@@ -1,11 +1,7 @@
-import { type Change, type MovementName, sizes, themes, times, transition } from '@app/tokens';
+import { type Change, type MovementName, sizes, themes, transition } from '@app/tokens';
 import { useEffect, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, useColorScheme } from 'react-native';
 
-export const T = themes.light;
-export const D = themes.dark;
-export const S = sizes;
-export const TM = times;
 export const F = sizes.type;
 
 /** Pick light/dark token by name. Components accept an optional override. */
