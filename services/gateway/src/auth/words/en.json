@@ -1,0 +1,7 @@
+{
+  "scout": { "job": "Reads websites and finds people, places and prices.", "short": "Reads the web" },
+  "fixer": { "job": "Writes and fixes code, and runs the checks.", "short": "Writes code" },
+  "ledger": { "job": "Keeps sheets, budgets and the numbers of each week.", "short": "Keeps the numbers" },
+  "quill": { "job": "Writes documents, slides and replies in your voice.", "short": "Writes for you" },
+  "desk": { "job": "Sorts questions from customers and drafts the answers.", "short": "Answers customers" }
+}
