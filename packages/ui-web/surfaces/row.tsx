@@ -27,6 +27,8 @@ const smallTone = (isChosen: boolean, isInteractive: boolean): string => {
   return isInteractive ? 'hover:bg-fill active:bg-fill-strong cursor-pointer' : '';
 };
 
+const DISABLED = 'pointer-events-none relative flex shrink-0 opacity-50';
+
 type RowBodyProps = {
   size: RowProps['size'];
   lead?: ReactNode | undefined;
@@ -121,11 +123,16 @@ export const Row = ({
     ? `relative flex h-34 shrink-0 items-center gap-10 rounded-chip px-10 text-start text-ink transition-colors time-leave ease-press ${FOCUS_RING}`
     : `relative flex min-h-58 min-w-0 flex-1 shrink-0 items-center gap-12 rounded-chip border-b px-10 py-9 text-start text-ink transition-colors time-leave ease-press ${FOCUS_RING}`;
   const tone = isSmall ? smallTone(isChosen, isInteractive) : normalTone(isChosen, isInteractive);
-  const classes = `${base} ${tone} ${isDisabled ? 'pointer-events-none opacity-50' : ''} ${className}`.trim();
-
-  return (
-    <RowElement href={href} isChosen={isChosen} isDisabled={isDisabled} onPress={onPress} classes={classes}>
+  const element = (classes: string) => (
+    <RowElement href={href} isChosen={isChosen} isDisabled={isDisabled} onPress={onPress} classes={classes.trim()}>
       <RowBody size={size} lead={lead} title={title} sub={sub} end={end} isUnread={isUnread} />
     </RowElement>
+  );
+  if (!isDisabled) return element(`${base} ${tone} ${className}`);
+  // As drawn, the box around it is what fades, so the row keeps its own colors.
+  return (
+    <div className={`${DISABLED} ${isSmall ? '' : 'min-w-0 flex-1'} ${className}`.trim()}>
+      {element(`${base} ${tone} min-w-0 flex-1`)}
+    </div>
   );
 };
