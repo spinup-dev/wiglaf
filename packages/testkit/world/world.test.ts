@@ -11,7 +11,6 @@ test.each(MOMENTS.flatMap((time) => ['Meera', 'Dev', null].map((as) => [time, as
     const { items, phones, approvals, ...world } = makeLanternWorld({ at: momentOf(time), as });
     const ids = new Set(approvals.map(({ id }) => id));
     const asked = world.tasks.filter(({ approvalId }) => approvalId && !ids.has(approvalId));
-    // Anyone may be told that a thing exists only if they can open it, and a card waits for the one who is asked.
     expect([...refsIn(world), ...Object.keys(phones)].filter((ref) => !(ref in items))).toEqual([]);
     expect(asked).toEqual([]);
   },
