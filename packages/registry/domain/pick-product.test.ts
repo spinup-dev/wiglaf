@@ -23,3 +23,10 @@ test.each(['www.app.example', 'other.app.example', 'sales.app.example.evil', 'no
     expect(idAt(host)).toBeUndefined();
   },
 );
+
+test('a product answers on each of its addresses', () => {
+  const two = { ...sales, hosts: ['crm.{$APP_DOMAIN}', 'sales.{$APP_DOMAIN}'] };
+  for (const host of ['crm.app.example', 'sales.app.example']) {
+    expect(pickProduct([assistant, two], { host, appDomain })).toBe(two);
+  }
+});
