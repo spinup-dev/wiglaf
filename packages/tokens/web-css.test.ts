@@ -42,11 +42,7 @@ test("Tailwind's own colors, corners and sizes do nothing", async () => {
 });
 test('movement has classes too', async () => {
   const css = await styles('time-page', 'ease-arrive', 'animate-turn');
-  for (const part of [
-    'transition-duration: var(--time-page)',
-    'var(--ease-arrive)',
-    'var(--animate-turn)',
-  ])
+  for (const part of ['transition-duration: var(--time-page)', 'var(--ease-arrive)', 'var(--animate-turn)'])
     expect(css).toContain(part);
 });
 test('the ring of the focus is drawn with shadows, beside a shadow that was there', async () => {
