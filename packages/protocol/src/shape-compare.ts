@@ -85,17 +85,27 @@ const compareChoicesOf = (ctx: Ctx, last: Json, now: Json, path: string): void =
       compareChoices(ctx, last[key], now[key], `${path}/${key}`);
 };
 
+// Names inside these maps are data, even when they spell a schema keyword.
+const maps = new Set(['properties', 'patternProperties', '$defs', 'definitions']);
+
+const compareNames = (ctx: Ctx, last: Json, now: Json, path: string): void => {
+  for (const [name, schema] of Object.entries(last)) {
+    if (!Object.hasOwn(now, name)) ctx.faults.push(`${path}/${name} is gone`);
+    else compare(ctx, schema, now[name], `${path}/${name}`);
+  }
+};
+
 const compareFields = (ctx: Ctx, last: Json, now: Json, path: string): void => {
   compareRequired(last.required, now.required, path, ctx.faults);
   if (last.enum !== undefined) compareWords(last.enum, now.enum, path, ctx.faults);
   compareChoicesOf(ctx, last, now, path);
   for (const [key, value] of Object.entries(last)) {
     if (skipKey(key)) continue;
-    if (!(key in now)) {
-      ctx.faults.push(`${path}/${key} is gone`);
-      continue;
-    }
-    compare(ctx, value, now[key], `${path}/${key}`);
+    const next = now[key];
+    const at = `${path}/${key}`;
+    if (!Object.hasOwn(now, key)) ctx.faults.push(`${at} is gone`);
+    else if (maps.has(key) && isObject(value) && isObject(next)) compareNames(ctx, value, next, at);
+    else compare(ctx, value, next, at);
   }
 };
 
