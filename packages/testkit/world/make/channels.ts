@@ -1,6 +1,7 @@
+import { brand } from '../../../brand/index.ts';
 import type { Artifact, Channel, ChatMessage, Helper, Millis, UserId } from '../../../protocol/src/index.ts';
 import { hasCome, momentOf } from '../clock.ts';
-import { helperId, MARCH_LAUNCH, userId, WIGLAF } from '../ids.ts';
+import { helperId, MARCH_LAUNCH, MEERA_CHAT, userId } from '../ids.ts';
 import type { Story } from '../story.ts';
 import { fileRef } from './files.ts';
 
@@ -13,7 +14,7 @@ const makeAuthor = (who: string, people: readonly string[], agent: Channel['id']
   return {
     kind: 'agent',
     id: agent,
-    ...(name === 'Wiglaf' ? {} : { helperId: helperId(name) }),
+    ...(name === brand.name ? {} : { helperId: helperId(name) }),
     ...(asker ? { for: userId(asker) } : {}),
   };
 };
@@ -45,7 +46,7 @@ export const makeChat = ({ chat, channel, approval }: Story, at: Millis): ChatMe
     .flatMap(({ day, lines }) => lines.map(([time, who, text]) => ({ time: `${day}T${time}`, who, text })))
     .filter(({ time }) => hasCome(at, time))
     .map((said, i) => {
-      const message = makeMessage({ id: `message_chat_${i + 1}`, ...said }, channel.people, WIGLAF);
+      const message = makeMessage({ id: `message_chat_${i + 1}`, ...said }, channel.people, MEERA_CHAT);
       if (!said.text.startsWith(CARD)) return message;
       if (said.text !== `${CARD}${approval.title}`) throw new Error(`Nobody here knows ${said.text}`);
       return { ...message, parts: [{ kind: 'approval', approvalId: 'approval_badges' as ApprovalPart['approvalId'] }] };

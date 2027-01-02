@@ -37,7 +37,16 @@ declare global {
 export const addMeasure = async (page: Page): Promise<void> => {
   for (const name of ['measure', 'rules']) await page.addInitScript({ path: join(PAGE, `${name}.js`) });
 };
-export const addHold = (page: Page): Promise<unknown> => page.addInitScript({ path: join(PAGE, 'hold.js') });
+/**
+ * hold.js moves every animation to its place, but only when the check asks for the next moment. Until then one that a press has just begun
+ * would run on real time, and on a busy machine come to its end. So the browser's own clock for animations stands still from the first page on.
+ */
+export const addHold = async (page: Page): Promise<void> => {
+  await page.addInitScript({ path: join(PAGE, 'hold.js') });
+  const session = await page.context().newCDPSession(page);
+  await session.send('Animation.enable');
+  await session.send('Animation.setPlaybackRate', { playbackRate: 0 });
+};
 
 /** Everything that comes to an end has ended, and every letter is there. */
 export const still = async (page: Page): Promise<void> => {

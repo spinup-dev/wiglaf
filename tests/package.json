@@ -6,6 +6,7 @@
     "@app/brand": "workspace:*",
     "@app/tokens": "workspace:*",
     "@app/ui-web": "workspace:*",
+    "@axe-core/playwright": "catalog:tools",
     "@playwright/test": "catalog:tools",
     "@tailwindcss/vite": "catalog:web",
     "@vitejs/plugin-react": "catalog:web",

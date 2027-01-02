@@ -1,7 +1,6 @@
-// The one place that reads design/story.json. It's read when a world is made and never imported, so no program that
-// ships can take the drawings along.
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+// The parts of design/story.json that the world is made from. gen.ts brings the story in, because no code may import
+// design/, and a page in a browser can't read a file.
+import { told } from './generated.ts';
 
 type Step = readonly [title: string, found: string];
 type Vendor = { name: string; person?: string; email?: string };
@@ -190,10 +189,4 @@ export type Story = {
   };
 };
 
-const FILE = join(import.meta.dirname, '../../../design/story.json');
-let read: Story | undefined;
-
-export const loadStory = (): Story => {
-  read ??= JSON.parse(readFileSync(FILE, 'utf8')) as Story;
-  return read;
-};
+export const loadStory = (): Story => told as Story;

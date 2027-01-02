@@ -1,6 +1,7 @@
-// What A11-5 checks for one part and state: names, axe-like structure, the Tab walk and Enter/Space.
+// What A11-5 checks for one part and state: axe, names and structure, the Tab walk and Enter/Space.
 import type { Page } from '@playwright/test';
-import { actState, mountPart, release } from './kit.ts';
+import { axeFaults } from './axe.ts';
+import { release, type Show } from './kit.ts';
 
 export const SELECTOR = [
   'button',
@@ -26,7 +27,7 @@ export const audit = (page: Page, where: string): Promise<Audit> =>
   page.evaluate(
     ({ selector, name }) => {
       const room = document.getElementById('room');
-      if (!room) return { faults: [`${name}: nothing is on the stage`], controls: [] };
+      if (!room?.firstElementChild) return { faults: [`${name}: nothing is on the stage`], controls: [] };
       const shown = (el: Element): boolean => {
         const box = el.getBoundingClientRect();
         const style = getComputedStyle(el);
@@ -79,12 +80,12 @@ export const audit = (page: Page, where: string): Promise<Audit> =>
       };
       const svgNameFault = (el: Element, role: string): string[] => {
         if (!['img', 'graphics-symbol'].includes(role)) return [];
-        const aria = String(el.getAttribute('aria-label') ?? '').trim();
-        const title = String(el.querySelector('title')?.textContent ?? '').trim();
-        return aria || title ? [] : [`${name}: an svg image has no name`];
+        const [by, label] = ['aria-labelledby', 'aria-label'].map((name) => el.getAttribute(name) ?? '');
+        const says = [idText(by ?? ''), label, el.querySelector('title')?.textContent];
+        return says.some((text) => text?.trim()) ? [] : [`${name}: an svg image has no name`];
       };
       const svgFault = (el: Element): string[] => {
-        if (el.hasAttribute('aria-hidden')) return [];
+        if (el.closest('[aria-hidden="true"]') || el.parentElement?.closest('svg')) return [];
         const role = el.getAttribute('role');
         return role === null
           ? [`${name}: an svg is neither hidden nor given a role and a name`]
@@ -108,7 +109,7 @@ export const audit = (page: Page, where: string): Promise<Audit> =>
         el.tagName === 'IMG' && !el.hasAttribute('alt') ? [`${name}: an image has no alt`] : [];
       const elementFault = (el: Element): string[] => [
         ...imgFault(el),
-        ...(el.tagName === 'SVG' ? svgFault(el) : []),
+        ...(el.tagName.toLowerCase() === 'svg' ? svgFault(el) : []),
         ...tabFault(el),
         ...hiddenFault(el),
         ...nestedFault(el),
@@ -274,40 +275,39 @@ const activation = async (page: Page, control: Control): Promise<boolean> => {
 
 const activationFaults = async (options: {
   page: Page;
-  part: string;
+  show: Show;
   state: string;
   where: string;
   controls: Control[];
 }): Promise<string[]> => {
-  const { page, part, state, where, controls } = options;
+  const { page, show, state, where, controls } = options;
   const faults: string[] = [];
   for (const control of controls.filter(canActivate)) {
-    await mountPart(page, part, state);
-    await actState(page, state);
+    await show(page, state);
     await release(page);
     if (!(await activation(page, control))) faults.push(`${where}: ${control.name} does nothing with Enter or Space`);
   }
   return faults;
 };
 
-const stateFaults = async (page: Page, part: string, state: string, theme: string): Promise<string[]> => {
-  await mountPart(page, part, state);
-  await actState(page, state);
+const stateFaults = async (page: Page, where: string, state: string, show: Show): Promise<string[]> => {
+  await show(page, state);
   await page.evaluate(() => document.fonts.ready);
-  const where = `${theme} ${part}.${state}`;
   const result = await audit(page, where);
   const faults = [
     ...result.faults,
+    ...(await axeFaults(page, where)),
     ...(await walkFaults(page, where, result.controls)),
-    ...(await activationFaults({ page, part, state, where, controls: result.controls })),
+    ...(await activationFaults({ page, show, state, where, controls: result.controls })),
   ];
   await release(page);
   return faults;
 };
 
-export const themeA11yFaults = async (page: Page, part: string, states: string[], theme: string): Promise<string[]> => {
+/** Every state in turn, put in the room by show. */
+export const a11yFaults = async (page: Page, where: string, states: string[], show: Show): Promise<string[]> => {
   const faults: string[] = [];
   await installClickProbe(page);
-  for (const state of states) faults.push(...(await stateFaults(page, part, state, theme)));
+  for (const state of states) faults.push(...(await stateFaults(page, `${where}.${state}`, state, show)));
   return faults;
 };
