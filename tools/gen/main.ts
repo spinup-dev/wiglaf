@@ -1,25 +1,52 @@
 // pnpm gen           makes every file that's put together from many folders, so nobody edits a shared list
 // pnpm gen --check   fails when one of them is old
 // A package that makes something for others has a gen.ts with: export const make: Maker
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { lstatSync, mkdirSync, writeFileSync } from 'node:fs';
+import { dirname, join, normalize } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { files, isStarted, ROOT, read, there } from '../repo/run.ts';
 import type { Made, Maker } from './made.ts';
 import { crateMembers, settings, testPackage, upstream } from './shared.ts';
 
+// The shared package index has a single writer, like every output checked by madeFiles.
+const allowed = (maker: string, output: string): boolean => {
+  if (normalize(output) !== output || output.includes('\\')) return false;
+  if (maker === 'packages/tokens/gen.ts' && output === 'design/tokens.css') return true;
+  if (maker === 'packages/protocol/gen.ts' && output === 'crates/core/src/generated.rs') return true;
+  if (output === 'packages/generated.ts') return maker.startsWith('packages/');
+  return (
+    output.startsWith(`${dirname(maker)}/`) &&
+    /(^|\/)generated(\/|\.)|^packages\/tokens\/(web|phone)\.css$/.test(output)
+  );
+};
+
+const checkPath = (path: string): void => {
+  let at = ROOT;
+  for (const part of path.split('/')) {
+    at = join(at, part);
+    if (lstatSync(at, { throwIfNoEntry: false })?.isSymbolicLink()) throw new Error(`${path} goes through a link`);
+  }
+};
+
 const fromPackages = async (): Promise<Made[]> => {
   const found = files(/^(packages|apps|services)\/(?:[^/]+\/){1,2}gen\.ts$/);
-  const makers = await Promise.all(
-    found.map(async (path) => ((await import(pathToFileURL(join(ROOT, path)).href)) as { make: Maker }).make),
+  return Promise.all(
+    found.map(async (path) => {
+      const { make } = (await import(pathToFileURL(join(ROOT, path)).href)) as { make: Maker };
+      const made = await make();
+      for (const output of Object.keys(made)) {
+        if (!allowed(path, output)) throw new Error(`${path} may not make ${output}`);
+      }
+      return made;
+    }),
   );
-  return Promise.all(makers.map((make) => make()));
 };
 
 export const madeFiles = async (): Promise<Made> => {
   const all = [testPackage(), crateMembers(), settings(), upstream(), ...(await fromPackages())];
   const made: Made = {};
   for (const [path, body] of all.flatMap((one) => Object.entries(one))) {
+    checkPath(path);
     if (path in made) throw new Error(`Two makers write ${path}`);
     made[path] = body;
   }
