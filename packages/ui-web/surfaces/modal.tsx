@@ -1,5 +1,5 @@
 import { Dialog as Base } from '@base-ui/react/dialog';
-import { type ReactNode, useRef } from 'react';
+import { type ReactNode, useEffect, useRef } from 'react';
 
 /** What a caller marks as safe may be the button itself, or a box around one of the kit's. */
 const SAFE = ':is([data-safe], [data-safe] *):is(button, a[href], input):not(:disabled)';
@@ -12,12 +12,22 @@ export type ModalProps = {
   children: ReactNode;
 };
 
+/** A press beside the box would leave the focus nowhere, and the next Tab would go to the page behind. */
+const keepFocus = (event: MouseEvent): void => {
+  if (event.target instanceof Element && !event.target.closest('[role="dialog"]')) event.preventDefault();
+};
+
 /**
  * Keeps the keyboard in what stands over the page, and gives it back when that closes.
  * It stands where it's written, not at the end of the page, so the caller places it.
  */
 export const Modal = ({ isOpen, isPageHeld = true, onClose, children }: ModalProps) => {
   const placeRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const place = placeRef.current;
+    place?.addEventListener('mousedown', keepFocus);
+    return () => place?.removeEventListener('mousedown', keepFocus);
+  }, []);
   return (
     <Base.Root
       open={isOpen}
