@@ -48,6 +48,13 @@ const beside = (drawn: string, ours: string) => (browser: Browser) =>
     ];
     return lookFaults(want, got, PART);
   });
+/** Two small pages side by side, compared as the real check compares a picture: boxes, words and pixels. */
+const besideShots = (drawn: string, ours: string) => (browser: Browser) =>
+  withTwoPages(browser, { width: 600, height: 400 }, async (one, two) => {
+    await open(one, drawn);
+    await open(two, ours);
+    return shotFaults(await shootPage(one), await shootPage(two), SCREEN).faults;
+  });
 
 /** What Tailwind's sr-only writes, and much the same as what Base UI puts on the input behind a switch or a check. */
 const FOR_A_READER =
@@ -85,6 +92,34 @@ export const LOOKS_MISSED: Case[] = [
         lid.style.cssText = 'position: absolute; inset: 0; border-radius: 8px; background: #F2F3F5';
         el.append(lid);
       }),
+    ),
+  },
+  {
+    what: 'a button whose words lie under a lid that runs from its color to its color',
+    should: 'be found',
+    run: changed('Tasks', (page) =>
+      page.locator('[data-part="primary"]').evaluate((el) => {
+        const lid = document.createElement('div');
+        lid.style.cssText =
+          'position: absolute; inset: 0; border-radius: 8px; background: linear-gradient(#F2F3F5, #F2F3F5)';
+        el.append(lid);
+      }),
+    ),
+  },
+  {
+    what: 'a named box whose ancestor is half see-through',
+    should: 'be found',
+    run: besideShots(
+      '<div data-part="button" style="width:20px;height:20px;background:#FF6B4A"></div>',
+      '<div style="opacity:0.5"><div data-part="button" style="width:20px;height:20px;background:#FF6B4A"></div></div>',
+    ),
+  },
+  {
+    what: 'a named box whose only see-through is a filter',
+    should: 'be found',
+    run: besideShots(
+      '<div data-part="button" style="width:20px;height:20px;background:#FF6B4A"></div>',
+      '<div data-part="button" style="width:20px;height:20px;background:#FF6B4A;filter:opacity(0.5)"></div>',
     ),
   },
   {
@@ -180,6 +215,64 @@ export const RULES_MISSED: Case[] = [
     run: small(
       `<div data-part="field"><input placeholder="Your work email" style="${BUTTON}; width: 140px"></div>`,
       longWordFaults,
+    ),
+  },
+  {
+    what: 'a longer hint that has no room in a password field',
+    should: 'be found',
+    run: small(
+      `<div data-part="field"><input type="password" placeholder="Your work email" style="${BUTTON}; width: 140px"></div>`,
+      longWordFaults,
+    ),
+  },
+  {
+    what: 'longer words in a submit input that have no room',
+    should: 'be found',
+    run: small(
+      `<input type="submit" value="Your work email" style="${BUTTON}; width: 140px; font: 14px sans-serif">`,
+      longWordFaults,
+    ),
+  },
+];
+
+// VIS-1, SPEC 16.3. Compare the actual pixels as well as the named box.
+export const SECOND_LOOK: Case[] = [
+  ...['font-family: monospace', 'transform: translateX(7px)', 'background: coral'].map(
+    (css): Case => ({
+      what: `Tasks primary with ${css}`,
+      should: 'be found',
+      run: changed('Tasks', style('[data-part="primary"]', css)),
+    }),
+  ),
+  {
+    what: 'Tasks in the opposite theme',
+    should: 'be found',
+    run: changed('Tasks', (page) => openMockup(page, 'screens', 'light', 'Tasks')),
+  },
+  // APV-5, rules.js:138 painted: native submit controls are also buttons.
+  {
+    what: 'a second coral button made with input type submit',
+    should: 'be found',
+    run: ruled(
+      'Main',
+      add(`<input type="submit" value="Send" style="position:fixed;top:0;${CORAL};background:#FF6B4A">`),
+      (page) => coralFaults(page, 'Main'),
+    ),
+  },
+  // I18-6, rules.js:90 stretch: each label stays on one line but the button breaks into two.
+  {
+    what: 'a button whose two labels wrap onto separate rows',
+    should: 'be found',
+    run: small(
+      `<button style="${BUTTON};display:flex;flex-wrap:wrap;width:11ch"><span>Send</span><span>today</span></button>`,
+      async (page) => {
+        const rows = () =>
+          page.locator('span').evaluateAll((els) => new Set(els.map((el) => el.getBoundingClientRect().top)).size);
+        const before = await rows();
+        const faults = await longWordFaults(page);
+        if (before !== 1 || (await rows()) !== 2) throw new Error('The labels did not wrap as intended');
+        return faults;
+      },
     ),
   },
 ];

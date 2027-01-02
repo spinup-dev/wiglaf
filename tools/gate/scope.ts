@@ -31,7 +31,7 @@ const onlyAddsPackages = (path: string, job: Job): boolean => {
   return gone.every((l) => added.includes(l) || isEmpty(l)) && added.every((l) => gone.includes(l) || isPackage(l));
 };
 
-const mayChange = (path: string, job: Job): boolean => {
+export const mayChange = (path: string, job: Job): boolean => {
   const { packet, kind, packets } = job;
   if (kind === 'tests') return inside(path, packet.tests) && !inside(path, `${packet.tests}/found`);
   if (kind === 'check') return inside(path, `${packet.tests}/found`);

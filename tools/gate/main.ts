@@ -12,9 +12,17 @@ import { secretFaults, secretNotes } from '../repo/secrets.ts';
 import { sizeFaults } from '../repo/sizes.ts';
 import { stackFaults } from '../repo/stack.ts';
 import { baseOf, findJob, type Job } from './job.ts';
-import { mutationFaults, mutationNotes, pictureFaults, pictureNotes, pictureResults, unitFaults } from './later.ts';
+import {
+  mutationFaults,
+  mutationNotes,
+  pictureFaults,
+  pictureNotes,
+  pictureResults,
+  rustTests,
+  unitFaults,
+} from './later.ts';
 import { scopeFaults } from './scope.ts';
-import { missingTests, type Result, runVitest, tooEarly, writeResults } from './tests.ts';
+import { missingTests, otherRunners, type Result, runVitest, tooEarly, writeResults } from './tests.ts';
 
 /** Notes stop nobody. They're asked for after the checks, and say what a bare "ok" would hide. */
 type Stage = { name: string; checks: Record<string, Check>; notes?: () => string[] };
@@ -77,6 +85,7 @@ const forTests = (job: Job): Stage[] => {
     order,
     {
       name: 'Each test fails now, and for the right reason',
+      notes: () => otherRunners(job),
       checks: {
         tests: () => {
           results = runVitest(job.packet.tests);
@@ -111,7 +120,10 @@ const forCode = (job: Job): Stage[] => [
   shape,
   order,
   { name: 'Only your folders', checks: { scope: () => scopeFaults(job) } },
-  { name: 'Unit tests of what changed, and of what uses it', checks: { units: () => unitFaults(job) } },
+  {
+    name: 'Unit tests of what changed, and of what uses it',
+    checks: { units: () => unitFaults(job), rust: () => rustTests([...job.packet.owns, job.packet.tests]) },
+  },
   testsOf(job),
   {
     name: 'Pictures and movements',
@@ -134,9 +146,12 @@ const LEAST_TRIED = 8;
 const lookFaults = ({ packet }: Job): string[] => {
   const path = `${packet.tests}/found/LOOK.md`;
   if (!there(path)) return [`${path} is missing. Write what you tried, with the command`];
-  const tried = read(path)
-    .split('\n')
-    .filter((l) => /^(-|\d+\.) .*`[^`]+`/.test(l)).length;
+  const tried = new Set(
+    read(path)
+      .split('\n')
+      .filter((l) => /^(-|\d+\.) .*`[^`]+`/.test(l))
+      .map((line) => line.replace(/^(-|\d+\.)\s+/, '').trim()),
+  ).size;
   return tried >= LEAST_TRIED
     ? []
     : [`${path} names ${tried} things you tried with their command. ${LEAST_TRIED} are the least`];
