@@ -141,3 +141,13 @@ test('right tries are not counted: an office of 30 behind one network comes in',
     expect(await me(browser), `person ${n + 1}`).toMatchObject({ email });
   }
 });
+
+test('right tries are not counted for an address either', async () => {
+  const w = await world();
+  const email = newAddress('often');
+  for (let n = 0; n < 12; n += 1) {
+    const browser = new Browser(w.gateway);
+    await comeInByLink(w, browser, email);
+    expect(await me(browser), `time ${n + 1}`).toMatchObject({ email });
+  }
+});
