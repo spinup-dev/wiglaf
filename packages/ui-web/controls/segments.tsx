@@ -15,33 +15,46 @@ export type SegmentsProps<T extends string = string> = {
   /** All of one width, over the whole bar. */
   isEqual?: boolean;
 };
-type Mark = { x: number; width: number };
+type Mark = { views: string; x: number; width: number };
 
+const isFromRight = (el: Element): boolean => getComputedStyle(el).direction === 'rtl';
 const TRAVEL = transition('choose', 'mark', 'x');
 const MOVE = ofMotion(TRAVEL, TRAVEL.delay);
 
-/** Where the chosen one stands, counted from the first. It's measured again when words or fonts change its width. */
-const useMark = (bar: RefObject<HTMLElement | null>, chosen: number): Mark | undefined => {
+/** A browser lays out in 64ths of a pixel, and says them with three decimals. */
+const PARTS = 64;
+/** Its whole width, also while a press makes it smaller. */
+const widthOf = (tab: HTMLElement): number =>
+  Math.round(Number.parseFloat(getComputedStyle(tab).width) * PARTS) / PARTS;
+const wayTo = (tabs: readonly HTMLElement[], chosen: number, bar: HTMLElement): number => {
+  const gap = Number.parseFloat(getComputedStyle(bar).columnGap) || 0;
+  const way = tabs.slice(0, chosen).reduce((sum, tab) => sum + widthOf(tab) + gap, 0);
+  return isFromRight(bar) ? -way : way;
+};
+/** Where the chosen one stands, counted from the first, on the side that the language is read from. It's measured again when words or fonts change its width, and when other views take their place. */
+const useMark = (bar: RefObject<HTMLElement | null>, chosen: number, views: string): Mark | undefined => {
   const [mark, setMark] = useState<Mark>();
   useLayoutEffect(() => {
     const tabs = [...(bar.current?.querySelectorAll<HTMLElement>('[role=tab]') ?? [])];
     const measure = () => {
-      const [first, now] = [tabs[0], tabs[chosen]];
-      if (!first || !now) return setMark(undefined);
-      const [x, width] = [now.offsetLeft - first.offsetLeft, now.offsetWidth];
-      return setMark((was) => (was?.x === x && was.width === width ? was : { x, width }));
+      const now = tabs[chosen];
+      if (!bar.current || !now) return setMark(undefined);
+      const [x, width] = [wayTo(tabs, chosen, bar.current), widthOf(now)];
+      const isSame = (was: Mark | undefined) => was?.views === views && was.x === x && was.width === width;
+      return setMark((was) => (isSame(was) ? was : { views, x, width }));
     };
     measure();
     const watcher = new ResizeObserver(measure);
     for (const tab of tabs) watcher.observe(tab);
     return () => watcher.disconnect();
-  }, [bar, chosen]);
-  return mark;
+  }, [bar, chosen, views]);
+  // The mark of other views doesn't travel to these. It's simply there.
+  return mark?.views === views ? mark : undefined;
 };
 /** Where a key leads. In a language that's read from the right, the left arrow goes on. */
-const stepOf = (key: string, isFromRight: boolean, at: number, count: number): number | undefined => {
-  const on = isFromRight ? 'ArrowLeft' : 'ArrowRight';
-  const back = isFromRight ? 'ArrowRight' : 'ArrowLeft';
+const stepOf = (key: string, isRtl: boolean, at: number, count: number): number | undefined => {
+  const on = isRtl ? 'ArrowLeft' : 'ArrowRight';
+  const back = isRtl ? 'ArrowRight' : 'ArrowLeft';
   const steps: Record<string, number> = { [on]: (at + 1) % count, [back]: (at - 1 + count) % count };
   return { ...steps, Home: 0, End: count - 1 }[key];
 };
@@ -60,12 +73,12 @@ export const Segments = <T extends string = string>({
   const mark = useMark(
     bar,
     items.findIndex((item) => item.id === value),
+    items.map((item) => item.id).join(),
   );
   const walk = (event: KeyboardEvent<HTMLDivElement>) => {
     const tabs = [...event.currentTarget.querySelectorAll<HTMLElement>('[role=tab]')];
     const at = tabs.indexOf(event.target as HTMLElement);
-    const isFromRight = getComputedStyle(event.currentTarget).direction === 'rtl';
-    const next = stepOf(event.key, isFromRight, at, tabs.length);
+    const next = stepOf(event.key, isFromRight(event.currentTarget), at, tabs.length);
     const item = next === undefined ? undefined : items[next];
     if (next === undefined || !item) return;
     event.preventDefault();
