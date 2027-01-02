@@ -89,18 +89,13 @@
     return state;
   };
   const atEnd = (rate, next, end) => (rate > 0 ? next >= end : rate < 0 && next <= 0);
-  const place = (animation) => {
-    const end = Number(animation.effect?.getComputedTiming().endTime ?? 0);
-    if (stopped.has(animation)) {
-      const state = started.get(animation);
-      if (state && !state.finished) {
-        state.at = now;
-        animation.currentTime = state.position;
-      }
-      return;
-    }
-    const state = begin(animation, end);
+  const still = (animation) => {
+    const state = started.get(animation);
     if (!state || state.finished) return;
+    state.at = now;
+    animation.currentTime = state.position;
+  };
+  const move = (animation, state, end) => {
     const rate = animation.playbackRate;
     const next = state.position + (now - state.at) * rate;
     state.at = now;
@@ -109,6 +104,13 @@
       animation.finish();
       state.finished = true;
     } else animation.currentTime = next;
+  };
+  const place = (animation) => {
+    if (stopped.has(animation)) return still(animation);
+    const end = Number(animation.effect?.getComputedTiming().endTime ?? 0);
+    const state = begin(animation, end);
+    if (!state || state.finished) return;
+    move(animation, state, end);
   };
   const placeAnimations = async () => {
     for (const animation of document.getAnimations()) {
