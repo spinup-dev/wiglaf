@@ -22,12 +22,15 @@ import { NOW } from './core.ts';
 export const WS = 'ws-fake' as WorkspaceId;
 export const WS_B = 'ws-fake-b' as WorkspaceId;
 export const USER = 'user-fake' as UserId;
+export const USER_B = 'user-fake-b' as UserId;
 export const AGENT = 'agent-fake' as AgentId;
 export const HAND = 'hand-fake' as HandId;
+export const HAND_B = 'hand-fake-b' as HandId;
 export const CONNECTION = 'conn-1' as ConnectionId;
 const HELPER = 'helper-fake' as HelperId;
 export const TASK = 'task-fake' as TaskId;
 export const APPROVAL = 'approval-fake' as ApprovalId;
+export const APPROVAL_B = 'approval-fake-b' as ApprovalId;
 export const REF = 'item://docs/doc/fake-1' as Ref;
 
 export const sampleCaller = (overrides: Partial<Caller> = {}): Caller => ({

@@ -5,8 +5,8 @@
 //   node build/local.mjs reopen K05          a checker found a fault: open the packet for a builder again
 //   node build/local.mjs state               what is ready, taken and done
 import { execFileSync, spawnSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { basename, join, relative } from 'node:path';
 import { git, jobsOf, json, readRules, ROOT, waitsFor } from './lib.mjs';
 
 const [, , action, name = ''] = process.argv;
@@ -45,7 +45,10 @@ const saveLedger = (where, next) => {
   const { message, ...kept } = next;
   writeFileSync(join(where, 'build/ledger.json'), `${JSON.stringify(kept, null, 1)}\n`);
   at(['add', '-f', '--', 'build/ledger.json'], where);
+  // A second round of a job that is already in changes nothing here, and git makes no empty commit.
+  if (tryAt(['diff', '--cached', '--quiet', 'HEAD', '--', 'build/ledger.json'], where) !== null) return false;
   at(['commit', '-q', '-m', message], where);
+  return true;
 };
 
 const take = (job) => {
@@ -56,7 +59,7 @@ const take = (job) => {
     console.log(`Resumed job/${job}.\nNext: GATE_BASE=main pnpm gate ${job}`);
     return;
   }
-  const merged = new Set(ledger().merged ?? []);
+  const merged = new Set(ledger(primary()).merged ?? []);
   if (merged.has(job)) stop(`${job} is already in the ledger. If you must build it again: node build/local.mjs reopen ${job.split('-')[0]}`);
   const d = dirty();
   if (d) stop(['You have changes that are not committed. Commit them first, then take a job.', d].join('\n'));
@@ -73,6 +76,48 @@ const gate = (job) => {
   return r.status ?? 1;
 };
 
+/** Why pnpm calls an install old, or nothing. It compares package.json files, catalogs, lock file and its own note of the last install, in
+ *  a tenth of a second, and installs nothing. It can't see a file that is gone or changed inside node_modules, nor what pnpm gen or cargo makes. */
+const oldInstall = (where) => {
+  // pnpm turns this look off for whatever it starts itself, in the same variable, and the variable wins over a flag.
+  const env = { ...process.env, pnpm_config_verify_deps_before_run: 'error' };
+  const ran = spawnSync('pnpm', ['exec', 'node', '--version'], { cwd: where, encoding: 'utf8', env });
+  if (ran.status === 0) return '';
+  const said = `${ran.stdout ?? ''}${ran.stderr ?? ''}${ran.error ?? ''}`.trim();
+  return /^\s*× (.+)$/m.exec(said)?.[1] ?? (said || 'pnpm gave no reason');
+};
+
+/** Where the gate leaves what the tests of a packet said: Vitest's in one file, the browser's in the other. */
+const SAID = { vitest: 'test-results/vitest.json', browser: 'test-results/pictures.jsonl' };
+/** The tests that fail in a check job's green gate: the ones it names as "fails, so F14 opens again", by the same rule, and the browser's, which
+ *  it lets through without a word. A test that left no result is no pass: then nobody knows, and this throws. */
+const failingTests = (folder) => {
+  const tests = plain(['ls-files', '-z', '--', folder]).split('\0');
+  const failing = [];
+  const wanted = tests.filter((path) => path.endsWith('.test.ts'));
+  if (wanted.length) {
+    const files = new Map(JSON.parse(readFileSync(join(ROOT, SAID.vitest), 'utf8')).testResults.map((f) => [relative(ROOT, f.name), f]));
+    const unread = wanted.filter((path) => !files.has(path));
+    if (unread.length) throw new Error(`${SAID.vitest} says nothing of ${unread.join(', ')}`);
+    for (const [path, file] of files) {
+      const bad = file.assertionResults.filter((a) => a.status !== 'passed');
+      if (bad.length) failing.push(...bad.map((a) => `${path}: ${a.fullName}`));
+      else if (file.status !== 'passed' || !file.assertionResults.length) failing.push(path);
+    }
+  }
+  const specs = tests.filter((path) => path.startsWith(`${folder}/found/`) && path.endsWith('.spec.ts'));
+  if (specs.length) {
+    const lines = readFileSync(join(ROOT, SAID.browser), 'utf8').split('\n').filter(Boolean);
+    const status = new Map(lines.map((line) => JSON.parse(line)).map((r) => [r.id, r.status]));
+    for (const path of specs) {
+      const said = status.get(basename(path, '.spec.ts'));
+      if (said !== 'pass' && said !== 'fail') throw new Error(`${SAID.browser} says nothing of ${path}`);
+      if (said === 'fail') failing.push(path);
+    }
+  }
+  return failing;
+};
+
 const land = (job) => {
   if (!job) stop('Say which job: node build/local.mjs land K05-build');
   if (current() !== `job/${job}`) stop(`You're not on job/${job}. Run: node build/local.mjs take ${job}`);
@@ -80,6 +125,9 @@ const land = (job) => {
   if (tryAt(['diff', '--name-only', 'main', '--', 'build/local.mjs'], ROOT)) {
     stop('build/local.mjs here is older than main\'s. Run `git merge main`, then land again.');
   }
+  const home = primary();
+  const old = oldInstall(home);
+  if (old) stop(`The install in ${home} is old: ${old}. Nothing is merged. Run \`pnpm install\` there, then land again.`);
   const made = isMade();
   const changed = plain(['diff', '--name-only', 'HEAD']).split('\n').filter(Boolean);
   if (changed.some((p) => !made.test(p))) stop('You have changes that are not committed. Commit them first.');
@@ -89,14 +137,21 @@ const land = (job) => {
     tryAt(['merge', '--abort'], ROOT);
     stop(`${job} and main change the same lines. Merge main into job/${job}, settle it, then land again.`);
   }
+  // What an earlier run left must not pass for what this one says.
+  for (const path of Object.values(SAID)) rmSync(join(ROOT, path), { force: true });
   if (gate(job) !== 0) stop(`${job} is not green against main. Mend it, then land again.`);
   const [id, kind] = job.split('-');
   const { packets } = json('build/packets.json');
   const packet = packets.find((p) => p.id === id) ?? stop(`There's no packet ${id}.`);
-  const home = primary();
+  let failing = [];
+  try {
+    if (kind === 'check') failing = failingTests(packet.tests);
+  } catch (error) {
+    stop(`The gate is green, but what ${job} found can't be read: ${error.message}\nNothing is merged, and the ledger is as it was.`);
+  }
   const head = plain(['rev-parse', 'job/' + job]);
   at(['checkout', '-q', 'main'], home);
-  // main may have moved since the gate ran; a merge that changes anything gets the gate again, home.
+  // main may have moved since the gate ran. Nothing looks at that again, so land one job at a time.
   if (tryAt(['merge', '-q', '--no-ff', '--no-edit', '-m', `${job}: ${packet.title}`, head], home) === null) {
     at(['merge', '--abort'], home);
     stop(`${job} and main change the same lines. Merge main into job/${job} in its own folder, settle it, gate, land again.`);
@@ -111,23 +166,20 @@ const land = (job) => {
   if (mending.size) next.mending = [...mending].sort();
   else delete next.mending;
   next.message = `${job} is in`;
-  saveLedger(home, next);
+  const isNew = saveLedger(home, next);
   tryAt(['branch', '-D', `job/${job}`], home);
-  console.log(`${job} is on main. The ledger says so.`);
-  if (kind === 'check') {
+  console.log(`${job} is on main. The ledger ${isNew ? 'says so' : 'already said so, and stays as it was'}.`);
+  if (failing.length) {
     // A checker's failing test is meant to land and open the packet again for a builder.
-    const ran = spawnSync('node', ['tools/gate/main.ts', job], { cwd: home, stdio: 'pipe', env: { ...process.env, GATE_BASE: 'HEAD' } });
-    if (ran.status !== 0) {
-      const after = ledger(home);
-      const m = new Set(after.mending ?? []);
-      const done = new Set((after.merged ?? []).filter((j) => j !== `${id}-build` && j !== `${id}-check`));
-      m.add(id);
-      after.merged = [...done].sort();
-      after.mending = [...m].sort();
-      after.message = `${id} is open again: its checker found a fault`;
-      saveLedger(home, after);
-      console.log(`${id} is open again for a builder (mending).`);
-    }
+    const after = ledger(home);
+    const m = new Set(after.mending ?? []);
+    const done = new Set((after.merged ?? []).filter((j) => j !== `${id}-build` && j !== `${id}-check`));
+    m.add(id);
+    after.merged = [...done].sort();
+    after.mending = [...m].sort();
+    after.message = `${id} is open again: its checker found a fault`;
+    saveLedger(home, after);
+    console.log(`${id} is open again for a builder (mending). These fail:\n- ${failing.join('\n- ')}`);
   }
 };
 
