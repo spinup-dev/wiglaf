@@ -24,9 +24,8 @@ const useMark = (active: number, boxes: Box[], reduce: boolean) => {
   const box = boxes[active];
   useEffect(() => {
     if (!box) return;
-    const spec = beat('choose', 'mark', 'x');
-    run(markX, box.x, spec, reduce);
-    run(markW, box.w, spec, reduce);
+    markW.setValue(box.w);
+    run(markX, box.x, beat('choose', 'mark', 'x'), reduce);
   }, [box, markX, markW, reduce]);
   return { markX, markW };
 };

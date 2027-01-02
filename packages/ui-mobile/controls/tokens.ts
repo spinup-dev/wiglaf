@@ -73,6 +73,21 @@ export const run = (value: Animated.Value, to: number, spec: Beat, reduce: boole
   }).start();
 };
 
+/** Move a value that changes layout (height or width), without the native driver. */
+export const runLayout = (value: Animated.Value, to: number, spec: Beat, reduce: boolean): void => {
+  if (reduce) {
+    value.setValue(to);
+    return;
+  }
+  Animated.timing(value, {
+    toValue: to,
+    duration: spec.duration,
+    delay: spec.delay,
+    easing: spec.easing,
+    useNativeDriver: false,
+  }).start();
+};
+
 /** Turn a value 0 to 1 again and again, unless less motion was asked for. Returns the stop. */
 export const spin = (value: Animated.Value, spec: Beat, reduce: boolean): (() => void) => {
   if (reduce) {

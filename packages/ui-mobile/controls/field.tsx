@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Animated, Text, TextInput, View } from 'react-native';
 import { Icon } from './icon.tsx';
 import { M } from './metrics.ts';
-import { beat, F, leading, type Palette, run, type Tone, useReduceMotion, useTone } from './tokens.ts';
+import { beat, F, leading, type Palette, run, runLayout, type Tone, useReduceMotion, useTone } from './tokens.ts';
 
 export type FieldKind = 'text' | 'number' | 'date' | 'secret';
 
@@ -43,10 +43,10 @@ const useWhy = (hasError: boolean, reduce: boolean) => {
   const opacity = useRef(new Animated.Value(hasError ? 1 : 0)).current;
   useEffect(() => {
     if (hasError) {
-      run(height, M.whyH, beat('fieldWrong', 'why', 'h', 0), reduce);
+      runLayout(height, M.whyH, beat('fieldWrong', 'why', 'h', 0), reduce);
       run(opacity, 1, beat('fieldWrong', 'why', 'opacity', 0), reduce);
     } else {
-      run(height, 0, beat('fieldWrong', 'why', 'h', 1), reduce);
+      runLayout(height, 0, beat('fieldWrong', 'why', 'h', 1), reduce);
       run(opacity, 0, beat('fieldWrong', 'why', 'opacity', 1), reduce);
     }
   }, [hasError, height, opacity, reduce]);
