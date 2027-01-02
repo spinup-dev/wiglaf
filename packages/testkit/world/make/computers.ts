@@ -2,6 +2,7 @@ import type { Computer, Millis } from '../../../protocol/src/index.ts';
 import { hasCome, isOver, momentOf } from '../clock.ts';
 import { handId, helperId, taskId } from '../ids.ts';
 import type { Story, StoryComputer } from '../story.ts';
+import { MEERA, type Owned } from '../whose.ts';
 
 const KIND: Readonly<Record<StoryComputer['kind'], Computer['kind']>> = {
   task: 'sandbox_t2',
@@ -24,7 +25,13 @@ const whileItRuns = (row: StoryComputer): Partial<Computer> => ({
   })),
 });
 
-const makeComputer = (row: StoryComputer, at: Millis): Computer => {
+/** From the moment of her evening screen Scout no longer reads portfolios: he narrowed them to two. */
+const isDoing = (row: StoryComputer, { live }: Story, at: Millis): boolean =>
+  row.task !== 'photographers' || !hasCome(at, live.night.at);
+
+const makeComputer = (told: StoryComputer, story: Story, at: Millis): Computer => {
+  const { doing, ...rest } = told;
+  const row: StoryComputer = doing !== undefined && isDoing(told, story, at) ? told : rest;
   const stopped = hasStopped(row, at);
   return {
     handId: handId(row.id),
@@ -43,5 +50,8 @@ const makeComputer = (row: StoryComputer, at: Millis): Computer => {
   };
 };
 
-export const makeComputers = (story: Story, at: Millis): Computer[] =>
-  story.computers.rows.filter((row) => !row.since || hasCome(at, row.since)).map((row) => makeComputer(row, at));
+/** The kept one is Lantern's. The others work for Meera's tasks, and the Mac is her own. */
+export const makeComputers = (story: Story, at: Millis): Owned<Computer>[] =>
+  story.computers.rows
+    .filter((row) => !row.since || hasCome(at, row.since))
+    .map((row) => ({ whose: row.kind === 'kept' ? 'team' : MEERA, it: makeComputer(row, story, at) }));

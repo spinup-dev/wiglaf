@@ -73,6 +73,8 @@ export type LanternWorld = {
   brief: Brief | null;
   bases: readonly Base[];
   records: readonly RecordRow[];
+  /** How many helpers work on things this person can't open. A number, and nothing of what they do. */
+  moreRuns: number;
   /** The plain card of everything that has an address. */
   items: Readonly<Record<Ref, CardModel>>;
   /** The number behind a "Call" button. The story has none, so these are numbers nobody can have. */

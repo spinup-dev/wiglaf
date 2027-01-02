@@ -4,6 +4,7 @@ import { DAY, hasCome, isOver, momentOf } from '../clock.ts';
 import { CUSTOMERS, GMAIL, taskId, userId } from '../ids.ts';
 import { refOf } from '../items.ts';
 import type { Story } from '../story.ts';
+import { type Owned, own } from '../whose.ts';
 import { fileRef } from './files.ts';
 
 type Effect = Pick<Approval, 'yesLabel' | 'destination'> &
@@ -168,8 +169,8 @@ const makeApproval = (card: Card, at: Millis): Approval => ({
   ...(isOver(at, card.yes) ? decided(card) : {}),
 });
 
-/** The cards of one person. Only those whose words the story has: a yes it only mentions is in the log and not here. */
-export const makeApprovals = (story: Story, at: Millis, whose: string): Approval[] =>
+/** Each card is for the one who is asked. Only those whose words the story has: a yes it only mentions is in the log and not here. */
+export const makeApprovals = (story: Story, at: Millis): Owned<Approval>[] =>
   [badges(story), answerToKiran(story), ...signUpCards, changeStages(story)]
-    .filter((card) => card.whose === whose && hasCome(at, card.asked))
-    .map((card) => makeApproval(card, at));
+    .filter((card) => hasCome(at, card.asked))
+    .flatMap((card) => own([card.whose], [makeApproval(card, at)]));

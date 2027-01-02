@@ -4,7 +4,20 @@
   "why": "day_over",
   "title": "That’s everything for today",
   "line": "Nothing needs you until the morning.",
-  "queries": {},
+  "queries": {
+    "done": {
+      "command": "tasks.list",
+      "args": {
+        "show": "done"
+      }
+    },
+    "scout": {
+      "command": "tasks.get",
+      "args": {
+        "taskId": "task_photographers"
+      }
+    }
+  },
   "parts": [
     {
       "id": "done",
