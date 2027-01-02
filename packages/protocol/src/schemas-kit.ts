@@ -11,6 +11,19 @@ export const o = <S extends ZodRawShape>(m: Mode, shape: S): ZodObject<S> =>
 export const u = (parts: readonly ZodType[]): ZodType =>
   z.union(parts as unknown as readonly [ZodType, ...ZodType[]]);
 
+const recordSchemas = new WeakMap<object, unknown>();
+
+/** A record with any string keys, kept exactly as they came: JSON allows a key named __proto__, which z.record drops. */
+export const record = (): ZodType<Record<string, unknown>> => {
+  const schema = z.custom<Record<string, unknown>>(z.core.util.isPlainObject);
+  recordSchemas.set(schema, { type: 'object', propertyNames: { type: 'string' }, additionalProperties: {} });
+  return schema;
+};
+
+/** The JSON Schema of an open record from `record()`, which a custom schema cannot describe itself. */
+export const recordSchemaOf = (schema: unknown): unknown =>
+  typeof schema === 'object' && schema !== null ? recordSchemas.get(schema) : undefined;
+
 export const id = <K extends string>(): ZodType<Id<K>> =>
   z.string().min(1) as unknown as ZodType<Id<K>>;
 
