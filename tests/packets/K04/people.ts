@@ -104,12 +104,14 @@ const isHidden = (caller: Caller, on: Ref | ActorKey): boolean =>
 const isChannel = (on: Ref | ActorKey | undefined): boolean => Array.isArray(on) && on[2] === CHANNEL;
 
 /** The table of 5.1, and nothing kinder. "Members may add tools" is off. */
+const mayBe = (caller: Caller, right: Right, on?: Ref | ActorKey): boolean => {
+  const may = RIGHTS[right][caller.role];
+  return may === 'their_channels' ? isChannel(on) : may !== 'no' && may !== 'if_allowed';
+};
 export const accessOf = (): Pick<Doors['access'], 'require'> => ({
-  require: async (caller, right: Right, on) => {
+  require: async (caller, right, on) => {
     if (on !== undefined && isHidden(caller, on)) return fail('NOT_FOUND');
-    const may = RIGHTS[right][caller.role];
-    if (may === 'their_channels') return isChannel(on) ? okVoid() : fail('NOT_ALLOWED');
-    return may === 'no' || may === 'if_allowed' ? fail('NOT_ALLOWED') : okVoid();
+    return mayBe(caller, right, on) ? okVoid() : fail('NOT_ALLOWED');
   },
 });
 export const ownAgentOf = async (caller: Caller): Promise<Result<AgentId>> => {

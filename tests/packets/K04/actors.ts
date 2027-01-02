@@ -83,7 +83,8 @@ export class FakeActors implements Pick<Doors['actors'], 'run' | 'send'> {
     this.now = now;
   }
 
-  async run(to: ActorKey, caller: Caller, command: string, input: unknown, key: string): Promise<CommandAnswer> {
+  async run(...asked: Parameters<Doors['actors']['run']>): Promise<CommandAnswer> {
+    const [to, caller, command, input, key] = asked;
     this.happened.reached.push({ to, caller, command, input, key });
     await gap();
     const entry = this.commands.find(({ id }) => id === command);

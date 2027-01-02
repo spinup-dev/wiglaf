@@ -41,11 +41,13 @@ export const routeCases = async (api: Api): Promise<RouteCase[]> => {
   await api.press('test.post', { text: 'one' });
   await api.press('test.post', { text: 'two' });
   const [first, second] = api.cards;
-  const url = String(
-    fieldOf(await api.ask('POST', `${IN_LANTERN}/connections/google/start`, { body: {} }), 'url') ??
-      'https://x.example',
-  );
+  const way = await api.ask('POST', `${IN_LANTERN}/connections/google/start`, { body: {} });
+  const url = String(fieldOf(way, 'url') ?? 'https://x.example');
   const state = new URL(url).searchParams.get('state') ?? '';
+  // The browser that began it, with whatever it was given to keep.
+  const cookie = ['session=meera', ...[way.headers['set-cookie'] ?? []].flat().map((line) => line.split(';')[0])].join(
+    '; ',
+  );
   const json = (name: string, path: string, status: number, body: unknown): RouteCase => ({
     ...{ name, method: 'POST', path, sent: { body }, status, takesJson: true },
   });
@@ -83,7 +85,7 @@ export const routeCases = async (api: Api): Promise<RouteCase[]> => {
     json('signing in to an app', `${IN_LANTERN}/connections/slack/start`, 200, {}),
     {
       ...{ name: 'the way back from an app', method: 'GET', status: 302, takesJson: false },
-      ...{ path: `/oauth/google/return?state=${encodeURIComponent(state)}&code=a-code`, sent: {} },
+      ...{ path: `/oauth/google/return?state=${encodeURIComponent(state)}&code=a-code`, sent: { headers: { cookie } } },
     },
     {
       ...{ name: 'the OpenAPI file', method: 'GET', path: '/api/v1/openapi.json', sent: {}, status: 200 },
