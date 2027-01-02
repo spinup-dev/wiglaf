@@ -1,0 +1,82 @@
+{
+  "id": "live_venue_visit",
+  "catalog": "parts@1",
+  "why": "arriving",
+  "title": "12 minutes to the Glasshouse",
+  "line": "Anu meets you at the side gate.",
+  "queries": {},
+  "parts": [
+    {
+      "id": "way",
+      "size": "main",
+      "body": {
+        "part": "way",
+        "to": "item://calendar/event/venue-visit",
+        "buttons": [
+          {
+            "label": "Call Anu",
+            "action": {
+              "kind": "call",
+              "ref": "item://contacts/person/anu"
+            }
+          },
+          {
+            "label": "I’m late",
+            "action": {
+              "kind": "say",
+              "text": "Tell Anu I’m late"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "look",
+      "size": "main",
+      "body": {
+        "part": "check_list",
+        "title": "Look at these 3 there",
+        "items": [
+          {
+            "id": "power",
+            "text": "Power for the band",
+            "detail": "The quote doesn’t say how much",
+            "from": "item://docs/question/power-for-the-band"
+          },
+          {
+            "id": "rain",
+            "text": "Rain plan",
+            "detail": "Where do 80 people stand?",
+            "from": "item://docs/question/rain-plan"
+          },
+          {
+            "id": "side-gate",
+            "text": "Side gate after 9 PM",
+            "detail": "For the caterer’s van",
+            "from": "item://docs/question/side-gate-after-9-pm"
+          }
+        ]
+      }
+    }
+  ],
+  "chips": [],
+  "madeFrom": [
+    {
+      "text": "Your calendar says “Venue visit”, 11 AM",
+      "ref": "item://calendar/event/venue-visit"
+    },
+    {
+      "text": "Anu wrote about the side gate at 9:10 AM",
+      "ref": "item://mail/message/friday-1799379600000"
+    },
+    {
+      "text": "The 3 questions are from “Venue comparison”",
+      "ref": "item://docs/doc/venue-comparison"
+    }
+  ],
+  "picks": {},
+  "privacy": "private_no_train",
+  "madeBy": "rules",
+  "madeAt": 1799385480000,
+  "kept": false
+}
