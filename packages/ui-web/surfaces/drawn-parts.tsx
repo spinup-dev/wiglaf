@@ -33,8 +33,8 @@ const RowSample = ({
   isDisabled?: boolean;
   isChosen?: boolean;
   isUnread?: boolean;
-}) => (
-  <div className={`relative flex w-420 shrink-0 ${isDisabled ? 'opacity-50' : ''}`.trim()}>
+}) => {
+  const row = (
     <Row
       lead={<HelperTile trade="writing" size="normal" />}
       title={COPY.rowTitle}
@@ -48,9 +48,11 @@ const RowSample = ({
           <Icon name="chevron-right" size={16} />
         </span>
       }
+      {...(isDisabled ? { className: 'w-420 flex-none' } : {})}
     />
-  </div>
-);
+  );
+  return isDisabled ? row : <div className="relative flex w-420 shrink-0">{row}</div>;
+};
 
 const SmallRowSample = ({ isChosen = false }: { isChosen?: boolean }) => (
   <Row
@@ -153,7 +155,9 @@ export const layoutParts: Record<string, Record<string, ComponentType>> = {
         here="/"
         items={NAV_ITEMS}
         channels={CHANNELS}
+        channelsLabel={COPY.channels}
         helpers={HELPERS}
+        helpersLabel={COPY.workingNow}
         account={ACCOUNT}
         navLabel={COPY.mainNav}
         className="h-900"
