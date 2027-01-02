@@ -48,7 +48,7 @@ const batch2 = (M: Mode): Record<string, CommandIo> => ({
   "browser.look": { input: K.o(M, { "what": z.string().optional() }), output: K.andSchema(M, [D.fromOutside(M), K.o(M, { "pictureKey": z.string() })]) },
   "browser.click": { input: K.o(M, { "on": z.string(), "why": z.string() }), output: D.fromOutside(M) },
   "browser.type": { input: K.o(M, { "into": z.string(), "text": z.string() }), output: K.none() },
-  "browser.submit": { input: K.o(M, { "on": z.string(), "what": z.string(), "fields": z.record(z.string(), z.string()) }), output: D.fromOutside(M) },
+  "browser.submit": { input: K.o(M, { "on": z.string(), "what": z.string(), "fields": K.record(z.string()) }), output: D.fromOutside(M) },
   "browser.hand_over": { input: K.o(M, { "reason": K.u([z.literal("captcha"), z.literal("2fa"), z.literal("login"), z.literal("payment")]) }), output: K.o(M, { "asked": z.literal(true) }) },
   "live.start": { input: K.o(M, { "job": z.string(), "capUsd": z.number().optional() }), output: K.o(M, { "runId": K.id<'run'>() }) },
   "live.stop": { input: K.o(M, { "runId": K.id<'run'>() }), output: K.none() },
@@ -187,7 +187,7 @@ const batch6 = (M: Mode): Record<string, CommandIo> => ({
   "dashboards.get": { input: K.o(M, { "ref": K.ref() }), output: K.o(M, { "title": z.string(), "hash": z.string(), "charts": z.array(K.o(M, { "id": z.string(), "title": z.string(), "sql": z.string(), "as": z.string() })), "sources": z.array(K.ref()) }) },
   "dashboards.change": { input: K.andSchema(M, [K.o(M,{ref:K.ref(),baseHash:z.string().optional()}), K.o(M, { "ops": z.array(D.nodeOp(M)) })]), output: K.o(M,{hash:z.string(),version:z.number()}) },
   "dashboards.ask": { input: K.o(M, { "ref": K.ref(), "sql": z.string() }), output: K.o(M, { "columns": z.array(z.string()), "rows": z.array(z.array(z.unknown())) }) },
-  "designs.get": { input: K.o(M, { "ref": K.ref() }), output: K.o(M, { "title": z.string(), "hash": z.string(), "frames": z.array(z.unknown()), "system": K.ref().optional(), "tokens": z.record(z.string(), z.string()) }) },
+  "designs.get": { input: K.o(M, { "ref": K.ref() }), output: K.o(M, { "title": z.string(), "hash": z.string(), "frames": z.array(z.unknown()), "system": K.ref().optional(), "tokens": K.record(z.string()) }) },
   "designs.change": { input: K.andSchema(M, [K.o(M,{ref:K.ref(),baseHash:z.string().optional()}), K.o(M, { "ops": z.array(D.nodeOp(M)) })]), output: K.o(M,{hash:z.string(),version:z.number()}) },
   "designs.set_token": { input: K.andSchema(M, [K.o(M,{ref:K.ref(),baseHash:z.string().optional()}), K.o(M, { "token": z.string(), "value": z.string() })]), output: K.andSchema(M, [K.o(M,{hash:z.string(),version:z.number()}), K.o(M, { "changed": z.array(K.ref()) })]) },
   "motion.get": { input: K.o(M, { "ref": K.ref() }), output: K.o(M, { "title": z.string(), "hash": z.string(), "scenes": z.array(K.o(M, { "id": z.string(), "title": z.string(), "ms": z.number(), "words": z.string() })) }) },
@@ -221,7 +221,7 @@ const batch7 = (M: Mode): Record<string, CommandIo> => ({
   "records.save_view": { input: K.o(M, { "baseId": K.id<'base'>(), "table": z.string(), "view": K.andSchema(M, [K.omitSchema(M, D.recordView(M), ["id"]), K.o(M, { "id": z.string().optional() })]) }), output: D.recordView(M) },
   "records.set_field": { input: K.o(M, { "baseId": K.id<'base'>(), "table": z.string(), "field": K.andSchema(M, [K.omitSchema(M, D.field(M), ["id"]), K.o(M, { "id": z.string().optional() })]) }), output: D.field(M) },
   "records.create_base": { input: K.o(M, { "template": z.string(), "name": z.string() }), output: D.base(M) },
-  "records.import": { input: K.o(M, { "baseId": K.id<'base'>(), "table": z.string(), "from": K.ref(), "map": z.record(z.string(), z.string()) }), output: K.o(M, { "added": z.number(), "skipped": z.array(K.o(M, { "row": z.number(), "why": z.string() })) }) },
+  "records.import": { input: K.o(M, { "baseId": K.id<'base'>(), "table": z.string(), "from": K.ref(), "map": K.record(z.string()) }), output: K.o(M, { "added": z.number(), "skipped": z.array(K.o(M, { "row": z.number(), "why": z.string() })) }) },
 });
 
 const batch8 = (M: Mode): Record<string, CommandIo> => ({
@@ -258,7 +258,7 @@ const batch8 = (M: Mode): Record<string, CommandIo> => ({
 const batch9 = (M: Mode): Record<string, CommandIo> => ({
   "privacy.jobs": { input: K.nothing(M), output: z.array(K.o(M, { "id": z.string(), "kind": K.u([z.literal("export"), z.literal("import"), z.literal("delete_me"), z.literal("delete_workspace")]), "state": K.u([z.literal("waiting"), z.literal("working"), z.literal("done"), z.literal("failed")]), "url": z.string().optional(), "endsAt": z.number().optional(), "partsDone": z.array(z.string()) })) },
   "privacy.import": { input: K.o(M, { "from": K.ref(), "of": K.u([z.literal("chatgpt"), z.literal("claude"), z.literal("gemini"), z.literal("ours")]) }), output: K.o(M, { "jobId": z.string() }) },
-  "privacy.delete_me": { input: K.o(M, { "newOwners": z.record(z.string(), K.id<'user'>()) }), output: K.o(M, { "jobId": z.string() }) },
+  "privacy.delete_me": { input: K.o(M, { "newOwners": K.record(K.id<'user'>()) }), output: K.o(M, { "jobId": z.string() }) },
   "devices.list": { input: K.nothing(M), output: z.array(D.device(M)) },
   "devices.rename": { input: K.o(M, { "id": K.id<'device'>(), "name": z.string() }), output: K.none() },
   "devices.sign_out": { input: K.u([K.o(M, { "id": K.id<'device'>() }), z.literal("all_others")]), output: K.none() },
@@ -309,7 +309,7 @@ const batch10 = (M: Mode): Record<string, CommandIo> => ({
   "company.add_domain": { input: K.o(M, { "domain": z.string() }), output: K.o(M, { "dns": K.o(M, { "name": z.string(), "value": z.string() }) }) },
   "company.check_domain": { input: K.o(M, { "domain": z.string() }), output: K.o(M, { "verified": z.boolean() }) },
   "company.set_sign_in": { input: K.u([K.o(M, { "kind": K.u([z.literal("oidc"), z.literal("saml")]), "issuer": z.string(), "config": K.record(), "secret": z.string().optional(), "certificate": z.string().optional(), "required": z.boolean() }), z.null()]), output: K.none() },
-  "company.set_directory": { input: K.o(M, { "on": z.boolean(), "groupRoles": z.record(z.string(), K.u([z.literal("admin"), z.literal("member")])) }), output: K.o(M, { "token": z.string().optional() }) },
+  "company.set_directory": { input: K.o(M, { "on": z.boolean(), "groupRoles": K.record(K.u([z.literal("admin"), z.literal("member")])) }), output: K.o(M, { "token": z.string().optional() }) },
   "company.sync_directory": { input: K.nothing(M), output: K.o(M, { "people": z.number() }) },
   "company.set_keeping": { input: K.u([K.o(M, { "channel": K.id<'agent'>().optional(), "of": K.u([z.literal("chats"), z.literal("log")]), "days": K.u([z.number(), z.null()]) }), K.o(M, { "leaverChats": K.u([z.literal("keep"), z.literal("delete")]) })]), output: K.none() },
   "company.set_hold": { input: K.o(M, { "name": z.string(), "people": z.array(K.id<'user'>()), "on": z.boolean() }), output: K.none() },
