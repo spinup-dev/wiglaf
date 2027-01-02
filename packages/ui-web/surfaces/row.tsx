@@ -129,9 +129,6 @@ export const Row = ({
   );
   if (!isDisabled) return element(`${base} ${tone} ${className}`);
   // As drawn, the box around it is what fades, so the row keeps its own colors.
-  return (
-    <div className={`${DISABLED} ${isSmall ? '' : 'min-w-0 flex-1'} ${className}`.trim()}>
-      {element(`${base} ${tone} min-w-0 flex-1`)}
-    </div>
-  );
+  const row = element(`${base} ${tone} min-w-0 flex-1`);
+  return <div className={`${DISABLED} ${isSmall ? '' : 'min-w-0 flex-1'} ${className}`.trim()}>{row}</div>;
 };
