@@ -1,7 +1,6 @@
 {
  "merged": [
   "F01-tests",
-  "F02-build",
   "F02-tests",
   "F03-build",
   "F03-tests",
@@ -12,6 +11,7 @@
   "F06-tests",
   "F07-tests",
   "F08-tests",
+  "F09-tests",
   "F10-build",
   "F10-tests",
   "F11-tests",

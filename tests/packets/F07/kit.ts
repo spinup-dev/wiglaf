@@ -58,6 +58,15 @@ export const actState = async (page: Page, state: string): Promise<void> => {
   }
 };
 
+/** Puts one state in the room. A planted case has a way of its own. */
+export type Show = (page: Page, state: string) => Promise<void>;
+export const showPart =
+  (part: string): Show =>
+  async (page, state) => {
+    await mountPart(page, part, state);
+    await actState(page, state);
+  };
+
 export const release = async (page: Page): Promise<void> => {
   await page.mouse.up().catch(() => undefined);
 };
