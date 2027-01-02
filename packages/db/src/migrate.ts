@@ -55,7 +55,7 @@ export const migrate = async (options: MigrateOptions): Promise<{ applied: reado
   await client.connect();
   try {
     // Two programs that start at once: the second waits here, then finds nothing left. The lock ends with the connection.
-    await client.query("SELECT pg_advisory_lock(hashtextextended('wiglaf migrations', 0))");
+    await client.query("SELECT pg_advisory_lock(hashtextextended('migrations.applied', 0))");
     await client.query(LIST);
     const applied = await waiting(client, dir);
     for (const name of applied) await apply(client, dir, name);
