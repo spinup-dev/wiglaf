@@ -5,14 +5,17 @@ import { addHold } from '../lib/pages.ts';
 /** A machine with much to do takes its time between two steps. None of it may count. */
 const WAIT = 120;
 const PAGE =
-  '<!doctype html><div id="box" style="opacity: 0; width: 40px; height: 40px; background: #888">.</div><script>const box = document.getElementById("box"); let ended = 0; const make = () => { const one = box.animate({ opacity: [0, 1] }, { duration: 200, fill: "both" }); one.onfinish = () => { ended += 1; }; return one; }; let one;</script>';
+  '<!doctype html><div id="box" style="opacity: 0; width: 40px; height: 40px; background: #888">.</div><style>@keyframes come { from { opacity: 0 } to { opacity: 1 } } .comes { animation: come 90ms linear both }</style><script>const box = document.getElementById("box"); let ended = 0; const make = () => { const one = box.animate({ opacity: [0, 1] }, { duration: 200, fill: "both" }); one.onfinish = () => { ended += 1; }; return one; }; let one;</script>';
 
 /** At a moment of the held clock: what `reads` should give then, and what the page does next. */
 type Step = { at: number; is?: number | null; reads?: string; next?: string };
-const play = async (page: Page, steps: Step[]): Promise<void> => {
+const open = async (page: Page): Promise<void> => {
   await addHold(page);
   await page.route('http://sample.test/', (route) => route.fulfill({ contentType: 'text/html', body: PAGE }));
   await page.goto('http://sample.test/');
+};
+const play = async (page: Page, steps: Step[]): Promise<void> => {
+  await open(page);
   for (const { at, is, reads = 'Number(getComputedStyle(box).opacity)', next } of steps) {
     await page.waitForTimeout(WAIT);
     await page.evaluate((ms) => window.hold.to(ms), at);
@@ -98,4 +101,41 @@ const CASES: Record<string, Step[]> = {
 for (const [what, steps] of Object.entries(CASES))
   test(`an animation ${what}`, async ({ page }) => {
     await play(page, steps);
+  });
+
+/** What begins between two moments waits for the next one, however long that takes. Each of these lasts 90 ms. */
+const BEGINS = {
+  'a Web Animation': () =>
+    void document.getElementById('box')?.animate({ opacity: [0, 1] }, { duration: 90, fill: 'both' }),
+  'an animation in CSS': () => document.getElementById('box')?.classList.add('comes'),
+  'a transition': () => {
+    const box = document.getElementById('box');
+    if (box) Object.assign(box.style, { transition: 'opacity 90ms linear', opacity: '1' });
+  },
+  'a transition begun while the page is laid out': () => {
+    const box = document.getElementById('box');
+    if (!box) return;
+    new ResizeObserver(() => Object.assign(box.style, { transition: 'opacity 90ms linear', opacity: '1' })).observe(
+      box,
+    );
+  },
+};
+const LONG = 400;
+for (const [what, begin] of Object.entries(BEGINS))
+  test(`${what} stands still between two moments, whatever began it`, async ({ page }) => {
+    await open(page);
+    const opacity = () => page.locator('#box').evaluate((el) => Number(getComputedStyle(el).opacity));
+    await page.evaluate(() => window.hold.to(40));
+    await page.evaluate(() => {
+      const ends = () => (document.body.dataset.ended = 'yes');
+      for (const event of ['transitionend', 'animationend']) addEventListener(event, ends);
+    });
+    await page.evaluate(begin);
+    await page.waitForTimeout(LONG);
+    expect(await opacity()).toBe(0);
+    expect(await page.locator('body').getAttribute('data-ended')).toBe(null);
+    await page.evaluate(() => window.hold.to(85));
+    expect(await opacity()).toBeCloseTo(0.5, 1);
+    await page.evaluate(() => window.hold.to(130));
+    expect(await opacity()).toBe(1);
   });
