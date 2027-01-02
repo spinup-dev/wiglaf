@@ -33,7 +33,9 @@ test('whoever holds the invitation sees who invites and into what, and nothing e
     expect([workspace.name, people.length, invitations.length]).toEqual(['Lantern Events', 3, 1]);
     expect(people.every(({ email, spentUsd }) => email === '' && spentUsd === undefined)).toBe(true);
     expect([usage.models.usd, billing.seats, moreRuns, phones, Object.keys(items).length]).toEqual([0, 1, 0, {}, 3]);
-    expect(Object.entries(rest).filter(([, list]) => list !== null && list.length > 0)).toEqual([]);
+    expect(Object.entries(rest).filter(([, list]) => (Array.isArray(list) ? list.length > 0 : list !== null))).toEqual(
+      [],
+    );
   }
 });
 
