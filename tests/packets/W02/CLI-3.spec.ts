@@ -9,8 +9,14 @@ const CARD = id<'approval'>('card-1');
 const ACTS = ['files.share', 'library.remove', 'people.invite'] as const;
 const OUTPUT = {
   'files.share': { url: 'https://app.test/f/venues' },
-  'library.remove': undefined,
-  'people.invite': { id: 'invitation-1', email: 'dev@example.test', role: 'member', expiresAt: 0 },
+  'library.remove': null,
+  'people.invite': {
+    id: 'invitation-1',
+    email: 'dev@example.test',
+    role: 'member',
+    invitedBy: 'user-meera',
+    expiresAt: 0,
+  },
 };
 const seenOf = (page: Page, name: string): Promise<string[]> =>
   page.evaluate((of) => window.harness.seen[of] ?? [], name);

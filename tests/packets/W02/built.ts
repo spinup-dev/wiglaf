@@ -21,6 +21,7 @@
 // - After hello the client sends `resume` on every line, the first one too. Events flow only after it. replay_done ends the replay.
 //   After reload_needed the screen asks its reads again, once, and the flow goes on from the seq of that line's hello.
 // - Every message with a key gets one command_answer with that key, also a turn and a yes. That's when "the actor has it".
+// - A command that gives nothing is answered with output: null, since JSON would leave out an undefined one.
 // - Commands go over the line, or by POST /api/v1/workspaces/:ws/commands/:id with the Idempotency-Key. Everything else with a key goes over the line.
 // - After a break, what has no answer yet goes out again with its own key, and only after replay_done: a card may have changed meanwhile.
 // - POST .../uploads takes the file itself as the body, with its type in Content-Type and its name in X-File-Name, as encodeURIComponent(name).

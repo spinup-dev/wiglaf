@@ -21,7 +21,8 @@ export interface Act {
 }
 /** What a test makes of a thing that comes in. 'lost before': it never arrives. 'lost after': it's done, and the answer is lost. Both end the line. */
 export type Fate = CommandAnswer | 'lost before' | 'lost after';
-export const DONE: CommandAnswer = { kind: 'done', output: undefined };
+/** A command that gives nothing says null: without `output`, JSON leaves the field out, and the schema of packages/protocol refuses the answer. */
+export const DONE: CommandAnswer = { kind: 'done', output: null };
 /** More than this many events behind, and the client starts again. */
 const MOST_MISSED = 500;
 const riskOf = (what: string): string | undefined => COMMANDS[what as keyof typeof COMMANDS]?.risk;

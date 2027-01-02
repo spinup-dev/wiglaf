@@ -1,6 +1,7 @@
 // What CLI-3 stands on: an act that leaves, costs or deletes is never done before the server says so, and a yes never goes out later than it was meant.
 import { expect, it } from 'vitest';
 import type { CommandAnswer } from '../../../packages/protocol/src/index.ts';
+import { DONE } from './actor.ts';
 import { opened, type Stage, settle, turn, watched, yes } from './kit.ts';
 import { id, MINUTE, SECOND } from './people.ts';
 
@@ -46,7 +47,7 @@ it.each([
   const said = watched(on.client.send(yes(CARD)));
   await settle();
   const before = yesesAt(on).length;
-  on.agent.decide = () => ({ kind: 'done', output: undefined });
+  on.agent.decide = () => DONE;
   on.agent.tell({ type: 'approval_closed', approvalId: CARD, ...how });
   await on.clock.pass(2 * MINUTE);
   expect(yesesAt(on)).toHaveLength(before);
@@ -64,7 +65,7 @@ it('gives back why a yes was refused, and which card took its place', async () =
 
 it('says yes once when the answer to it is lost', async () => {
   const on = await opened();
-  on.agent.decide = (act) => (act.what === 'decide_approval' ? 'lost after' : { kind: 'done', output: undefined });
+  on.agent.decide = (act) => (act.what === 'decide_approval' ? 'lost after' : DONE);
   const said = watched(on.client.send(yes(CARD)));
   await on.clock.pass(2 * MINUTE);
   expect(on.agent.did.map((act) => act.what)).toEqual(['decide_approval']);
@@ -100,7 +101,7 @@ it('makes one card when the answer to an act is lost', async () => {
   const on = await opened();
   let cards = 0;
   on.agent.decide = (act) => {
-    if (act.what !== 'files.share') return { kind: 'done', output: undefined };
+    if (act.what !== 'files.share') return DONE;
     cards += 1;
     return 'lost after';
   };

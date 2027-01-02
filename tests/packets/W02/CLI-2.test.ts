@@ -3,7 +3,7 @@
 import { afterEach, expect, it } from 'vitest';
 import { DONE } from './actor.ts';
 import { type OpenClient, openPhoneDoor } from './built.ts';
-import { type OpenStore, PRIVATE_WORDS, type Stage, settle, stage, textsOf, turn, watched } from './kit.ts';
+import { PRIVATE_WORDS, type Stage, settle, stage, textsOf, turn, watched } from './kit.ts';
 import { contactsOf, HOME, KABIR, KAVERI, KIRAN, LANTERN, MARK, MINUTE, OTHER_MARK, SECOND } from './people.ts';
 import { type OpenPhoneDatabase, phoneDatabase } from './phone-database.ts';
 

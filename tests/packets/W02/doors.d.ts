@@ -1,18 +1,16 @@
 // The two doors of packages/client, as the page of harness.tsx imports them. page.ts puts the real ones in their place.
 declare module 'virtual:client' {
-  import type { ReactNode } from 'react';
-  import type { Hooks } from '../../../packages/protocol/src/index.ts';
-  import type { Door, OpenClient } from './built.ts';
+  type Door = import('./built.ts').Door;
+  type Node = import('react').ReactNode;
+  type Client = import('./built.ts').OpenClient;
 
   export const createClient: Door['createClient'];
-  export const ClientProvider: (props: { client: OpenClient; children?: ReactNode }) => ReactNode;
-  export const useRead: Hooks['useRead'];
-  export const useCommand: Hooks['useCommand'];
-  export const useWire: Hooks['useWire'];
-  export const useConnection: Hooks['useConnection'];
+  export const ClientProvider: (props: { client: Client; children?: Node }) => Node;
+  export const useRead: Door['useRead'];
+  export const useCommand: Door['useCommand'];
+  export const useWire: Door['useWire'];
+  export const useConnection: Door['useConnection'];
 }
 declare module 'virtual:client/web' {
-  import type { WebDoor } from './built.ts';
-
-  export const browserNeeds: WebDoor['browserNeeds'];
+  export const browserNeeds: import('./built.ts').WebDoor['browserNeeds'];
 }
