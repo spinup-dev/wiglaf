@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useEffectEvent, useMemo, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import {
-  type ActorKey,
   COMMANDS,
   type CommandAnswer,
   type Hooks,
@@ -18,16 +17,18 @@ import {
   type WorkspaceId,
   type WriteId,
 } from '../../../protocol/src/index.ts';
+import { NOWHERE } from './me.ts';
 import type { News } from './news.ts';
 import type { Reads } from './reads.ts';
 import type { FakeClient, Line } from './types.ts';
+import { wayOfCommand } from './way.ts';
 
 /** What the hooks stand on. `press` is run() with a key that undo can name. */
 export interface Ground {
   readonly news: News;
   readonly reads: Reads;
   readonly client: Pick<FakeClient, 'send'>;
-  press(command: WriteId, input: unknown, on?: ActorKey): { key: string; answer: Promise<CommandAnswer> };
+  press(command: WriteId, input: unknown): { key: string; answer: Promise<CommandAnswer> };
   me(): Me;
   place(): { ws: WorkspaceId; line: Line };
   onPlace(listener: () => void): () => void;
@@ -46,35 +47,44 @@ const makeUseRead = ({ reads, place, onPlace }: Ground): UseRead => {
   return <C extends ReadId>(command: C, input: InputOf<C>, o?: Parameters<UseRead>[2]) => {
     const { ws } = useSyncExternalStore(onPlace, place, place);
     const key = JSON.stringify([ws, command, input, o?.on]);
-    const look = () => (o?.skip ? loading : reads.stateOf(key, { ws, command, input }));
+    const look = () => (o?.skip || ws === NOWHERE ? loading : reads.stateOf(key, { ws, command, input }));
     const state = useSyncExternalStore(reads.subscribe, look, look);
     const again = useCallback(() => reads.again((_, one) => one === key), [key]);
     return useMemo(() => ({ ...(state as ReadState<OutputOf<C>>), again }), [state, again]);
   };
 };
 
-const makeUseCommand = (ground: Ground): UseCommand => {
-  return <C extends WriteId>(command: C, o?: Parameters<UseCommand>[1]) => {
-    const [state, setState] = useState<PressState<OutputOf<C>>>({ state: 'idle' });
-    const [key, setKey] = useState('');
+const makeUseCommand = ({ press, place, onPlace }: Ground): UseCommand => {
+  return <C extends WriteId>(command: C) => {
+    const { line } = useSyncExternalStore(onPlace, place, place);
+    const [given, setGiven] = useState<PressState<OutputOf<C>>>({ state: 'idle' });
+    /** Only the last press counts: what an earlier one gives comes too late. */
+    const last = useRef('');
+    const settle = useCallback((key: string, state: PressState<OutputOf<C>>) => {
+      if (last.current === key) setGiven(state);
+    }, []);
     const run = useCallback(
       async (input: InputOf<C>) => {
-        const waits = ground.news.line === 'offline' && COMMANDS[command].risk !== 'consequential';
-        setState({ state: waits ? 'waiting_offline' : 'sending' });
-        const pressed = ground.press(command, input, o?.on);
-        setKey(pressed.key);
-        const answer = (await pressed.answer) as CommandAnswer<OutputOf<C>>;
-        setState(pressedOf<C>(answer));
-        return answer;
+        const { key, answer } = press(command, input);
+        last.current = key;
+        setGiven({ state: 'sending' });
+        const came = (await answer) as CommandAnswer<OutputOf<C>>;
+        settle(key, pressedOf<C>(came));
+        return came;
       },
-      [command, o?.on],
+      [command, settle],
     );
     const undo = useCallback(async () => {
-      await ground.press('commands.undo', { idempotencyKey: key }).answer;
-      setState({ state: 'idle' });
-    }, [key]);
-    const canUndo = state.state === 'done' && COMMANDS[command].risk === 'change';
-    return useMemo(() => ({ ...state, run, ...(canUndo ? { undo } : {}) }), [state, run, undo, canUndo]);
+      const key = last.current;
+      const came = await press('commands.undo', { idempotencyKey: key }).answer;
+      settle(key, came.kind === 'failed' ? { state: 'failed', error: came.error } : { state: 'idle' });
+    }, [settle]);
+    const isWaiting = given.state === 'sending' && line === 'offline' && wayOfCommand(command) === 'row';
+    const canUndo = given.state === 'done' && COMMANDS[command].risk === 'change' && command !== 'commands.undo';
+    return useMemo(() => {
+      const shown: PressState<OutputOf<C>> = isWaiting ? { state: 'waiting_offline' } : given;
+      return { ...shown, run, ...(canUndo ? { undo } : {}) };
+    }, [isWaiting, given, run, undo, canUndo]);
   };
 };
 

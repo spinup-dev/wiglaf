@@ -203,7 +203,7 @@ const isBlock = (p) => p.owns.some((o) => /^packages\/blocks\/[^/]+$/.test(o));
 const inGate = (gate) => packets.filter((p) => p.gate === gate && !/^(Q\d+|I\d+|K18)$/.test(p.id)).map((p) => p.id);
 
 for (const p of packets) {
-  if (isBlock(p)) add(p, 'F09', 'F16');                                           // the kit, and Lantern Events to draw
+  if (isBlock(p)) add(p, 'F09', 'F16', 'F17');                                    // the kit, Lantern Events to draw, and the suite that every block runs
   if (/^P\d/.test(p.id)) { add(p, 'F08', 'F09', 'F18', 'M01'); p.read = p.id === 'P08' || p.id === 'P12' ? [8, 10, 14] : [10, 14]; }
 }
 // I packets put a whole gate together. I01 also takes the ground floor, apart from the phone's picture check.
