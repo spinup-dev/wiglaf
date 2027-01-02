@@ -3,13 +3,13 @@ import { hasCome, isOver } from '../clock.ts';
 import { cardOf, refOf } from '../items.ts';
 import type { Story } from '../story.ts';
 import type { LanternWorld } from '../types.ts';
-import { fileRef } from './files.ts';
+import { refOfFile } from './files.ts';
 import { memorySources, sourceRef } from './memory.ts';
 
 type Lists = Omit<LanternWorld, 'items' | 'phones'>;
 
 /** One card for each thing of the lists. What it says is what its row says. */
-const listed = (world: Lists, files: readonly { key: string; title: string; madeBy: string }[]): CardModel[] => [
+const listed = (world: Lists): CardModel[] => [
   ...world.people.map((person) => cardOf(refOf('people/member', person.name), person.name, person.email)),
   ...world.helpers.map((helper) => cardOf(refOf('helpers/helper', helper.name), helper.name, helper.short)),
   ...world.tasks.map((task) =>
@@ -19,7 +19,7 @@ const listed = (world: Lists, files: readonly { key: string; title: string; made
   ...world.mail.map((letter) => cardOf(refOf('mail/message', letter.id), letter.subject, letter.from, letter.line)),
   ...world.calendar.map((event) => cardOf(event.ref, event.title, event.place, event.people.join(', '))),
   ...world.days.map((run) => cardOf(run.ref, run.title)),
-  ...files.map(({ key, title, madeBy }) => cardOf(fileRef(key), title, madeBy)),
+  ...world.files.map((file) => cardOf(refOfFile(file), file.title, file.madeBy)),
   ...world.channels.map((channel) => cardOf(refOf('rooms/channel', channel.name), channel.name, channel.purpose)),
   ...world.computers.map((computer) =>
     cardOf(refOf('computers/computer', computer.name), computer.name, computer.doing),
@@ -111,14 +111,10 @@ const devsMoments = (story: Story, at: Millis): CardModel[] => [
     : []),
 ];
 
-export const makeCards = (
-  story: Story,
-  world: Lists,
-  files: readonly { key: string; title: string; madeBy: string }[],
-): CardModel[] => {
+export const makeCards = (story: Story, world: Lists): CardModel[] => {
   const { at, as } = world.workspace;
   return [
-    ...listed(world, files),
+    ...listed(world),
     ...outsiders(story),
     ...(as === 'Meera' ? [...meerasOwn(story), ...meerasMoments(story, at)] : []),
     ...(as === 'Dev' ? devsMoments(story, at) : []),

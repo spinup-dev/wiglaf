@@ -1,11 +1,11 @@
 /** What a person reads on a mockup, one text for each box. Pictures, icons and what belongs to the phone itself are left out. */
-const TAG = /<!--[\s\S]*?-->|<(\/?)([a-zA-Z][\w-]*)((?:"[^"]*"|'[^']*'|[^'">])*)>/g;
+const TAG = /<!--[\s\S]*?-->|<!doctype[^>]*>|<(\/?)([a-zA-Z][\w-]*)((?:"[^"]*"|'[^']*'|[^'">])*)>/g;
 const RAW = /<(script|style|title)\b[\s\S]*?<\/\1\s*>/gi;
 const NEVER_CLOSED = new Set(
   'area base br col embed hr img input link meta param path rect circle line source track wbr'.split(' '),
 );
 /** These stand inside a sentence, so the text goes on through them. */
-const IN_A_LINE = new Set('a b code em i mark s small strong sub sup time u wbr'.split(' '));
+const IN_A_LINE = new Set('b code em i mark s small strong sub sup time u wbr'.split(' '));
 const LEFT_OUT = /\sdata-picture(?=[\s=/]|$)|\sdata-part="system"/;
 const LETTERS: Readonly<Record<string, string>> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
 

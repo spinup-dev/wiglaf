@@ -84,6 +84,7 @@ export const makeWatches = (story: Story, at: Millis): Watch[] =>
   });
 
 type Unlinked = WorkflowStep extends infer S ? (S extends WorkflowStep ? Omit<S, 'then'> : never) : never;
+type Linked = Pick<WorkflowStep, 'then'>;
 const NEXT: Readonly<Record<string, string | null>> = {
   late: 'split',
   split: 'firm',
@@ -93,7 +94,7 @@ const NEXT: Readonly<Record<string, string | null>> = {
 };
 /** The next step's name stands apart: an object that is written with a `then` of its own looks like a promise to the linter. */
 const linked = (steps: readonly Unlinked[]): WorkflowStep[] =>
-  steps.map((step) => Object.assign(step, Object.fromEntries([['then', NEXT[step.id] ?? null]])) as WorkflowStep);
+  steps.map((step) => ({ ...step, ...(Object.fromEntries([['then', NEXT[step.id] ?? null]]) as Linked) }));
 
 /** "Look for late invoices", then a kind reminder or a firm one, then one card for all of them. */
 const invoiceSteps = (story: Story, firm: string): Unlinked[] => {

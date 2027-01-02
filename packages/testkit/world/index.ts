@@ -1,3 +1,4 @@
+export { mockupFaults } from './check/index.ts';
 export { makeLanternWorld } from './make-world.ts';
-export type { LanternWorld, WorldOptions } from './types.ts';
 export { queryWorld } from './query/index.ts';
+export type { LanternWorld, WorldOptions } from './types.ts';

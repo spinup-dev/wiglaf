@@ -51,7 +51,7 @@ const nameOf = (story: Story, as: string | null): string | null =>
 
 const makeLists = (story: Story, at: number, as: string | null): Lists => {
   const helpers = makeHelpers(story);
-  const files = makeFiles(story, at).map(({ file }) => file);
+  const files = makeFiles(story, at);
   // A task without a helper is Meera's own: a letter of hers, a venue to pick, a call to make.
   const tasks = makeTasks(story, at).filter((task) => as === 'Meera' || task.helperId !== undefined);
   const { id, name, timeZone, money } = { id: WORKSPACE, ...story.workspace };
@@ -82,8 +82,7 @@ export const makeLanternWorld = ({ at, as = 'Meera' }: WorldOptions = {}): Lante
   const story = loadStory();
   const time = at ?? momentOf(story.workspace.now);
   const lists = makeLists(story, time, nameOf(story, as));
-  const files = makeFiles(story, time).map(({ key, file: { title, madeBy } }) => ({ key, title, madeBy }));
-  const items = byRef(makeCards(story, lists, files));
+  const items = byRef(makeCards(story, lists));
   // A copy, so that nobody who changes a world changes the story that the next one is made from.
   return structuredClone({ ...lists, items, phones: makePhones() });
 };

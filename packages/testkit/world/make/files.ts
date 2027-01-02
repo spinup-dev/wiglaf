@@ -29,11 +29,14 @@ const PLACE: Partial<Readonly<Record<ArtifactKind, `${string}/${string}`>>> = {
   design: 'designs/design',
   motion: 'motion/film',
 };
+const FILE_ID = 'file_';
+const placeOf = (kind: ArtifactKind, key: string): Ref => refOf(PLACE[kind] ?? 'library/file', key);
+export const refOfFile = ({ id, kind }: Artifact): Ref => placeOf(kind, id.slice(FILE_ID.length));
 /** By the name a file has in the story, such as 'venue-comparison'. */
 export const fileRef = (key: string): Ref => {
   const file = loadStory().files[key];
   if (!file) throw new Error(`The story has no file "${key}"`);
-  return refOf(PLACE[kindOf(file.kind)] ?? 'library/file', key);
+  return placeOf(kindOf(file.kind), key);
 };
 
 type Version = { n: number; at: string };
@@ -70,33 +73,37 @@ const MADE_BY: Readonly<Record<string, string>> = {
 };
 const PEOPLE = new Set(['Lina', 'Meera']);
 
-const makeFile = (key: string, file: StoryFile, at: Millis): Artifact | undefined => {
-  const last = versionsOf(file).findLast((version) => momentOf(version.at) <= at);
+/** Which version is there at one minute, and since when. Nothing, when the file isn't there yet. */
+const stateAt = (key: string, file: StoryFile, at: Millis): { version: number; updatedAt: Millis } | undefined => {
+  if (file.versions) {
+    const last = versionsOf(file).findLast((version) => momentOf(version.at) <= at);
+    return last && { version: last.n, updatedAt: momentOf(last.at) };
+  }
   const changed = momentOf(changedAt(file));
   const born = momentOf(BORN[key] ?? changedAt(file));
-  if (file.versions ? !last : born > at) return undefined;
-  const version = last?.n ?? file.version ?? 1;
+  return born > at ? undefined : { version: file.version ?? 1, updatedAt: changed <= at ? changed : born };
+};
+
+const makeFile = (key: string, file: StoryFile, at: Millis): Artifact | undefined => {
+  const state = stateAt(key, file, at);
+  if (!state) return undefined;
   const madeBy = file.by ?? MADE_BY[key] ?? 'Quill';
   const producer = `turn_${key.replaceAll('-', '_')}` as NonNullable<Artifact['producer']>;
   return {
-    id: `file_${key.replaceAll('-', '_')}` as Artifact['id'],
+    id: `${FILE_ID}${key}` as Artifact['id'],
     kind: kindOf(file.kind),
     title: file.title ?? loadStory().budget.file.title,
     hash: createHash('sha256')
-      .update(canonicalize([key, version, file]))
+      .update(canonicalize([key, state.version, file]))
       .digest('hex'),
-    version,
     privacy: 'private_no_train',
     ...(PEOPLE.has(madeBy) ? {} : { producer }),
     madeBy,
     pinned: false,
-    updatedAt: last ? momentOf(last.at) : changed <= at ? changed : born,
+    ...state,
   };
 };
 
-/** The key of the story with its file, in the order of the story. */
-export const makeFiles = (story: Story, at: Millis): { key: string; file: Artifact }[] =>
-  Object.entries(story.files).flatMap(([key, told]) => {
-    const file = makeFile(key, told, at);
-    return file ? [{ key, file }] : [];
-  });
+/** In the order of the story. */
+export const makeFiles = (story: Story, at: Millis): Artifact[] =>
+  Object.entries(story.files).flatMap(([key, told]) => makeFile(key, told, at) ?? []);

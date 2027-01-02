@@ -1,5 +1,6 @@
 import type { FoundItem, LibraryItem, MailLine, RecordQuery, RecordRow } from '../../../protocol/src/index.ts';
-import { refOf } from '../items.ts';
+import { MARCH_LAUNCH } from '../ids.ts';
+import { refOfFile } from '../make/files.ts';
 import { isOfTable } from '../make/records.ts';
 import type { LanternWorld } from '../types.ts';
 import { type Answers, found, hasWords, pageOf } from './answers.ts';
@@ -37,17 +38,14 @@ const inOrder =
     return 0;
   };
 
-/** A file's card and its row are made from the same entry of the story, so its title leads from one to the other. */
-const libraryOf = ({ files, items }: LanternWorld): LibraryItem[] => {
-  const byTitle = new Map(Object.values(items).map((card) => [card.title, card.ref]));
-  return files.map(({ title, kind, madeBy, updatedAt }) => ({
-    ref: found(byTitle.get(title), title),
-    title,
-    kind,
-    madeBy,
-    updatedAt,
+const libraryOf = ({ files }: LanternWorld): LibraryItem[] =>
+  files.map((file) => ({
+    ref: refOfFile(file),
+    title: file.title,
+    kind: file.kind,
+    madeBy: file.madeBy,
+    updatedAt: file.updatedAt,
   }));
-};
 
 const KIND_OF_BLOCK: Readonly<Record<string, FoundItem['kind']>> = {
   mail: 'message',
@@ -90,9 +88,7 @@ export const thingAnswers: Answers = {
   'calendar.events': ({ calendar }, { from, until, connectionId }) =>
     calendar.filter(
       (event) =>
-        event.from < until &&
-        event.until > from &&
-        (connectionId === undefined || event.connectionId === connectionId),
+        event.from < until && event.until > from && (connectionId === undefined || event.connectionId === connectionId),
     ),
   'contacts.find': (world, { words }) => contactsOf(world).filter(({ name }) => hasWords(name, words)),
   'contacts.phone': ({ phones }, { ref }) => {
@@ -128,7 +124,7 @@ export const thingAnswers: Answers = {
       libraryOf(world).filter(
         (item) =>
           (kind === undefined || item.kind === kind) &&
-          (from === undefined || people.has(item.madeBy) === (from === 'me')) &&
+          (from === undefined || people.has(item.madeBy ?? '') === (from === 'me')) &&
           hasWords(item.title, words),
       ),
       ask,
@@ -146,10 +142,10 @@ export const thingAnswers: Answers = {
       channel,
     ),
   'rooms.messages': ({ channels, messages }, { channel, ...ask }) => {
-    const room = found(
+    found(
       channels.find((one) => one.id === channel),
       channel,
     );
-    return pageOf(refOf('rooms/channel', room.name) === refOf('rooms/channel', 'march-launch') ? messages : [], ask);
+    return pageOf(channel === MARCH_LAUNCH ? messages : [], ask);
   },
 };

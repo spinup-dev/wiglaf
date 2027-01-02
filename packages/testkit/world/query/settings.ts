@@ -1,7 +1,6 @@
 import type { Answers } from './answers.ts';
-import { pageOf, hasWords } from './answers.ts';
+import { hasWords, pageOf } from './answers.ts';
 
-const SEAT_USD = 20;
 export const settingAnswers: Answers = {
   'workspace.get': ({ workspace }) => ({ name: workspace.name, type: 'team', instructions: '' }),
   'connections.list': ({ connections }) => ({ connected: connections, more: [] }),
@@ -17,10 +16,10 @@ export const settingAnswers: Answers = {
       ),
       ask,
     ),
-  'people.list': ({ people, invitations }) => ({
+  'people.list': ({ people, invitations, billing }) => ({
     members: people,
     invitations,
-    seatPriceUsd: SEAT_USD,
+    seatPriceUsd: billing.monthUsd / billing.seats,
     membersMayAddTools: false,
   }),
   'billing.get': ({ billing }) => billing,

@@ -16,7 +16,10 @@ export const pageOf = <T>(rows: readonly T[], ask: { cursor?: string; limit?: nu
 /** Every word has to be there, whatever its letters and wherever it stands. */
 export const hasWords = (text: string, words: string | undefined): boolean => {
   const here = text.toLowerCase();
-  return (words ?? '').toLowerCase().split(/\s+/).every((word) => here.includes(word));
+  return (words ?? '')
+    .toLowerCase()
+    .split(/\s+/)
+    .every((word) => here.includes(word));
 };
 
 export const found = <T>(thing: T | undefined, what: string): T => {
