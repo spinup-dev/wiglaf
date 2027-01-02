@@ -13,8 +13,9 @@ import {
   type UserId,
 } from '../../../protocol/src/index.ts';
 import { closingOf } from '../domain/closing.ts';
+import type { SocketDoor, SocketNeeds } from '../domain/door.ts';
 import { failedOf, isForOneLine, withoutDetail } from '../domain/messages.ts';
-import type { LiveActor, SocketDoor, SocketNeeds } from '../domain/ports.ts';
+import type { LiveActor } from '../domain/ports.ts';
 import { nameOf } from '../domain/token.ts';
 import { Line } from './line.ts';
 

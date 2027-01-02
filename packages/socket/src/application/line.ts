@@ -1,8 +1,9 @@
 import type { ActorKey, ActorToken, Caller, ClientCommand, ServerEvent, UserId } from '../../../protocol/src/index.ts';
 import { BROKEN, type Closing, COME_BACK, closingOf, NO_TOKEN } from '../domain/closing.ts';
+import type { Fault, SocketNeeds } from '../domain/door.ts';
 import { MOST_HELD } from '../domain/limits.ts';
 import { failedOf, readMessage } from '../domain/messages.ts';
-import type { Fault, LiveActor, Socket, SocketNeeds } from '../domain/ports.ts';
+import type { LiveActor, Socket } from '../domain/ports.ts';
 import { endOf, isTokenFor, nameOf } from '../domain/token.ts';
 import { askActor } from './ask-actor.ts';
 import { Flow } from './flow.ts';

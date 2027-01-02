@@ -14,7 +14,7 @@ import type {
   WorkspaceId,
 } from '../../protocol/src/index.ts';
 import { fakeAccess, fakeActorDoor, fakeClock } from '../../testkit/src/index.ts';
-import { createActorDoor, type Fault, type LiveActor, type Socket, type Writing } from '../src/index.ts';
+import { createActorDoor, type Fault, type LiveActor, type Socket, type Timer, type Writing } from '../src/index.ts';
 
 const WS = 'ws-fake' as WorkspaceId;
 export const USER = 'user-fake' as UserId;
@@ -42,7 +42,7 @@ export const update = (bytes: number): ServerEvent => ({
 export const KB = 1024;
 
 /** A socket whose other side reads only when the test says so. */
-export class Wire implements Socket {
+export class FakeSocket implements Socket {
   readyState = 1;
   bufferedAmount = 0;
   /** True: what's sent is read at once. */
@@ -75,8 +75,42 @@ export class Wire implements Socket {
   }
 }
 
+class FakeTimer implements Timer {
+  readonly #due = new Set<{ when: number; run: () => void }>();
+
+  at(when: number, run: () => void): () => void {
+    const one = { when, run };
+    this.#due.add(one);
+    return () => this.#due.delete(one);
+  }
+  runUntil(now: number): void {
+    for (const one of [...this.#due].filter(({ when }) => when <= now)) {
+      this.#due.delete(one);
+      one.run();
+    }
+  }
+}
+
+/** What it's asked goes to the test kit's actor. Its rows and its texts are the test's. */
+const fakeLiveActor = (rows: readonly StoredEvent[], writing: () => readonly Writing[]): LiveActor => {
+  const behind = fakeActorDoor();
+  return {
+    events: {
+      last: async () => rows.length,
+      after: async (seq, limit) => rows.filter((row) => row.seq > seq).slice(0, limit),
+    },
+    writing,
+    send: (caller, command) => behind.send(TO, caller, command),
+    run: (caller, ...act) => behind.run(TO, caller, ...act),
+    request: (ask) => behind.request(TO, ask),
+    receipt: (receipt) => behind.receipt(TO, receipt),
+    destroy: () => behind.destroy(TO),
+  };
+};
+
 export class Stage {
   readonly clock = fakeClock(Date.UTC(2027, 0, 5));
+  readonly timer = new FakeTimer();
   readonly rows: StoredEvent[] = [];
   readonly faults: Fault[] = [];
   readonly asked: ActorKey[] = [];
@@ -84,13 +118,7 @@ export class Stage {
   readonly actor: LiveActor;
   readonly door = createActorDoor({
     clock: this.clock,
-    timer: {
-      at: (when, run) => {
-        const one = { when, run };
-        this.#due.add(one);
-        return () => this.#due.delete(one);
-      },
-    },
+    timer: this.timer,
     access: fakeAccess(),
     actor: (key) => {
       this.asked.push(key);
@@ -98,25 +126,11 @@ export class Stage {
     },
     report: (fault) => this.faults.push(fault),
   });
-  readonly #due = new Set<{ when: number; run: () => void }>();
 
   constructor(actor: Partial<LiveActor> = {}) {
-    const behind = fakeActorDoor();
-    this.actor = {
-      events: {
-        last: async () => this.rows.length,
-        after: async (seq, limit) => this.rows.filter((row) => row.seq > seq).slice(0, limit),
-      },
-      writing: () => this.writing,
-      send: (caller, command) => behind.send(TO, caller, command),
-      run: (caller, ...act) => behind.run(TO, caller, ...act),
-      request: (ask) => behind.request(TO, ask),
-      receipt: (receipt) => behind.receipt(TO, receipt),
-      destroy: () => behind.destroy(TO),
-      ...actor,
-    };
+    this.actor = { ...fakeLiveActor(this.rows, () => this.writing), ...actor };
   }
-  async open(wire = new Wire()): Promise<Wire> {
+  async open(wire = new FakeSocket()): Promise<FakeSocket> {
     const iat = this.clock.now() / 1000;
     const jti = 'token-1' as ActorToken['jti'];
     const token: ActorToken = { sub: USER, ws: WS, role: 'owner', actors: [TO.join('/')], iat, exp: iat + 900, jti };
@@ -124,7 +138,7 @@ export class Stage {
     await setImmediate();
     return wire;
   }
-  async resumed(lastSeq = this.rows.length): Promise<Wire> {
+  async resumed(lastSeq = this.rows.length): Promise<FakeSocket> {
     const wire = await this.open();
     await wire.says({ type: 'resume', lastSeq });
     return wire;
@@ -144,15 +158,12 @@ export class Stage {
   }
   async passes(ms: number): Promise<void> {
     this.clock.advance(ms);
-    for (const one of [...this.#due].filter(({ when }) => when <= this.clock.now())) {
-      this.#due.delete(one);
-      one.run();
-    }
+    this.timer.runUntil(this.clock.now());
     await setImmediate();
   }
 }
 /** Reads nothing until more waits for it than it may leave. */
-export const stall = (stage: Stage, wire: Wire): void => {
+export const stall = (stage: Stage, wire: FakeSocket): void => {
   wire.isReading = false;
   for (let n = 0; n < 70; n += 1) stage.writes('x'.repeat(KB));
 };

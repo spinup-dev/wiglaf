@@ -2,7 +2,7 @@
 import { expect, it } from 'vitest';
 import type { ActorKey, AgentId, TurnId, WorkspaceId } from '../../protocol/src/index.ts';
 import { portSuites } from '../../testkit/src/index.ts';
-import { CALLER, KB, Stage, TO, USER, Wire } from './stage.ts';
+import { CALLER, FakeSocket, KB, Stage, TO, USER } from './stage.ts';
 
 const THEIRS: ActorKey = ['agent', 'ws-fake-b' as WorkspaceId, 'agent-fake' as AgentId];
 
@@ -111,7 +111,7 @@ it('says nothing after the token ended, also when the timer is late', async () =
 
 it('takes back what still waits in a socket that can, when access ends', async () => {
   const stage = new Stage();
-  const wire = Object.assign(new Wire(), {
+  const wire = Object.assign(new FakeSocket(), {
     terminate: () => {
       wire.bufferedAmount = 0;
       wire.readyState = 3;
