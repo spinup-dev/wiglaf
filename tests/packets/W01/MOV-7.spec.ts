@@ -7,7 +7,7 @@
 // machine that can't even draw that in time is waited for: it would say nothing about the app.
 import type { Page } from '@playwright/test';
 import { addHold } from '../../visual/lib/pages.ts';
-import { type App, atRest, expect, type Given, TASK, TODAY, test, WINDOW } from './app.ts';
+import { type App, atRest, expect, type Given, shows, TASK, TODAY, test, WINDOW } from './app.ts';
 import { type Change, changesSinceLast, isSmooth, mayChange, middleOf, type Smooth, smoothness } from './frames.ts';
 import type { Beat } from './watcher.ts';
 import { given } from './worlds.ts';
@@ -46,8 +46,11 @@ const opened = async (page: Page): Promise<void> => {
   if (!(await side(page).isVisible())) await row(page).click();
   await expect(side(page)).toBeVisible();
 };
-const rail = (page: Page) => page.locator('[data-part="rail"]').filter({ visible: true });
-const openBar = (page: Page) => page.locator('[data-part="sidebar"]').filter({ visible: true });
+/** One of the two bars, and not the other. */
+const isBar = async (page: Page, bar: 'rail' | 'sidebar'): Promise<void> => {
+  await expect.poll(() => shows(page, `[data-part="${bar}"]`)).toBe(true);
+  await expect.poll(() => shows(page, `[data-part="${bar === 'rail' ? 'sidebar' : 'rail'}"]`)).toBe(false);
+};
 const overBar = (page: Page) => page.mouse.move(30, 200);
 const overPage = (page: Page) => page.mouse.move(900, 450);
 
@@ -117,9 +120,9 @@ const MOVES: Move[] = [
     from: TODAY,
     picks: given({ live: true }),
     event: 'pointerover',
-    ready: (page) => overBar(page).then(() => expect(openBar(page)).toBeVisible()),
+    ready: (page) => overBar(page).then(() => isBar(page, 'sidebar')),
     go: overPage,
-    there: (page) => expect(rail(page)).toBeVisible(),
+    there: (page) => isBar(page, 'rail'),
   },
   {
     id: 'bar-folds, opened again',
@@ -128,9 +131,9 @@ const MOVES: Move[] = [
     from: TODAY,
     picks: given({ live: true }),
     event: 'pointerover',
-    ready: (page) => overPage(page).then(() => expect(rail(page)).toBeVisible()),
+    ready: (page) => overPage(page).then(() => isBar(page, 'rail')),
     go: overBar,
-    there: (page) => expect(openBar(page)).toBeVisible(),
+    there: (page) => isBar(page, 'sidebar'),
   },
 ];
 

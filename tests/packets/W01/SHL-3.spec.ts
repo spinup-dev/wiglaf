@@ -2,7 +2,7 @@
 // up or down. Each frame is measured, on the way too. The circle with the person's letter isn't a sign: the mockups themselves
 // draw it 28 px apart, in Main at 819 and in LiveCall at 847.
 import type { Page } from '@playwright/test';
-import { type App, expect, test } from './app.ts';
+import { type App, expect, shows, test } from './app.ts';
 import type { Place } from './watcher.ts';
 import { given } from './worlds.ts';
 
@@ -33,16 +33,15 @@ const faultsOf = (places: Place[]): string[] => {
 const widthOf = (page: Page, bar: string): Promise<number> =>
   page
     .locator(bar)
-    .filter({ visible: true })
     .first()
     .evaluate((el) => Math.round(el.getBoundingClientRect().width));
 const expectFolded = async (page: Page): Promise<void> => {
-  await expect(page.locator(FOLDED)).toBeVisible();
-  await expect(page.locator(OPEN).filter({ visible: true })).toHaveCount(0);
+  await expect.poll(() => shows(page, FOLDED), 'the folded bar shows').toBe(true);
+  await expect.poll(() => shows(page, OPEN), 'the open bar shows').toBe(false);
 };
 const expectOpen = async (page: Page): Promise<void> => {
-  await expect(page.locator(OPEN)).toBeVisible();
-  await expect(page.locator(FOLDED).filter({ visible: true })).toHaveCount(0);
+  await expect.poll(() => shows(page, OPEN), 'the open bar shows').toBe(true);
+  await expect.poll(() => shows(page, FOLDED), 'the folded bar shows').toBe(false);
 };
 
 /** Opens and closes the bar, and gives every sign at every frame between. */

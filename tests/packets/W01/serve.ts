@@ -30,7 +30,10 @@ export const buildApp = async (mode: Mode): Promise<string> => {
   forgetOld();
   const args = ['build', '--outDir', files, '--emptyOutDir'];
   const env = { ...process.env, FAKES: mode, NODE_ENV: 'production' };
-  await promisify(execFile)(join(ROOT, 'node_modules/.bin/vite'), args, { cwd: WEB, env });
+  await promisify(execFile)(join(ROOT, 'node_modules/.bin/vite'), args, { cwd: WEB, env }).catch((fault) => {
+    // Its first lines say what is wrong. The rest is where in Vite.
+    throw new Error(`apps/web doesn't build with FAKES=${mode}: ${String(fault.stderr).slice(0, 800)}`);
+  });
   writeFileSync(done, '');
   return files;
 };
@@ -53,7 +56,7 @@ const policy = (): string => {
   const caddy = readFileSync(join(ROOT, 'deploy/single/Caddyfile'), 'utf8');
   const found = /Content-Security-Policy "([^"]+)"/.exec(caddy)?.[1];
   if (!found) throw new Error('deploy/single/Caddyfile has no Content-Security-Policy');
-  return found.replaceAll(/ \S*\{\$\w+\}\S*/g, '');
+  return found.replaceAll(/ [^\s;]*\{\$\w+\}[^\s;]*/g, '');
 };
 /** What the gateway answers in production. Here nobody does. */
 const IS_API = /^\/(api|oauth|hooks|socket|companion|health)(\/|$)/;

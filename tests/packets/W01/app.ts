@@ -6,11 +6,13 @@
 //    The tests serve those files on localhost with the headers of that Caddyfile. With FAKES=on the app asks no server for anything.
 //
 // 2. WHO, WHEN AND WHERE. With FAKES=on the app starts from `window.fakes` (`Given`, below):
-//        const given = (window.fakes ??= { world: makeLanternWorld() });
+//        const given = (window.fakes ??= { world: lanternWorld });
 //        given.client = fakeClient(given.world, given.with);
 //        for (const [command, answer] of Object.entries(given.answers ?? {})) given.client.answer(command, answer);
-//    So opened by hand it shows Lantern Events, as Meera, at 9:10. A test sets window.fakes before the page starts. The person and
-//    the time are in the world, the other workspaces in `with.others`, the language in `with.me`, the theme in `settings.get`.
+//    A test sets window.fakes before the page starts. Opened by hand nobody does, and the app shows Lantern Events, as Meera, at 9:10.
+//    makeLanternWorld() reads design/story.json from the disk, so it can't run in a browser: vite.config.ts makes that world, and the
+//    app gets it as data. The person and the time are in the world, the other workspaces in `with.others`, the language in `with.me`
+//    and, like the theme, in the answer to `settings.get`.
 //
 // 3. THE TWO SAMPLE PAGES (SPEC.md 14.5). Each has its title in an h1, in <main>.
 //    /                              Today. It holds the live window of the photographers' task: a link to the other page, which shows
@@ -63,6 +65,16 @@ export type Opening = {
   before?(page: Page): Promise<unknown>;
 };
 export type App = { open(how?: Opening): Promise<Page> };
+
+/** Whether anything that `selector` names can be seen. What is there and wholly see-through can't. */
+export const shows = (page: Page, selector: string): Promise<boolean> =>
+  page.evaluate(
+    (all) =>
+      [...document.querySelectorAll(all)].some((el) =>
+        el.checkVisibility({ opacityProperty: true, visibilityProperty: true }),
+      ),
+    selector,
+  );
 
 /** What no page of ours may do, whatever else a test looks at. */
 const faultsOf = (page: Page, origin: string, mode: Mode): string[] => {
