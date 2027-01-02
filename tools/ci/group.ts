@@ -3,6 +3,7 @@
 //                                     and leaves in the folder what the second half (land.ts) needs: which jobs, the made files, the results
 import { appendFileSync, cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { ownerOf } from '../../build/lib.mjs';
 import { findJob, type Job } from '../gate/job.ts';
 import { pictureFaults, pictureResults, rustTests } from '../gate/later.ts';
 import { mayChange } from '../gate/scope.ts';
@@ -72,12 +73,31 @@ const together = (main: string, branches: Ready[]): Bad | undefined => {
   return undefined;
 };
 
-const builtPackets = (branches: Ready[]): string[] => {
+const builtJobs = (branches: Ready[]): string[] => {
   const { merged } = readJson<{ merged: string[] }>('build/ledger.json');
   const built = [...merged, ...branches.filter((b) => !isPlan(b)).map(jobOf)].filter((job) => job.endsWith('-build'));
-  return [...new Set(built.map((job) => `tests/packets/${job.split('-')[0]}`))].filter((p) =>
-    existsSync(join(ROOT, p)),
+  return [...new Set(built)].filter((job) => existsSync(join(ROOT, `tests/packets/${job.split('-')[0]}`)));
+};
+/** The built packets whose pictures this group's code changes can reach, through what packets need. */
+const reachedBy = (main: string, jobs: string[]): string[] => {
+  const { packets } = readJson<{ packets: { id: string; needs: string[] }[] }>('build/packets.json');
+  // Tests change no drawn code. New ones of a checker are its own finding.
+  const changed = listed('diff', '--no-renames', '--name-only', `${main}..HEAD`).filter(
+    (path) => !path.startsWith('tests/'),
   );
+  const owners = new Set(changed.map((path) => ownerOf(path, packets)));
+  const reaches = (id: string, seen = new Set<string>()): Set<string> => {
+    for (const need of packets.find((p) => p.id === id)?.needs ?? [])
+      if (!seen.has(need)) {
+        seen.add(need);
+        reaches(need, seen);
+      }
+    return seen;
+  };
+  return jobs.filter((job) => {
+    const id = job.split('-')[0] ?? '';
+    return owners.has(id) || [...reaches(id)].some((need) => owners.has(need));
+  });
 };
 /** A checker's own new tests may fail: that's what they're for. They open the packet again, and keep nobody out. */
 const foundBy = (branches: Ready[]): string[] =>
@@ -95,11 +115,14 @@ const passes = (main: string, branches: Ready[]): string | undefined => {
   if (!made.ok) return made.out.slice(-1500);
   const gate = run('node', ['tools/gate/main.ts'], { GATE_BASE: main });
   if (!gate.ok) return gate.out.slice(-3000);
-  const folders = builtPackets(branches);
+  const jobs = builtJobs(branches);
+  const folders = jobs.map((job) => `tests/packets/${job.split('-')[0]}`);
   const rust = rustTests(folders);
   if (rust.length) return rust.join('\n');
   const tests = folders.length ? run('vitest', ['run', ...folders, ...foundBy(branches)]) : { ok: true, out: '' };
-  return tests.ok ? undefined : tests.out.slice(-3000);
+  if (!tests.ok) return tests.out.slice(-3000);
+  const pictures = reachedBy(main, jobs).flatMap((name) => pictureFaults(findJob(name)));
+  return pictures.length ? pictures.join('\n').slice(-3000) : undefined;
 };
 
 type Line = { id: string; status: string; packet: string };
