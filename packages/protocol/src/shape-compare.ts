@@ -95,7 +95,21 @@ const compareNames = (ctx: Ctx, last: Json, now: Json, path: string): void => {
   }
 };
 
+const restrictions = new Set([
+  'type', 'const', 'enum', 'pattern', 'format', 'minLength', 'maxLength',
+  'minimum', 'maximum', 'exclusiveMinimum', 'exclusiveMaximum', 'multipleOf',
+  'minItems', 'maxItems', 'items', 'contains', 'minProperties', 'maxProperties',
+  'propertyNames', 'allOf', 'anyOf', 'oneOf', 'not',
+]);
+
+const checkRestrictions = (last: Json, now: Json, path: string, faults: string[]): void => {
+  for (const key of Object.keys(now)) {
+    if (restrictions.has(key) && !Object.hasOwn(last, key)) faults.push(`${path} now restricts ${key}`);
+  }
+};
+
 const compareFields = (ctx: Ctx, last: Json, now: Json, path: string): void => {
+  checkRestrictions(last, now, path, ctx.faults);
   compareRequired(last.required, now.required, path, ctx.faults);
   if (last.enum !== undefined) compareWords(last.enum, now.enum, path, ctx.faults);
   compareChoicesOf(ctx, last, now, path);
