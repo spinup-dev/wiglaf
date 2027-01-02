@@ -42,7 +42,7 @@ const Views = (props: Partial<SegmentsProps>) => (
     {...props}
   />
 );
-const Mail = (props: Partial<FieldProps>) => <Field label="Your email" {...props} />;
+const Mail = (props: Omit<FieldProps, 'label' | 'kind' | 'lines'>) => <Field label="Your email" {...props} />;
 /** Coming with Tab picks all the words of a field. In the drawing somebody is writing, so the caret stands behind them. */
 const Writing = () => {
   const box = useRef<HTMLDivElement>(null);

@@ -15,6 +15,13 @@ const RULES: readonly Rule[] = [
     why: 'opens Postgres itself. Use a door of @app/db',
     allowed: OWN,
   },
+  // Each of these makes a pool or a connection from an address. The words of Drizzle that open nothing stay free.
+  {
+    finds:
+      /['"`]drizzle-orm\/(?:node-postgres|postgres-js|pg-proxy|pglite|neon-http|neon-serverless|netlify-db|vercel-postgres|aws-data-api|bun-sql|xata-http|prisma)(?:\/[^'"`]*)?['"`]/g,
+    why: 'opens Postgres through Drizzle. Use a door of @app/db',
+    allowed: OWN,
+  },
   {
     finds:
       /\b(?:import|export)\b[^;'"`]*\b(?:pool|getPool|createPool)\b[^;'"`]*\bfrom\s*['"]@app\/db(?:\/[^'"]*)?['"]|['"`]@app\/db\/pool\b/g,
