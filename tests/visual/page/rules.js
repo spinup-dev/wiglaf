@@ -1,6 +1,6 @@
 // Runs in the page after measure.js. Rules that hold for every page, whatever it shows: corners, and room for longer words.
 (() => {
-  const { ABSENT, SIDES, fieldsOf, fieldWords, boxOf, colorOf, hasOwnWords, isShown, px, stopsOf } = window.read;
+  const { ABSENT, SIDES, fieldsOf, fieldWords, roomOf, boxOf, colorOf, hasOwnWords, isShown, px, stopsOf } = window.read;
   const isSurface = (el) => {
     const style = getComputedStyle(el);
     const hasLine = SIDES.some(
@@ -101,12 +101,11 @@
   };
   /** Words that are cut, that stick out of their box, or that make a button two lines high. */
   const fieldCut = (field) => {
-    const box = field.getBoundingClientRect();
-    const style = getComputedStyle(field);
-    const left = box.left + field.clientLeft;
-    const right = left + field.clientWidth - px(style.paddingRight);
+    const { bottom } = field.getBoundingClientRect();
+    const { left, width } = roomOf(field);
     return fieldWords(field).some(
-      (word) => word.left < left - 1 || word.left + word.width > right + 1 || word.top + word.height > box.bottom + 1,
+      (word) =>
+        word.left < left - 1 || word.left + word.width > left + width + 1 || word.top + word.height > bottom + 1,
     );
   };
   /** Words in boxes of their own that no longer stand in one row. A box that breaks by itself is named by cutFault. */
