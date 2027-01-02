@@ -11,5 +11,10 @@
     "./channels/slack": "./src/channels/slack/index.ts",
     "./channels/telegram": "./src/channels/telegram/index.ts",
     "./channels/whatsapp": "./src/channels/whatsapp/index.ts"
+  },
+  "dependencies": {
+    "@app/protocol": "workspace:*",
+    "hono": "catalog:server",
+    "zod": "catalog:server"
   }
 }
