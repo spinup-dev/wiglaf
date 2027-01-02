@@ -46,6 +46,7 @@ export type StoryFile = {
   readAt?: string;
   version?: number;
   madeOn?: string;
+  shared?: { at: string };
   versions?: readonly (readonly (string | number)[])[];
 };
 export type StoryComputer = {
@@ -101,6 +102,7 @@ export type Story = {
     rows: readonly (readonly [item: string, who: string, cost: number | null, note: string])[];
     run: { helper: string; now: number; of: number; spent: number; steps: readonly Step[] };
     at1415: {
+      flowers: number;
       settled: number;
       waiting: number;
       free: number;
@@ -173,7 +175,16 @@ export type Story = {
   invitation: { to: string; role: 'member'; until: string };
   memory: { items: readonly StoryMemory[]; scout: readonly StoryMemory[] };
   helperPage: { helper: string; howItWorks: string; mayUse: readonly string[] };
-  chat: { days: readonly { day: string; lines: readonly (readonly [time: string, who: string, text: string])[] }[] };
+  chat: {
+    days: readonly {
+      day: string;
+      lines: readonly (readonly [time: string, who: string, text: string])[];
+      did: readonly [line: string, lasted: string];
+    }[];
+  };
+  plans: {
+    Free: { privateMessages: number; computer: string; browser: string; files: string; madeApps: number };
+  };
   brief: {
     at: string;
     title: string;

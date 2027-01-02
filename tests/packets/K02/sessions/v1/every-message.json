@@ -1,0 +1,930 @@
+{
+  "protocol": 1,
+  "about": "Each message that a device can send, in every form.",
+  "steps": [
+    {
+      "opens": true
+    },
+    {
+      "says": {
+        "type": "resume",
+        "lastSeq": 0
+      }
+    },
+    {
+      "hears": [
+        {
+          "type": "hello",
+          "seq": 0
+        },
+        {
+          "type": "replay_done",
+          "seq": 0
+        }
+      ]
+    },
+    {
+      "says": {
+        "type": "run_command",
+        "command": "tasks.create",
+        "input": {
+          "title": "Book the hall",
+          "start": true
+        },
+        "idempotencyKey": "key-1"
+      }
+    },
+    {
+      "reaches": {
+        "type": "run_command",
+        "command": "tasks.create",
+        "input": {
+          "title": "Book the hall",
+          "start": true
+        },
+        "idempotencyKey": "key-1"
+      }
+    },
+    {
+      "hears": [
+        {
+          "type": "command_answer",
+          "idempotencyKey": "key-1",
+          "answer": {
+            "kind": "done"
+          }
+        }
+      ]
+    },
+    {
+      "says": {
+        "type": "send_turn",
+        "channelId": "main",
+        "text": "And @Ledger?",
+        "attachments": ["item://docs/doc/budget"],
+        "replyTo": "message-1",
+        "mentions": ["ledger"],
+        "beside": "screen-1",
+        "idempotencyKey": "key-2"
+      }
+    },
+    {
+      "reaches": {
+        "type": "send_turn",
+        "channelId": "main",
+        "text": "And @Ledger?",
+        "attachments": ["item://docs/doc/budget"],
+        "replyTo": "message-1",
+        "mentions": ["ledger"],
+        "beside": "screen-1",
+        "idempotencyKey": "key-2"
+      }
+    },
+    {
+      "hears": [
+        {
+          "type": "command_answer",
+          "idempotencyKey": "key-2",
+          "answer": {
+            "kind": "done"
+          }
+        }
+      ]
+    },
+    {
+      "says": {
+        "type": "steer",
+        "to": {
+          "turnId": "turn-1"
+        },
+        "text": "Only with parking",
+        "idempotencyKey": "key-3"
+      }
+    },
+    {
+      "reaches": {
+        "type": "steer",
+        "to": {
+          "turnId": "turn-1"
+        },
+        "text": "Only with parking",
+        "idempotencyKey": "key-3"
+      }
+    },
+    {
+      "hears": [
+        {
+          "type": "command_answer",
+          "idempotencyKey": "key-3",
+          "answer": {
+            "kind": "done"
+          }
+        }
+      ]
+    },
+    {
+      "says": {
+        "type": "steer",
+        "to": {
+          "runId": "run-1"
+        },
+        "text": "Faster",
+        "idempotencyKey": "key-4"
+      }
+    },
+    {
+      "reaches": {
+        "type": "steer",
+        "to": {
+          "runId": "run-1"
+        },
+        "text": "Faster",
+        "idempotencyKey": "key-4"
+      }
+    },
+    {
+      "hears": [
+        {
+          "type": "command_answer",
+          "idempotencyKey": "key-4",
+          "answer": {
+            "kind": "done"
+          }
+        }
+      ]
+    },
+    {
+      "says": {
+        "type": "steer",
+        "to": {
+          "taskId": "task-1"
+        },
+        "text": "Only three",
+        "idempotencyKey": "key-5"
+      }
+    },
+    {
+      "reaches": {
+        "type": "steer",
+        "to": {
+          "taskId": "task-1"
+        },
+        "text": "Only three",
+        "idempotencyKey": "key-5"
+      }
+    },
+    {
+      "hears": [
+        {
+          "type": "command_answer",
+          "idempotencyKey": "key-5",
+          "answer": {
+            "kind": "done"
+          }
+        }
+      ]
+    },
+    {
+      "says": {
+        "type": "abort_turn",
+        "turnId": "turn-1",
+        "idempotencyKey": "key-6"
+      }
+    },
+    {
+      "reaches": {
+        "type": "abort_turn",
+        "turnId": "turn-1",
+        "idempotencyKey": "key-6"
+      }
+    },
+    {
+      "hears": [
+        {
+          "type": "command_answer",
+          "idempotencyKey": "key-6",
+          "answer": {
+            "kind": "done"
+          }
+        }
+      ]
+    },
+    {
+      "says": {
+        "type": "decide_approval",
+        "approvalId": "approval-1",
+        "decision": "approve",
+        "argsHash": "abababababababababababababababababababababababababababababababab",
+        "dontAskAgain": true,
+        "idempotencyKey": "key-7"
+      }
+    },
+    {
+      "reaches": {
+        "type": "decide_approval",
+        "approvalId": "approval-1",
+        "decision": "approve",
+        "argsHash": "abababababababababababababababababababababababababababababababab",
+        "dontAskAgain": true,
+        "idempotencyKey": "key-7"
+      }
+    },
+    {
+      "hears": [
+        {
+          "type": "command_answer",
+          "idempotencyKey": "key-7",
+          "answer": {
+            "kind": "done"
+          }
+        }
+      ]
+    },
+    {
+      "says": {
+        "type": "decide_approval",
+        "approvalId": "approval-2",
+        "decision": "deny",
+        "argsHash": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+        "idempotencyKey": "key-8"
+      }
+    },
+    {
+      "reaches": {
+        "type": "decide_approval",
+        "approvalId": "approval-2",
+        "decision": "deny",
+        "argsHash": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+        "idempotencyKey": "key-8"
+      }
+    },
+    {
+      "hears": [
+        {
+          "type": "command_answer",
+          "idempotencyKey": "key-8",
+          "answer": {
+            "kind": "done"
+          }
+        }
+      ]
+    },
+    {
+      "says": {
+        "type": "revise_approval",
+        "approvalId": "approval-3",
+        "args": {
+          "to": ["kiran@northgate.example"],
+          "body": "Hi Kiran"
+        },
+        "idempotencyKey": "key-9"
+      }
+    },
+    {
+      "reaches": {
+        "type": "revise_approval",
+        "approvalId": "approval-3",
+        "args": {
+          "to": ["kiran@northgate.example"],
+          "body": "Hi Kiran"
+        },
+        "idempotencyKey": "key-9"
+      }
+    },
+    {
+      "hears": [
+        {
+          "type": "command_answer",
+          "idempotencyKey": "key-9",
+          "answer": {
+            "kind": "done"
+          }
+        }
+      ]
+    },
+    {
+      "says": {
+        "type": "answer_question",
+        "questionId": "question-1",
+        "answer": {
+          "option": 1
+        },
+        "idempotencyKey": "key-10"
+      }
+    },
+    {
+      "reaches": {
+        "type": "answer_question",
+        "questionId": "question-1",
+        "answer": {
+          "option": 1
+        },
+        "idempotencyKey": "key-10"
+      }
+    },
+    {
+      "hears": [
+        {
+          "type": "command_answer",
+          "idempotencyKey": "key-10",
+          "answer": {
+            "kind": "done"
+          }
+        }
+      ]
+    },
+    {
+      "says": {
+        "type": "answer_question",
+        "questionId": "question-2",
+        "answer": {
+          "text": "On Friday"
+        },
+        "idempotencyKey": "key-11"
+      }
+    },
+    {
+      "reaches": {
+        "type": "answer_question",
+        "questionId": "question-2",
+        "answer": {
+          "text": "On Friday"
+        },
+        "idempotencyKey": "key-11"
+      }
+    },
+    {
+      "hears": [
+        {
+          "type": "command_answer",
+          "idempotencyKey": "key-11",
+          "answer": {
+            "kind": "done"
+          }
+        }
+      ]
+    },
+    {
+      "says": {
+        "type": "reconcile",
+        "turnId": "turn-2",
+        "resolution": "it_happened",
+        "idempotencyKey": "key-12"
+      }
+    },
+    {
+      "reaches": {
+        "type": "reconcile",
+        "turnId": "turn-2",
+        "resolution": "it_happened",
+        "idempotencyKey": "key-12"
+      }
+    },
+    {
+      "hears": [
+        {
+          "type": "command_answer",
+          "idempotencyKey": "key-12",
+          "answer": {
+            "kind": "done"
+          }
+        }
+      ]
+    },
+    {
+      "says": {
+        "type": "control_run",
+        "of": {
+          "runId": "run-1"
+        },
+        "to": "pause",
+        "idempotencyKey": "key-13"
+      }
+    },
+    {
+      "reaches": {
+        "type": "control_run",
+        "of": {
+          "runId": "run-1"
+        },
+        "to": "pause",
+        "idempotencyKey": "key-13"
+      }
+    },
+    {
+      "hears": [
+        {
+          "type": "command_answer",
+          "idempotencyKey": "key-13",
+          "answer": {
+            "kind": "done"
+          }
+        }
+      ]
+    },
+    {
+      "says": {
+        "type": "control_run",
+        "of": {
+          "taskId": "task-1"
+        },
+        "to": "stop",
+        "idempotencyKey": "key-14"
+      }
+    },
+    {
+      "reaches": {
+        "type": "control_run",
+        "of": {
+          "taskId": "task-1"
+        },
+        "to": "stop",
+        "idempotencyKey": "key-14"
+      }
+    },
+    {
+      "hears": [
+        {
+          "type": "command_answer",
+          "idempotencyKey": "key-14",
+          "answer": {
+            "kind": "done"
+          }
+        }
+      ]
+    },
+    {
+      "says": {
+        "type": "pause_everything",
+        "what": "helpers",
+        "paused": true,
+        "idempotencyKey": "key-15"
+      }
+    },
+    {
+      "reaches": {
+        "type": "pause_everything",
+        "what": "helpers",
+        "paused": true,
+        "idempotencyKey": "key-15"
+      }
+    },
+    {
+      "hears": [
+        {
+          "type": "command_answer",
+          "idempotencyKey": "key-15",
+          "answer": {
+            "kind": "done"
+          }
+        }
+      ]
+    },
+    {
+      "says": {
+        "type": "open_screen",
+        "why": {
+          "kind": "asked",
+          "text": "Get me ready"
+        },
+        "on": "phone",
+        "width": 390,
+        "idempotencyKey": "key-16"
+      }
+    },
+    {
+      "reaches": {
+        "type": "open_screen",
+        "why": {
+          "kind": "asked",
+          "text": "Get me ready"
+        },
+        "on": "phone",
+        "width": 390,
+        "idempotencyKey": "key-16"
+      }
+    },
+    {
+      "hears": [
+        {
+          "type": "command_answer",
+          "idempotencyKey": "key-16",
+          "answer": {
+            "kind": "done"
+          }
+        }
+      ]
+    },
+    {
+      "says": {
+        "type": "open_screen",
+        "why": {
+          "kind": "arriving",
+          "event": "item://calendar/event/gala",
+          "minutes": 10
+        },
+        "on": "phone",
+        "width": 390,
+        "idempotencyKey": "key-17"
+      }
+    },
+    {
+      "reaches": {
+        "type": "open_screen",
+        "why": {
+          "kind": "arriving",
+          "event": "item://calendar/event/gala",
+          "minutes": 10
+        },
+        "on": "phone",
+        "width": 390,
+        "idempotencyKey": "key-17"
+      }
+    },
+    {
+      "hears": [
+        {
+          "type": "command_answer",
+          "idempotencyKey": "key-17",
+          "answer": {
+            "kind": "done"
+          }
+        }
+      ]
+    },
+    {
+      "says": {
+        "type": "change_screen",
+        "screenId": "screen-1",
+        "sentence": "Larger numbers",
+        "idempotencyKey": "key-18"
+      }
+    },
+    {
+      "reaches": {
+        "type": "change_screen",
+        "screenId": "screen-1",
+        "sentence": "Larger numbers",
+        "idempotencyKey": "key-18"
+      }
+    },
+    {
+      "hears": [
+        {
+          "type": "command_answer",
+          "idempotencyKey": "key-18",
+          "answer": {
+            "kind": "done"
+          }
+        }
+      ]
+    },
+    {
+      "says": {
+        "type": "undo_screen",
+        "screenId": "screen-1",
+        "idempotencyKey": "key-19"
+      }
+    },
+    {
+      "reaches": {
+        "type": "undo_screen",
+        "screenId": "screen-1",
+        "idempotencyKey": "key-19"
+      }
+    },
+    {
+      "hears": [
+        {
+          "type": "command_answer",
+          "idempotencyKey": "key-19",
+          "answer": {
+            "kind": "done"
+          }
+        }
+      ]
+    },
+    {
+      "says": {
+        "type": "keep_screen",
+        "screenId": "screen-1",
+        "kept": true,
+        "idempotencyKey": "key-20"
+      }
+    },
+    {
+      "reaches": {
+        "type": "keep_screen",
+        "screenId": "screen-1",
+        "kept": true,
+        "idempotencyKey": "key-20"
+      }
+    },
+    {
+      "hears": [
+        {
+          "type": "command_answer",
+          "idempotencyKey": "key-20",
+          "answer": {
+            "kind": "done"
+          }
+        }
+      ]
+    },
+    {
+      "says": {
+        "type": "pick_choice",
+        "screenId": "screen-1",
+        "partId": "part-1",
+        "itemId": "item-1",
+        "option": 2,
+        "idempotencyKey": "key-21"
+      }
+    },
+    {
+      "reaches": {
+        "type": "pick_choice",
+        "screenId": "screen-1",
+        "partId": "part-1",
+        "itemId": "item-1",
+        "option": 2,
+        "idempotencyKey": "key-21"
+      }
+    },
+    {
+      "hears": [
+        {
+          "type": "command_answer",
+          "idempotencyKey": "key-21",
+          "answer": {
+            "kind": "done"
+          }
+        }
+      ]
+    },
+    {
+      "says": {
+        "type": "pick_choice",
+        "screenId": "screen-1",
+        "partId": "part-1",
+        "itemId": "item-1",
+        "option": null,
+        "idempotencyKey": "key-22"
+      }
+    },
+    {
+      "reaches": {
+        "type": "pick_choice",
+        "screenId": "screen-1",
+        "partId": "part-1",
+        "itemId": "item-1",
+        "option": null,
+        "idempotencyKey": "key-22"
+      }
+    },
+    {
+      "hears": [
+        {
+          "type": "command_answer",
+          "idempotencyKey": "key-22",
+          "answer": {
+            "kind": "done"
+          }
+        }
+      ]
+    },
+    {
+      "says": {
+        "type": "tick_item",
+        "screenId": "screen-1",
+        "partId": "part-2",
+        "itemId": "item-2",
+        "done": true,
+        "idempotencyKey": "key-23"
+      }
+    },
+    {
+      "reaches": {
+        "type": "tick_item",
+        "screenId": "screen-1",
+        "partId": "part-2",
+        "itemId": "item-2",
+        "done": true,
+        "idempotencyKey": "key-23"
+      }
+    },
+    {
+      "hears": [
+        {
+          "type": "command_answer",
+          "idempotencyKey": "key-23",
+          "answer": {
+            "kind": "done"
+          }
+        }
+      ]
+    },
+    {
+      "says": {
+        "type": "take_control",
+        "handId": "hand-1",
+        "idempotencyKey": "key-24"
+      }
+    },
+    {
+      "reaches": {
+        "type": "take_control",
+        "handId": "hand-1",
+        "idempotencyKey": "key-24"
+      }
+    },
+    {
+      "hears": [
+        {
+          "type": "command_answer",
+          "idempotencyKey": "key-24",
+          "answer": {
+            "kind": "done"
+          }
+        }
+      ]
+    },
+    {
+      "says": {
+        "type": "hand_back",
+        "takeoverId": "takeover-1",
+        "note": "Signed in for you",
+        "idempotencyKey": "key-25"
+      }
+    },
+    {
+      "reaches": {
+        "type": "hand_back",
+        "takeoverId": "takeover-1",
+        "note": "Signed in for you",
+        "idempotencyKey": "key-25"
+      }
+    },
+    {
+      "hears": [
+        {
+          "type": "command_answer",
+          "idempotencyKey": "key-25",
+          "answer": {
+            "kind": "done"
+          }
+        }
+      ]
+    },
+    {
+      "says": {
+        "type": "watch_run",
+        "runId": "run-1",
+        "on": true
+      }
+    },
+    {
+      "reaches": {
+        "type": "watch_run",
+        "runId": "run-1",
+        "on": true
+      }
+    },
+    {
+      "says": {
+        "type": "watch_hand",
+        "handId": "hand-1",
+        "way": "pictures",
+        "width": 800
+      }
+    },
+    {
+      "reaches": {
+        "type": "watch_hand",
+        "handId": "hand-1",
+        "way": "pictures",
+        "width": 800
+      }
+    },
+    {
+      "says": {
+        "type": "unwatch_hand",
+        "handId": "hand-1"
+      }
+    },
+    {
+      "reaches": {
+        "type": "unwatch_hand",
+        "handId": "hand-1"
+      }
+    },
+    {
+      "says": {
+        "type": "hand_signal",
+        "handId": "hand-1",
+        "signal": {
+          "kind": "candidate",
+          "candidate": "candidate:1 1 udp",
+          "line": null
+        }
+      }
+    },
+    {
+      "reaches": {
+        "type": "hand_signal",
+        "handId": "hand-1",
+        "signal": {
+          "kind": "candidate",
+          "candidate": "candidate:1 1 udp",
+          "line": null
+        }
+      }
+    },
+    {
+      "says": {
+        "type": "hand_input",
+        "takeoverId": "takeover-1",
+        "n": 1,
+        "input": [
+          {
+            "kind": "move",
+            "x": 10,
+            "y": 20
+          },
+          {
+            "kind": "key",
+            "key": "Enter",
+            "down": true
+          }
+        ]
+      }
+    },
+    {
+      "reaches": {
+        "type": "hand_input",
+        "takeoverId": "takeover-1",
+        "n": 1,
+        "input": [
+          {
+            "kind": "move",
+            "x": 10,
+            "y": 20
+          },
+          {
+            "kind": "key",
+            "key": "Enter",
+            "down": true
+          }
+        ]
+      }
+    },
+    {
+      "says": {
+        "type": "doc_sync",
+        "artifactId": "artifact-1",
+        "state": "AAA="
+      }
+    },
+    {
+      "reaches": {
+        "type": "doc_sync",
+        "artifactId": "artifact-1",
+        "state": "AAA="
+      }
+    },
+    {
+      "says": {
+        "type": "doc_update",
+        "artifactId": "artifact-1",
+        "update": "AQI="
+      }
+    },
+    {
+      "reaches": {
+        "type": "doc_update",
+        "artifactId": "artifact-1",
+        "update": "AQI="
+      }
+    },
+    {
+      "says": {
+        "type": "doc_here",
+        "artifactId": "artifact-1",
+        "who": "user-maya",
+        "at": {
+          "line": 3
+        }
+      }
+    },
+    {
+      "reaches": {
+        "type": "doc_here",
+        "artifactId": "artifact-1",
+        "who": "user-maya",
+        "at": {
+          "line": 3
+        }
+      }
+    }
+  ]
+}

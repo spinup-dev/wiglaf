@@ -5,10 +5,31 @@
   "title": "You call Rohan in 20 minutes",
   "line": "Rohan wants the menu today. Three things are open, and your answers go out after the call.",
   "queries": {
+    "today": {
+      "command": "calendar.events",
+      "args": {
+        "from": 1799087400000,
+        "until": 1799173800000
+      }
+    },
     "last": {
       "command": "mail.threads",
       "args": {
         "words": "Final numbers"
+      }
+    },
+    "guests": {
+      "command": "records.find",
+      "args": {
+        "baseId": "base_march_launch",
+        "table": "sign_ups_by_day"
+      }
+    },
+    "budget": {
+      "command": "records.find",
+      "args": {
+        "baseId": "base_march_launch",
+        "table": "budget"
       }
     }
   },
