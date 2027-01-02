@@ -5,8 +5,9 @@ import { appendFileSync, cpSync, existsSync, mkdirSync, rmSync, writeFileSync } 
 import { dirname, join } from 'node:path';
 import { findJob, type Job } from '../gate/job.ts';
 import { pictureFaults, pictureResults } from '../gate/later.ts';
+import { mayChange } from '../gate/scope.ts';
 import { runVitest } from '../gate/tests.ts';
-import { ROOT, readJson, run } from '../repo/run.ts';
+import { listed, ROOT, readJson, run } from '../repo/run.ts';
 import { git, isGreen, isPlan, jobOf, mergeOne, type Ready, readyBranches } from './git.ts';
 
 const MOST = 8;
@@ -34,14 +35,38 @@ export const largestGood = async <T>(
   return largestGood(all.slice(half), test, onBad, left);
 };
 
-const titleOf = (branch: Ready): string => (isPlan(branch) ? '' : findJob(jobOf(branch)).packet.title);
+// Check the gate itself with the code and ownership list loaded from main, before running a branch.
+const guarded = /^(tools|build|\.github)\/|^(package\.json|biome\.json|tsconfig\.json|vitest\.config\.ts)$/;
+const inspect = (head: string, branch: Ready): string | undefined => {
+  const paths = listed('diff', '--no-renames', '--name-only', `${head}...${branch.sha}`);
+  if (isPlan(branch)) {
+    const changed = paths.find(
+      (p) =>
+        guarded.test(p) &&
+        !/^build\/(packets\.json|make-packets\.mjs|stack\.json|ledger\.json|tests\.json|SCREENS\.md|MOTIONS\.md|REPORT\.md)$/.test(
+          p,
+        ),
+    );
+    return changed && `${changed} isn't part of the plan`;
+  }
+  const job = findJob(jobOf(branch));
+  const changed = paths.find((p) => guarded.test(p) && !mayChange(p, job));
+  return changed && `${changed} isn't yours to change`;
+};
+const mergeChecked = (branch: Ready): string | undefined => {
+  try {
+    return mergeOne(branch, isPlan(branch) ? '' : findJob(jobOf(branch)).packet.title);
+  } catch (error) {
+    return String(error);
+  }
+};
 /** Puts main and these branches together in this folder. The first that clashes is a fault of its own. */
 const together = (main: string, branches: Ready[]): Bad | undefined => {
   git('reset', '-q', '--hard', main);
   // What the last try made, and a branch that isn't in this one brought, goes too.
   git('clean', '-fdq', '--', '.', `:!${INTO}`);
   for (const branch of branches) {
-    const why = mergeOne(branch, titleOf(branch));
+    const why = mergeChecked(branch);
     if (why) return { ...branch, why };
   }
   return undefined;
@@ -71,9 +96,7 @@ const passes = (main: string, branches: Ready[]): string | undefined => {
   const gate = run('node', ['tools/gate/main.ts'], { GATE_BASE: main });
   if (!gate.ok) return gate.out.slice(-3000);
   const folders = builtPackets(branches);
-  const tests = folders.length
-    ? run('vitest', ['run', ...folders, '--changed', main, ...foundBy(branches)])
-    : { ok: true, out: '' };
+  const tests = folders.length ? run('vitest', ['run', ...folders, ...foundBy(branches)]) : { ok: true, out: '' };
   return tests.ok ? undefined : tests.out.slice(-3000);
 };
 
@@ -101,7 +124,7 @@ const keep = (group: Group, lines: Line[]): void => {
   const into = INTO;
   rmSync(into, { recursive: true, force: true });
   mkdirSync(join(into, 'made'), { recursive: true });
-  const made = JSON.parse(run('node', ['tools/gen/main.ts', '--list']).data) as string[];
+  const made = group.good.length ? (JSON.parse(run('node', ['tools/gen/main.ts', '--list']).data) as string[]) : [];
   for (const path of [...made, 'pnpm-lock.yaml', 'Cargo.lock']) {
     if (!existsSync(join(ROOT, path))) continue;
     mkdirSync(dirname(join(into, 'made', path)), { recursive: true });
@@ -111,20 +134,45 @@ const keep = (group: Group, lines: Line[]): void => {
   writeFileSync(join(into, 'group.json'), `${JSON.stringify(group, null, 1)}\n`);
 };
 
-const main = async (): Promise<void> => {
-  const head = git('rev-parse', 'origin/main');
-  const all = readyBranches().filter(isGreen);
-  const green = all.slice(0, MOST);
-  const bad: Bad[] = [];
+const candidates = (head: string, bad: Bad[]): Ready[] =>
+  readyBranches()
+    .filter(isGreen)
+    .filter((branch) => {
+      try {
+        const why = inspect(head, branch);
+        if (!why) return true;
+        bad.push({ ...branch, why });
+      } catch (error) {
+        bad.push({ ...branch, why: String(error) });
+      }
+      return false;
+    });
+
+const choose = async (head: string, all: Ready[], bad: Bad[]) => {
   // When main itself is broken, nobody's work is at fault. So nobody goes back, and the run says so.
   let isMainRed: boolean | undefined;
   const say = (branch: Ready, why: string): void => {
     isMainRed ??= passes(head, []) !== undefined;
     if (!isMainRed) bad.push({ ...branch, why });
   };
-  const good = await largestGood(green, async (some) => passes(head, some), say);
+  let good: Ready[] = [];
+  for (let offset = 0; offset < all.length; offset += MOST) {
+    good = await largestGood(all.slice(offset, offset + MOST), async (some) => passes(head, some), say);
+    if (good.length || !isMainRed) break;
+  }
+  return { good, isMainRed };
+};
+
+const main = async (): Promise<void> => {
+  const head = git('rev-parse', 'origin/main');
+  const bad: Bad[] = [];
+  const all = candidates(head, bad);
+  const { good, isMainRed } = await choose(head, all, bad);
   // The folder holds the last try. Put the good ones together once more, and ask each packet.
-  if (good.length) passes(head, good);
+  if (good.length) {
+    const failure = passes(head, good);
+    if (failure !== undefined) throw new Error(failure);
+  } else git('reset', '-q', '--hard', head);
   if (isMainRed) process.stdout.write('::error::main itself is red. Nobody goes back for it. Mend main first\n');
   const jobs = good.filter((b) => !isPlan(b)).map((b) => findJob(jobOf(b)));
   const { lines, reopen } = resultsOf(jobs);
