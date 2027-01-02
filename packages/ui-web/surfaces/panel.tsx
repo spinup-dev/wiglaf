@@ -38,7 +38,13 @@ export const Panel = ({
 
   if (href && !isDisabled) {
     return (
-      <a href={href} data-part="panel" aria-current={isChosen ? 'true' : undefined} className={classes}>
+      <a
+        href={href}
+        data-part="panel"
+        aria-current={isChosen ? 'true' : undefined}
+        onClick={onPress}
+        className={classes}
+      >
         {children}
       </a>
     );
