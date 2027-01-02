@@ -110,7 +110,7 @@ const MenuScene = () => {
           label={COPY.moreFor}
           isOpen={isOpen}
           onClose={() => setIsOpen(false)}
-          className="absolute end-0 top-42 w-210"
+          className="absolute end-0 top-42 z-10 w-210"
           move="menu"
         />
       </div>
