@@ -183,3 +183,45 @@ export const RULES_MISSED: Case[] = [
     ),
   },
 ];
+
+// VIS-1, SPEC 16.3. Compare the actual pixels as well as the named box.
+export const SECOND_LOOK: Case[] = [
+  ...['font-family: monospace', 'transform: translateX(7px)', 'background: coral'].map(
+    (css): Case => ({
+      what: `Tasks primary with ${css}`,
+      should: 'be found',
+      run: changed('Tasks', style('[data-part="primary"]', css)),
+    }),
+  ),
+  {
+    what: 'Tasks in the opposite theme',
+    should: 'be found',
+    run: changed('Tasks', (page) => openMockup(page, 'screens', 'light', 'Tasks')),
+  },
+  // APV-5, rules.js:138 painted: native submit controls are also buttons.
+  {
+    what: 'a second coral button made with input type submit',
+    should: 'be found',
+    run: ruled(
+      'Main',
+      add(`<input type="submit" value="Send" style="position:fixed;top:0;${CORAL};background:#FF6B4A">`),
+      (page) => coralFaults(page, 'Main'),
+    ),
+  },
+  // I18-6, rules.js:90 stretch: each label stays on one line but the button breaks into two.
+  {
+    what: 'a button whose two labels wrap onto separate rows',
+    should: 'be found',
+    run: small(
+      `<button style="${BUTTON};display:flex;flex-wrap:wrap;width:11ch"><span>Send</span><span>today</span></button>`,
+      async (page) => {
+        const rows = () =>
+          page.locator('span').evaluateAll((els) => new Set(els.map((el) => el.getBoundingClientRect().top)).size);
+        const before = await rows();
+        const faults = await longWordFaults(page);
+        if (before !== 1 || (await rows()) !== 2) throw new Error('The labels did not wrap as intended');
+        return faults;
+      },
+    ),
+  },
+];
