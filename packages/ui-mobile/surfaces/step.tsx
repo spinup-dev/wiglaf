@@ -46,12 +46,15 @@ const StepDot = ({ state, hue }: { state: StepState; hue: Hue }) => {
 };
 
 /** One step of a piece of work. */
-export const Step = ({ title, sub, hue, state, className = '' }: StepProps) => (
-  <View testID="step" className={cx('relative flex shrink-0 flex-row gap-11', className)}>
-    <StepDot state={state} hue={hue} />
-    <View className={cx('relative flex min-w-0 flex-1 shrink-0 flex-col', state !== 'stopped' && 'gap-1')}>
-      <Text className={cx('text-ui leading-140', TITLE_TONE[state])}>{title}</Text>
-      {sub ? <Text className="text-small leading-140 text-ink-quiet">{sub}</Text> : null}
+export const Step = ({ title, sub, hue, state, className = '' }: StepProps) => {
+  const subLine = sub ? <Text className="text-small leading-140 text-ink-quiet">{sub}</Text> : null;
+  return (
+    <View testID="step" className={cx('relative flex shrink-0 flex-row gap-11', className)}>
+      <StepDot state={state} hue={hue} />
+      <View className={cx('relative flex min-w-0 flex-1 shrink-0 flex-col', state !== 'stopped' && 'gap-1')}>
+        <Text className={cx('text-ui leading-140', TITLE_TONE[state])}>{title}</Text>
+        {subLine}
+      </View>
     </View>
-  </View>
-);
+  );
+};

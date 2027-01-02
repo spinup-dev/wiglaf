@@ -20,34 +20,41 @@ const ShapeNode = ({ shape, id }: { shape: Shape; id: string }) => {
   return <Path {...at} />;
 };
 
+const Gradient = ({ id, from, to }: { id: string; from: string; to: string }) => (
+  <LinearGradient id={`${id}-body`} x1="0" y1="0" x2="0" y2="1">
+    <Stop offset="0" stopColor={from} />
+    <Stop offset="1" stopColor={to} />
+  </LinearGradient>
+);
+
 const DrawingSvg = ({ drawing, width, height }: { drawing: Drawing; width: number; height: number }) => {
   const id = cleanId(useId());
+  const gradient = drawing.gradient ? <Gradient id={id} from={drawing.gradient[0]} to={drawing.gradient[1]} /> : null;
+  const clip = drawing.clip ? (
+    <ClipPath id={`${id}-clip`}>
+      <Path d={drawing.clip} />
+    </ClipPath>
+  ) : null;
+  const defs =
+    drawing.gradient || drawing.clip ? (
+      <Defs>
+        {gradient}
+        {clip}
+      </Defs>
+    ) : null;
+  const shapes = drawing.shapes.map((shape, index) =>
+    shape.clip ? (
+      <G key={index} clipPath={`url(#${id}-clip)`}>
+        <ShapeNode shape={shape} id={id} />
+      </G>
+    ) : (
+      <ShapeNode key={index} shape={shape} id={id} />
+    ),
+  );
   return (
     <Svg width={width} height={height} viewBox={drawing.viewBox} testID="figure">
-      {drawing.gradient || drawing.clip ? (
-        <Defs>
-          {drawing.gradient ? (
-            <LinearGradient id={`${id}-body`} x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0" stopColor={drawing.gradient[0]} />
-              <Stop offset="1" stopColor={drawing.gradient[1]} />
-            </LinearGradient>
-          ) : null}
-          {drawing.clip ? (
-            <ClipPath id={`${id}-clip`}>
-              <Path d={drawing.clip} />
-            </ClipPath>
-          ) : null}
-        </Defs>
-      ) : null}
-      {drawing.shapes.map((shape, index) =>
-        shape.clip ? (
-          <G key={index} clipPath={`url(#${id}-clip)`}>
-            <ShapeNode shape={shape} id={id} />
-          </G>
-        ) : (
-          <ShapeNode key={index} shape={shape} id={id} />
-        ),
-      )}
+      {defs}
+      {shapes}
     </Svg>
   );
 };

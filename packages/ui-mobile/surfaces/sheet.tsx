@@ -5,7 +5,7 @@ import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { cx } from './classes.ts';
 import { useSheetMotion } from './sheet-motion.ts';
-import { sayIn } from './words.ts';
+import { say } from './words.ts';
 
 /** The sheet ends just above the home line, never on it. */
 const ABOVE_HOME = 4;
@@ -83,7 +83,7 @@ export const Sheet = ({
           testID="sheet-dim"
           className="flex-1"
           accessibilityRole="button"
-          accessibilityLabel={sayIn('close', reader)}
+          accessibilityLabel={say('close', reader)}
           onPress={dismiss}
         />
       </Animated.View>

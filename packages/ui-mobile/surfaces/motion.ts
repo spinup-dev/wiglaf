@@ -1,4 +1,4 @@
-import type { Trade } from '@app/brand';
+import { brand, type Trade } from '@app/brand';
 import type { Change } from '@app/tokens';
 import { Easing, type WithTimingConfig } from 'react-native-reanimated';
 
@@ -24,14 +24,15 @@ export const HUE_TINT: Record<Hue, string> = {
   own: 'bg-own-tint',
 };
 
-export const TRADE_HUE: Record<Trade, Hue> = {
-  wiglaf: 'coral',
+/** The hue of each helper. The one of the product itself takes its name from brand. */
+export const TRADE_HUE = {
+  [brand.written]: 'coral',
   web: 'sky',
   code: 'mint',
   numbers: 'amber',
   writing: 'pink',
   people: 'violet',
-};
+} as Record<Trade, Hue>;
 
 /** No time at all: a part that is already where it belongs. */
 export const STILL: WithTimingConfig = { duration: 0 };

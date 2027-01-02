@@ -66,6 +66,19 @@ const RowBody = ({
       </>
     );
   }
+  const subLine = sub ? (
+    <Text numberOfLines={1} className="text-small leading-140 text-ink-quiet">
+      {sub}
+    </Text>
+  ) : null;
+  const dot = isUnread ? <View className="h-9 w-9 shrink-0 rounded-full bg-coral" /> : null;
+  const trailing =
+    isUnread || end ? (
+      <View className="relative flex shrink-0 flex-row items-center gap-10">
+        {dot}
+        {end}
+      </View>
+    ) : null;
   return (
     <>
       {lead}
@@ -73,18 +86,9 @@ const RowBody = ({
         <Text numberOfLines={1} className="text-row leading-140 text-ink">
           {title}
         </Text>
-        {sub ? (
-          <Text numberOfLines={1} className="text-small leading-140 text-ink-quiet">
-            {sub}
-          </Text>
-        ) : null}
+        {subLine}
       </View>
-      {isUnread || end ? (
-        <View className="relative flex shrink-0 flex-row items-center gap-10">
-          {isUnread ? <View className="h-9 w-9 shrink-0 rounded-full bg-coral" /> : null}
-          {end}
-        </View>
-      ) : null}
+      {trailing}
     </>
   );
 };

@@ -154,16 +154,15 @@ const SmallRowSample = ({ isChosen = false }: { isChosen?: boolean }) => (
   />
 );
 
-const SheetBody = () => (
-  <>
-    {SHEET_ACTIONS.map((item) => (
-      <View key={item.icon} className="relative flex h-48 shrink-0 flex-row items-center gap-14">
-        <Icon name={item.icon} size={20} ink="--color-ink-soft" />
-        <Text className="min-w-0 flex-1 text-lead font-medium leading-140 text-ink">{item.label}</Text>
-      </View>
-    ))}
-  </>
-);
+const SheetBody = () => {
+  const rows = SHEET_ACTIONS.map((item) => (
+    <View key={item.icon} className="relative flex h-48 shrink-0 flex-row items-center gap-14">
+      <Icon name={item.icon} size={20} ink="--color-ink-soft" />
+      <Text className="min-w-0 flex-1 text-lead font-medium leading-140 text-ink">{item.label}</Text>
+    </View>
+  ));
+  return <>{rows}</>;
+};
 
 const SheetOpen = () => (
   <View className="relative flex w-390 shrink-0 flex-col">

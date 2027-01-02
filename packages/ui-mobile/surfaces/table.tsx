@@ -55,6 +55,9 @@ const TableHeadCell = ({
   onSort?: (columnId: string) => void;
 }) => {
   const isSorted = sort?.columnId === column.id;
+  const sortIcon = isSorted ? (
+    <Icon name={sort?.direction === 'asc' ? 'chevron-up' : 'chevron-down'} size={13} ink="--color-ink" />
+  ) : null;
   const label = (
     <>
       <Text
@@ -63,25 +66,24 @@ const TableHeadCell = ({
       >
         {column.label}
       </Text>
-      {isSorted ? (
-        <Icon name={sort?.direction === 'asc' ? 'chevron-up' : 'chevron-down'} size={13} ink="--color-ink" />
-      ) : null}
+      {sortIcon}
     </>
   );
   const classes = cx('relative flex flex-row items-center gap-5', widthClass(index));
+  const content = onSort ? (
+    <Pressable
+      accessibilityRole="button"
+      onPress={() => onSort(column.id)}
+      className="flex flex-row items-center gap-5 focus-ring"
+    >
+      {label}
+    </Pressable>
+  ) : (
+    label
+  );
   return (
     <View className={classes} accessibilityRole="header">
-      {onSort ? (
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => onSort(column.id)}
-          className="flex flex-row items-center gap-5 focus-ring"
-        >
-          {label}
-        </Pressable>
-      ) : (
-        label
-      )}
+      {content}
     </View>
   );
 };
@@ -150,34 +152,33 @@ export const Table = ({
   className = '',
 }: TableProps) => {
   if (!isLoading && rows.length === 0) {
+    const emptyTitleLine = emptyTitle ? <Text className="text-row leading-140 text-ink">{emptyTitle}</Text> : null;
+    const emptySubLine = emptySub ? <Text className="text-small leading-140 text-ink-quiet">{emptySub}</Text> : null;
     return (
       <TableFrame className={cx(className, 'items-center gap-4 px-16 py-26')}>
-        {emptyTitle ? <Text className="text-row leading-140 text-ink">{emptyTitle}</Text> : null}
-        {emptySub ? <Text className="text-small leading-140 text-ink-quiet">{emptySub}</Text> : null}
+        {emptyTitleLine}
+        {emptySubLine}
       </TableFrame>
     );
   }
+  const headCells = columns.map((column, index) => (
+    <TableHeadCell key={column.id} column={column} index={index} sort={sort} onSort={onSort} />
+  ));
+  const loadingRows = LOADING_WIDTHS.map((width) => (
+    <View key={width} className="relative flex h-52 shrink-0 flex-row items-center gap-12 border-t border-line px-14">
+      <View className="min-w-0 flex-1">
+        <View className={cx('h-12 rounded-full bg-fill-strong', width)} />
+      </View>
+    </View>
+  ));
+  const dataRows = rows.map((row) => (
+    <TableDataRow key={row.id} row={row} columns={columns} isChosen={chosenId === row.id} onRow={onRow} />
+  ));
+  const body = isLoading ? loadingRows : dataRows;
   return (
     <TableFrame className={className}>
-      <View className="relative flex h-40 shrink-0 flex-row items-center gap-12 bg-fill px-14">
-        {columns.map((column, index) => (
-          <TableHeadCell key={column.id} column={column} index={index} sort={sort} onSort={onSort} />
-        ))}
-      </View>
-      {isLoading
-        ? LOADING_WIDTHS.map((width) => (
-            <View
-              key={width}
-              className="relative flex h-52 shrink-0 flex-row items-center gap-12 border-t border-line px-14"
-            >
-              <View className="min-w-0 flex-1">
-                <View className={cx('h-12 rounded-full bg-fill-strong', width)} />
-              </View>
-            </View>
-          ))
-        : rows.map((row) => (
-            <TableDataRow key={row.id} row={row} columns={columns} isChosen={chosenId === row.id} onRow={onRow} />
-          ))}
+      <View className="relative flex h-40 shrink-0 flex-row items-center gap-12 bg-fill px-14">{headCells}</View>
+      {body}
     </TableFrame>
   );
 };

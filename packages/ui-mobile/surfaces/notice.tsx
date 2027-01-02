@@ -27,6 +27,18 @@ export const Notice = ({ tone = 'info', text, icon, actionLabel, onAction, actio
   const spec = TONE[tone];
   const hasAction = Boolean(action || (actionLabel && onAction));
   const padding = hasAction ? 'pe-6 ps-14' : 'px-14';
+  const actionButton =
+    actionLabel && onAction ? (
+      <Pressable
+        testID="notice-action"
+        accessibilityRole="button"
+        onPress={onAction}
+        className="relative flex h-38 shrink-0 flex-row items-center justify-center gap-7 rounded-button bg-panel px-14 active:bg-fill focus-ring"
+      >
+        <Text className="text-ui font-semibold text-ink">{actionLabel}</Text>
+      </Pressable>
+    ) : null;
+  const trailing = action ?? actionButton;
   return (
     <View
       testID="notice"
@@ -40,17 +52,7 @@ export const Notice = ({ tone = 'info', text, icon, actionLabel, onAction, actio
     >
       <Icon name={icon ?? spec.icon} size={17} ink={spec.ink} />
       <Text className="min-w-0 flex-1 text-ui leading-140 text-ink">{text}</Text>
-      {action ??
-        (actionLabel && onAction ? (
-          <Pressable
-            testID="notice-action"
-            accessibilityRole="button"
-            onPress={onAction}
-            className="relative flex h-38 shrink-0 flex-row items-center justify-center gap-7 rounded-button bg-panel px-14 active:bg-fill focus-ring"
-          >
-            <Text className="text-ui font-semibold text-ink">{actionLabel}</Text>
-          </Pressable>
-        ) : null)}
+      {trailing}
     </View>
   );
 };

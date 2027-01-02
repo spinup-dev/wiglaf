@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { cx } from './classes.ts';
 import { Icon, type IconName } from './icon.tsx';
 import { TABS, type TabId, tabOf } from './state.ts';
-import { sayIn } from './words.ts';
+import { say } from './words.ts';
 
 export type TabsProps = {
   /** The address the open page has, or the tab itself. */
@@ -38,23 +38,26 @@ const Tab = ({
   isUnread?: boolean;
   label: string;
   onPress?: () => void;
-}) => (
-  <Pressable
-    testID={`tab-${id}`}
-    accessibilityRole="tab"
-    accessibilityLabel={label}
-    accessibilityState={{ selected: isHere }}
-    onPress={onPress}
-    className={cx(
-      'relative flex h-50 w-110 shrink-0 flex-col items-center justify-center gap-2 rounded-tile',
-      isFocused && 'focus-ring',
-    )}
-  >
-    <Icon name={SPEC[id].icon} size={22} ink={isHere ? '--color-ink' : '--color-ink-quiet'} />
-    <Text className={cx('text-tiny leading-140', isHere ? 'text-ink' : 'text-ink-quiet')}>{label}</Text>
-    {isUnread ? <View className="absolute end-40 top-4 h-9 w-9 rounded-full bg-coral" /> : null}
-  </Pressable>
-);
+}) => {
+  const dot = isUnread ? <View className="absolute end-40 top-4 h-9 w-9 rounded-full bg-coral" /> : null;
+  return (
+    <Pressable
+      testID={`tab-${id}`}
+      accessibilityRole="tab"
+      accessibilityLabel={label}
+      accessibilityState={{ selected: isHere }}
+      onPress={onPress}
+      className={cx(
+        'relative flex h-50 w-110 shrink-0 flex-col items-center justify-center gap-2 rounded-tile',
+        isFocused && 'focus-ring',
+      )}
+    >
+      <Icon name={SPEC[id].icon} size={22} ink={isHere ? '--color-ink' : '--color-ink-quiet'} />
+      <Text className={cx('text-tiny leading-140', isHere ? 'text-ink' : 'text-ink-quiet')}>{label}</Text>
+      {dot}
+    </Pressable>
+  );
+};
 
 /** Today, Tasks, Library: the phone's bottom tabs, 50 high above the home line. */
 export const Tabs = ({ here, unread = false, focused, onGo, labels, reader, className = '' }: TabsProps) => {
@@ -76,7 +79,7 @@ export const Tabs = ({ here, unread = false, focused, onGo, labels, reader, clas
           isHere={active === id}
           {...(focused === id ? { isFocused: true } : {})}
           isUnread={unread && id === 'tasks'}
-          label={labels?.[id] ?? sayIn(SPEC[id].word, reader)}
+          label={labels?.[id] ?? say(SPEC[id].word, reader)}
           {...(onGo ? { onPress: () => onGo(id) } : {})}
         />
       ))}

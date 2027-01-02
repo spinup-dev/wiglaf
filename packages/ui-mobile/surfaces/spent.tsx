@@ -34,6 +34,16 @@ export const Spent = ({
   const shown = spentState(share, state);
   const isStopped = shown === 'stopped';
   const barColor = shown === 'near' ? 'bg-amber' : HUE_BG[hue];
+  const bar = isStopped ? (
+    <View className="h-5 w-full shrink-0 rounded-full bg-bad" />
+  ) : (
+    <View className="relative flex h-5 w-full shrink-0 flex-row rounded-full bg-fill-strong">
+      <View className={cx('h-5 rounded-full', barColor)} style={{ width: percentOf(share) }} />
+    </View>
+  );
+  const actionRow = actions ? <View className="relative flex shrink-0 flex-row gap-8 pt-3">{actions}</View> : null;
+  const noteLine = note ? <Text className="text-small leading-140 text-ink-quiet">{note}</Text> : null;
+  const tail = isStopped ? actionRow : noteLine;
   return (
     <View
       testID="spent"
@@ -49,18 +59,8 @@ export const Spent = ({
         </Text>
         <Text className="font-mono text-small font-medium leading-140 text-ink">{amountText}</Text>
       </View>
-      {isStopped ? (
-        <View className="h-5 w-full shrink-0 rounded-full bg-bad" />
-      ) : (
-        <View className="relative flex h-5 w-full shrink-0 flex-row rounded-full bg-fill-strong">
-          <View className={cx('h-5 rounded-full', barColor)} style={{ width: percentOf(share) }} />
-        </View>
-      )}
-      {isStopped && actions ? (
-        <View className="relative flex shrink-0 flex-row gap-8 pt-3">{actions}</View>
-      ) : note ? (
-        <Text className="text-small leading-140 text-ink-quiet">{note}</Text>
-      ) : null}
+      {bar}
+      {tail}
     </View>
   );
 };

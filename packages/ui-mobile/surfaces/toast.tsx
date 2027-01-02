@@ -13,7 +13,7 @@ import Animated, {
 import { cx } from './classes.ts';
 import { Icon, type IconName } from './icon.tsx';
 import { timingOf } from './motion.ts';
-import { sayIn } from './words.ts';
+import { say } from './words.ts';
 
 /** How long a toast stays, from design/parts.json: five seconds, and eight with Undo. */
 const STAY_SECONDS = 5;
@@ -58,6 +58,16 @@ export const Toast = ({
 
   const padding = hasUndo ? 'pe-6 ps-14' : 'px-14';
   const shownIcon: IconName = icon ?? (hasUndo ? 'trash' : 'check');
+  const undoButton = hasUndo ? (
+    <Pressable
+      testID="toast-undo"
+      accessibilityRole="button"
+      onPress={onUndo}
+      className="relative flex h-38 shrink-0 flex-row items-center justify-center gap-7 rounded-button bg-fill-strong px-14 active:bg-fill-hover focus-ring"
+    >
+      <Text className="text-ui font-semibold text-ink">{undoLabel ?? say('undo', reader)}</Text>
+    </Pressable>
+  ) : null;
   return (
     <Pressable
       testID={testID}
@@ -77,16 +87,7 @@ export const Toast = ({
       <Text numberOfLines={1} className="min-w-0 flex-1 text-ui leading-140 text-ink">
         {text}
       </Text>
-      {hasUndo ? (
-        <Pressable
-          testID="toast-undo"
-          accessibilityRole="button"
-          onPress={onUndo}
-          className="relative flex h-38 shrink-0 flex-row items-center justify-center gap-7 rounded-button bg-fill-strong px-14 active:bg-fill-hover focus-ring"
-        >
-          <Text className="text-ui font-semibold text-ink">{undoLabel ?? sayIn('undo', reader)}</Text>
-        </Pressable>
-      ) : null}
+      {undoButton}
     </Pressable>
   );
 };
