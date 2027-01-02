@@ -11,12 +11,12 @@ const copy = once(() => copyWith({ 'packages/blocks/badges': { en: WORDS, hi: WO
 const say = async (line: Line): Promise<string> => (await copy().words()).say(line, DANA);
 
 describe('timestamps beyond the Date range', () => {
-  it('shows nothing instead of throwing for finite timestamps outside ±8.64e15', async () => {
-    for (const at of [9e15, -9e15]) {
-      const day = await say({ say: 'badges.on', with: { at: { at } } });
-      expect(day).not.toMatch(/NaN|Invalid/);
-      const hour = await say({ say: 'badges.at', with: { at: { at } } });
-      expect(hour).not.toMatch(/NaN|Invalid/);
-    }
+  it.each([
+    ['badges.on', 9e15],
+    ['badges.on', -9e15],
+    ['badges.at', 9e15],
+    ['badges.at', -9e15],
+  ])('draws %s with %d without throwing', async (entry, at) => {
+    expect(await say({ say: entry, with: { at: { at } } })).not.toMatch(/NaN|Invalid/);
   });
 });

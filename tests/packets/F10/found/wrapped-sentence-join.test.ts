@@ -8,10 +8,7 @@ import { rulesOf } from '../built.ts';
 const WEB = 'packages/blocks/tasks/web/row.tsx';
 
 const GLUED: [what: string, code: string][] = [
-  [
-    'String(t(...)) + words',
-    "export const Row = ({ t, name }: P) => <p>{String(t('tasks.sent')) + ' ' + name}</p>;",
-  ],
+  ['String(t(...)) + words', "export const Row = ({ t, name }: P) => <p>{String(t('tasks.sent')) + ' ' + name}</p>;"],
   ['(t(...)) + words', "export const Row = ({ t, name }: P) => <p>{(t('tasks.sent')) + ' ' + name}</p>;"],
   ['t(...).trim() + words', "export const Row = ({ t, name }: P) => <p>{t('tasks.sent').trim() + name}</p>;"],
 ];

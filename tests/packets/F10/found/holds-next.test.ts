@@ -1,10 +1,9 @@
 // Things tried on packages/i18n after the build was mended that held up. Kept runnable so regressions are caught.
 import { describe, expect, it } from 'vitest';
 import type { Line } from '../../../../contracts/protocol/ids.ts';
-import { DANA, MEERA, MORNING, type Reader } from '../built.ts';
-import { copyWith, once } from '../copy.ts';
 import { fileWith } from '../../F05/built.ts';
-import { rulesOf } from '../built.ts';
+import { DANA, MEERA, MORNING, type Reader, rulesOf } from '../built.ts';
+import { copyWith, once } from '../copy.ts';
 
 const EN = {
   hello: 'Hello {{name}}',
@@ -27,13 +26,11 @@ const HI = {
 const BN = {
   costs: 'দাম {{total}}',
 };
-const copy = once(() =>
-  copyWith({ 'packages/blocks/badges': { en: EN, hi: HI, bn: BN } }, ['en', 'hi', 'bn']),
-);
-const words = async () => (await copy().words());
+const copy = once(() => copyWith({ 'packages/blocks/badges': { en: EN, hi: HI, bn: BN } }, ['en', 'hi', 'bn']));
+const words = async () => await copy().words();
 const say = async (line: Line, reader: Reader = DANA): Promise<string> => (await words()).say(line, reader);
 
-describe('F10 second look checks that held', () => {
+describe('F10 third look checks that held', () => {
   it('formats money edge cases across currencies, locales and huge values', async () => {
     const costs = (amount: number, currency: string, reader: Reader = DANA): Promise<string> =>
       say({ say: 'badges.costs', with: { total: { amount, currency } } }, reader);
@@ -71,15 +68,17 @@ describe('F10 second look checks that held', () => {
     expect(await hour(MORNING, stJohns)).toBe('At 12:10 AM');
   });
 
-  it('keeps locale clock digits and day periods in de, zh-TW, ar and ja', async () => {
+  // Only the digits. These languages have no i18n/words file here, so the order of clock and day period is the English one,
+  // and nothing says that it's right for them.
+  it('keeps locale clock digits in de, zh-TW, ar and ja', async () => {
     const at = (reader: Reader): Promise<string> => say({ say: 'badges.at', with: { at: { at: MORNING } } }, reader);
-    expect(await at({ language: 'de', timeZone: 'Europe/Berlin' })).toBe('At 4:40 AM');
-    expect(await at({ language: 'zh-TW', timeZone: 'Asia/Taipei' })).toBe('At 11:40 上午');
-    expect(await at({ language: 'ar', timeZone: 'Asia/Kolkata' })).toBe('At 9:10 ص');
-    expect(await at({ language: 'ja', timeZone: 'Asia/Tokyo' })).toBe('At 12:40 午後');
+    expect(await at({ language: 'de', timeZone: 'Europe/Berlin' })).toContain('4:40');
+    expect(await at({ language: 'zh-TW', timeZone: 'Asia/Taipei' })).toContain('11:40');
+    expect(await at({ language: 'ar', timeZone: 'Asia/Kolkata' })).toContain('9:10');
+    expect(await at({ language: 'ja', timeZone: 'Asia/Tokyo' })).toContain('12:40');
   });
 
-  it('handles a non-leap century year-end rollover and valid extreme Date boundaries', async () => {
+  it('handles a non-leap century month-end and valid extreme Date boundaries', async () => {
     const on = (at: number, reader: Reader = DANA): Promise<string> =>
       say({ say: 'badges.on', with: { at: { at } } }, reader);
     expect(await on(Date.UTC(2100, 2, 1, 0, 0))).toBe('On Feb 28');
@@ -102,6 +101,11 @@ describe('F10 second look checks that held', () => {
     expect(await say({ say: 'badges.left', with: { count: Number.POSITIVE_INFINITY } })).not.toMatch(/NaN|Infinity/);
   });
 
+  it('leaves a name alone that looks like a place or a replacement pattern', async () => {
+    const name = "{{total}} $& $1 <b>t('x')</b>";
+    expect(await say({ say: 'badges.hello', with: { name, total: 7 } })).toBe(`Hello ${name}`);
+  });
+
   it('keeps malformed runtime values safe', async () => {
     const w = await words();
     expect(typeof w.sayError({ code: 'toString' as never, detail: '' }, DANA)).toBe('string');
@@ -114,9 +118,9 @@ describe('F10 second look checks that held', () => {
     expect(await say({ say: 'badges.hello', with: { name: null as never } })).toBe('Hello ');
     expect(await say({ say: 'badges.hello', with: { name: ['a'] as never } })).toBe('Hello ');
     expect(await say({ say: 'badges.hello', with: { name: 5n as never } })).toBe('Hello ');
-    expect(
-      await say({ say: 'badges.at', with: { at: { at: MORNING } } }, { language: 'en', timeZone: 'UTC+5' }),
-    ).toBe('At 3:40 AM');
+    expect(await say({ say: 'badges.at', with: { at: { at: MORNING } } }, { language: 'en', timeZone: 'UTC+5' })).toBe(
+      'At 3:40 AM',
+    );
   });
 
   it('keeps the I18-1 and I18-4 scanners right on honest and missing-key inputs', async () => {
@@ -131,6 +135,9 @@ describe('F10 second look checks that held', () => {
     });
     expect(missing.some((fault) => fault.includes('b is missing'))).toBe(true);
     expect(missing.some((fault) => fault.includes('a is missing'))).toBe(true);
+
+    const number = rules.sentenceFaults({ [ENJ]: fileWith('{"a": 42}'), [HIJ]: fileWith('{"a": "y"}') });
+    expect(number.some((fault) => fault.startsWith(`${ENJ}:`) && fault.includes('a is missing'))).toBe(true);
 
     const noOther = rules.sentenceFaults({
       [ENJ]: fileWith('{"left_one":"{{count}} one","left_other":"{{count}} many"}'),
@@ -148,7 +155,7 @@ describe('F10 second look checks that held', () => {
     ).toEqual([]);
     expect(
       rules.wordFaults({
-        [WEB]: fileWith("export const re = /<p>Hello<\\/p>/;\nexport const Row = () => <p>{1}</p>;"),
+        [WEB]: fileWith('export const re = /<p>Hello<\\/p>/;\nexport const Row = () => <p>{1}</p>;'),
       }),
     ).toEqual([]);
     expect(

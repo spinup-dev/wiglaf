@@ -12,7 +12,10 @@ const HIDDEN: [what: string, code: string][] = [
     'a destructured NumberFormat',
     "const { NumberFormat } = Intl;\nexport const x = (n: number) => new NumberFormat('en').format(n);",
   ],
-  ['a NumberFormat call split across lines', "export const x = (n: number) => new Intl\n  .NumberFormat('en')\n  .format(n);"],
+  [
+    'a NumberFormat call split across lines',
+    "export const x = (n: number) => new Intl\n  .NumberFormat('en')\n  .format(n);",
+  ],
 ];
 
 describe('sentenceFaults missed Intl bypasses (I18-4)', () => {
