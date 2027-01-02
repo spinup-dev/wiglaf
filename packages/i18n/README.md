@@ -14,3 +14,4 @@ sayError({ code: 'NOT_FOUND', detail: '' }, reader);
 - Places are `{{name}}`. A time says which part shows: `{{at, day}}` or `{{at, hour}}`. Counts use `added_one`, `added_other`, and every form the language needs.
 - A new language is a line in `LANGUAGES` and a `words/<language>.json` in each package. A missing word comes in English.
 - `@app/i18n/rules` checks source files for words in components, joined sentences, hand-made dates and missing forms. Apps never load it.
+- Those checks read tokens and JSX, and follow a value outward through brackets, calls, choices and templates. They don't follow it through a variable. A new spelling goes into `rules/spellings.test.ts`.
