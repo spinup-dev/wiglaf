@@ -2,7 +2,7 @@
 //
 // services/gateway/src/routes/index.ts
 //   createApi(needs: ApiNeeds): { fetch(request: Request): Response | Promise<Response> }
-//     The routes of SPEC.md 5.2 that are K04's: see K04_ROUTES in routes.ts. A Hono app is such an object. Each call makes a fresh one.
+//     The routes of SPEC.md 5.2 that are K04's: see routeCases() in routes.ts. A Hono app is such an object. Each call makes a fresh one.
 // services/gateway/src/routes/openapi.json
 //   The OpenAPI file, committed. GET /api/v1/openapi.json gives the same. API-2 compares it with the contracts and with the table of 5.2.
 // services/gateway/src/middleware/index.ts
@@ -13,7 +13,8 @@
 // - `...` in the table stands for /workspaces/:ws/agents/:a, the last whole address before it. Cards, turns and files lie in an agent.
 // - A refused answer is { error: AppError without `detail` }, with its status in ERROR_STATUS. CommandAnswer says the same without its `kind`.
 //   413 and 415 have no code of their own in errors.ts, so any code of errors.ts may stand there.
-// - Every POST and PUT that isn't a read takes `Idempotency-Key`. Without one it's 400, and nothing happens. Reads need none.
+// - Every POST and PUT that isn't a read takes `Idempotency-Key`. Without one it's 400, and nothing happens.
+//   Reads need none, and neither does actor-token, which changes nothing.
 //   A copy counts once toward the limits, and a request that was refused for its limit isn't kept: the same key works later.
 // - The body of a turn, a yes, an edit and a reconcile is its ClientCommand of wire.ts without `type`, the key and what the address says.
 //   So a yes is { decision, argsHash, dontAskAgain? }. What the actor gives back is the answer. GET .../approvals/:id gives

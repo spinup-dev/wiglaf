@@ -144,7 +144,8 @@ describe('API-7 which actor runs it', () => {
 
   it('a token names only actors that the person may open', async () => {
     const api = await openApi();
-    const ask = (actors: string[]) => api.ask('POST', `${IN_LANTERN}/actor-token`, { body: { actors } });
+    const headers = { cookie: 'session=meera', 'content-type': 'application/json' };
+    const ask = (actors: string[]) => api.line.ask('POST', `${IN_LANTERN}/actor-token`, { headers, body: { actors } });
     const own = OWN.join('/');
     const answer = await ask([]);
     const now = api.clock.now();
