@@ -72,7 +72,7 @@ export class World {
   actor(key: ActorKey = AGENT): Actor {
     const found = this.actors.get(nameOf(key));
     if (found) return found;
-    const made = new Actor(key, this.clock.now, (event) => this.door.tell(key, event));
+    const made = new Actor(key, this.clock.now, (event, only) => this.door.tell(key, event, only));
     this.actors.set(nameOf(key), made);
     return made;
   }

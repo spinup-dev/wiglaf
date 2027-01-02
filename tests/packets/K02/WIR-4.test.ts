@@ -10,7 +10,9 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
+  type ArtifactId,
   type ClientCommand,
+  type HandId,
   PROTOCOL_VERSION,
   type ServerEvent,
   type StoredEvent,
@@ -37,6 +39,15 @@ interface Session {
   steps: Step[];
 }
 type Heard = Partial<ServerEvent> & { type?: string; messageId?: string; delta?: string };
+
+const watchHand = { type: 'watch_hand', handId: 'hand-1' as HandId, way: 'pictures', width: 800 } as const;
+/** These go only to whoever asked for them (door.ts). So the device asks first, which the recording leaves out, and the actor tells that line. */
+const ASKED_FOR: Partial<Record<ServerEvent['type'], ClientCommand>> = {
+  hand_frame: watchHand,
+  hand_signal: { ...watchHand, way: 'video' },
+  hand_terminal: watchHand,
+  doc_sync: { type: 'doc_sync', artifactId: 'artifact-1' as ArtifactId, state: 'AAA=' },
+};
 
 const FOLDER = join(import.meta.dirname, 'sessions');
 const versions = [PROTOCOL_VERSION - 1, PROTOCOL_VERSION].filter((version) => version > 0);
@@ -83,7 +94,7 @@ class Player {
     if ('cuts' in step) this.device?.line.cut();
     if ('says' in step) this.device?.line.say(step.says);
     if ('stored' in step) actor.keeps(step.stored);
-    if ('live' in step) actor.tells(step.live);
+    if ('live' in step) await this.tells(step.live);
     if ('writes' in step) actor.writes(step.writes);
     if ('closes_text' in step) actor.closesText();
     await this.world.quiet();
@@ -93,6 +104,15 @@ class Player {
   private async opens(): Promise<void> {
     this.device = await this.world.open({ isSilent: true, isQuick: true, lastSeq: 0 });
     this.heardSoFar = 0;
+  }
+  private async tells(event: ServerEvent): Promise<void> {
+    const actor = this.world.actor();
+    const ask = ASKED_FOR[event.type];
+    if (!ask) return actor.tells(event);
+    this.device?.line.say(ask);
+    await this.world.settle();
+    expect(actor.got.at(-1)?.command, 'the actor was asked').toEqual(ask);
+    actor.tells(event, actor.askedBy && { line: actor.askedBy });
   }
   private expectHeard(then: readonly Heard[]): void {
     const heard = this.device?.heard ?? [];

@@ -12,7 +12,7 @@ import type {
   StoredEvent,
   TurnId,
 } from '../../../packages/protocol/src/index.ts';
-import type { LiveActor } from './door.ts';
+import type { LiveActor, Only, OpenLine } from './door.ts';
 
 type WithoutPlace<E> = E extends unknown ? Omit<E, 'seq' | 'at'> : never;
 /** A stored event before it has its row. */
@@ -33,6 +33,8 @@ export class Actor implements LiveActor {
   readonly rows: StoredEvent[] = [];
   /** Everything that a device asked of it, and who asked. */
   readonly got: { caller: Caller; command: ClientCommand }[] = [];
+  /** The line that asked last. */
+  askedBy: OpenLine | undefined;
   /** What it answers to all but `run_command`. */
   answers: (command: ClientCommand) => Result<unknown> = () => ({ ok: true, value: null });
   runs: (commandId: string, input: unknown) => CommandAnswer = (commandId, input) => ({
@@ -41,12 +43,12 @@ export class Actor implements LiveActor {
   });
 
   private readonly texts = new Map<MessageId, { text: string; isOpen: boolean }>();
-  private readonly tell: (event: ServerEvent) => void;
+  private readonly tell: (event: ServerEvent, only?: Only) => void;
   private readonly now: () => Millis;
   private seq = 0;
   private held: { gate: Promise<void>; sees: 'before' | 'after'; asked(): void } | undefined;
 
-  constructor(key: ActorKey, now: () => Millis, tell: (event: ServerEvent) => void) {
+  constructor(key: ActorKey, now: () => Millis, tell: (event: ServerEvent, only?: Only) => void) {
     this.key = key;
     this.now = now;
     this.tell = tell;
@@ -69,11 +71,13 @@ export class Actor implements LiveActor {
       .filter(([, { isOpen }]) => isOpen)
       .map(([messageId, { text }]) => ({ messageId, body: [{ kind: 'text', text }] }));
   }
-  async send(caller: Caller, command: ClientCommand): Promise<Result<unknown>> {
+  async send(caller: Caller, command: ClientCommand, line?: OpenLine): Promise<Result<unknown>> {
+    this.askedBy = line;
     this.got.push({ caller, command });
     return this.answers(command);
   }
-  async run(caller: Caller, command: string, input: unknown, idempotencyKey: string): Promise<CommandAnswer> {
+  async run(...[caller, command, input, idempotencyKey, line]: Parameters<LiveActor['run']>): Promise<CommandAnswer> {
+    this.askedBy = line;
     this.got.push({ caller, command: { type: 'run_command', command: command as 'a.b', input, idempotencyKey } });
     return this.runs(command, input);
   }
@@ -116,8 +120,8 @@ export class Actor implements LiveActor {
   closesText(messageId = ANSWER): void {
     this.texts.set(messageId, { text: this.textOf(messageId), isOpen: false });
   }
-  tells(event: ServerEvent): void {
-    this.tell(event);
+  tells(event: ServerEvent, only?: Only): void {
+    this.tell(event, only);
   }
   textOf(messageId = ANSWER): string {
     return this.texts.get(messageId)?.text ?? '';
