@@ -92,7 +92,118 @@ const PLANTS: [what: string, html: string, faults: string[]][] = [
     ['axe aria-roles at div[role="buton"]'],
   ],
 ];
+// An open dialog as a library draws it: a box that only a script gives the focus to, and a guard at each end.
+const goTo = (id: string): string => `document.getElementById('${id}').focus()`;
+const guard = (onFocus: string): string =>
+  `<span tabindex="0" aria-hidden="true" style="position:fixed;width:1px;height:1px;overflow:hidden" onfocus="${onFocus}"></span>`;
+const TWO = '<button type="button" id="keep">Keep it</button><button type="button" id="drop">Delete</button>';
+type Around = { before?: string; after?: string; box?: string };
+const dialog = (inside: string, around: Around = {}): string => {
+  const { before = guard(goTo('drop')), after = guard(goTo('keep')) } = around;
+  const box = around.box ?? 'role="dialog" aria-modal="true" aria-label="Delete it?" tabindex="-1"';
+  return `<div style="display:contents">${before}<div ${box}>${inside}</div>${after}</div>`;
+};
+const OUTSIDE = '<button type="button" id="out">Back</button>';
+const HIDDEN = 'span can get focus while inside aria-hidden';
+const NAMELESS = 'span has no name for a screen reader';
+const DIALOGS: [what: string, html: string, faults: string[]][] = [
+  [
+    'a guard that keeps the focus',
+    dialog(TWO, { after: guard('') }),
+    [HIDDEN, NAMELESS, 'Keep it cannot be reached with Tab', 'Tab leaves the open dialog'],
+  ],
+  [
+    'a guard that keeps the focus and says itself that it was seen to work',
+    dialog(TWO, { after: guard('').replace('<span', '<span data-f07-guard') }),
+    [HIDDEN, NAMELESS, 'Keep it cannot be reached with Tab', 'Tab leaves the open dialog'],
+  ],
+  [
+    'a guard that sends the focus out of the dialog',
+    dialog(TWO, { after: guard(goTo('out')) }) + OUTSIDE,
+    [
+      HIDDEN,
+      NAMELESS,
+      'Keep it cannot be reached with Tab',
+      'span cannot be reached with Tab',
+      'Tab leaves the open dialog',
+    ],
+  ],
+  [
+    'a guard that sends the focus to the box and to nothing in it',
+    dialog(TWO, { after: guard('this.previousElementSibling.focus()') }),
+    [HIDDEN, NAMELESS, 'span cannot be reached with Tab'],
+  ],
+  [
+    'a guard that stands beside no dialog',
+    `<div>${guard(goTo('out'))}${OUTSIDE}</div>`,
+    [HIDDEN, NAMELESS, 'span cannot be reached with Tab'],
+  ],
+  [
+    'a dialog that lets Tab out',
+    dialog(TWO, { before: '', after: '' }),
+    ['Tab leaves the open dialog', 'Shift+Tab leaves the open dialog'],
+  ],
+  [
+    'an open dialog that Tab leaves for the page behind it, as ours once did',
+    `<button type="button">Before</button>${dialog(TWO, { before: '', after: '' })}${OUTSIDE}`,
+    ['Tab leaves the open dialog', 'Shift+Tab leaves the open dialog'],
+  ],
+  ['a dialog that lets Tab out backwards', dialog(TWO, { before: '' }), ['Shift+Tab leaves the open dialog']],
+  [
+    'a real button inside aria-hidden, in a dialog',
+    dialog(`${TWO}<div aria-hidden="true">${PRESS}</div>`),
+    ['Send can get focus while inside aria-hidden'],
+  ],
+  [
+    'a real button that hands the focus on like a guard',
+    dialog(TWO, { after: `<button type="button" aria-hidden="true" tabindex="0" onfocus="${goTo('keep')}"></button>` }),
+    [
+      'button can get focus while inside aria-hidden',
+      'button has no name for a screen reader',
+      'button cannot be reached with Tab',
+    ],
+  ],
+  [
+    'a hidden thing with words that hands the focus on like a guard',
+    dialog(TWO, { after: `<span tabindex="0" aria-hidden="true" onfocus="${goTo('keep')}">More</span>` }),
+    ['More can get focus while inside aria-hidden', 'More cannot be reached with Tab'],
+  ],
+  [
+    'something to press with tabindex -1, in a dialog',
+    dialog(`${TWO}<div tabindex="-1" onclick="this.remove()">Send</div>`),
+    ['Send cannot be reached with Tab'],
+  ],
+  [
+    'a button with no name, in a dialog',
+    dialog(`${TWO}<button type="button" data-part="close"></button>`),
+    ['close has no name for a screen reader', 'axe button-name at button[data-part="close"]'],
+  ],
+  [
+    'a control inside another, in a dialog',
+    dialog(`${TWO}<div role="button" tabindex="0" onkeydown="this.click()">Row ${PRESS}</div>`),
+    ['Send is a control inside another control', 'axe nested-interactive at div[role="button"]'],
+  ],
+  [
+    'a dialog that Tab stops at',
+    dialog(TWO, { box: 'role="dialog" aria-modal="true" aria-label="Delete it?" tabindex="0"' }),
+    [
+      'Keep it is a control inside another control',
+      'Delete is a control inside another control',
+      'Delete it? cannot be reached with Tab',
+    ],
+  ],
+  [
+    'a dialog with no name',
+    dialog(TWO, { box: 'role="dialog" aria-modal="true" tabindex="-1"' }),
+    ['axe aria-dialog-name at div[role="dialog"]'],
+  ],
+];
 const HONEST: [what: string, html: string][] = [
+  ['an open dialog with a guard at each end', dialog(TWO)],
+  [
+    'an open alert with a guard at each end',
+    dialog(TWO, { box: 'role="alertdialog" aria-modal="true" aria-label="Delete it?" tabindex="-1"' }),
+  ],
   ['a button with a word', PRESS],
   [
     'a button with a hidden sign and a name',
@@ -124,7 +235,7 @@ const plantFaults = async (page: Page, html: string): Promise<string[]> => {
   return found.map((fault) => fault.replace(/^plant\.one: /, '').replace(/ \(.*\)$/, ''));
 };
 
-for (const [what, html, faults] of PLANTS)
+for (const [what, html, faults] of [...PLANTS, ...DIALOGS])
   test(`finds ${what}`, async ({ page }) => {
     expect(await plantFaults(page, html)).toEqual(faults);
   });
