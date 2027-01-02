@@ -32,7 +32,8 @@ test('ten minutes of flight mode during an answer', async ({ context }) => {
   for (const button of ['files.share', 'library.remove', 'people.invite', 'yes'])
     await expect(page.getByTestId(button)).toHaveText('Needs a connection');
   await page.getByTestId('files.share').click();
-  await expect(page.getByTestId('state files.share')).toHaveText(/^failed /);
+  await expect(page.getByTestId('state files.share')).toHaveText('failed PROVIDER_DOWN');
+  expect(await page.evaluate(() => window.harness.seen['files.share'])).not.toContain('waiting_offline');
   await page.getByTestId('yes').click();
   await expect(page.getByTestId('state yes')).toHaveText(/^refused/);
 

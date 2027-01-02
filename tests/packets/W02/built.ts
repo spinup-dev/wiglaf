@@ -21,7 +21,7 @@
 // - After hello the client sends `resume` on every line, the first one too. Events flow only after it. replay_done ends the replay.
 //   After reload_needed the screen asks its reads again, once, and the flow goes on from the seq of that line's hello.
 // - Every message with a key gets one command_answer with that key, also a turn and a yes. That's when "the actor has it".
-// - A command that gives nothing is answered with output: null, since JSON would leave out an undefined one.
+// - A command that gives nothing is answered with output: null, or without `output`, which JSON makes of an undefined one. Both are done.
 // - Commands go over the line, or by POST /api/v1/workspaces/:ws/commands/:id with the Idempotency-Key. Everything else with a key goes over the line.
 // - After a break, what has no answer yet goes out again with its own key, and only after replay_done: a card may have changed meanwhile.
 // - POST .../uploads takes the file itself as the body, with its type in Content-Type and its name in X-File-Name, as encodeURIComponent(name).
@@ -33,7 +33,8 @@
 // - send() is fulfilled when the actor has answered. Was it refused, it's rejected with the error itself: { code, replacedBy?, ... }.
 // - Without a line, a message (send_turn, steer) and a command with risk 'draft' or 'change' wait, in one row, in the order they were pressed.
 //   They're kept on the device, so a closed tab loses none. What was pressed twice is two messages, also with the same words.
-// - Without a line, a command with risk 'consequential' and a yes don't wait. They fail at once, and nothing of them goes out later.
+// - Without a line, a command with risk 'consequential' and a yes don't wait. They fail at once with
+//   PROVIDER_DOWN, as the fake client of packages/testkit says it too, and nothing of them goes out later.
 // - Keys and pointer moves for a computer (hand_input) are never kept, and never sent late.
 // - A client whose session has ended elsewhere (401) also removes everything from the device, as after signOut().
 // - RATE_LIMITED with `retryAt` isn't the end of a message. It goes again at that time, before the ones behind it.

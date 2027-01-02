@@ -77,6 +77,14 @@ it('runs a command once when its answer is lost, and gives that answer', async (
   expect(ran).toMatchObject({ state: 'kept', value: { kind: 'done' } });
 });
 
+it('reads the answer to a command that gives nothing, in which JSON leaves `output` out', async () => {
+  const on = await opened();
+  on.agent.decide = () => ({ kind: 'done', output: undefined });
+  const ran = watched(on.client.run('tasks.set_done', setDone));
+  await on.clock.pass(SECOND);
+  expect(ran).toMatchObject({ state: 'kept', value: { kind: 'done' } });
+});
+
 it('keeps what waits when the tab closes, and sends it from the next one', async () => {
   const on = await opened();
   await on.fly();

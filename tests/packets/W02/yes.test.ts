@@ -29,7 +29,7 @@ it('refuses a yes without a connection, and never sends it later', async () => {
   await on.fly();
   const said = watched(on.client.send(yes(CARD)));
   await on.clock.pass(SECOND);
-  expect(said.state).toBe('refused');
+  expect(said).toMatchObject({ state: 'refused', error: { code: 'PROVIDER_DOWN' } });
   await on.land();
   expect(yesesAt(on)).toEqual([]);
   await on.client.close();
@@ -79,7 +79,7 @@ it('fails at once with an act that needs a yes when there is no connection, and 
   const shared = watched(on.client.run('files.share', share));
   const behind = watched(on.client.send(turn('hello')));
   await on.clock.pass(SECOND);
-  expect(shared).toMatchObject({ state: 'kept', value: { kind: 'failed' } });
+  expect(shared).toMatchObject({ state: 'kept', value: { kind: 'failed', error: { code: 'PROVIDER_DOWN' } } });
   await on.land();
   expect(on.agent.did.map((act) => act.what)).toEqual(['send_turn']);
   expect(behind.state).toBe('kept');
