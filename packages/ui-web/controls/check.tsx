@@ -12,13 +12,13 @@ export type CheckProps = {
   isDisabled?: boolean;
 };
 
-const SCALE = transition('choose', 'check', 'scale');
-const OPACITY = transition('choose', 'check', 'opacity');
-const FROM_SCALE = Number(SCALE.from);
-const CHECK_TRANSITION = {
-  scale: ofMotion(SCALE, SCALE.delay),
-  opacity: ofMotion(OPACITY, OPACITY.delay),
-};
+const GROWS = transition('choose', 'check', 'scale');
+const SHOWS = transition('choose', 'check', 'opacity');
+const MOVE = { scale: ofMotion(GROWS, GROWS.delay), opacity: ofMotion(SHOWS, SHOWS.delay) };
+const ON = { opacity: 1, scale: 1 };
+const OFF = { opacity: 0, scale: Number(GROWS.from) };
+/** The box takes the color once the mark has grown to its edge. Going back it lets go at once. */
+const FILLED = 'border-ink bg-ink transition-colors [transition-delay:var(--time-press)] [transition-duration:0s]';
 
 /** A thing to tick. */
 export const Check = ({ label, value, onChange, isDisabled = false }: CheckProps) => {
@@ -26,9 +26,7 @@ export const Check = ({ label, value, onChange, isDisabled = false }: CheckProps
   return (
     <span
       data-part="check"
-      className={`relative flex shrink-0 size-20 rounded-chip items-center justify-center border-picked ${
-        value ? 'bg-ink border-ink' : 'bg-transparent border-ink-quiet'
-      } ${isDisabled ? 'opacity-50' : ''}`}
+      className={`relative flex size-20 shrink-0 items-center justify-center rounded-chip border-picked ${value ? FILLED : 'border-ink-quiet'} ${isDisabled ? 'opacity-50' : ''}`}
     >
       <input
         type="checkbox"
@@ -36,15 +34,15 @@ export const Check = ({ label, value, onChange, isDisabled = false }: CheckProps
         checked={value}
         disabled={isDisabled}
         onChange={(event) => onChange?.(event.target.checked)}
-        className={`absolute size-20 cursor-pointer appearance-none rounded-chip bg-transparent disabled:pointer-events-none ${FOCUS}`}
+        className={`absolute size-20 cursor-pointer appearance-none rounded-chip disabled:pointer-events-none ${FOCUS}`}
       />
       <motion.span
         aria-hidden
         data-move="check"
         initial={false}
-        animate={value ? { opacity: 1, scale: 1 } : { opacity: 0, scale: FROM_SCALE }}
-        transition={orInstant(CHECK_TRANSITION, isReduced)}
-        className="pointer-events-none absolute flex size-20 items-center justify-center rounded-chip bg-ink text-on-ink"
+        animate={value ? ON : OFF}
+        transition={orInstant(MOVE, isReduced)}
+        className="pointer-events-none absolute flex size-18 items-center justify-center rounded-chip bg-ink text-on-ink"
       >
         <Icon name="check" size={14} />
       </motion.span>

@@ -38,10 +38,10 @@ const FacesScene = () => {
   const [isLive] = life.useNews();
   return (
     <div className={`${MIDDLE} gap-22`}>
-      {FACES.map(({ at, says, state = 'here', ...face }) => (
+      {FACES.map(({ at, says, ...face }) => (
         <div key={at} className="flex flex-col items-center gap-12">
-          <span data-move={`fig-${at}`}>
-            <Face {...face} state={isLive || state === 'notLooking' ? state : 'here'} size={88} move={`${at}-`} />
+          <span data-move={`fig-${at}`} className="flex size-88">
+            {isLive ? <Face {...face} size={88} move={`${at}-`} /> : null}
           </span>
           <span className="leading-140 text-small">{says}</span>
         </div>
@@ -65,8 +65,9 @@ const VIEWS = [
   { id: 'board', label: 'Board' },
   { id: 'calendar', label: 'Calendar' },
 ] as const;
+const shown = news<(typeof VIEWS)[number]['id']>('list');
 const ChooseScene = () => {
-  const [view, setView] = useState<(typeof VIEWS)[number]['id']>('list');
+  const [view, setView] = shown.useNews();
   const [isTold, setIsTold] = useState(false);
   const [isPaid, setIsPaid] = useState(false);
   const [isGreen, setIsGreen] = useState(false);
@@ -194,7 +195,8 @@ export const controlMoves: Record<string, DrawnMove<ComponentType>> = {
   choose: {
     Scene: ChooseScene,
     play: [
-      { at: 0, press: 'seg1' },
+      // Not by a press: the pointer above it would already give its words another color.
+      { at: 0, run: shown.tell('board') },
       { at: 400, press: 'switch' },
       { at: 800, press: 'check' },
       { at: 1000, press: 'chip' },

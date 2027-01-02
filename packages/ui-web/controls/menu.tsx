@@ -28,8 +28,10 @@ export const Menu = ({ items, label, isOpen = true, onClose, className = 'w-210'
   const box = useRef<HTMLDivElement>(null);
   const [over, setOver] = useState<Place>({ top: 0, isSeen: false });
   useFloating(box, isOpen, onClose);
-  const stand = ({ currentTarget }: PointerEvent<HTMLElement> | FocusEvent<HTMLElement>) =>
-    setOver({ top: currentTarget.offsetTop, isSeen: true });
+  const stand = ({ currentTarget }: PointerEvent<HTMLElement> | FocusEvent<HTMLElement>) => {
+    const first = box.current?.querySelector('button')?.offsetTop ?? 0;
+    setOver({ top: currentTarget.offsetTop - first, isSeen: true });
+  };
   const leave = () => setOver((was) => ({ ...was, isSeen: false }));
   return (
     <Floating
@@ -47,7 +49,7 @@ export const Menu = ({ items, label, isOpen = true, onClose, className = 'w-210'
         aria-hidden
         data-move={move ? 'over' : undefined}
         style={{ translate: `0 ${over.top}px` }}
-        className={`pointer-events-none absolute inset-x-6 top-0 h-36 rounded-chip bg-fill-strong transition-opacity time-tap ease-press ${over.isSeen ? 'opacity-100' : 'opacity-0'}`}
+        className={`pointer-events-none absolute inset-x-6 top-6 h-36 rounded-chip bg-fill-strong transition-opacity time-tap ease-press ${over.isSeen ? 'opacity-100' : 'opacity-0'}`}
       />
       {items.map((item, index) => (
         <button

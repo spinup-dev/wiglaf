@@ -1,4 +1,4 @@
-import type { ComponentType } from 'react';
+import { type ComponentType, useEffect, useRef } from 'react';
 import type { Drawn } from '../../../contracts/protocol/drawn.ts';
 import { AppIcon } from './app-icon.tsx';
 import { Button, type ButtonProps } from './button.tsx';
@@ -67,6 +67,30 @@ const photo = (state: 'loading' | 'shown' | 'failed') => () => (
   <Picture source={SAMPLE_PHOTO} alt="The glass house at night" failedLabel="It didn’t open" state={state} />
 );
 
+/** The middle of a menu of four is between two lines, so a pointer there would say nothing. This one stands on Share. */
+const OverShare = () => {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const share = box.current?.querySelectorAll('[role=menuitem]')[1];
+    share?.dispatchEvent(new PointerEvent('pointerover', { bubbles: true }));
+  }, []);
+  return (
+    <div ref={box} className="pointer-events-none flex shrink-0">
+      <Menu items={MENU} label="More for this file" />
+    </div>
+  );
+};
+/** The first view has the keyboard, so the next Tab stands on Up next, as drawn. */
+const OnFirst = () => {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => box.current?.querySelector('button')?.focus(), []);
+  return (
+    <div ref={box} className="flex shrink-0">
+      <Views />
+    </div>
+  );
+};
+
 const pressed: Drawn<ComponentType>['parts'] = {
   Button: {
     ...inAll('plain', { label: 'Edit' }),
@@ -84,6 +108,7 @@ const pressed: Drawn<ComponentType>['parts'] = {
   },
   Segments: {
     rest: () => <Views />,
+    focus: OnFirst,
     disabled: () => <Views isDisabled />,
   },
   Switch: {
@@ -99,6 +124,7 @@ const pressed: Drawn<ComponentType>['parts'] = {
   },
   Menu: {
     open: () => <Menu items={MENU} label="More for this file" />,
+    'open.hover': OverShare,
   },
   Tip: {
     in: () => <Tip text="What was said" />,

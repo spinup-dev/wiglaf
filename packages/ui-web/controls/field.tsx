@@ -25,7 +25,8 @@ const KINDS = {
   date: { type: 'date' },
   secret: { type: 'password' },
 } as const satisfies Record<FieldKind, { type: string; inputMode?: 'decimal' }>;
-const SIZES = { normal: 'h-36 text-ui', main: 'h-48 text-body' };
+/** A browser sets the letters of a small field a pixel lower than those of a box. Two below lift them to their place. */
+const SIZES = { normal: 'h-36 pb-2 text-ui', main: 'h-48 text-body' };
 
 const [OPENS, SAYS, SHUTS, GOES] = [
   transition('fieldWrong', 'why', 'h', 0),
@@ -98,7 +99,7 @@ export const Field = ({
     className: `block w-full shrink-0 rounded-button border bg-fill px-14 font-normal text-ink leading-140 outline-hidden transition-[border-color] ease-press placeholder:text-ink-quiet placeholder:opacity-100 focus:border-picked ${error ? 'border-bad time-swap' : 'border-line time-tap focus:border-ink'}`,
   };
   return (
-    <div className={`relative flex shrink-0 flex-col ${isDisabled ? 'opacity-50' : ''} ${className}`}>
+    <div className={`relative flex shrink-0 flex-col text-ink ${isDisabled ? 'opacity-50' : ''} ${className}`}>
       <label htmlFor={id} className="mb-7 shrink-0 font-medium leading-140 text-ui">
         {label}
       </label>
