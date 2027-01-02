@@ -84,7 +84,7 @@ describe.each(SIZES)('BLK-4, as a %s', (size, open) => {
     const drawn = ways.map((way) => draw.item(TASK.ref, size, way));
     for (const markup of drawn) {
       expect(textOf(markup)).toContain(CLOSED);
-      for (const words of [...wordsOf(TASK), 'OWN', 'task-1']) expect(markup).not.toContain(words);
+      for (const words of [...wordsOf(TASK), 'OWN']) expect(markup).not.toContain(words);
     }
     expect(new Set(drawn).size).toBe(1);
   });

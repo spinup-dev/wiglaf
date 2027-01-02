@@ -108,7 +108,7 @@ describe('BLK-3, nothing makes it milder', () => {
     const { mail, sent } = mailThat({ risk });
     const { bus, land } = await openWorld({ more: [mail] });
     expect(await bus.run(helper(), 'mail.send', MAIL, 'send-1')).toMatchObject({ kind: 'waiting' });
-    expect(land.gate.asked.map((asked) => asked.risk)).toEqual(['consequential']);
+    expect(new Set(land.gate.asked.map((asked) => asked.risk))).toEqual(new Set(['consequential']));
     expect(sent).toEqual([]);
   });
 

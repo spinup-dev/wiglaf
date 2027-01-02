@@ -57,6 +57,7 @@ import type {
   SearchIndex,
   SlotName,
   TaskId,
+  Trade,
   TurnId,
   WorkspaceId,
 } from '../../../packages/protocol/src/index.ts';
@@ -166,7 +167,7 @@ export type PageStateProps =
   | { state: 'offline'; at: Millis }
   | { state: 'not_allowed'; onAsk?(): void }
   | { state: 'limit_reached'; limit: { amount: number; currency: string }; until: Millis; onChange(): void }
-  | { state: 'failed'; trade: 'main' | 'code'; title: Line; text: Line; actions: readonly Press[] };
+  | { state: 'failed'; trade: Trade; title: Line; text: Line; actions: readonly Press[] };
 
 interface DrawingDoor {
   BlockKitProvider: FunctionComponent<ProviderProps>;

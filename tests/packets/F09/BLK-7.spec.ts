@@ -3,32 +3,34 @@
 import { type Browser, expect, type Locator, type Page, test } from '@playwright/test';
 import { PART, shotFaults } from '../../visual/lib/compare.ts';
 import { THEMES, type Theme } from '../../visual/lib/drawings.ts';
-import { aloneInMockup, keep, openMockup, openStage, shootPart } from '../../visual/lib/pages.ts';
+import { keep, openMockup, openStage, shootPart } from '../../visual/lib/pages.ts';
 import { PAGE, STATES, type StateName } from './drawn/states.ts';
 
 const NAMES = Object.keys(STATES) as StateName[];
 const VIEW = { viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' } as const;
 
-/** The panel under these words on the board, alone, where ours will stand, and as wide as it was. */
+/** The panel under these words on the board, alone on the board's own ground, where ours will stand, and as wide as it was. */
 const drawnPanel = async (page: Page, theme: Theme, board: string): Promise<Locator> => {
   await openMockup(page, 'screens', theme, 'States');
   await page
     .getByText(board, { exact: true })
     .locator('xpath=following-sibling::*[@data-part="panel"]')
-    .evaluate((el: HTMLElement, name) => {
-      el.style.width = `${el.getBoundingClientRect().width}px`;
-      el.style.boxSizing = 'border-box';
-      el.dataset.state = name;
-    }, board);
-  return aloneInMockup(page, board);
+    .evaluate((panel: HTMLElement) => {
+      panel.style.width = `${panel.getBoundingClientRect().width}px`;
+      const ground = document.body.firstElementChild as HTMLElement;
+      Object.assign(ground.style, { display: 'block', padding: '60px', width: 'auto' });
+      ground.replaceChildren(panel);
+    });
+  return page.locator('[data-part="panel"]');
 };
 const ourPanel = async (page: Page, theme: Theme, state: StateName): Promise<Locator> => {
   await openStage(page, theme);
   const isThere = await page.evaluate(([part, name]) => window.stage.part(part, name), [PAGE, state] as const);
   if (!isThere) throw new Error('not built: F09. packages/block-kit/web/index.tsx gives no PageState');
+  await page.addStyleTag({ content: 'html, body { background: var(--background) }' });
   const panel = page.locator('#room [data-part="panel"]');
   // Grey shapes come after 200 ms, never before.
-  await panel.locator('*').first().waitFor();
+  await expect(panel.locator('*').first()).toBeVisible();
   return panel;
 };
 const inPage = async <T>(browser: Browser, what: (page: Page) => Promise<T>): Promise<T> => {

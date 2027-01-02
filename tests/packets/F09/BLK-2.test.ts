@@ -30,8 +30,13 @@ const runAs = async (caller: Caller, id: CommandId, input: unknown) => {
 describe('BLK-2, the same command for a person and for a helper', () => {
   it.each(CASES)('%s gives both the same, and writes one line for each', async (id, input) => {
     const [byPerson, byHelper] = [await runAs(person(), id, input), await runAs(helper(), id, input)];
-    expect(byPerson.answer.kind).toBe(COMMANDS[id].risk === 'consequential' ? 'waiting' : 'done');
-    expect(byHelper.answer).toEqual(byPerson.answer);
+    if (COMMANDS[id].risk === 'consequential') {
+      // Each waits for a card of its own. BLK-3 looks at the cards.
+      expect([byPerson.answer.kind, byHelper.answer.kind]).toEqual(['waiting', 'waiting']);
+    } else {
+      expect(byPerson.answer.kind).toBe('done');
+      expect(byHelper.answer).toEqual(byPerson.answer);
+    }
     expect(byHelper.data).toEqual(byPerson.data);
 
     expect(byPerson.lines).toMatchObject([{ by: { type: 'person', id: 'user-meera' }, onBehalfOf: 'user-meera' }]);
