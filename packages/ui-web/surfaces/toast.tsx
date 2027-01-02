@@ -3,6 +3,7 @@ import type { IconName } from '@app/tokens/web';
 import { motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { Icon } from '../controls/index.ts';
+import { FOCUS_RING } from './focus.ts';
 import { ofMotion, useDriven } from './motion.ts';
 
 export type ToastProps = {
@@ -52,7 +53,7 @@ export const Toast = ({ text, icon, undoLabel, onUndo, onDismiss, durationMs, cl
           type="button"
           data-part="button"
           onClick={onUndo}
-          className="relative flex h-32 shrink-0 items-center justify-center gap-7 rounded-button bg-fill-strong px-14 text-ui font-semibold text-ink transition-colors time-leave ease-press hover:bg-fill-hover active:scale-97 focus-visible:focus-ring"
+          className={`relative flex h-32 shrink-0 items-center justify-center gap-7 rounded-button bg-fill-strong px-14 text-ui font-semibold text-ink transition-colors time-leave ease-press hover:bg-fill-hover active:scale-97 ${FOCUS_RING}`}
         >
           {undoLabel}
         </button>

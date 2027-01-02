@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect } from 'react';
 import { Icon } from '../controls/index.ts';
+import { FOCUS_RING } from './focus.ts';
 
 export type SheetProps = {
   title: string;
@@ -37,7 +38,7 @@ export const Sheet = ({ title, isOpen = true, closeLabel, onClose, children, cla
           type="button"
           aria-label={closeLabel}
           onClick={onClose}
-          className="relative flex shrink-0 items-center justify-center rounded-chip text-ink-quiet transition-colors time-leave ease-press hover:text-ink focus-visible:focus-ring"
+          className={`relative flex shrink-0 items-center justify-center rounded-chip text-ink-quiet transition-colors time-leave ease-press hover:text-ink ${FOCUS_RING}`}
         >
           <Icon name="x" size={18} />
         </button>

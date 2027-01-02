@@ -34,7 +34,7 @@ const RowSample = ({
   isChosen?: boolean;
   isUnread?: boolean;
 }) => (
-  <div className="relative flex w-420 shrink-0">
+  <div className={`relative flex w-420 shrink-0 ${isDisabled ? 'opacity-50' : ''}`.trim()}>
     <Row
       lead={<HelperTile trade="writing" size="normal" />}
       title={COPY.rowTitle}

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Icon } from '../controls/index.ts';
+import { FOCUS_RING } from './focus.ts';
 
 export type TableColumn = {
   id: string;
@@ -80,7 +81,7 @@ const TableHeaderCell = ({
         <button
           type="button"
           onClick={() => onSort(column.id)}
-          className="flex items-center gap-5 rounded-mark text-start focus-visible:focus-ring"
+          className={`flex items-center gap-5 rounded-mark text-start ${FOCUS_RING}`}
         >
           {content}
         </button>
@@ -102,7 +103,7 @@ const TableDataRow = ({
   isChosen: boolean;
   onRow?: (rowId: string) => void;
 }) => {
-  const tone = isChosen ? 'bg-fill-strong' : onRow ? 'hover:bg-fill cursor-pointer focus-visible:focus-ring' : '';
+  const tone = isChosen ? 'bg-fill-strong' : onRow ? `hover:bg-fill cursor-pointer ${FOCUS_RING}` : '';
   const rowClasses =
     `relative flex h-44 shrink-0 items-center gap-12 border-t border-line px-14 text-start transition-colors time-leave ease-press ${tone}`.trim();
   const handleKey = (event: React.KeyboardEvent) => {

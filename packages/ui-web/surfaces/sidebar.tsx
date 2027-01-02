@@ -2,6 +2,7 @@ import { brand, type Trade } from '@app/brand';
 import type { IconName } from '@app/tokens/web';
 import { Icon } from '../controls/index.ts';
 import { BrandMark, HelperTile } from './brand-svg.tsx';
+import { FOCUS_RING } from './focus.ts';
 
 export type NavItem = {
   id: string;
@@ -44,7 +45,7 @@ export type SidebarRowProps = {
 export const SidebarRow = ({ icon, label, href, isHere = false, count, onPress, className = '' }: SidebarRowProps) => {
   const tone = isHere ? 'bg-here border-here-line text-ink' : 'border-transparent text-ink-soft hover:bg-fill';
   const classes =
-    `relative flex h-34 shrink-0 items-center gap-10 rounded-button border px-9 text-ui transition-colors time-leave ease-press focus-visible:focus-ring ${tone} ${className}`.trim();
+    `relative flex h-34 shrink-0 items-center gap-10 rounded-button border px-9 text-ui transition-colors time-leave ease-press ${FOCUS_RING} ${tone} ${className}`.trim();
   const body = (
     <>
       <span className={`flex shrink-0 ${isHere ? 'text-ink' : 'text-ink-quiet'}`}>
@@ -91,8 +92,7 @@ export type SidebarProps = {
 
 const AccountFoot = ({ account }: { account: NavAccount }) => {
   const pct = Math.min(100, Math.max(0, account.spentPercent));
-  const classes =
-    'relative flex shrink-0 flex-col gap-9 rounded-button border border-line bg-raised pt-9 pe-10 pb-10 ps-10 text-start transition-colors time-leave ease-press hover:bg-fill focus-visible:focus-ring';
+  const classes = `relative flex shrink-0 flex-col gap-9 rounded-button border border-line bg-raised pt-9 pe-10 pb-10 ps-10 text-start transition-colors time-leave ease-press hover:bg-fill ${FOCUS_RING}`;
   const body = (
     <>
       <div className="relative flex shrink-0 items-center gap-10">
@@ -162,7 +162,7 @@ export const Sidebar = ({
           type="button"
           aria-label={searchLabel}
           onClick={onSearch}
-          className="relative flex shrink-0 items-center justify-center rounded-chip text-ink-quiet hover:text-ink focus-visible:focus-ring"
+          className={`relative flex shrink-0 items-center justify-center rounded-chip text-ink-quiet hover:text-ink ${FOCUS_RING}`}
         >
           <Icon name="search" size={17} />
         </button>
@@ -187,7 +187,7 @@ export const Sidebar = ({
             type="button"
             aria-label={newChannelLabel}
             onClick={onNewChannel}
-            className="relative flex shrink-0 items-center justify-center rounded-mark text-ink-quiet hover:text-ink focus-visible:focus-ring"
+            className={`relative flex shrink-0 items-center justify-center rounded-mark text-ink-quiet hover:text-ink ${FOCUS_RING}`}
           >
             <Icon name="plus" size={14} />
           </button>
@@ -215,7 +215,7 @@ export const Sidebar = ({
         key={helper.id}
         href={helper.href}
         onClick={onNavigate ? () => onNavigate(helper.href) : undefined}
-        className="relative flex h-40 shrink-0 items-center gap-10 rounded-button px-10 text-start transition-colors time-leave ease-press hover:bg-fill focus-visible:focus-ring"
+        className={`relative flex h-40 shrink-0 items-center gap-10 rounded-button px-10 text-start transition-colors time-leave ease-press hover:bg-fill ${FOCUS_RING}`}
       >
         <HelperTile trade={helper.trade} size="small" />
         <div className="relative flex min-w-0 flex-1 shrink-0 flex-col">

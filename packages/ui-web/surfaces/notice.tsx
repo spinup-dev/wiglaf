@@ -1,6 +1,7 @@
 import type { IconName } from '@app/tokens/web';
 import type { ReactNode } from 'react';
 import { Icon } from '../controls/index.ts';
+import { FOCUS_RING } from './focus.ts';
 
 export type NoticeTone = 'info' | 'waiting' | 'bad';
 
@@ -43,7 +44,7 @@ export const Notice = ({ tone = 'info', text, icon, actionLabel, onAction, actio
           type="button"
           data-part="button"
           onClick={onAction}
-          className="relative flex h-32 shrink-0 items-center justify-center gap-7 rounded-button bg-panel px-14 text-ui font-semibold text-ink transition-colors time-leave ease-press hover:bg-fill active:scale-97 focus-visible:focus-ring"
+          className={`relative flex h-32 shrink-0 items-center justify-center gap-7 rounded-button bg-panel px-14 text-ui font-semibold text-ink transition-colors time-leave ease-press hover:bg-fill active:scale-97 ${FOCUS_RING}`}
         >
           {actionLabel}
         </button>

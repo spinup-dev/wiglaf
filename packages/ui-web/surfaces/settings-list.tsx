@@ -1,5 +1,6 @@
 import type { IconName } from '@app/tokens/web';
 import { Icon } from '../controls/index.ts';
+import { FOCUS_RING } from './focus.ts';
 
 export type SettingsEntry = {
   id: string;
@@ -28,7 +29,7 @@ export const SettingsListItem = ({
 }: SettingsListItemProps) => {
   const tone = isHere ? 'bg-fill-strong text-ink' : 'text-ink-soft hover:bg-fill';
   const classes =
-    `relative flex h-36 shrink-0 items-center gap-10 rounded-chip px-10 text-ui transition-colors time-leave ease-press focus-visible:focus-ring ${tone} ${className}`.trim();
+    `relative flex h-36 shrink-0 items-center gap-10 rounded-chip px-10 text-ui transition-colors time-leave ease-press ${FOCUS_RING} ${tone} ${className}`.trim();
   const body = (
     <>
       <span className={`flex shrink-0 ${isHere ? 'text-ink' : 'text-ink-quiet'}`}>

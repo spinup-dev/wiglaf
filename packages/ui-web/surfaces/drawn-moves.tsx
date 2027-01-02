@@ -4,6 +4,7 @@ import { type ComponentType, useEffect, useState } from 'react';
 import type { DrawnMove } from '../../../contracts/protocol/drawn.ts';
 import { Dialog } from './dialog.tsx';
 import { COPY, formatLimitSum, noop } from './drawn-data.ts';
+import { FOCUS_RING } from './focus.ts';
 import { ofMotion, useDriven } from './motion.ts';
 import { Row } from './row.tsx';
 import { Skeleton } from './skeleton.tsx';
@@ -32,7 +33,7 @@ const DialogScene = () => {
               data-part="button"
               data-safe
               onClick={() => setIsOpen(false)}
-              className="relative flex h-36 shrink-0 items-center justify-center rounded-button bg-fill-strong px-14 text-ui font-semibold text-ink focus-visible:focus-ring"
+              className={`relative flex h-36 shrink-0 items-center justify-center rounded-button bg-fill-strong px-14 text-ui font-semibold text-ink ${FOCUS_RING}`}
             >
               {COPY.keepIt}
             </button>
@@ -40,7 +41,7 @@ const DialogScene = () => {
               type="button"
               data-part="button"
               onClick={() => setIsOpen(false)}
-              className="relative flex h-36 shrink-0 items-center justify-center rounded-button bg-bad-fill px-14 text-ui font-semibold text-bad focus-visible:focus-ring"
+              className={`relative flex h-36 shrink-0 items-center justify-center rounded-button bg-bad-fill px-14 text-ui font-semibold text-bad ${FOCUS_RING}`}
             >
               {COPY.del}
             </button>

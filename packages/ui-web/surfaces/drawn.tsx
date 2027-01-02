@@ -6,6 +6,7 @@ import { noop } from './drawn-data.ts';
 import { surfaceMoves } from './drawn-moves.tsx';
 import { layoutParts } from './drawn-parts.tsx';
 import { Empty } from './empty.tsx';
+import { RING } from './focus.ts';
 import { Notice } from './notice.tsx';
 import { Progress } from './progress.tsx';
 import { Sheet } from './sheet.tsx';
@@ -52,7 +53,7 @@ export const drawn: Drawn<ComponentType> = {
                 type="button"
                 data-part="button"
                 data-safe
-                className="relative flex h-36 shrink-0 items-center justify-center gap-7 rounded-button bg-fill-strong px-14 text-ui font-semibold text-ink focus-ring"
+                className={`relative flex h-36 shrink-0 items-center justify-center gap-7 rounded-button bg-fill-strong px-14 text-ui font-semibold text-ink ${RING}`}
               >
                 Keep it
               </button>
