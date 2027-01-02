@@ -21,9 +21,17 @@ export type Stack = {
 };
 const CATALOGS = ['web', 'server', 'phone', 'tools'] as const;
 const FOLDERS = ['apps/*', 'services/*', 'packages/*', 'packages/blocks/*', 'packages/connectors/*', 'tests'];
+/** Packages whose install script stays off: we looked, and they work without it. pnpm never runs a script nobody allowed, and stops at one that isn't here. */
+const SCRIPTS_OFF: Record<string, string> = {
+  esbuild: "It only swaps its starter for the machine's own program, which arrives as a package of its own",
+};
 const MARK = 'Made from build/stack.json by pnpm check:stack --write. Change it there.';
 
 const quoted = (value: string): string => `'${value}'`;
+const scriptsOff = (): string =>
+  Object.entries(SCRIPTS_OFF)
+    .map(([name, why]) => `  # ${why}\n  ${quoted(name)}: false`)
+    .join('\n');
 const lines = (versions: Versions, indent: string): string =>
   Object.entries(versions)
     .map(([name, version]) => `${indent}${quoted(name)}: ${quoted(version)}`)
@@ -36,6 +44,7 @@ export const workspaceFile = (stack: Stack): string =>
     `catalogs:\n${CATALOGS.map((name) => `  ${name}:\n${lines(stack[name], '    ')}`).join('\n')}`,
     `overrides:\n${lines(stack.pnpm.overrides, '  ')}`,
     `ignoredOptionalDependencies:\n${stack.pnpm.ignoredOptionalDependencies.map((n) => `  - ${quoted(n)}`).join('\n')}`,
+    `# Whose install scripts stay off. This list stands in tools/repo/stack.ts.\nallowBuilds:\n${scriptsOff()}`,
     'catalogMode: strict\nlinkWorkspacePackages: true\nsaveExact: true\nautoInstallPeers: false\n',
   ].join('\n');
 
