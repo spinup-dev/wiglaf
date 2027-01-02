@@ -7,7 +7,7 @@
   let lastId = 0;
   const timers = new Map();
   let frames = new Map();
-  const started = new Map();
+  const started = new WeakMap();
 
   const RealDate = Date;
   class HeldDate extends RealDate {
@@ -54,22 +54,40 @@
     frames = new Map();
     for (const run of due.values()) run(now);
   };
-  /** Each animation begins at the moment we first see it, and stands where the held clock says. */
-  const begin = (animation) => {
-    if (started.has(animation)) return;
-    // Not its own clock: that one went on while the machine was busy.
-    started.set(animation, now);
+  // Browser time cannot advance a held effect. Re-anchor each play or reversal
+  // at its position on the virtual clock, including a replay from either end.
+  const resumeAt = (rate, offset, end) => {
+    if (rate < 0) return offset <= 0 ? end : offset;
+    return offset >= end ? 0 : offset;
+  };
+  const begin = (animation, end) => {
+    const previous = started.get(animation);
+    if (animation.playState === 'paused') return previous;
+    if (previous && animation.playState === 'finished') return previous;
+    const offset = previous?.position ?? 0;
     animation.pause();
+    const state = { at: now, position: resumeAt(animation.playbackRate, offset, end) };
+    started.set(animation, state);
+    return state;
   };
+  const atEnd = (rate, next, end) => (rate > 0 ? next >= end : rate < 0 && next <= 0);
   const place = (animation) => {
-    const at = (now - started.get(animation)) * (animation.playbackRate || 1);
     const end = Number(animation.effect?.getComputedTiming().endTime ?? 0);
-    if (Number.isFinite(end) && at >= end) animation.finish();
-    else animation.currentTime = at;
+    const state = begin(animation, end);
+    if (!state || state.finished) return;
+    const rate = animation.playbackRate;
+    const next = state.position + (now - state.at) * rate;
+    state.at = now;
+    state.position = Math.min(end, Math.max(0, next));
+    if (atEnd(rate, next, end)) {
+      animation.finish();
+      state.finished = true;
+    } else animation.currentTime = next;
   };
-  const placeAnimations = () => {
+  const placeAnimations = async () => {
     for (const animation of document.getAnimations()) {
-      begin(animation);
+      // reverse() commits its pending rate only once the browser is ready.
+      if (started.has(animation) && animation.pending && animation.playState === 'running') await animation.ready;
       place(animation);
     }
   };
@@ -83,7 +101,7 @@
     for (let i = 0; i < times; i += 1) {
       runTimers();
       runFrames();
-      placeAnimations();
+      await placeAnimations();
       await turn();
     }
   };
@@ -96,7 +114,7 @@
     }
     await settle();
     await new Promise((done) => real.frame(() => real.frame(done)));
-    placeAnimations();
+    await placeAnimations();
   };
   window.hold = { to, now: () => now };
 })();

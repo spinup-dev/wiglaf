@@ -76,26 +76,51 @@ const compareRequired = (last: unknown, now: unknown, path: string, faults: stri
   for (const field of wordsOf(now)) if (!before.includes(field)) faults.push(`${path} now needs ${String(field)}`);
 };
 
-const skipKey = (key: string): boolean =>
-  key === 'required' || key === 'enum' || key === 'anyOf' || key === 'oneOf' || META.has(key);
+const skipKey = (key: string): boolean => key === 'required' || key === 'enum' || key === 'additionalProperties' || META.has(key);
 
-const compareChoicesOf = (ctx: Ctx, last: Json, now: Json, path: string): void => {
-  for (const key of ['anyOf', 'oneOf'])
-    if (Array.isArray(last[key]) && Array.isArray(now[key]))
-      compareChoices(ctx, last[key], now[key], `${path}/${key}`);
+// Names inside these maps are data, even when they spell a schema keyword.
+const maps = new Set(['properties', 'patternProperties', '$defs', 'definitions']);
+
+const compareNames = (ctx: Ctx, last: Json, now: Json, path: string): void => {
+  for (const [name, schema] of Object.entries(last)) {
+    if (!Object.hasOwn(now, name)) ctx.faults.push(`${path}/${name} is gone`);
+    else compare(ctx, schema, now[name], `${path}/${name}`);
+  }
+};
+
+const restrictions = new Set([
+  'type', 'const', 'enum', 'pattern', 'format', 'minLength', 'maxLength',
+  'minimum', 'maximum', 'exclusiveMinimum', 'exclusiveMaximum', 'multipleOf',
+  'minItems', 'maxItems', 'items', 'contains', 'minProperties', 'maxProperties',
+  'propertyNames', 'allOf', 'anyOf', 'oneOf', 'not',
+]);
+
+const checkRestrictions = (last: Json, now: Json, path: string, faults: string[]): void => {
+  for (const key of Object.keys(now)) {
+    if (restrictions.has(key) && !Object.hasOwn(last, key)) faults.push(`${path} now restricts ${key}`);
+  }
+};
+
+// Omission allows extras. Only clients may open a formerly closed object.
+const compareExtras = (ctx: Ctx, last: Json, now: Json, path: string): void => {
+  const before = last.additionalProperties ?? true;
+  const after = now.additionalProperties ?? true;
+  if (path.startsWith('/client/') && before === false && after === true) return;
+  if (before !== after) compare(ctx, before, after, `${path}/additionalProperties`);
 };
 
 const compareFields = (ctx: Ctx, last: Json, now: Json, path: string): void => {
+  compareExtras(ctx, last, now, path);
+  checkRestrictions(last, now, path, ctx.faults);
   compareRequired(last.required, now.required, path, ctx.faults);
   if (last.enum !== undefined) compareWords(last.enum, now.enum, path, ctx.faults);
-  compareChoicesOf(ctx, last, now, path);
   for (const [key, value] of Object.entries(last)) {
     if (skipKey(key)) continue;
-    if (!(key in now)) {
-      ctx.faults.push(`${path}/${key} is gone`);
-      continue;
-    }
-    compare(ctx, value, now[key], `${path}/${key}`);
+    const next = now[key];
+    const at = `${path}/${key}`;
+    if (!Object.hasOwn(now, key)) ctx.faults.push(`${at} is gone`);
+    else if (maps.has(key) && isObject(value) && isObject(next)) compareNames(ctx, value, next, at);
+    else compare(ctx, value, next, at);
   }
 };
 

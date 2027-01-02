@@ -20,7 +20,7 @@ type Row = { page: string; nearest: string };
 const rowsOf = (table: string): Row[] =>
   table
     .split('\n')
-    .filter((line) => line.startsWith('|') && !/^\|\s*(?:Page|---)/.test(line))
+    .filter((line) => line.startsWith('|') && !/^\|\s*(?:Page\s*\|\s*Nearest\s*\||---)/.test(line))
     .map((line) => line.split('|').map((cell) => cell.trim()))
     .map(([, page = '', nearest = '']) => ({ page, nearest }));
 const isNamed = (path: string, rows: Row[]): boolean => {
