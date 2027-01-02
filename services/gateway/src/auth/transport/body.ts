@@ -16,6 +16,7 @@ export const providerBody = z.strictObject({
   ...pages,
   additionalData: noteSchema,
 });
+export const invitationBody = z.strictObject({ answer: z.enum(['accept', 'decline']) });
 export const agreementsBody = z.strictObject({ agreed: agreedSchema.min(1) });
 
 /** Zod's own words quote what was sent, so only the names of the fields are told, and only to the log. */

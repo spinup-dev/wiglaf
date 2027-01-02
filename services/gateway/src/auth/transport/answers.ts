@@ -27,16 +27,8 @@ const CODE_OF_STATUS: Readonly<Record<number, ErrorCode>> = {
 };
 export const codeOf = (answer: Response): ErrorCode => CODE_OF_STATUS[answer.status] ?? 'INTERNAL';
 
-/** Better Auth's own words for what went wrong on the way back to a page. What isn't here is INTERNAL. */
-const CODE_OF_WORD = new Map<string, ErrorCode>(
-  Object.entries({
-    ...{ INVALID_TOKEN: 'EXPIRED', state_mismatch: 'EXPIRED', state_not_found: 'EXPIRED', state_invalid: 'EXPIRED' },
-    ...{ access_denied: 'NOT_SIGNED_IN', user_cancelled_authorize: 'NOT_SIGNED_IN' },
-    ...{ invalid_code: 'PROVIDER_DOWN', unable_to_get_user_info: 'PROVIDER_DOWN', email_not_found: 'BAD_INPUT' },
-    account_not_linked: 'NOT_ALLOWED_HERE',
-  }),
-);
-const isCode = (word: string): word is ErrorCode => Object.hasOwn(ERROR_STATUS, word);
+/** Better Auth's codes go to the page as they are, such as INVALID_TOKEN for a link that's over. Anything that is no code isn't ours. */
+const CODE = /^[A-Za-z_]{3,40}$/;
 
 /** Stands before a page of ours that was named without its host. */
 const HERE = 'https://here.invalid';
@@ -47,11 +39,11 @@ export const wordOf = (answer: Response): string | null => {
   return isRedirect(answer) && to !== null ? new URL(to, HERE).searchParams.get('error') : null;
 };
 
-/** A page gets our code as `?error=`, and no sentence that somebody else wrote. */
-const withOurCode = (to: string, word: string): string => {
+/** A page gets a code as `?error=`, and no sentence that somebody else wrote. */
+const withCodeOnly = (to: string, word: string): string => {
   const url = new URL(to, HERE);
   url.searchParams.delete('error_description');
-  url.searchParams.set('error', isCode(word) ? word : (CODE_OF_WORD.get(word) ?? 'INTERNAL'));
+  url.searchParams.set('error', CODE.test(word) ? word : 'INTERNAL');
   return url.origin === HERE ? `${url.pathname}${url.search}` : url.href;
 };
 
@@ -62,7 +54,7 @@ export const inOurWords = (answer: Response, now: number): Response => {
   for (const [name, value] of Object.entries(SAFE)) headers.set(name, value);
   const word = wordOf(answer);
   const to = headers.get('location');
-  if (word !== null && to !== null) headers.set('location', withOurCode(to, word));
+  if (word !== null && to !== null) headers.set('location', withCodeOnly(to, word));
   return new Response(answer.body, { status: answer.status, headers });
 };
 

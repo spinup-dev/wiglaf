@@ -4,11 +4,12 @@ import { type Note, noteSchema } from '../domain/note.ts';
 import type { AskedLink, Tries } from '../domain/ports.ts';
 import { COUNTED_FOR_MS, MOST_TRIES } from '../domain/tries.ts';
 import type { SignInDoor } from './door.ts';
+import { addEnding } from './ending.ts';
 import type { Seal } from './secrets.ts';
 
 type Options = { readonly door: SignInDoor; readonly clock: Clock; readonly seal: Seal };
 
-// Rows in auth_verifications, the one table for what ends by itself. asked:<address>:<link> and wrong:<network>, both only as hashes.
+// asked:<address>:<link> and wrong:<network>, both only as hashes.
 const ASKED = 'asked';
 const WRONG = 'wrong';
 const LINK_LENGTH = 64;
@@ -73,17 +74,7 @@ export class TriesInPostgres implements Tries {
   async #add(identifier: string, value: string): Promise<void> {
     const { door, clock } = this.#options;
     const now = clock.now();
-    await door.run(async (tx) => {
-      await tx.raw('INSERT INTO auth_verifications (identifier, value, expires_at) VALUES ($1, $2, $3)', [
-        ...[identifier, value, new Date(now + COUNTED_FOR_MS)],
-      ]);
-      // Whoever adds one clears away some that are over, so nothing piles up. What somebody else is clearing is left to them.
-      await tx.raw(
-        `DELETE FROM auth_verifications WHERE id IN
-         (SELECT id FROM auth_verifications WHERE expires_at < $1 LIMIT 100 FOR UPDATE SKIP LOCKED)`,
-        [new Date(now)],
-      );
-    });
+    await door.run((tx) => addEnding(tx, { identifier, value, endsAt: now + COUNTED_FOR_MS }, now));
   }
 
   #addressKey(email: string): string {

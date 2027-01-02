@@ -4,7 +4,18 @@ import { type Asked, isFromElsewhere } from './asking.ts';
 
 type Answerer = (asked: Asked) => Promise<Response>;
 type Answerers = Readonly<
-  Record<'askForLink' | 'openLink' | 'passkey' | 'provider' | 'asIs' | 'me' | 'agreements', Answerer>
+  Record<
+    | 'askForLink'
+    | 'openLink'
+    | 'passkey'
+    | 'provider'
+    | 'asIs'
+    | 'me'
+    | 'agreements'
+    | 'lookAtInvitation'
+    | 'invitation',
+    Answerer
+  >
 >;
 /** page: a person's browser goes there itself, so a fault of ours leads them back to signing in. */
 type Route = { readonly answer: Answerer; readonly isPage?: true; readonly mayComeFromElsewhere?: true };
@@ -30,9 +41,14 @@ const routesOf = (to: Answerers): Readonly<Record<string, Route>> => ({
   [`POST ${AUTH}/passkey/delete-passkey`]: { answer: to.asIs },
   [`POST ${AUTH}/sign-out`]: { answer: to.asIs },
   'GET /api/v1/me': { answer: to.me },
+  'GET /api/v1/invitations/:token': { answer: to.lookAtInvitation },
+  'POST /api/v1/invitations/:token': { answer: to.invitation },
   // PROVISIONAL, as application/agree.ts says.
   'POST /api/v1/me/agreements': { answer: to.agreements },
 });
+
+const patternOf = (path: string): string =>
+  path.replace(/^\/api\/v1\/invitations\/[^/]+$/, '/api/v1/invitations/:token');
 
 type Options = {
   readonly answerers: Answerers;
@@ -45,7 +61,7 @@ type Options = {
 export const createFetch = ({ answerers, read, appUrl, clock, onFault }: Options) => {
   const routes = new Map(Object.entries(routesOf(answerers)));
   return async (request: Request): Promise<Response> => {
-    const route = routes.get(`${request.method} ${new URL(request.url).pathname}`);
+    const route = routes.get(`${request.method} ${patternOf(new URL(request.url).pathname)}`);
     if (!route) return refusal({ code: 'NOT_FOUND' }, clock.now());
     if (request.method !== 'GET' && !route.mayComeFromElsewhere && isFromElsewhere(request, appUrl))
       return refusal({ code: 'NOT_ALLOWED_HERE' }, clock.now());

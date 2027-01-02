@@ -6,7 +6,9 @@ import { createBetterAuth, linkHash, SESSION_COOKIE, type Settings } from './ada
 import { SignInDoor } from './adapters/door.ts';
 import { type Log, tellable } from './adapters/faults.ts';
 import { HomesInPostgres } from './adapters/homes.ts';
+import { InvitationsInPostgres } from './adapters/invitations.ts';
 import { AgreementsInPostgres, PeopleInPostgres } from './adapters/people.ts';
+import { PressesInPostgres } from './adapters/presses.ts';
 import { createSealer, newSecret, newTraceId, sha256 } from './adapters/secrets.ts';
 import { Sessions } from './adapters/sessions.ts';
 import { TriesInPostgres } from './adapters/tries.ts';
@@ -14,14 +16,17 @@ import { during } from './adapters/visit.ts';
 import { Agree } from './application/agree.ts';
 import { AskForLink } from './application/ask-for-link.ts';
 import { ComeIn } from './application/come-in.ts';
+import { AnswerInvitation } from './application/invitation.ts';
+import { KeepNote } from './application/keep-note.ts';
 import { Look } from './application/look.ts';
 import { SignUp } from './application/sign-up.ts';
 import { Welcome } from './application/welcome.ts';
-import { type Paper, thatCount } from './domain/papers.ts';
+import type { Paper } from './domain/papers.ts';
 import { refused } from './domain/refusal.ts';
 import { answerAgreements } from './transport/agreements.ts';
 import { json, refusal, withCookies } from './transport/answers.ts';
 import { type Asked, readAsking } from './transport/asking.ts';
+import { answerInvitation, answerLookAtInvitation } from './transport/invitations.ts';
 import { createFetch } from './transport/routes.ts';
 import { answerAsIs, answerAskForLink, answerOpenLink, answerPasskey, answerProvider } from './transport/sign-in.ts';
 
@@ -56,14 +61,19 @@ const connect = (needs: Needs, log: Log) => {
   const agreements = new AgreementsInPostgres(door);
   const homes = new HomesInPostgres({ door, db, freePlan: freePlan() });
   const tries = new TriesInPostgres({ door, clock, seal });
-  const signUp = new SignUp({ people, agreements, homes, together, papers });
+  const invitations = new InvitationsInPostgres(door);
+  const presses = new PressesInPostgres({ door, clock, seal });
+  const signUp = new SignUp({ people, agreements, homes, invitations, together, papers });
+  const keepNote = new KeepNote({ people, agreements, invitations, together, papers });
   const auth = createBetterAuth({
     ...needs,
     ...{ door, seal, log },
     signUp: (arrival, note, language) => signUp.run(arrival, note, language),
-    keepYes: (user, note) => agreements.add(user, thatCount(papers, note.agreed)),
+    keepNote: (user, note, language) => keepNote.run(user, note, language),
   });
-  return { together, seal, people, agreements, homes, tries, auth, sessions: new Sessions({ door, auth }) };
+  const sessions = new Sessions({ door, auth });
+  const invitation = new AnswerInvitation({ sessions, homes, invitations, presses, together });
+  return { together, seal, people, agreements, homes, tries, auth, sessions, invitation };
 };
 type Connected = ReturnType<typeof connect>;
 
@@ -92,7 +102,7 @@ const ignore: Log = () => undefined;
 export const createSessions = (needs: Needs): Gateway => {
   const { clock, appUrl, papers, log = ignore } = needs;
   const connected = connect(needs, log);
-  const { sessions, homes, agreements, people, together } = connected;
+  const { sessions, homes, agreements, people, together, invitation } = connected;
   const look = new Look({ sessions, homes, agreements, papers, newTraceId });
   const welcome = new Welcome({ people, homes, together });
   const read = (request: Request): Asked => readAsking(request, COOKIES, appUrl);
@@ -101,8 +111,10 @@ export const createSessions = (needs: Needs): Gateway => {
     const seen = await look.me(asked);
     return seen.ok ? withCookies(json(seen.value.me), seen.value.cookies) : refusal(seen.error, clock.now());
   };
+  const forInvitations = { invitation, clock, hashOfInvitation: sha256 };
   const answerers = {
     ...signInAnswerers(needs, connected),
+    ...{ lookAtInvitation: answerLookAtInvitation(forInvitations), invitation: answerInvitation(forInvitations) },
     ...{ me, agreements: answerAgreements({ agree: new Agree({ sessions, agreements, papers }), clock }) },
   };
   const orInternal = async <T>(work: () => Promise<Result<T>>): Promise<Result<T>> => {

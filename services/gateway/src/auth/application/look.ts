@@ -31,7 +31,7 @@ export class Look {
     const [first] = workspaces;
     const me: Me = {
       ...this.#card(person),
-      language: first ? await homes.languageIn(first.id, person.id) : FIRST_LANGUAGE,
+      language: first ? (await homes.readerIn(first.id, person.id)).language : FIRST_LANGUAGE,
       workspaces,
       mustAgree: stillDue(papers, await agreements.of(person.id)),
     };

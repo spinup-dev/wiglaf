@@ -29,9 +29,8 @@ test('the token of the phone stands in place of the cookie, and never adds one o
 
 const redirect = (location: string): Response => new Response(null, { status: 302, headers: { location } });
 test.each([
-  ['/sign-in?error=INVALID_TOKEN', '/sign-in?error=EXPIRED'],
+  ['/join/abc?error=INVALID_TOKEN&error_description=x', '/join/abc?error=INVALID_TOKEN'],
   [`${APP}/sign-in?error=BAD_INPUT&error_description=x`, `${APP}/sign-in?error=BAD_INPUT`],
-  ['/sign-in?error=toString', '/sign-in?error=INTERNAL'],
   ['/sign-in?error=Call+this+number', '/sign-in?error=INTERNAL'],
   ['/welcome', '/welcome'],
 ])('%s leads to %s', (from, to) => {

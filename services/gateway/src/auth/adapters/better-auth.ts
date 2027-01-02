@@ -25,8 +25,8 @@ type Options = Settings & {
   readonly seal: Seal;
   readonly log: Log;
   readonly signUp: (arrival: Arrival, note: Note | undefined, language: Visit['language']) => Promise<Result<UserId>>;
-  /** They pressed a button that stood beside the papers, so that's a yes to those papers, also from someone who was here before. */
-  readonly keepYes: (user: UserId, note: Note) => Promise<void>;
+  /** What a person who just came in had said on the page that they came from. */
+  readonly keepNote: (user: UserId, note: Note, language: Visit['language']) => Promise<void>;
 };
 
 const DAY = 24 * 60 * 60;
@@ -75,7 +75,7 @@ const pluginsOf = ({ appUrl, seal, ...settings }: Options) => [
 ];
 
 export const createBetterAuth = (options: Options) => {
-  const { appUrl, secret, door, seal, log, signUp, keepYes } = options;
+  const { appUrl, secret, door, seal, log, signUp, keepNote } = options;
   const makePerson = async (arrival: Arrival): Promise<UserId> => {
     const made = await signUp(arrival, await noteNow(), visitNow()?.language ?? FIRST_LANGUAGE);
     if (made.ok) return made.value;
@@ -102,7 +102,7 @@ export const createBetterAuth = (options: Options) => {
         create: {
           before: async ({ userId }) => {
             const note = await noteNow();
-            if (note) await keepYes(userId as UserId, note);
+            if (note) await keepNote(userId as UserId, note, visitNow()?.language ?? FIRST_LANGUAGE);
           },
         },
       },

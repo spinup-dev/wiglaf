@@ -1,4 +1,4 @@
-import type { AgentId, DeviceId, Language, Me, Millis, UserId, WorkspaceId } from '@app/protocol';
+import type { AgentId, DeviceId, InvitationLook, Language, Me, Millis, UserId, WorkspaceId } from '@app/protocol';
 import type { Note } from './note.ts';
 import type { Agreed } from './papers.ts';
 
@@ -26,23 +26,31 @@ export interface Agreements {
 }
 
 export type Home = { readonly ws: WorkspaceId; readonly agent?: AgentId };
-export type Settling = {
-  readonly user: UserId;
-  readonly email: string;
-  readonly name: string;
-  readonly timeZone: string;
-  readonly language: Language;
-};
+export type Reader = { readonly language: Language; readonly timeZone: string };
+export type Settling = Reader & { readonly user: UserId; readonly email: string; readonly name: string };
 export type Place = Me['workspaces'][number];
 
 export interface Homes {
   /** A workspace of their own, with all that belongs to it. Who is in one already gets that one. */
   ownFor(who: Settling): Promise<Home>;
-  /** Their place in the workspace that invited them. Undefined when the invitation isn't for this address, was used or ran out. */
-  invitedFor(who: Settling, invitationHash: string): Promise<Home | undefined>;
   /** Where they are, the oldest first. */
   placesOf(user: UserId): Promise<readonly Place[]>;
-  languageIn(ws: WorkspaceId, user: UserId): Promise<Language>;
+  /** How they read here: their language and time zone in this workspace. */
+  readerIn(ws: WorkspaceId, user: UserId): Promise<Reader>;
+}
+
+/** An invitation that was used, ran out or was never there is the same to all three: undefined, or false. */
+export interface Invitations {
+  look(hash: string): Promise<InvitationLook | undefined>;
+  /** Their place in the workspace that invited them. Also undefined when it's for another address. */
+  accept(who: Settling, hash: string): Promise<Home | undefined>;
+  decline(hash: string): Promise<boolean>;
+}
+
+/** What was answered under an Idempotency-Key, for a day. */
+export interface Presses {
+  find(key: string): Promise<string | undefined>;
+  keep(key: string, answer: string): Promise<void>;
 }
 
 /** A link that was asked for, until it's used or an hour has gone by. */

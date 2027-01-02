@@ -3,7 +3,7 @@ import { createHash, createHmac, randomBytes } from 'node:crypto';
 /** What the database keeps in place of an address, a network, a link or a token. Without SESSION_SECRET nobody can try out which it was. */
 export const createSealer =
   (secret: string) =>
-  (what: 'address' | 'network' | 'link' | 'session', ...parts: readonly string[]): string =>
+  (what: 'address' | 'network' | 'link' | 'session' | 'press', ...parts: readonly string[]): string =>
     createHmac('sha256', secret)
       .update(JSON.stringify([what, ...parts]))
       .digest('hex');
