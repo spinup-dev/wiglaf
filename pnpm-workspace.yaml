@@ -245,6 +245,10 @@ overrides:
 ignoredOptionalDependencies:
   - '@rivet-dev/services'
   - 'node-liblzma'
+# Whose install scripts stay off. This list stands in tools/repo/stack.ts.
+allowBuilds:
+  # It only swaps its starter for the machine's own program, which arrives as a package of its own
+  'esbuild': false
 catalogMode: strict
 linkWorkspacePackages: true
 saveExact: true
