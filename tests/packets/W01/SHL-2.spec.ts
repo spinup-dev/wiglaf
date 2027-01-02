@@ -173,7 +173,6 @@ const standIn = (page: Page): Promise<unknown> =>
   });
 test('SHL-2: nobody is asked about notices before they press', async ({ app }) => {
   const page = await app.open({ context: WITH_WORKER, before: standIn });
-  await atRest(page);
   await page.waitForTimeout(3000);
   await page.locator('main h1').first().click();
   const asked = () => page.evaluate(() => window.asked);

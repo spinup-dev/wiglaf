@@ -31,7 +31,7 @@ import type { LanternWorld } from '../../../packages/testkit/world/index.ts';
 import { type Mode, serveApp } from './serve.ts';
 import { onlyOne } from './turn.ts';
 import { watcher } from './watcher.ts';
-import { lantern } from './worlds.ts';
+import { given } from './worlds.ts';
 
 /** The part of fakeClient() that the tests use. */
 type FakeClient = {
@@ -64,6 +64,8 @@ export type Opening = {
   given?: Given;
   context?: BrowserContextOptions;
   mode?: Mode;
+  /** Left out: until the page has its title. */
+  waits?: boolean;
   /** Before anything of the page runs. */
   before?(page: Page): Promise<unknown>;
 };
@@ -121,7 +123,14 @@ export const test = base.extend<Options>({
       void turn;
       const opened: { faults: string[]; close(): Promise<void> }[] = [];
       await use({
-        open: async ({ path = TODAY, given = { world: lantern() }, context: how = {}, mode = 'on', before } = {}) => {
+        open: async ({
+          path = TODAY,
+          given: start = given(),
+          context: how = {},
+          mode = 'on',
+          waits = true,
+          before,
+        } = {}) => {
           const { origin, close } = await serveApp(mode);
           const context = await browser.newContext({
             viewport: { width: 1440, height: 900 },
@@ -136,10 +145,10 @@ export const test = base.extend<Options>({
           await page.addInitScript(watcher);
           await page.addInitScript((fakes) => {
             window.fakes = fakes;
-          }, given);
+          }, start);
           await before?.(page);
           await page.goto(path);
-          if (mode === 'on' && !before) await atRest(page);
+          if (mode === 'on' && waits) await atRest(page);
           return page;
         },
       });

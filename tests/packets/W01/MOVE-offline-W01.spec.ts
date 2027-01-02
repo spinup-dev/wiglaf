@@ -2,7 +2,7 @@
 // This is the rest of it, in the app itself: when it comes. design/motion.json: no connection for 2 seconds, and shorter than that
 // nothing is shown. Back again, "Back. All of it is sent" stays for 2 seconds.
 import type { Page } from '@playwright/test';
-import { atRest, expect, shows, test } from './app.ts';
+import { expect, shows, test } from './app.ts';
 import { given } from './worlds.ts';
 
 const NOTE = '[data-move="note"]';
@@ -21,7 +21,6 @@ test('MOVE-offline-W01: after 2 seconds without a line, and 2 more when it is ba
     given: picks,
     before: (fresh) => fresh.clock.install({ time: picks.world.workspace.at }),
   });
-  await atRest(page);
 
   await setLine(page, 'offline');
   await page.clock.runFor(1900);

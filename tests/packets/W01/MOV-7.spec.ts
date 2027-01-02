@@ -7,7 +7,7 @@
 // That counts the page's own thread. What the graphics chip does after it, only a real slow computer shows.
 import type { Page } from '@playwright/test';
 import { addHold } from '../../visual/lib/pages.ts';
-import { type App, atRest, expect, type Given, shows, TASK, TODAY, test, WINDOW } from './app.ts';
+import { type App, atRest, expect, type Given, type Opening, shows, TASK, TODAY, test, WINDOW } from './app.ts';
 import {
   type Change,
   type Costs,
@@ -146,8 +146,8 @@ const MOVES: Move[] = [
   },
 ];
 
-const openAt = (app: App, { from, picks = given() }: Move, before?: (page: Page) => Promise<unknown>): Promise<Page> =>
-  app.open({ path: from, given: picks, ...(before ? { before } : {}) });
+const openAt = (app: App, { from, picks = given() }: Move, how: Opening = {}): Promise<Page> =>
+  app.open({ path: from, given: picks, ...how });
 
 /** At least 100 frames of one movement, done again and again. The first time is one of them. */
 const round = async (page: Page, move: Move): Promise<Costs[]> => {
@@ -195,7 +195,7 @@ const stepsOf = async (page: Page, move: Move): Promise<Change[][]> => {
 const saying = ({ part, prop }: Change): string => `${part}: ${prop}`;
 for (const move of MOVES)
   test(`MOV-7: ${move.id}, only transform, opacity and colors change`, async ({ app }) => {
-    const page = await openAt(app, move, addHold);
+    const page = await openAt(app, move, { waits: false, before: addHold });
     /** Goes on with the held clock until it holds. */
     const during = async (what: Promise<unknown>): Promise<void> => {
       let isDone = false;

@@ -7,7 +7,7 @@
 // of this machine, since the rule names none. The middle one of 5 runs counts.
 import { readdirSync } from 'node:fs';
 import type { Page } from '@playwright/test';
-import { type App, atRest, expect, TODAY, test, WINDOW } from './app.ts';
+import { type App, expect, TODAY, test, WINDOW } from './app.ts';
 import { buildApp, type Mode } from './serve.ts';
 import { type Noted, SLOWER, traced, waitedBetween, workBetween } from './trace.ts';
 
@@ -35,8 +35,7 @@ const firstLoad = async (app: App, mode: Mode): Promise<Loaded[]> => {
       });
     },
   });
-  if (mode === 'on') await atRest(page);
-  else await page.waitForLoadState('networkidle');
+  if (mode === 'off') await page.waitForLoadState('networkidle');
   return Promise.all(waiting);
 };
 const expectSmall = (files: Loaded[]): void => {
@@ -83,7 +82,7 @@ const timeOf = (notes: Noted[]): number => {
 test('SHL-1: shows Today in under 1.5 seconds on a slower computer', async ({ app }) => {
   const times: number[] = [];
   for (let run = 0; run < RUNS; run += 1) {
-    const page = await app.open({ path: 'about:blank', before: noteToday });
+    const page = await app.open({ path: 'about:blank', waits: false, before: noteToday });
     const notes = await traced(page, async () => {
       await page.goto(TODAY);
       await page.evaluate(() => window.todayIsThere);
