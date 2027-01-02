@@ -14,7 +14,7 @@ import { stackFaults } from '../repo/stack.ts';
 import { baseOf, findJob, type Job } from './job.ts';
 import { mutationFaults, mutationNotes, pictureFaults, pictureNotes, pictureResults, unitFaults } from './later.ts';
 import { scopeFaults } from './scope.ts';
-import { missingTests, type Result, runVitest, tooEarly, writeResults } from './tests.ts';
+import { missingTests, otherRunners, type Result, runVitest, tooEarly, writeResults } from './tests.ts';
 
 /** Notes stop nobody. They're asked for after the checks, and say what a bare "ok" would hide. */
 type Stage = { name: string; checks: Record<string, Check>; notes?: () => string[] };
@@ -77,6 +77,7 @@ const forTests = (job: Job): Stage[] => {
     order,
     {
       name: 'Each test fails now, and for the right reason',
+      notes: () => otherRunners(job),
       checks: {
         tests: () => {
           results = runVitest(job.packet.tests);
@@ -107,11 +108,23 @@ const testsOf = (job: Job): Stage => {
         : [],
   };
 };
+const rustTests = (folders: string[]): string[] =>
+  folders
+    .map((folder) => `${folder}/Cargo.toml`)
+    .filter(there)
+    .flatMap((path) => {
+      const ran = run('cargo', ['test', '--locked', '--manifest-path', path]);
+      return ran.ok ? [] : [`${path}: ${ran.out.slice(-6000)}`];
+    });
+
 const forCode = (job: Job): Stage[] => [
   shape,
   order,
   { name: 'Only your folders', checks: { scope: () => scopeFaults(job) } },
-  { name: 'Unit tests of what changed, and of what uses it', checks: { units: () => unitFaults(job) } },
+  {
+    name: 'Unit tests of what changed, and of what uses it',
+    checks: { units: () => unitFaults(job), rust: () => rustTests([...job.packet.owns, job.packet.tests]) },
+  },
   testsOf(job),
   {
     name: 'Pictures and movements',
