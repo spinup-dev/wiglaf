@@ -23,6 +23,6 @@ export const createClient = async (needs: ClientNeeds): Promise<Opened> => {
   if (who.kind === 'person') await keep.takeOver(me);
   const ws = openingOf(me, kept?.me.id === me.id ? kept.ws : undefined);
   if (ws === undefined) return refused('NOT_FOUND', 'This person is in no workspace');
-  const start: Start = { me, ws, toldAt: who.kind === 'person' ? needs.clock.now() : null };
+  const start: Start = { me, ws, isTold: who.kind === 'person' };
   return { ok: true, value: new Session({ needs, routes, keep }, start) };
 };

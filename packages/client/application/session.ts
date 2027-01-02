@@ -3,7 +3,6 @@ import type {
   Client,
   CommandAnswer,
   Me,
-  Millis,
   Ref,
   ServerEvent,
   WorkspaceId,
@@ -20,13 +19,8 @@ import type { Pass, Routes } from './routes.ts';
 import type { Ground, Here, OpenClient, Sendable } from './types.ts';
 import { Workspace } from './workspace.ts';
 
-export type Start = {
-  me: Me;
-  ws: WorkspaceId /** When the server said who it is. null: that's only what the device remembers. */;
-  toldAt: Millis | null;
-};
-/** For this long what GET /me said counts as said just now. */
-const JUST_NOW: Millis = 10_000;
+/** `isTold`: the server said so. Otherwise it's only what the device remembers. */
+export type Start = { me: Me; ws: WorkspaceId; isTold: boolean };
 
 /** One person on one device, from opening the app until they sign out. */
 export class Session implements OpenClient {
@@ -36,20 +30,21 @@ export class Session implements OpenClient {
   readonly #listeners = new Set<(event: ServerEvent) => void>();
   readonly #watchers = new Set<() => void>();
   #me: Me;
-  #toldAt: Millis | null;
+  /** The server has said who it is a moment ago, and the first line needn't ask again. */
+  #isJustTold: boolean;
   #workspace: Workspace | null = null;
   #here: Here;
   #waiting: readonly Waiting[] = [];
 
-  constructor({ needs, routes, keep }: { needs: ClientNeeds; routes: Routes; keep: Keep }, { me, ws, toldAt }: Start) {
+  constructor({ needs, routes, keep }: { needs: ClientNeeds; routes: Routes; keep: Keep }, { me, ws, isTold }: Start) {
     this.#needs = needs;
     this.#routes = routes;
     this.#keep = keep;
     this.#me = me;
-    this.#toldAt = toldAt;
+    this.#isJustTold = isTold;
     this.#here = { line: 'behind', me, workspaceId: ws };
     routes.onNobody = () => void this.#ended();
-    this.#enter(ws, toldAt === null ? 'offline' : 'behind');
+    this.#enter(ws, isTold ? 'behind' : 'offline');
   }
 
   #enter(ws: WorkspaceId, state: LineState): void {
@@ -71,11 +66,13 @@ export class Session implements OpenClient {
     this.#look();
     workspace.open();
   }
-  /** Before each new pass it's asked who is signed in. Someone else may be by now, and nothing of this person may go out as theirs. */
+  /** With each new pass it's asked who is signed in. Someone else may be by now, and nothing of this person may go out as theirs. */
   async #passFor(workspace: Workspace): Promise<Pass | null> {
-    const isFresh = this.#toldAt !== null && this.#needs.clock.now() - this.#toldAt < JUST_NOW;
-    if (!isFresh && !(await this.#isStillHere(workspace))) return null;
-    return this.#workspace === workspace ? this.#routes.pass(workspace.id) : null;
+    const isKnown = this.#isJustTold;
+    this.#isJustTold = false;
+    const pass = this.#routes.pass(workspace.id);
+    if (!isKnown && !(await this.#isStillHere(workspace))) return null;
+    return pass;
   }
   async #isStillHere(workspace: Workspace): Promise<boolean> {
     const who = await this.#routes.who();
@@ -84,15 +81,14 @@ export class Session implements OpenClient {
       await this.#ended();
       return false;
     }
-    this.#toldAt = this.#needs.clock.now();
     this.#me = who.me;
-    if (isIn(who.me, workspace.id)) {
-      void this.#keep.putPerson({ me: who.me, ws: workspace.id });
-      this.#look();
-      return true;
+    if (!isIn(who.me, workspace.id)) {
+      await this.#movedOut(workspace);
+      return false;
     }
-    await this.#movedOut(workspace);
-    return false;
+    void this.#keep.putPerson({ me: who.me, ws: workspace.id });
+    this.#look();
+    return true;
   }
   /** They were taken out of this workspace. What's here of it isn't theirs to see any more. */
   async #movedOut(workspace: Workspace): Promise<void> {

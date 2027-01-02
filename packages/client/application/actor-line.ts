@@ -10,7 +10,7 @@ import type { Pass } from './routes.ts';
 
 export type LineState = 'online' | 'offline' | 'behind';
 type Listening = {
-  /** null: there's none to be had now. */
+  /** Asked for each new line, because someone else may be signed in by now. null: there's none to be had. */
   pass(): Promise<Pass | null>;
   /** Each kept event once and in order, and everything else as it comes. */
   hear(event: ServerEvent): void;
@@ -21,10 +21,6 @@ type Asking = { resolve(answer: CommandAnswer): void; reject(why: Lost): void };
 
 /** When something is expected and nothing at all comes for this long, the line is asked whether it's still there. */
 const QUIET: Millis = 15_000;
-/** A pass that ends sooner than this isn't used for a new line. */
-const LEAST_LEFT: Millis = 30_000;
-/** Codes from here on are our own, such as 4401: the pass isn't good any more. */
-const OUR_CODES = 4000;
 
 /** The live connection to one actor. It opens, falls and comes back by itself until it's closed, and no event is lost or told twice. */
 export class ActorLine {
@@ -33,7 +29,6 @@ export class ActorLine {
   readonly #asking = new Map<string, Asking>();
   readonly #stopListening: () => void;
   #state: LineState;
-  #pass: Pass | null = null;
   #socket: Line | null = null;
   /** Each try has its own number, so that an old line is no longer heard. */
   #turn = 0;
@@ -89,7 +84,7 @@ export class ActorLine {
     const turn = this.#turn;
     this.#heardAt = this.#needs.clock.now();
     this.#watch();
-    const pass = await this.#passNow();
+    const pass = await this.#to.pass();
     if (turn !== this.#turn) return;
     if (!pass) return this.#lose();
     const path = `/socket/${pass.actor.split('/').map(encodeURIComponent).join('/')}`;
@@ -98,11 +93,6 @@ export class ActorLine {
     if (turn === this.#turn) this.#socket = line;
     else line.close();
   }
-  async #passNow(): Promise<Pass | null> {
-    const isGood = this.#pass !== null && this.#pass.exp - this.#needs.clock.now() > LEAST_LEFT;
-    if (!isGood) this.#pass = await this.#to.pass();
-    return this.#pass;
-  }
   #listenerOf(turn: number): LineListener {
     const ifMine = (then: () => void): void => {
       if (turn === this.#turn) then();
@@ -110,11 +100,7 @@ export class ActorLine {
     return {
       opened: () => undefined,
       heard: (text) => ifMine(() => this.#hear(readEvent(text), turn)),
-      closed: (code) =>
-        ifMine(() => {
-          if (code >= OUR_CODES || this.#upSince === null) this.#pass = null;
-          this.#lose();
-        }),
+      closed: () => ifMine(() => this.#lose()),
     };
   }
   /** This try is over. What was asked on it has no answer. */
