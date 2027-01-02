@@ -143,6 +143,11 @@ const DIALOGS: [what: string, html: string, faults: string[]][] = [
     dialog(TWO, { before: '', after: '' }),
     ['Tab leaves the open dialog', 'Shift+Tab leaves the open dialog'],
   ],
+  [
+    'an open dialog that Tab leaves for the page behind it, as ours once did',
+    `<button type="button">Before</button>${dialog(TWO, { before: '', after: '' })}${OUTSIDE}`,
+    ['Tab leaves the open dialog', 'Shift+Tab leaves the open dialog'],
+  ],
   ['a dialog that lets Tab out backwards', dialog(TWO, { before: '' }), ['Shift+Tab leaves the open dialog']],
   [
     'a real button inside aria-hidden, in a dialog',
