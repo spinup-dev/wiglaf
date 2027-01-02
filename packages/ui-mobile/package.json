@@ -1,0 +1,23 @@
+{
+  "name": "@app/ui-mobile",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./index.ts"
+  },
+  "dependencies": {
+    "@app/brand": "workspace:*",
+    "@app/i18n": "workspace:*",
+    "@app/tokens": "workspace:*",
+    "react": "catalog:phone",
+    "react-native": "catalog:phone",
+    "react-native-reanimated": "catalog:phone",
+    "react-native-safe-area-context": "catalog:phone",
+    "react-native-svg": "catalog:phone",
+    "uniwind": "catalog:phone"
+  },
+  "devDependencies": {
+    "@types/react": "catalog:tools"
+  }
+}
