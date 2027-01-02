@@ -17,7 +17,7 @@ export type MenuProps = {
   label: string;
   isOpen?: boolean;
   onClose?: () => void;
-  /** Where it stands, from the box that holds it and its button. */
+  /** Where it stands and how wide it is, from the box that holds it and its button: 'absolute end-0 top-full mt-6 w-210'. The button comes before it. Without a place it lies in the page. */
   className?: string;
   move?: string;
 };
@@ -27,7 +27,7 @@ type Place = { top: number; isSeen: boolean };
 export const Menu = ({ items, label, isOpen = true, onClose, className = 'w-210', move }: MenuProps) => {
   const box = useRef<HTMLDivElement>(null);
   const [over, setOver] = useState<Place>({ top: 0, isSeen: false });
-  useFloating(box, isOpen, onClose);
+  useFloating(box, { isOpen, onClose, isNews: true });
   const stand = ({ currentTarget }: PointerEvent<HTMLElement> | FocusEvent<HTMLElement>) => {
     const first = box.current?.querySelector('button')?.offsetTop ?? 0;
     setOver({ top: currentTarget.offsetTop - first, isSeen: true });
@@ -43,7 +43,8 @@ export const Menu = ({ items, label, isOpen = true, onClose, className = 'w-210'
       onPointerLeave={leave}
       onBlur={leave}
       onKeyDown={walkLines}
-      className={`relative shrink-0 origin-top-right rtl:origin-top-left ${className}`}
+      place={className}
+      className="origin-top-right rtl:origin-top-left data-up:origin-bottom-right rtl:data-up:origin-bottom-left"
     >
       <span
         aria-hidden
