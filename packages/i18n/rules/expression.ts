@@ -1,26 +1,16 @@
+import { SAY } from './flow.ts';
+import { isPunct, matchOf } from './operand.ts';
 import { type Token, tokenize } from './tokenizer.ts';
 
 const COMPARE = new Set(['===', '!==', '==', '!=']);
 
 const hasLetter = (text: string): boolean => /\p{L}/u.test(text);
-const isPunct = (token: Token | undefined, value: string): boolean => token?.kind === 'punct' && token.value === value;
-
-const matchingParen = (tokens: Token[], open: number): number => {
-  let depth = 0;
-  for (let i = open; i < tokens.length; i++) {
-    if (isPunct(tokens[i], '(')) depth++;
-    else if (isPunct(tokens[i], ')')) {
-      depth--;
-      if (depth === 0) return i + 1;
-    }
-  }
-  return tokens.length;
-};
-
 const isSayCall = (tokens: Token[], i: number): boolean =>
-  tokens[i]?.kind === 'ident' &&
-  (tokens[i]?.value === 't' || tokens[i]?.value === 'say') &&
-  isPunct(tokens[i + 1], '(');
+  tokens[i]?.kind === 'ident' && SAY.has(tokens[i]?.value ?? '') && isPunct(tokens[i + 1], '(');
+
+const markRange = (from: number, to: number, ignored: Set<number>): void => {
+  for (let i = from; i <= to; i++) ignored.add(i);
+};
 
 const markCalls = (tokens: Token[]): Set<number> => {
   const ignored = new Set<number>();
@@ -30,46 +20,18 @@ const markCalls = (tokens: Token[]): Set<number> => {
       i++;
       continue;
     }
-    const end = matchingParen(tokens, i + 1);
-    for (let j = i; j < end; j++) ignored.add(j);
-    i = end;
+    const end = matchOf(tokens, i + 1) ?? tokens.length - 1;
+    markRange(i, end, ignored);
+    i = end + 1;
   }
   return ignored;
-};
-
-const templateEndAt = (tokens: Token[], start: number): number => {
-  let depth = 0;
-  for (let i = start; i < tokens.length; i++) {
-    if (tokens[i]?.kind === 'templateStart') depth++;
-    else if (tokens[i]?.kind === 'templateEnd') {
-      depth--;
-      if (depth === 0) return i;
-    }
-  }
-  return tokens.length - 1;
-};
-
-const templateStartBefore = (tokens: Token[], end: number): number => {
-  let depth = 0;
-  for (let i = end; i >= 0; i--) {
-    if (tokens[i]?.kind === 'templateEnd') depth++;
-    else if (tokens[i]?.kind === 'templateStart') {
-      depth--;
-      if (depth === 0) return i;
-    }
-  }
-  return 0;
-};
-
-const markRange = (from: number, to: number, ignored: Set<number>): void => {
-  for (let i = from; i <= to; i++) ignored.add(i);
 };
 
 const markAdjacentText = (tokens: Token[], ignored: Set<number>, index: number): void => {
   const token = tokens[index];
   if (token?.kind === 'string') ignored.add(index);
-  if (token?.kind === 'templateStart') markRange(index, templateEndAt(tokens, index), ignored);
-  if (token?.kind === 'templateEnd') markRange(templateStartBefore(tokens, index), index, ignored);
+  if (token?.kind === 'templateStart') markRange(index, matchOf(tokens, index) ?? index, ignored);
+  if (token?.kind === 'templateEnd') markRange(matchOf(tokens, index) ?? 0, index, ignored);
 };
 
 const markComparisons = (tokens: Token[], ignored: Set<number>): void => {
