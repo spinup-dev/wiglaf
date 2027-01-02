@@ -71,6 +71,20 @@ describe('API-1 a command', () => {
     expect(api.acts).toEqual([]);
   });
 
+  it('the key goes along to the actor, so what was done before a crash is not done again after it', async () => {
+    const world = makeWorld();
+    const before = await openApi(world);
+    const headers = { 'idempotency-key': 'one-press' };
+    await before.press('test.mend', { text: 'the gate' }, { headers });
+    await say(before, 'Book the room', 'another-press');
+    world.needs.keys = makeWorld().needs.keys; // the answers were never written
+    const after = await openApi(world);
+    const again = await after.press('test.mend', { text: 'the gate' }, { headers });
+    expect([again.status, again.json]).toEqual([200, { output: { said: 'the gate' } }]);
+    expect((await say(after, 'Book the room', 'another-press')).status).toBe(202);
+    expect([after.acts.length, after.turns.length]).toEqual([1, 1]);
+  });
+
   it('the same key with other content gives 422 KEY_REUSED', async () => {
     const api = await openApi();
     const headers = { 'idempotency-key': 'one-press' };

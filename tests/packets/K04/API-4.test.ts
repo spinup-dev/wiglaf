@@ -199,7 +199,8 @@ describe('API-4 a key that a person sends in', () => {
     ];
   };
   const expectNowhere = (world: World, answers: Answer[], secret: string): void => {
-    const parts = [secret, secret.slice(0, 11), secret.slice(-11)];
+    // JSON.parse quotes the first 10 letters of what it can't read.
+    const parts = [secret, secret.slice(0, 8), secret.slice(-8)];
     const seen = (text: string) => parts.filter((part) => text.includes(part));
     for (const { text, headers } of answers) expect(seen(text + JSON.stringify(headers))).toEqual([]);
     expect(seen(JSON.stringify(world.log))).toEqual([]);
