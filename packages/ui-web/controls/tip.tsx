@@ -1,4 +1,5 @@
 import { transition } from '@app/tokens';
+import { useReducedMotion } from 'motion/react';
 import { type CSSProperties, type ReactNode, type RefObject, useEffect, useRef, useState } from 'react';
 
 export type TipProps = {
@@ -24,7 +25,7 @@ const LOOKS: Record<Stand, CSSProperties> = {
   },
   rested: {
     opacity: 1,
-    transition: `opacity ${COMES.duration}ms ${ease('press')}, translate ${SINKS.duration}ms ${ease('arrive')}`,
+    transition: `opacity ${COMES.duration}ms ${ease('press')} ${COMES.delay}ms, translate ${SINKS.duration}ms ${ease('arrive')} ${SINKS.delay}ms`,
   },
   next: {
     opacity: 1,
@@ -47,27 +48,29 @@ const Bubble = ({ text, move, style }: { text: string; move?: string | undefined
   </span>
 );
 
-/** The wait is no movement, so it's a timer: it's the same for somebody who asked for less motion. */
+/** The wait is part of the movement. Somebody who asked for less motion has no movement, but waits as long, so a timer does it. */
 const useStand = (sign: RefObject<HTMLElement | null>): Stand => {
   const [stand, setStand] = useState<Stand>('out');
+  const isReduced = useReducedMotion();
   useEffect(() => {
     const listening = new AbortController();
     const { signal } = listening;
-    let isSeen = false;
+    let seenFrom = Number.POSITIVE_INFINITY;
     let wait: ReturnType<typeof setTimeout> | undefined;
-    const turn = (next: Stand) => {
+    const turn = (next: Stand, inMs = 0) => {
       clearTimeout(wait);
-      isSeen = next !== 'out';
+      seenFrom = next === 'out' ? Number.POSITIVE_INFINITY : performance.now() + inMs;
       setStand(next);
     };
     const go = () => {
-      if (isSeen) lastShown = performance.now();
+      if (performance.now() >= seenFrom) lastShown = performance.now();
       turn('out');
     };
     const enter = (event: PointerEvent) => {
       if (event.pointerType === 'touch') return;
       if (performance.now() - lastShown <= COMES.delay) turn('next');
-      else wait = setTimeout(() => turn('rested'), COMES.delay);
+      else if (isReduced) wait = setTimeout(() => turn('rested'), COMES.delay);
+      else turn('rested', COMES.delay);
     };
     const focus = () => {
       if (sign.current?.querySelector(':focus-visible')) turn('focus');
@@ -81,7 +84,7 @@ const useStand = (sign: RefObject<HTMLElement | null>): Stand => {
       clearTimeout(wait);
       listening.abort();
     };
-  }, [sign]);
+  }, [sign, isReduced]);
   return stand;
 };
 

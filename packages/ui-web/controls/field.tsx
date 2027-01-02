@@ -34,14 +34,14 @@ const [OPENS, SAYS, SHUTS, GOES] = [
   transition('fieldWrong', 'why', 'h', 1),
   transition('fieldWrong', 'why', 'opacity', 1),
 ];
-const inMs = (...all: number[]): string => all.map((one) => `${one}ms`).join(',');
+const inMs = (box: number, words: number): string => `${box}ms, ${box}ms, ${words}ms`;
 /** The reason opens under the field and then can be read. When it's right again, the words go first. */
 const whyMoves = (isWrong: boolean): CSSProperties => {
   const [box, words] = isWrong ? [OPENS, SAYS] : [SHUTS, GOES];
   return {
     transitionProperty: 'grid-template-rows, margin-top, opacity',
-    transitionDuration: inMs(box.duration, box.duration, words.duration),
-    transitionDelay: isWrong ? inMs(box.delay, box.delay, words.delay) : inMs(0, 0, 0),
+    transitionDuration: inMs(box.duration, words.duration),
+    transitionDelay: isWrong ? inMs(box.delay, words.delay) : inMs(0, 0),
     transitionTimingFunction: 'var(--ease-arrive), var(--ease-arrive), var(--ease-press)',
   };
 };

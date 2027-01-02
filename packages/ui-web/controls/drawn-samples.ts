@@ -12,3 +12,20 @@ export const MENU: readonly MenuItem[] = [
   { label: 'Make a copy', icon: 'copy' },
   { label: 'Delete', icon: 'trash', bad: true },
 ];
+
+/** What the movements say while they are shown. Made up, like all data of a drawing. */
+export const COPY = {
+  save: 'Save',
+  show: 'Show tasks as',
+  tell: 'Tell me when a task is done',
+  florist: 'Pay the florist',
+  vegetarian: 'Vegetarian',
+  noNuts: 'No nuts',
+  more: 'More',
+  moreFor: 'More for this file',
+  said: 'What was said',
+  share: 'Share',
+  email: 'Your email',
+  cutShort: 'The part after the @ isn’t complete',
+  goOn: 'Continue',
+} as const;

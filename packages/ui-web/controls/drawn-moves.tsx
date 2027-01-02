@@ -3,7 +3,7 @@ import type { DrawnMove } from '../../../contracts/protocol/drawn.ts';
 import { Button, type ButtonProps } from './button.tsx';
 import { Check } from './check.tsx';
 import { Chip } from './chip.tsx';
-import { MENU } from './drawn-samples.ts';
+import { COPY, MENU } from './drawn-samples.ts';
 import { Face, type FaceProps } from './face.tsx';
 import { Field } from './field.tsx';
 import { Menu } from './menu.tsx';
@@ -55,7 +55,7 @@ const ButtonScene = () => {
   const [state, setState] = work.useNews();
   return (
     <div className={MIDDLE}>
-      <Button label="Save" state={state} onPress={() => setState('working')} />
+      <Button label={COPY.save} state={state} onPress={() => setState('working')} />
     </div>
   );
 };
@@ -75,24 +75,24 @@ const ChooseScene = () => {
     <div className={MIDDLE}>
       <div className="flex w-340 flex-col gap-30">
         <div className="flex w-300">
-          <Segments items={VIEWS} value={view} onChange={setView} label="Show tasks as" isEqual />
+          <Segments items={VIEWS} value={view} onChange={setView} label={COPY.show} isEqual />
         </div>
         <div className="flex items-center gap-12 text-row">
-          <span className="min-w-0 flex-1 font-normal leading-140">Tell me when a task is done</span>
-          <Switch label="Tell me when a task is done" value={isTold} onChange={setIsTold} />
+          <span className="min-w-0 flex-1 font-normal leading-140">{COPY.tell}</span>
+          <Switch label={COPY.tell} value={isTold} onChange={setIsTold} />
         </div>
         <div className="flex items-center gap-12 text-row">
-          <Check label="Pay the florist" value={isPaid} onChange={setIsPaid} />
+          <Check label={COPY.florist} value={isPaid} onChange={setIsPaid} />
           <span
             data-move="task"
             className={`font-normal leading-140 transition-colors time-press ease-press ${isPaid ? 'text-ink-quiet' : 'text-ink'}`}
           >
-            Pay the florist
+            {COPY.florist}
           </span>
         </div>
         <div className="flex gap-8">
-          <Chip label="Vegetarian" isChosen={isGreen} onPress={() => setIsGreen(!isGreen)} move="chip" />
-          <Chip label="No nuts" isChosen={false} onPress={() => undefined} />
+          <Chip label={COPY.vegetarian} isChosen={isGreen} onPress={() => setIsGreen(!isGreen)} move="chip" />
+          <Chip label={COPY.noNuts} isChosen={false} onPress={() => undefined} />
         </div>
       </div>
     </div>
@@ -104,10 +104,10 @@ const MenuScene = () => {
   return (
     <div className={MIDDLE}>
       <div className="relative flex h-240 w-300 justify-end">
-        <Button label="More" icon="ellipsis" isIconOnly onPress={() => setIsOpen(!isOpen)} />
+        <Button label={COPY.more} icon="ellipsis" isIconOnly onPress={() => setIsOpen(!isOpen)} />
         <Menu
           items={MENU}
-          label="More for this file"
+          label={COPY.moreFor}
           isOpen={isOpen}
           onClose={() => setIsOpen(false)}
           className="absolute end-0 top-42 w-210"
@@ -120,14 +120,14 @@ const MenuScene = () => {
 
 const TipScene = () => (
   <div className={`${MIDDLE} gap-8`}>
-    <Tip text="What was said" move="tip0">
+    <Tip text={COPY.said} move="tip0">
       <span data-move="sign0">
-        <Button label="What was said" icon="clock" isIconOnly />
+        <Button label={COPY.said} icon="clock" isIconOnly />
       </span>
     </Tip>
-    <Tip text="Share" move="tip1">
+    <Tip text={COPY.share} move="tip1">
       <span data-move="sign1">
-        <Button label="Share" icon="share" isIconOnly />
+        <Button label={COPY.share} icon="share" isIconOnly />
       </span>
     </Tip>
   </div>
@@ -141,14 +141,14 @@ const FieldScene = () => {
       {/* Carries the name of what it says now, so the check sees when the words change. */}
       <div data-move={value.includes('.') ? 'good' : 'bad'} className="flex w-340 flex-col">
         <Field
-          label="Your email"
+          label={COPY.email}
           value={value}
           size="main"
           className="w-340"
-          {...(isWrong ? { error: 'The part after the @ isn’t complete' } : {})}
+          {...(isWrong ? { error: COPY.cutShort } : {})}
         />
         <div className="mt-12 flex flex-col">
-          <Button label="Continue" kind="primary" size="main" />
+          <Button label={COPY.goOn} kind="primary" size="main" />
         </div>
       </div>
     </div>

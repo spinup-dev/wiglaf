@@ -74,7 +74,13 @@ export const Figure = ({ trade, width, height, look, shut, mood, shield, move = 
         </clipPath>
       </defs>
       {layersOf(drawing.shapes).map(({ layer, shapes }, at) => (
-        <g key={`${layer}-${at}`} data-move={MOVES.includes(layer) ? `${move}${layer}` : undefined}>
+        <g
+          key={`${layer}-${at}`}
+          // A blink closes around the middle of the eyes.
+          {...(MOVES.includes(layer)
+            ? { 'data-move': `${move}${layer}`, className: 'origin-center [transform-box:fill-box]' }
+            : {})}
+        >
           {shapes.map((shape, index) => (
             <Drawn key={`${shape.tag}-${index}`} shape={shape} id={id} />
           ))}

@@ -24,18 +24,16 @@ const GROWN = 'transition-colors [transition-delay:var(--time-press)] [transitio
 export const Check = ({ label, value, onChange, isDisabled = false }: CheckProps) => {
   const isReduced = useReducedMotion();
   return (
-    <span
+    <button
+      type="button"
+      role="checkbox"
+      aria-checked={value}
+      aria-label={label}
       data-part="check"
-      className={`relative flex size-20 shrink-0 items-center justify-center rounded-chip border-picked ${value ? `border-ink bg-ink ${GROWN}` : 'border-ink-quiet'} ${isDisabled ? 'opacity-50' : ''}`}
+      disabled={isDisabled}
+      onClick={() => onChange?.(!value)}
+      className={`relative flex size-20 shrink-0 items-center justify-center rounded-chip border-picked disabled:pointer-events-none disabled:opacity-50 ${FOCUS} ${value ? `border-ink bg-ink ${GROWN}` : 'border-ink-quiet'}`}
     >
-      <input
-        type="checkbox"
-        aria-label={label}
-        checked={value}
-        disabled={isDisabled}
-        onChange={(event) => onChange?.(event.target.checked)}
-        className={`absolute size-20 cursor-pointer appearance-none rounded-chip disabled:pointer-events-none ${FOCUS}`}
-      />
       <motion.span
         aria-hidden
         data-move="check"
@@ -46,6 +44,6 @@ export const Check = ({ label, value, onChange, isDisabled = false }: CheckProps
       >
         <Icon name="check" size={14} />
       </motion.span>
-    </span>
+    </button>
   );
 };

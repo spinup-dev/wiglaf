@@ -16,8 +16,6 @@ const DRAWN: Record<FaceState, string> = {
 const { length: LENGTH, tracks: TRACKS } = movements.faces;
 /** The six are drawn 76 px wide, and a figure measures itself in 64 parts. So the numbers hold for every size. */
 const PART = 64 / 76;
-/** Where a blink closes, in the figure's own parts: the middle of the eyes. */
-const MIDDLE = '32px 36.24px';
 const STILL = '0px 0px';
 
 const ofFace = (state: FaceState, layer: 'eyes' | 'open', prop: string): Track[] =>
@@ -103,7 +101,6 @@ export const useFaceMoves = (
     const open = svg?.querySelector<SVGGElement>('[data-move$="open"]');
     if (!isAlive || !svg || !eyes || !open) return undefined;
     const round = state === 'working' ? { iterations: Number.POSITIVE_INFINITY, iterationStart: startOf(helper) } : {};
-    for (const el of [eyes, open]) el.style.transformOrigin = MIDDLE;
     const all = [
       ...play(eyes, 'translate', looksOf(state), round),
       ...comeBack(eyes, now.current),
