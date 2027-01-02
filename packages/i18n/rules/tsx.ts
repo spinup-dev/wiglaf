@@ -4,7 +4,7 @@ export type JsSlot = { text: string; pos: number };
 export type ExprPart = { kind: 'js'; slot: JsSlot } | { kind: 'element'; element: JsxElement };
 export type JsxAttr = {
   name: string;
-  kind: 'string' | 'expr' | 'bare';
+  kind: 'string' | 'expr' | 'bare' | 'spread';
   text?: string;
   pos: number;
   parts?: ExprPart[];
@@ -15,6 +15,17 @@ export type JsxChild =
   | { kind: 'element'; element: JsxElement };
 export type JsxElement = { tag: string; attrs: JsxAttr[]; children: JsxChild[]; pos: number };
 export type ParsedTsx = { elements: JsxElement[]; jsRanges: JsSlot[] };
+
+/** The props whose value a person sees or hears. */
+export const VISIBLE_PROPS: ReadonlySet<string> = new Set([
+  'label',
+  'title',
+  'placeholder',
+  'alt',
+  'aria-label',
+  'accessibilityLabel',
+  'children',
+]);
 
 type Ctx = { source: string; ranges: JsSlot[] };
 
@@ -178,7 +189,10 @@ const attrClose = (source: string, i: number): { selfClosing: boolean; next: num
 };
 
 const attrStep = (ctx: Ctx, i: number): { attr: JsxAttr | undefined; next: number } => {
-  if (ctx.source[i] === '{') return { attr: undefined, next: parseExpression(ctx, i + 1).next };
+  if (ctx.source[i] === '{') {
+    const { parts, next } = parseExpression(ctx, i + 1);
+    return { attr: { name: '...', kind: 'spread', pos: i, parts }, next };
+  }
   const read = readAttr(ctx, i);
   return { attr: read.attr, next: read.next > i ? read.next : i + 1 };
 };

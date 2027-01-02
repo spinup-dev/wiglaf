@@ -1,17 +1,15 @@
+import { drawnText } from './entities.ts';
+import { handMadeFaults } from './hand-made.ts';
 import { hasSayCall, tokenFaults } from './join-sentences.ts';
 import { stripComments } from './lexical.ts';
 import { tokenize } from './tokenizer.ts';
-import { type ExprPart, type JsSlot, type JsxChild, type JsxElement, parseTsx } from './tsx.ts';
+import { type ExprPart, type JsSlot, type JsxChild, type JsxElement, parseTsx, VISIBLE_PROPS } from './tsx.ts';
 import type { Files } from './word-files.ts';
 
-const DATE_CALL =
-  /\.(?:toLocaleDateString|toLocaleTimeString|toLocaleString|toDateString|toTimeString|toLocaleFormat)\s*\(/;
 const CLOCK_CALL = /\.get(?:Hours|Minutes|Seconds|Date|Month|FullYear|Time)\s*\(/;
 const MONEY_SIGN = /[₹€£¥]/;
-const MONEY_STRING = /(['"])\s*\$\s*(?:\d[\d,.]*)?\s*\1/;
-const MONEY_TEMPLATE = /`[^`]*\$\$\{/;
-const INTL_CALL = /\bIntl\.\w+/;
-const TO_FIXED = /\.toFixed\s*\(/;
+const DOLLAR_LAST = /\$\s*$/;
+const BY_HAND = 'makes an amount by hand';
 
 const lineAt = (source: string, index: number): number => {
   let line = 1;
@@ -22,18 +20,12 @@ const lineAt = (source: string, index: number): number => {
 const isUiFile = (path: string): boolean =>
   /^apps\//.test(path) || /^packages\/ui-[^/]+\//.test(path) || /^packages\/blocks\/[^/]+\/(web|mobile)\//.test(path);
 
-const formatFault = (line: string): string | undefined => {
-  if (INTL_CALL.test(line)) return 'formats with Intl outside packages/i18n';
-  if (DATE_CALL.test(line)) return 'formats a date or hour by hand';
-  if (TO_FIXED.test(line)) return 'formats a number by hand';
+const lineFault = (line: string): string | undefined => {
   if (CLOCK_CALL.test(line) && (line.includes('`') || line.includes('+'))) return 'makes an hour by hand';
-  if (MONEY_SIGN.test(line) || MONEY_STRING.test(line) || MONEY_TEMPLATE.test(line)) {
-    return 'makes an amount by hand';
-  }
-  return undefined;
+  return MONEY_SIGN.test(line) ? BY_HAND : undefined;
 };
 
-type FileCtx = { path: string; raw: string; ui: boolean; out: Map<number, string> };
+type FileCtx = { path: string; raw: string; ui: boolean; shown: ReadonlySet<JsSlot>; out: Map<number, string> };
 
 const record = (ctx: FileCtx, line: number, why: string): void => {
   if (!ctx.out.has(line)) ctx.out.set(line, `${ctx.path}:${line} ${why}`);
@@ -41,11 +33,12 @@ const record = (ctx: FileCtx, line: number, why: string): void => {
 
 const analyzeSlot = (ctx: FileCtx, slot: JsSlot): void => {
   const tokens = tokenize(slot.text, slot.pos);
-  for (const fault of tokenFaults(tokens, ctx.ui)) record(ctx, lineAt(ctx.raw, fault.pos), fault.reason);
+  const faults = [...tokenFaults(tokens, ctx.ui), ...handMadeFaults(tokens, ctx.shown.has(slot))];
+  for (const fault of faults) record(ctx, lineAt(ctx.raw, fault.pos), fault.reason);
   const clean = stripComments(slot.text);
   const startLine = lineAt(ctx.raw, slot.pos);
   clean.split('\n').forEach((line, index) => {
-    const fault = formatFault(line);
+    const fault = lineFault(line);
     if (fault) record(ctx, startLine + index, fault);
   });
 };
@@ -74,12 +67,23 @@ function elementContainsSay(element: JsxElement): boolean {
 const childHasSay = (child: JsxChild): boolean => child.kind === 'expr' && partsHaveSay(child.parts);
 
 const childMeaningful = (child: JsxChild): boolean => {
-  if (child.kind === 'text') return child.text.trim().length > 0;
+  if (child.kind === 'text') return drawnText(child.text).trim().length > 0;
   if (child.kind === 'expr') return partsHaveCode(child.parts);
   return false;
 };
 
 const childArea = (child: JsxChild): number => (child.kind === 'element' ? child.element.pos : child.pos);
+
+/** An amount between two tags: <p>${price}</p> and <b>₹500</b>. */
+const textAmounts = (ctx: FileCtx, children: readonly JsxChild[]): void => {
+  children.forEach((child, index) => {
+    if (child.kind !== 'text') return;
+    const text = drawnText(child.text);
+    const at =
+      children[index + 1]?.kind === 'expr' && DOLLAR_LAST.test(text) ? text.lastIndexOf('$') : text.search(MONEY_SIGN);
+    if (at >= 0) record(ctx, lineAt(ctx.raw, child.pos + at), BY_HAND);
+  });
+};
 
 const visitPart = (ctx: FileCtx, part: ExprPart): void => {
   if (part.kind === 'element') joinElements(ctx, part.element);
@@ -97,8 +101,24 @@ function joinElements(ctx: FileCtx, element: JsxElement): void {
     const line = lineAt(ctx.raw, first ? childArea(first) : element.pos);
     record(ctx, line, 'joins words and a sentence in one box');
   }
+  textAmounts(ctx, element.children);
   for (const child of element.children) visitChild(ctx, child);
   for (const attr of element.attrs) for (const part of attr.parts ?? []) visitPart(ctx, part);
+}
+
+const slotsOf = (parts: readonly ExprPart[]): JsSlot[] =>
+  parts.flatMap((part) => (part.kind === 'js' ? [part.slot] : shownSlots(part.element)));
+
+/** The code whose value a person sees: between two tags, or in a prop that shows. */
+function shownSlots(element: JsxElement): JsSlot[] {
+  const inChildren = element.children.flatMap((child) => {
+    if (child.kind === 'element') return shownSlots(child.element);
+    return child.kind === 'expr' ? slotsOf(child.parts) : [];
+  });
+  const inProps = element.attrs.flatMap(({ name, parts = [] }) =>
+    slotsOf(VISIBLE_PROPS.has(name) ? parts : parts.filter((part) => part.kind === 'element')),
+  );
+  return [...inChildren, ...inProps];
 }
 
 const pathExempt = (path: string): boolean =>
@@ -112,7 +132,7 @@ const codeFile = (path: string): boolean => /\.(tsx?|mts|jsx?|mjs)$/.test(path) 
 const fileFaults = (path: string, raw: string): string[] => {
   const parsed = parseTsx(raw, /\.(tsx|jsx)$/.test(path));
   const out = new Map<number, string>();
-  const ctx: FileCtx = { path, raw, ui: isUiFile(path), out };
+  const ctx: FileCtx = { path, raw, ui: isUiFile(path), shown: new Set(parsed.elements.flatMap(shownSlots)), out };
   for (const slot of parsed.jsRanges) analyzeSlot(ctx, slot);
   for (const element of parsed.elements) joinElements(ctx, element);
   return [...out.entries()].sort(([a], [b]) => a - b).map(([, fault]) => fault);

@@ -1,7 +1,8 @@
 // What a job may change: GAT-1. A test writer only tests, a builder only the packet's folders, a checker only what it found.
 import { ownerOf } from '../../build/lib.mjs';
-import { read as readText, run } from '../repo/run.ts';
+import { listed, read as readText, run, there } from '../repo/run.ts';
 import { changedFiles, isCommitted, type Job } from './job.ts';
+import { newManifestFaults } from './new-manifest.ts';
 
 const inside = (path: string, folder: string): boolean => path === folder || path.startsWith(`${folder}/`);
 /** Whole files that pnpm gen, pnpm install or the merge bot writes. build/hooks/pre-commit keeps the same ones out of a commit. */
@@ -10,7 +11,8 @@ const isMade = (path: string): boolean =>
 /** Files with a part that pnpm gen writes, and a part written by hand. */
 const PARTLY = new Set(['Cargo.toml', 'tests/package.json', 'deploy/.env.example']);
 const FROZEN = /^(design|contracts|spec|build)\/|^(SPEC|AGENTS|START|CLAUDE)\.md$|^\.claude\//;
-const MANIFEST = /(^|\/)(package\.json|Cargo\.toml)$/;
+/** pnpm also reads package.yaml and package.json5, and a Mac takes Package.json for package.json. */
+const MANIFEST = /(^|\/)(package\.(json5?|yaml)|Cargo\.toml)$/i;
 
 /** A line from stack.json may be added to the package.json or Cargo.toml that a folder of the packet is in. Nothing may be taken out. */
 const onlyAddsPackages = (path: string, job: Job): boolean => {
@@ -45,14 +47,29 @@ export const mayChange = (path: string, job: Job): boolean => {
   );
 };
 
-/** Why this file may not change in this job, or nothing when it may. */
-const faultOf = (path: string, job: Job): string | undefined => {
-  if (isMade(path)) return `${path} is made by pnpm gen or the merge bot. Leave it out of your commits`;
+const foreign = (path: string, job: Job): string =>
+  `${path} isn't yours: it belongs to ${path.startsWith('tests/') ? 'the test writer or the checker' : ownerOf(path, job.packets)}`;
+/** Cargo runs a build.rs beside a Cargo.toml also when that doesn't name it. */
+const buildScript = (path: string): string[] => {
+  const script = path.replace(/Cargo\.toml$/, 'build.rs');
+  return script !== path && there(script) ? [`${script} is a build script. A new crate may not have one`] : [];
+};
+/** A manifest that main has only gets packages. A new one may be made where the packet may make files, and says no more than it has to. */
+const manifestFaults = (path: string, job: Job): string[] => {
+  if (listed('ls-tree', '--name-only', job.base, '--', path).length)
+    return onlyAddsPackages(path, job) ? [] : [foreign(path, job)];
+  if (job.kind !== 'build' || !mayChange(path, job)) return [foreign(path, job)];
+  return [...newManifestFaults(path), ...buildScript(path)];
+};
+
+/** Why this file may not change in this job. Nothing when it may. */
+const faultsOf = (path: string, job: Job): string[] => {
+  if (isMade(path)) return [`${path} is made by pnpm gen or the merge bot. Leave it out of your commits`];
   const isPlan = FROZEN.test(path) && !job.packet.owns.some((own) => inside(path, own));
   if (isPlan)
-    return `${path} is part of the plan. Nobody changes it in a job: node build/next.mjs ask ${job.packet.id} "..."`;
-  if (MANIFEST.test(path) ? onlyAddsPackages(path, job) : mayChange(path, job)) return undefined;
-  return `${path} isn't yours: it belongs to ${path.startsWith('tests/') ? 'the test writer or the checker' : ownerOf(path, job.packets)}`;
+    return [`${path} is part of the plan. Nobody changes it in a job: node build/next.mjs ask ${job.packet.id} "..."`];
+  if (MANIFEST.test(path)) return manifestFaults(path, job);
+  return mayChange(path, job) ? [] : [foreign(path, job)];
 };
 /** A link could lead out of a folder, and the merge bot would write through it. Nobody needs one. */
 const linkFaults = (job: Job): string[] =>
@@ -64,6 +81,6 @@ export const scopeFaults = (job: Job): string[] => {
   const inCommit = isCommitted(job.base);
   const faults = changedFiles(job.base)
     .filter(({ path }) => inCommit(path) || !(isMade(path) || PARTLY.has(path)))
-    .flatMap(({ path }) => faultOf(path, job) ?? []);
+    .flatMap(({ path }) => faultsOf(path, job));
   return [...faults, ...linkFaults(job)];
 };
