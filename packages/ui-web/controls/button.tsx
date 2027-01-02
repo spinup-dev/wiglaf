@@ -15,6 +15,8 @@ export type ButtonProps = {
   isIconOnly?: boolean;
   state?: 'ready' | 'working' | 'done';
   isDisabled?: boolean;
+  /** The one that changes nothing, such as Keep it. A dialog gives it the keyboard first. */
+  isSafe?: boolean;
   onPress?: () => void;
 };
 const KINDS = {
@@ -79,6 +81,7 @@ export const Button = ({
   isIconOnly = false,
   state = 'ready',
   isDisabled = false,
+  isSafe = false,
   onPress,
 }: ButtonProps) => {
   const isReduced = useReducedMotion();
@@ -94,6 +97,7 @@ export const Button = ({
       type="button"
       data-part={kind === 'primary' || kind === 'yes' ? kind : 'button'}
       data-move="button"
+      data-safe={isSafe || undefined}
       aria-label={isIconOnly ? label : undefined}
       aria-busy={state === 'working'}
       disabled={isDisabled}
