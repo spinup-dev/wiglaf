@@ -1,4 +1,6 @@
 // What the tests of the packet leave to the builder: what the database keeps, and who can't make the gateway do anything.
+
+import type { WorkspaceId } from '@app/protocol';
 import { expect, test } from 'vitest';
 import { APP_URL, Browser } from '../../../../tests/packets/K03/browser.ts';
 import { countAll, invite, onePersonAt } from '../../../../tests/packets/K03/rows.ts';
@@ -230,6 +232,22 @@ test.each(['link', 'google'] as const)(
     expect(await comeBack(yesTo(NEW_TERMS))).toEqual([]);
   },
 );
+
+test('caller() says the same of a workspace that is not theirs, is not there, or has no right id', async () => {
+  const w = await world();
+  const [email, other] = [newAddress('caller'), newAddress('other')];
+  const browser = new Browser(w.gateway);
+  await comeInByLink(w, browser, email);
+  await comeInByLink(w, new Browser(w.gateway), other);
+  const own = onePersonAt(w, email).workspaces[0]?.id;
+  const ask = (ws?: string) => w.gateway.caller(browser.request('/api/v1/me'), ws as WorkspaceId | undefined);
+  const theirs = onePersonAt(w, other).workspaces[0]?.id;
+  for (const ws of [theirs, '01940000-0000-7000-8000-000000000999', 'lantern', '', "' OR 1=1"])
+    expect(await ask(ws), ws).toMatchObject({ ok: false, error: { code: 'NOT_FOUND' } });
+  const caller = { ok: true, value: { workspaceId: own, role: 'owner', via: 'web' } };
+  expect(await ask(own)).toMatchObject(caller);
+  expect(await ask(), 'with no workspace, the one they have been in the longest').toMatchObject(caller);
+});
 
 // The last one: the clock goes on by weeks here.
 test('a session lasts while it is used, and ends 30 days after that', async () => {

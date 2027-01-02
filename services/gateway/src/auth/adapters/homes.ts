@@ -2,13 +2,18 @@ import { brand } from '@app/brand';
 import type { Db, DbTx } from '@app/db';
 import { say } from '@app/i18n';
 import type { AgentId, Language, PlanLimits, UserId, WorkspaceId } from '@app/protocol';
+import { sql } from 'drizzle-orm';
 import { FIRST_HELPERS } from '../domain/helpers.ts';
+import { FALLBACK_ZONE } from '../domain/note.ts';
 import { FIRST_LANGUAGE } from '../domain/person.ts';
 import type { Home, Homes, Place, Settling } from '../domain/ports.ts';
 import type { SignInDoor } from './door.ts';
+import { tellable } from './faults.ts';
 
 /** ProductConfig.id of products/assistant.ts, which a service may not read. */
 const PRODUCT = 'assistant';
+/** invalid_parameter_value */
+const UNKNOWN_ZONE = '22023';
 
 type Options = { readonly door: SignInDoor; readonly db: Pick<Db, 'withWorkspace'>; readonly freePlan: PlanLimits };
 type Invitation = {
@@ -35,6 +40,17 @@ const asOrdinaryWork = async <T>(tx: DbTx, user: UserId, work: () => Promise<T>)
   const result = await work();
   await become(tx, 'app_auth', null, null);
   return result;
+};
+
+/** Browsers know new names of time zones before Postgres does. That's no reason to refuse a person. */
+const knownZone = async (tx: DbTx, name: string): Promise<string> => {
+  try {
+    await tx.transaction((inner) => inner.execute(sql`SELECT now() AT TIME ZONE ${name}`));
+    return name;
+  } catch (thrown) {
+    if (tellable(thrown).code === UNKNOWN_ZONE) return FALLBACK_ZONE;
+    throw thrown;
+  }
 };
 
 const addAgent = async (tx: DbTx, ws: WorkspaceId, user: UserId): Promise<AgentId> => {
@@ -145,7 +161,8 @@ export class HomesInPostgres implements Homes {
     return agent ? { ws: place.ws, agent } : { ws: place.ws };
   }
 
-  async #make(tx: DbTx, who: Settling): Promise<Home> {
+  async #make(tx: DbTx, asked: Settling): Promise<Home> {
+    const who = { ...asked, timeZone: await knownZone(tx, asked.timeZone) };
     const { user, name, timeZone } = who;
     const { freePlan: free } = this.#options;
     const [made] = await tx.raw<{ ws: WorkspaceId }>('SELECT uuidv7() AS ws');
@@ -183,7 +200,7 @@ export class HomesInPostgres implements Homes {
         'INSERT INTO agent_members (workspace_id, agent_id, user_id) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING',
         [...[ws, channel, user]],
       );
-    await addSettings(tx, ws, who);
+    await addSettings(tx, ws, { ...who, timeZone: await knownZone(tx, who.timeZone) });
     // A guest has no chat of their own, only the channel they were asked into.
     return role === 'guest' ? { ws } : { ws, agent: await addAgent(tx, ws, user) };
   }

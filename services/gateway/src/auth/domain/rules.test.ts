@@ -36,7 +36,6 @@ test.each([
   ['Etc/GMT+5', 'Etc/GMT+5'],
   // Postgres reads the sign of an offset the other way round.
   ['+05:30', 'UTC'],
-  ['Mars/Base', 'UTC'],
   ["UTC'; DROP TABLE users", 'UTC'],
 ])('the time zone %s is kept as %s', (given, zone) => {
   expect(noteSchema.parse({ timeZone: given }).timeZone).toBe(zone);
