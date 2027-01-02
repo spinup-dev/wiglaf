@@ -33,6 +33,7 @@ export const valuesFile = (tokens: Tokens, motion: MotionFile): string => {
     HEAD,
     "import type { Movement } from './domain/shapes.ts';",
     `export const themes = ${show(themes)} as const;`,
+    `export const hues = ${show(tokens.hues)} as const;`,
     `export const sizes = ${show(sizes)} as const;`,
     `export const fonts = ${show(tokens.fonts)} as const;`,
     `export const times = ${show(motion.times)} as const;`,
