@@ -23,7 +23,10 @@ const CATALOGS = ['web', 'server', 'phone', 'tools'] as const;
 const FOLDERS = ['apps/*', 'services/*', 'packages/*', 'packages/blocks/*', 'packages/connectors/*', 'tests'];
 /** Packages whose install script stays off: we looked, and they work without it. pnpm never runs a script nobody allowed, and stops at one that isn't here. */
 const SCRIPTS_OFF: Record<string, string> = {
+  'cbor-extract':
+    'It tries its ready program, and compiles one when that fails. cbor-x reads in plain JavaScript without either',
   esbuild: "It only swaps its starter for the machine's own program, which arrives as a package of its own",
+  protobufjs: 'It only prints a warning about how the package.json above it writes the version of protobufjs',
 };
 const MARK = 'Made from build/stack.json by pnpm check:stack --write. Change it there.';
 
