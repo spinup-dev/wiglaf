@@ -1,6 +1,3 @@
-import type { Trade } from '@app/brand';
-import { brand } from '@app/brand';
-
 export type Hue = 'coral' | 'sky' | 'mint' | 'amber' | 'pink' | 'violet' | 'own';
 
 export const HUE_CHIP: Record<Hue, { box: string; dot: string }> = {
@@ -21,23 +18,4 @@ export const HUE_TINT: Record<Hue, string> = {
   pink: 'bg-pink-tint',
   violet: 'bg-violet-tint',
   own: 'bg-own-tint',
-};
-
-export const HUE_BADGE: Record<Hue, string> = {
-  coral: 'bg-coral text-on-coral',
-  sky: 'bg-sky text-on-hue',
-  mint: 'bg-mint text-on-hue',
-  amber: 'bg-amber text-on-hue',
-  pink: 'bg-pink text-on-hue',
-  violet: 'bg-violet text-on-hue',
-  own: 'bg-own text-on-hue',
-};
-
-export const TRADE_HUE: Record<Trade, Hue> = {
-  [brand.written]: 'coral',
-  web: 'sky',
-  code: 'mint',
-  numbers: 'amber',
-  writing: 'pink',
-  people: 'violet',
 };

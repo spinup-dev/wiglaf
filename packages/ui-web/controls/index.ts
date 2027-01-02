@@ -1,7 +1,18 @@
+export { AppIcon, type AppIconProps } from './appicon.tsx';
 export { Button, type ButtonProps } from './button.tsx';
 export { Check, type CheckProps } from './check.tsx';
 export { Chip, type ChipProps } from './chip.tsx';
+export { Company, type CompanyProps } from './company.tsx';
+export { Cursor, type CursorProps } from './cursor.tsx';
+export { Face, type FaceProps, type FaceState, Figure } from './face.tsx';
+export { Field, type FieldKind, type FieldProps } from './field.tsx';
+export { FileTile, type FileTileKind, type FileTileProps } from './filetile.tsx';
 export type { Hue } from './hues.ts';
 export { Icon } from './icon.tsx';
+export { Menu, type MenuItem, type MenuProps } from './menu.tsx';
+export { Person, type PersonProps } from './person.tsx';
+export { Picker, type PickerItem, type PickerProps } from './picker.tsx';
+export { Picture, type PictureProps, type PictureState } from './picture.tsx';
 export { type SegmentItem, Segments, type SegmentsProps } from './segments.tsx';
 export { Switch, type SwitchProps } from './switch.tsx';
+export { Tip, type TipProps } from './tip.tsx';
