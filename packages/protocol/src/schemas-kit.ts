@@ -39,9 +39,17 @@ export const line = (m: Mode): ZodType<Line> =>
     }),
   ]) as unknown as ZodType<Line>;
 
-/** A command that takes or gives nothing. */
+/** A command that takes nothing. */
 export const nothing = (m: Mode): ZodType => o(m, {});
-export const none = (): ZodType => z.void();
+/** A command that gives nothing. JSON drops a field that holds undefined, so a field of this may be missing. Zod converts no void to
+ *  JSON Schema, so it's told here: `not: {}` fits no value, and the field is never filled. */
+export const none = (): ZodType => {
+  const empty = z.void();
+  empty._zod.toJSONSchema = () => ({ not: {} });
+  return empty.optional();
+};
+/** What something gave back. Where that's nothing, JSON has no field for it. */
+export const given = (): ZodType => z.unknown().optional();
 
 const shapeOf = (s: ZodType): ZodRawShape => (s as unknown as { shape: ZodRawShape }).shape;
 
