@@ -1,4 +1,4 @@
-import type { Me, Role, UserId } from '../../../protocol/src/index.ts';
+import type { Me, Role, UserId, WorkspaceId } from '../../../protocol/src/index.ts';
 import type { LanternWorld } from '../../world/index.ts';
 
 type Member = LanternWorld['people'][number];
@@ -26,3 +26,7 @@ export const meOf = (worlds: readonly LanternWorld[], given: Partial<Me> = {}): 
     ...given,
   };
 };
+
+/** What useConnection says once nobody is signed in any more, as with the real client. */
+export const NOBODY: Me = { ...meOf([]), id: '' as UserId, name: '', email: '' };
+export const NOWHERE = '' as WorkspaceId;

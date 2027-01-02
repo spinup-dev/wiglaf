@@ -21,7 +21,8 @@ import type { How } from './types.ts';
 
 type Answer = CommandAnswer | 'never';
 type Deciding = Extract<ClientCommand, { type: 'decide_approval' }>;
-export const failed = (code: ErrorCode): CommandAnswer<never> => ({ kind: 'failed', error: { code } });
+type Failed = Extract<CommandAnswer, { kind: 'failed' }>;
+export const failed = (code: ErrorCode): Failed => ({ kind: 'failed', error: { code } });
 
 const isCommand = (id: string): id is CommandId => Object.hasOwn(COMMANDS, id);
 

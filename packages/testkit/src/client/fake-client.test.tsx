@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { act, cleanup, renderHook } from '@testing-library/react';
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, expect, it } from 'vitest';
 import type {
   ApprovalId,
   CommandId,
@@ -12,8 +12,6 @@ import type {
 import { makeLanternWorld } from '../../world/index.ts';
 import { fakeClient } from './fake-client.ts';
 
-// The gate builds with Vite before it starts the tests, which leaves NODE_ENV at production for them. That React has no act().
-vi.hoisted(() => vi.stubEnv('NODE_ENV', 'test'));
 afterEach(cleanup);
 
 const world = makeLanternWorld();
@@ -48,7 +46,7 @@ it('shows each state that a page needs', () => {
   expect(result.current.state).toBe('ready');
   act(() => client.setLine('offline'));
   expect(result.current).toMatchObject({ state: 'offline', value: world.usage, at: world.workspace.at });
-  act(() => client.setLine('behind'));
+  act(() => client.setLine('online'));
   act(() => client.answer('usage.month', 'never'));
   expect(result.current).toMatchObject({ state: 'loading', value: world.usage });
   act(() => client.answer('usage.month', { kind: 'failed', error: { code: 'INTERNAL' } }));
@@ -85,14 +83,15 @@ it('asks before an act that leaves, and takes one yes once', async () => {
     recipients: [{ address: 'kiran@example.invalid', as: 'to' }],
   });
   const yes = { type: 'decide_approval', approvalId, decision: 'approve' } as const;
-  await client.send({ ...yes, argsHash: '0'.repeat(64) });
+  const wrong = client.send({ ...yes, argsHash: '0'.repeat(64) });
+  await expect(wrong).rejects.toEqual({ code: 'APPROVAL_ARGS_MISMATCH' });
   await client.send({ ...yes, argsHash: card.output.argsHash });
-  await client.send({ ...yes, argsHash: card.output.argsHash });
+  const second = client.send({ ...yes, argsHash: card.output.argsHash });
+  await expect(second).rejects.toEqual({ code: 'APPROVAL_ALREADY_DECIDED' });
   expect(heard).toMatchObject([
     { type: 'approval_required', approvalId },
-    { type: 'error', code: 'APPROVAL_ARGS_MISMATCH' },
+    { type: 'command_answer' },
     { type: 'approval_closed', status: 'approved' },
-    { type: 'error', code: 'APPROVAL_ALREADY_DECIDED' },
   ]);
 });
 

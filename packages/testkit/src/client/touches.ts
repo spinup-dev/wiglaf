@@ -34,9 +34,16 @@ const BLOCKS: Partial<Record<ServerEvent['type'], readonly string[]>> = {
   connection_changed: ['connections'],
 };
 
-/** "Asks again when an event names the same item or the same block" (client.ts). */
+/** What an event is about: its ref, or each id that it names. */
+const namedIn = (event: ServerEvent): string[] =>
+  Object.entries(event)
+    .filter(([field, value]) => (field === 'ref' || field.endsWith('Id')) && typeof value === 'string')
+    .map(([, value]) => JSON.stringify(value));
+
+/** "Asks again when an event names the same item or the same block" (client.ts). What is only live, such as a piece of an answer, changes none. */
 export const touches = (event: ServerEvent, command: CommandId, input: unknown): boolean => {
-  const block = command.split('.')[0] ?? '';
-  if (event.type !== 'changed') return BLOCKS[event.type]?.includes(block) ?? false;
-  return event.event.split('.')[0] === block || JSON.stringify(input ?? null).includes(JSON.stringify(event.ref));
+  if (!('seq' in event && 'at' in event)) return false;
+  const blocks = event.type === 'changed' ? [event.event.split('.')[0]] : (BLOCKS[event.type] ?? []);
+  const question = JSON.stringify(input ?? null);
+  return blocks.includes(command.split('.')[0] ?? '') || namedIn(event).some((name) => question.includes(name));
 };
