@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import type { ApprovalId, ClientCommand } from '../../../packages/protocol/src/index.ts';
 import { addCard, BADGES } from './file.ts';
 import { byPerson, DEV, MEERA, MEERAS_AGENT, resultsSince } from './outside.ts';
-import { HOUR, holdTime, settle } from './power.ts';
+import { HOUR, holdTime, settle, until } from './power.ts';
 import { World } from './world.ts';
 
 const CARD = '01KE0000000000000000000CRD' as ApprovalId;
@@ -44,6 +44,7 @@ describe.each([
   it('runs its one act, once, and no model is asked before it', async () => {
     const { world, life, decide } = await withCard(askedBy);
     expect(await life.send(decide())).toMatchObject({ ok: true });
+    await until('the yes began a turn', () => world.file.count('turns') > 0);
     const turn = world.file.one<{ id: string }>('SELECT id FROM turns').id;
     expect(await world.ended(turn)).toMatchObject({ resumes_approval: CARD, outcome: 'done', person_id: MEERA });
     await settle();

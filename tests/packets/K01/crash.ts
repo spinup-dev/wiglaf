@@ -22,9 +22,10 @@ export const atEachCallOfWaking = async (
     const world = before();
     const { power } = await world.wake((fresh) => fresh.dieAtCall(n));
     const died = `after call ${n - 1}, ${power.calls.at(-1) ?? 'nothing'}`;
+    const gotThrough = !power.isCut;
     await world.wake();
     after(world, died);
-    if (power.calls.length < n) continue;
+    if (!gotThrough) continue;
     expect(n, 'places where the process can die').toBeGreaterThan(2);
     return;
   }

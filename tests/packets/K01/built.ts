@@ -18,7 +18,7 @@
 // 6. One step is one call of a model or one call of a tool, or a model's call and its tools together. Both fit the tests.
 //
 // What the tests leave out must stay optional: which product it is, the person's language, and whatever else the builder adds.
-// The live connection (tests/packets/K02/door.ts) reads `writing()` and is told by `tell`.
+// The live connection (tests/packets/K02/door.ts) reads `writing()` and is told by `tell`. Its run() is a send() of run_command.
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
