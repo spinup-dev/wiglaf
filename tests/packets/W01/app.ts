@@ -2,7 +2,8 @@
 //
 // 1. STARTING IT. `vite build`, run in apps/web with its own vite.config.ts, gives static files with one index.html for every
 //    address, as deploy/single/Caddyfile serves them. FAKES=on joins the app to fakeClient() of packages/testkit, FAKES=off to the
-//    real pieces. What only the fakes need is in files that are named fakes*, so SHL-1 can leave it out, and FAKES=off makes none.
+//    real client of packages/client, which here finds no server. What only the fakes need is in files that are named fakes*, so SHL-1
+//    can leave it out, and FAKES=off makes none.
 //    The tests serve those files on localhost with the headers of that Caddyfile. With FAKES=on the app asks no server for anything.
 //
 // 2. WHO, WHEN AND WHERE. With FAKES=on the app starts from `window.fakes` (`Given`, below):
@@ -11,7 +12,8 @@
 //        for (const [command, answer] of Object.entries(given.answers ?? {})) given.client.answer(command, answer);
 //    So opened by hand it shows Lantern Events, as Meera, at 9:10. A test sets window.fakes before the page starts. The person and
 //    the time are in the world, the other workspaces in `with.others`, the language in `with.me` and, like the theme, in the answer
-//    to `settings.get`. An answer that the app needs and the world doesn't have (`blocks.list`) it gives by itself, before these.
+//    to `settings.get`. An answer that the app needs and the world doesn't have (`settings.get` when opened by hand, `blocks.list`) it
+//    gives by itself, before these.
 //
 // 3. THE TWO SAMPLE PAGES (SPEC.md 14.5). Each has its title in an h1, in <main>.
 //    /                              Today. It holds the live window of the photographers' task: a link to the other page, which shows
@@ -23,7 +25,10 @@
 // 4. NAMES. Those of the drawings, in data-part: sidebar, rail, account. Those of design/motion.json, in data-move: new-page,
 //    window, side, folded-bar, note. Places in the left bar are links. [data-part="account"] opens a role="menu", where each other
 //    workspace is a menuitem with its name, or stands behind one that says "Switch workspace".
-//    The button that turns notices on is [data-part="notices"], on Today or in that menu.
+//    The button that turns notices on is [data-part="notices"], on Today or in that menu. Once there is a yes it runs `devices.set_push`.
+//
+// 5. ELSEWHERE. A push carries { title, body, open } as JSON, and `open` is the address of a page (SHL-2.spec.ts). The line that says the
+//    connection is gone is also held out in a drawn.tsx of apps/web, as `moves: { offline }` (contracts/protocol/drawn.ts).
 import { type BrowserContextOptions, test as base, expect, type Page } from '@playwright/test';
 import type { Me } from '../../../contracts/protocol/client.ts';
 import type { ClientCommand, ServerEvent } from '../../../contracts/protocol/wire.ts';
