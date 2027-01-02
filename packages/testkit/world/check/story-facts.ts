@@ -1,6 +1,17 @@
 // Everything the story says, ready to be looked up.
 import { KnownNames, type Name } from './names.ts';
-import { type Amount, amountsIn, type Day, daysIn, emailsIn, inFull, isShortFor, otherHalf, type Time, timesIn } from './values.ts';
+import {
+  type Amount,
+  amountsIn,
+  type Day,
+  daysIn,
+  emailsIn,
+  inFull,
+  isShortFor,
+  otherHalf,
+  type Time,
+  timesIn,
+} from './values.ts';
 
 type Told = { texts: string[]; numbers: number[] };
 /** Keys count too: some lists are kept by name, such as what each task cost. */

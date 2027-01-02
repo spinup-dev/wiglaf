@@ -28,7 +28,10 @@ export const isShortFor = ({ value, lakh, digits }: Amount, whole: number): bool
 
 /** '03-14', and '2027-03-14' when the year stands there too. A month with a year and no day is '2028-06'. */
 export type Day = { text: string; day: string };
-const MONTH_FIRST = new RegExp(`(?<!\\p{L})(${MONTH}) (\\d{1,2})(?: to (\\d{1,2}))?(?:,? (\\d{4}))?(?![\\d:,]*\\d)`, 'gu');
+const MONTH_FIRST = new RegExp(
+  `(?<!\\p{L})(${MONTH}) (\\d{1,2})(?: to (\\d{1,2}))?(?:,? (\\d{4}))?(?![\\d:,]*\\d)`,
+  'gu',
+);
 const DAY_FIRST = new RegExp(`(?<![\\d.,:])(\\d{1,2}) (${MONTH})(?: (\\d{4}))?(?![\\p{L}\\p{M}]| \\d)`, 'gu');
 const MONTH_ONLY = new RegExp(`(?<!\\p{L})(${MONTH}) (\\d{4})(?!\\d)`, 'gu');
 const WRITTEN = /(?<!\d)(\d{4})-(\d\d)(?:-(\d\d))?(?!\d)/g;

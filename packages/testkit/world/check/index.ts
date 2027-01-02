@@ -1,6 +1,6 @@
 import { namesIn } from './names.ts';
-import { homelessWords } from './story-homes.ts';
 import { StoryFacts } from './story-facts.ts';
+import { homelessWords } from './story-homes.ts';
 import { amountsIn, daysIn, emailsIn, timesIn } from './values.ts';
 import { visibleTexts } from './visible-text.ts';
 
