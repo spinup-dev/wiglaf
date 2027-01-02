@@ -37,11 +37,14 @@ export const pluralCategory = (language: string, count: number): string =>
 
 export const formatNumber = (value: number, language: string): string => {
   if (!Number.isFinite(value)) return '';
-  return new Intl.NumberFormat(safeLocale(language)).format(Object.is(value, -0) ? 0 : value);
+  return new Intl.NumberFormat(safeLocale(language), { signDisplay: 'negative' }).format(value);
 };
 
+/** Date holds 100 million days on each side of 1970. Intl throws on a finite time outside of that. */
+export const isTime = (at: Millis): boolean => !Number.isNaN(new Date(at).getTime());
+
 export const formatDay = (at: Millis, language: string, timeZone: string): string => {
-  if (!Number.isFinite(at)) return '';
+  if (!isTime(at)) return '';
   return new Intl.DateTimeFormat(safeLocale(language), {
     timeZone: safeTimeZone(timeZone),
     month: 'short',
