@@ -44,16 +44,39 @@ const partnersOf = (root: unknown, variants: unknown[]): { keyed: Map<string, un
   return { keyed, plain };
 };
 
+const trialFaults = (ctx: Ctx, last: unknown, now: unknown, path: string): string[] => {
+  const trial: Ctx = { lastRoot: ctx.lastRoot, nowRoot: ctx.nowRoot, faults: [] };
+  compare(trial, follow(ctx.lastRoot, last), follow(ctx.nowRoot, now), path);
+  return trial.faults;
+};
+
+const bestPartner = (
+  ctx: Ctx,
+  variant: unknown,
+  remaining: unknown[],
+  path: string,
+): { index: number; faults: string[] } => {
+  let best = { index: 0, faults: trialFaults(ctx, variant, remaining[0], path) };
+  for (let index = 1; index < remaining.length && best.faults.length > 0; index += 1) {
+    const faults = trialFaults(ctx, variant, remaining[index], path);
+    if (faults.length < best.faults.length) best = { index, faults };
+  }
+  return best;
+};
+
 const compareChoices = (ctx: Ctx, last: unknown[], now: unknown[], path: string): void => {
   const { keyed, plain } = partnersOf(ctx.nowRoot, now);
-  let beside = 0;
+  const remaining = [...plain];
   for (const variant of last) {
     const key = keyOf(ctx.lastRoot, variant);
     if (key === undefined) {
-      const partner = plain[beside];
-      beside += 1;
-      if (partner === undefined) ctx.faults.push(`${path} is shorter and says nothing which one went`);
-      else compare(ctx, follow(ctx.lastRoot, variant), follow(ctx.nowRoot, partner), path);
+      if (remaining.length === 0) {
+        ctx.faults.push(`${path} is shorter and says nothing which one went`);
+        continue;
+      }
+      const { index, faults } = bestPartner(ctx, variant, remaining, path);
+      remaining.splice(index, 1);
+      ctx.faults.push(...faults);
       continue;
     }
     const partner = keyed.get(key);
@@ -91,7 +114,7 @@ const compareNames = (ctx: Ctx, last: Json, now: Json, path: string): void => {
 const restrictions = new Set([
   'type', 'const', 'enum', 'pattern', 'format', 'minLength', 'maxLength',
   'minimum', 'maximum', 'exclusiveMinimum', 'exclusiveMaximum', 'multipleOf',
-  'minItems', 'maxItems', 'items', 'contains', 'minProperties', 'maxProperties',
+  'minItems', 'maxItems', 'items', 'contains', 'uniqueItems', 'minProperties', 'maxProperties',
   'propertyNames', 'allOf', 'anyOf', 'oneOf', 'not',
 ]);
 
