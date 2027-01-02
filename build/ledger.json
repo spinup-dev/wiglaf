@@ -10,7 +10,8 @@
   "F10-tests",
   "F12-tests",
   "F18-tests",
-  "F19-tests"
+  "F19-tests",
+  "F21-tests"
  ],
  "mending": [
   "F01",
