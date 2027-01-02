@@ -53,6 +53,11 @@ describe('a color', () => {
   it('that is 92% see-through, where a solid one is drawn, is found', () => {
     expect(faultsIn([...numbers.dark[ends].slice(0, 3), 20], 'dark')).not.toEqual([]);
   });
+  // measure.moving reads a color as red, green, blue and alpha out of 255. Alpha 1 is 1/255 solid, not 1.
+  it('that is 1 of 255 solid, where a solid one is drawn, is found', () => {
+    const closing = only('task-closes', ['window'], ['fill']);
+    expect(momentFaults(closing, 260, 'light', { window: [{ ...there, fill: [255, 255, 255, 1] }] })).not.toEqual([]);
+  });
 });
 
 /** A page that only answers: what it holds at each moment, and where the pointer was sent. */
