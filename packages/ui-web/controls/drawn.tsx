@@ -42,6 +42,21 @@ const Views = (props: Partial<SegmentsProps>) => (
   />
 );
 const Mail = (props: Partial<FieldProps>) => <Field label="Your email" {...props} />;
+/** Coming with Tab picks all the words of a field. In the drawing somebody is writing, so the caret stands behind them. */
+const Writing = () => {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const field = box.current?.querySelector('input');
+    const toEnd = () => field?.setSelectionRange(field.value.length, field.value.length);
+    field?.addEventListener('focus', toEnd);
+    return () => field?.removeEventListener('focus', toEnd);
+  }, []);
+  return (
+    <div ref={box} className="flex shrink-0">
+      <Mail value="meera@" />
+    </div>
+  );
+};
 const When = (props: Partial<PickerProps>) => (
   <Picker
     label="When it runs"
@@ -134,7 +149,7 @@ const filledIn: Drawn<ComponentType>['parts'] = {
   Field: {
     empty: () => <Mail value="" placeholder="name@company.com" hint="We write only about sign-ins" />,
     filled: () => <Mail value="meera@lantern.example" />,
-    focus: () => <Mail value="meera@" />,
+    focus: Writing,
     wrong: () => <Mail value="meera@lantern" error="The part after the @ isn’t complete" />,
     disabled: () => <Mail value="meera@lantern.example" isDisabled />,
     'main.filled': () => <Mail value="meera@lantern.example" size="main" />,
