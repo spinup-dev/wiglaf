@@ -43,7 +43,7 @@ const whereTo = (answer: Answer): URL => new URL(String(answer.headers.location 
 /** A no: either an error, or back to a page of ours that isn't the one for a yes. And no connection. */
 const expectRefused = (api: Api, answer: Answer, made = 0): void => {
   expect(api.vault.made).toHaveLength(made);
-  if (answer.status !== 302) return expect([400, 401, 403, 404, 409, 410]).toContain(answer.status);
+  expect([302, 400, 401, 403, 404, 409, 410]).toContain(answer.status);
   expect(whereTo(answer).origin).toBe(ORIGIN);
   expect(whereTo(answer).href).not.toBe(`${ORIGIN}/settings/connections`);
 };

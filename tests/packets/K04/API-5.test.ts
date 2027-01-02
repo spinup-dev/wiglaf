@@ -88,20 +88,17 @@ describe('API-5 a page', () => {
       return 'cursor' in properties && 'limit' in properties;
     });
     expect(paged.length).toBeGreaterThan(10);
-    for (const id of paged) {
+    const tries = paged.flatMap((id) => [undefined, 100, 101].map((limit) => ({ id, limit })));
+    for (const { id, limit } of tries) {
       const { limit: _, cursor: __, ...rest } = inputFor(id, chanceFrom(5)) as Record<string, unknown>;
-      for (const limit of [undefined, 100, 101]) {
-        api.reached.length = 0;
-        api.clock.advance(MINUTE);
-        await api.press(id, { ...rest, ...(limit && { limit }) });
-        const inputs = api.reached.map(({ input }) => input as Ask);
-        if (limit !== 101) expect([id, limit, inputs.length]).toEqual([id, limit, 1]);
-        for (const { limit: asked, ...others } of inputs) {
-          expect([id, others]).toEqual([id, rest]);
-          expect(asked).toBeGreaterThanOrEqual(1);
-          expect(asked).toBeLessThanOrEqual(MOST);
-        }
-      }
+      api.reached.length = 0;
+      api.clock.advance(MINUTE);
+      const { status } = await api.press(id, { ...rest, ...(limit && { limit }) });
+      if (status === 400 && limit === 101) continue;
+      expect([id, limit, status]).toEqual([id, limit, 200]);
+      const { limit: asked, ...others } = api.reached[0]?.input as Ask;
+      expect([id, others]).toEqual([id, rest]);
+      expect([id, limit, Number(asked) >= 1 && Number(asked) <= MOST]).toEqual([id, limit, true]);
     }
   });
 });

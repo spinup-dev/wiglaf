@@ -25,20 +25,18 @@ const message: Doing = (api, as, key) =>
 const upload: Doing = (api, as) =>
   api.ask('POST', `${IN_LANTERN}/uploads`, { as, ...fileOf('logo.png', 'image/png', PNG) });
 
-const ROWS: [name: string, most: number, over: number, doing: Doing, good: number[]][] = [
-  ['messages', 20, MINUTE, message, [202]],
-  ['commands that read', 300, MINUTE, press('test.look'), [200]],
-  [
-    'commands that change, whatever they change',
-    60,
-    MINUTE,
-    press('test.mend', 'test.sketch', 'test.post'),
-    [200, 202],
-  ],
-  ['uploads', 60, HOUR, upload, [201]],
+type Limited = { name: string; most: number; over: number; doing: Doing; good: number[] };
+const ROWS: Limited[] = [
+  { name: 'messages', most: 20, over: MINUTE, doing: message, good: [202] },
+  { name: 'commands that read', most: 300, over: MINUTE, doing: press('test.look'), good: [200] },
+  {
+    ...{ name: 'commands that change, whatever they change', most: 60, over: MINUTE },
+    ...{ doing: press('test.mend', 'test.sketch', 'test.post'), good: [200, 202] },
+  },
+  { name: 'uploads', most: 60, over: HOUR, doing: upload, good: [201] },
 ];
 
-describe.each(ROWS)('API-8 %s', (_, most, over, doing, good) => {
+describe.each(ROWS)('API-8 $name', ({ most, over, doing, good }) => {
   const fill = async (api: Api, as: Name = 'meera'): Promise<void> => {
     const statuses: number[] = [];
     for (let i = 0; i < most; i++) statuses.push((await doing(api, as)).status);

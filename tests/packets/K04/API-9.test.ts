@@ -8,8 +8,10 @@ import { type Api, openApi } from './world.ts';
 
 const MB = 1024 * 1024;
 const PDF = Buffer.from('%PDF-1.7\n%âãÏÓ\n1 0 obj\n<<>>\nendobj\ntrailer\n<<>>\n%%EOF\n', 'latin1');
-const send = (api: Api, name: string, type: string, body: unknown, ws: string = LANTERN): Promise<Answer> =>
-  api.ask('POST', `/api/v1/workspaces/${ws}/uploads`, fileOf(name, type, body));
+const send = (api: Api, ...[name, type, body]: Parameters<typeof fileOf>): Promise<Answer> =>
+  api.ask('POST', `${IN_LANTERN}/uploads`, fileOf(name, type, body));
+const sendTo = (api: Api, ws: string): Promise<Answer> =>
+  api.ask('POST', `/api/v1/workspaces/${ws}/uploads`, fileOf('logo.png', 'image/png', PNG));
 const isRefused = (answer: Answer, status: number): void => {
   expect(answer.status).toBe(status);
   expect(Object.keys(ERROR_STATUS)).toContain(codeOf(answer));
@@ -107,7 +109,7 @@ describe("API-9 a second workspace's id", () => {
     const file = fileOf('logo.png', 'image/png', endless());
     const theirs = await api.ask('POST', `/api/v1/workspaces/${NORTHGATE}/uploads`, { as: 'kiran', ...file });
     isRefused(theirs, 404);
-    const nobodys = await send(api, 'logo.png', 'image/png', PNG, NOWHERE);
+    const nobodys = await sendTo(api, NOWHERE);
     expect([nobodys.status, nobodys.text]).toEqual([theirs.status, theirs.text]);
     expect(api.files.kept).toEqual([]);
     expect(api.line.taken()).toBeLessThan(15 * MB);
@@ -115,8 +117,8 @@ describe("API-9 a second workspace's id", () => {
 
   it('keeps the files of someone who is in both apart', async () => {
     const api = await openApi();
-    await send(api, 'logo.png', 'image/png', PNG, NORTHGATE);
-    await send(api, 'logo.png', 'image/png', PNG, LANTERN);
+    await sendTo(api, NORTHGATE);
+    await sendTo(api, LANTERN);
     expect(api.files.kept.map(({ ws }) => ws)).toEqual([NORTHGATE, LANTERN]);
   });
 

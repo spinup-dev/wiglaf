@@ -15,7 +15,7 @@ const committed = (): Document => {
 };
 type Operation = {
   parameters?: unknown;
-  requestBody?: { content: { 'application/json': { schema: Record<string, unknown> } } };
+  requestBody?: unknown;
   responses: Record<string, unknown>;
 };
 /** What stands in the file for one command, wherever its address begins. */
@@ -68,7 +68,7 @@ describe('API-2 a difference fails', () => {
       (doc) => delete doc.paths?.[Object.keys(doc.paths).find((p) => p.endsWith('/turns')) ?? ''],
     ],
     ['an answer that is gone', (doc) => delete postOf(doc, 'mail.send').responses['202']],
-    ['a key that nobody asks for', (doc) => void (postOf(doc, 'tasks.create').parameters = [])],
+    ['a key that nobody asks for', (doc) => void Object.assign(postOf(doc, 'tasks.create'), { parameters: [] })],
     [
       'another input',
       (doc) => {

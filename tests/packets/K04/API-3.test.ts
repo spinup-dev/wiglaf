@@ -6,7 +6,7 @@ import { agentOf, LANTERN } from './people.ts';
 import { ALL_COMMANDS } from './registry.ts';
 import { codeOf, fileOf, IN_AGENT, IN_LANTERN, PNG, routeCases } from './routes.ts';
 import { ALL_IDS, type Chance, chanceFrom, inputFor, pick, spoiled } from './samples.ts';
-import { type Api, HOUR, makeWorld, openApi, PAGE } from './world.ts';
+import { HOUR, makeWorld, openApi, PAGE } from './world.ts';
 
 const ROUNDS = 10_000;
 const USABLE = ALL_IDS.filter((id) => COMMANDS[id].usedBy !== 'agent');
@@ -14,7 +14,8 @@ const USABLE = ALL_IDS.filter((id) => COMMANDS[id].usedBy !== 'agent');
 // ---------------------------------------------------------------- 10,000 bodies
 interface Try {
   path: string;
-  body: unknown;
+  /** Exactly what goes over the line. */
+  sent: string | Uint8Array;
   /** What the schemas say of it. undefined: they don't say, and then any answer but a 500 is right. */
   fits?: boolean;
   /** The status when it fits. */
@@ -22,8 +23,11 @@ interface Try {
 }
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
-/** What's sent as JSON, as the other side reads it: without what's undefined, and with -0 as 0. */
-const overTheLine = (value: unknown): unknown => JSON.parse(JSON.stringify(value) ?? 'null') as unknown;
+/** What goes over the line, and what the other side reads in it: without what's undefined, and with -0 as 0. */
+const overTheLine = (value: unknown): { sent: string; body: unknown } => {
+  const sent = JSON.stringify(value) ?? 'null';
+  return { sent, body: JSON.parse(sent) as unknown };
+};
 
 const OWN = ['agent', LANTERN, agentOf('meera')];
 const WRONG_KEYS = [
@@ -52,13 +56,13 @@ const tryCommand = (chance: Chance): Try => {
     () => spoiled(right, chance),
     () => ({ ...right, actorKey: pick(chance, WRONG_KEYS) }),
   ];
-  const body = overTheLine(pick(chance, ways)());
+  const { sent, body } = overTheLine(pick(chance, ways)());
   const good = COMMANDS[id].risk === 'consequential' ? 202 : 200;
-  return { path: `${IN_LANTERN}/commands/${id}`, body, fits: fitsCommand(id, body), good };
+  return { path: `${IN_LANTERN}/commands/${id}`, sent, fits: fitsCommand(id, body), good };
 };
 /** The body is its message of wire.ts without what the address and the headers say. */
 const tryMessage = (chance: Chance): Try => {
-  const body = overTheLine(
+  const { sent, body } = overTheLine(
     chance() < 0.4
       ? { text: pick(chance, ['hello', 'नमस्ते', '']) }
       : spoiled({ text: 'hello', attachments: ['item://docs/doc/1'], mentions: ['@Fixer'] }, chance),
@@ -66,7 +70,7 @@ const tryMessage = (chance: Chance): Try => {
   const message = { ...(isObject(body) ? body : { wrong: 1 }), type: 'send_turn', idempotencyKey: 'k' };
   const isPlain = isObject(body) && !('type' in body) && !('idempotencyKey' in body);
   const fits = isPlain && schemas.server.ClientCommand.safeParse(message).success;
-  return { path: `${IN_AGENT}/turns`, body, fits, good: 202 };
+  return { path: `${IN_AGENT}/turns`, sent, fits, good: 202 };
 };
 const tryOther = (chance: Chance): Try => {
   const card = `${IN_AGENT}/approvals/01KX00000000000000000CARD1`;
@@ -78,7 +82,7 @@ const tryOther = (chance: Chance): Try => {
     [`${IN_LANTERN}/actor-token`, { actors: [OWN.join('/')] }],
     [`${IN_LANTERN}/connections/google/start`, { again: 'a-connection' }],
   ] as const);
-  return { path, body: overTheLine(spoiled(right, chance)), good: 200 };
+  return { path, sent: overTheLine(spoiled(right, chance)).sent, good: 200 };
 };
 const DEEP = `${'['.repeat(20_000)}${']'.repeat(20_000)}`;
 /** No JSON at all, or JSON that hurts. None of it fits anything. */
@@ -98,8 +102,8 @@ const tryNoise = (chance: Chance): Try => {
     '{"input":{"__proto__":{"title":"x","start":true}}}',
     '{"input":{"constructor":{"prototype":{}}}}',
   ];
-  const body = chance() < 0.3 ? Buffer.concat([Buffer.from([0xff]), noise]) : pick(chance, texts);
-  return { path: `${IN_LANTERN}/commands/tasks.create`, body, fits: false, good: 200 };
+  const sent = chance() < 0.3 ? Buffer.concat([Buffer.from([0xff]), noise]) : pick(chance, texts);
+  return { path: `${IN_LANTERN}/commands/tasks.create`, sent, fits: false, good: 200 };
 };
 const nextTry = (chance: Chance): Try => {
   const which = chance();
@@ -116,24 +120,24 @@ const faultOf = ({ fits, good }: Try, answer: Answer): string | undefined => {
 };
 
 describe('API-3 random bodies', () => {
+  const chance = chanceFrom(20270102);
+  const tries = Array.from({ length: ROUNDS }, () => nextTry(chance));
+
   it(`${ROUNDS} of them give 400 or a right answer, never 500`, { timeout: 300_000 }, async () => {
     const api = await openApi(makeWorld(ALL_COMMANDS));
-    const chance = chanceFrom(20270102);
     const faults: string[] = [];
-    const count = { fits: 0, wrong: 0 };
-    for (let i = 0; i < ROUNDS && faults.length < 10; i++) {
-      const one = nextTry(chance);
-      if (one.fits !== undefined) count[one.fits ? 'fits' : 'wrong']++;
-      api.clock.advance(HOUR);
-      const body =
-        typeof one.body === 'string' && !one.path.endsWith('tasks.create') ? JSON.stringify(one.body) : one.body;
-      const sent = body === null || typeof body === 'number' || typeof body === 'boolean' ? JSON.stringify(body) : body;
-      const fault = faultOf(one, await api.ask('POST', one.path, { body: sent }));
-      if (fault) faults.push(`round ${i}: ${fault}: ${one.path} ${String(JSON.stringify(one.body)).slice(0, 300)}`);
+    for (const [round, one] of tries.entries()) {
+      api.clock.advance(HOUR); // so that no limit says 429
+      const fault = faultOf(one, await api.ask('POST', one.path, { body: one.sent }));
+      if (fault) faults.push(`round ${round}: ${fault}: ${one.path} ${String(one.sent).slice(0, 300)}`);
+      if (faults.length >= 10) break;
     }
     expect(faults).toEqual([]);
-    expect(count.fits).toBeGreaterThan(1000);
-    expect(count.wrong).toBeGreaterThan(3000);
+  });
+
+  it('among them are many that fit, and many that do not', () => {
+    expect(tries.filter(({ fits }) => fits === true).length).toBeGreaterThan(2000);
+    expect(tries.filter(({ fits }) => fits === false).length).toBeGreaterThan(4000);
   });
 });
 
