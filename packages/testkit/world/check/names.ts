@@ -3,10 +3,10 @@ import { isOfCalendar } from './calendar-words.ts';
 
 const WORD = String.raw`\p{Lu}[\p{L}\p{M}\d]*`;
 /** "Meera Nair", "Pixel & Pine", "Rohan’s Kitchen". A number or a small letter ends it. */
-const RUN = new RegExp(`(?<![\\p{L}\\d@./_])${WORD}(?:(?:[’']s)? (?:& )?${WORD})*`, 'gu');
+const RUN = new RegExp(`(?<![\\p{L}\\d@#./_])${WORD}(?:(?:[’']s)? (?:& )?${WORD})*`, 'gu');
 /** What stands before the first word of a sentence, a title or something that's quoted. */
 const OPENS = /(?:^|[.!?:·|(“"‘\n]\s*)$/u;
-const ORDINARY = new Set(['I', 'AM', 'PM', 'L']);
+const ORDINARY = new Set(['I', 'AM', 'PM', 'L', 'US']);
 
 export type Name = { text: string; words: readonly string[]; opens: boolean };
 const wordsOf = (text: string): string[] => text.split(/[^\p{L}\p{M}\d]+/u).filter(Boolean);

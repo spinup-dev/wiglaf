@@ -18,8 +18,8 @@ const listen = (value: unknown, told: Told): Told => {
 };
 
 const NOON = 12 * 60;
-/** '--03-14' stands for that day of any year. */
-const withoutYear = (day: string): string => (day.length > 7 ? day.slice(5) : day);
+/** '2027-03-14' is also March 14, and in March 2027. */
+const waysToSay = (day: string): string[] => (day.length > 7 ? [day, day.slice(5), day.slice(0, 7)] : [day]);
 
 export class StoryFacts {
   private readonly emails: ReadonlySet<string>;
@@ -32,8 +32,7 @@ export class StoryFacts {
     const { texts, numbers } = listen(story, { texts: [], numbers: [] });
     this.emails = new Set(texts.flatMap(emailsIn));
     this.numbers = new Set([...numbers, ...texts.flatMap(amountsIn).map(inFull)]);
-    const days = texts.flatMap(daysIn).map(({ day }) => day);
-    this.days = new Set([...days, ...days.map(withoutYear)]);
+    this.days = new Set(texts.flatMap(daysIn).flatMap(({ day }) => waysToSay(day)));
     const noon = texts.some((text) => /\bnoon\b/i.test(text)) ? [NOON] : [];
     this.minutes = new Set([...texts.flatMap(timesIn).map(({ minute }) => minute), ...noon]);
     this.names = new KnownNames(texts);

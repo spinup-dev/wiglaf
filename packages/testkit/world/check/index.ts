@@ -12,8 +12,9 @@ export type MockupCheckInput = {
   contracts: Readonly<Record<string, string>>;
 };
 
-/** The page that shows the look of the app names its second font. It comes from design/tokens.json, and isn't about Lantern. */
-const OF_THE_LOOK = new Set(['Geist Mono']);
+/** Names of the app itself and not of Lantern: two of its pages, "Settings" and "Up next", and its second font, which
+ *  comes from design/tokens.json. */
+const OUR_OWN = new Set(['Settings', 'Up', 'Geist Mono']);
 
 const madeUpIn = (text: string, facts: StoryFacts): string[] => [
   ...emailsIn(text).filter((email) => !facts.hasEmail(email)),
@@ -27,7 +28,7 @@ const madeUpIn = (text: string, facts: StoryFacts): string[] => [
     .filter((time) => !facts.hasTime(time))
     .map((time) => time.text),
   ...namesIn(text)
-    .filter((name) => !OF_THE_LOOK.has(name.text) && !facts.hasName(name))
+    .filter((name) => !OUR_OWN.has(name.text) && !facts.hasName(name))
     .map((name) => name.text),
 ];
 
