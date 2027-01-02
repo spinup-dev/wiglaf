@@ -15,7 +15,8 @@ const firstName = (name: string): string => name.split(' ')[0] ?? name;
 
 export const WORKSPACE = 'ws_lantern' as WorkspaceId;
 export const MARCH_LAUNCH = 'agent_march_launch' as AgentId;
-export const WIGLAF = 'agent_meera' as AgentId;
+/** Meera's own lasting chat. What isn't a helper's in her log is this agent's too. */
+export const MEERA_CHAT = 'agent_meera' as AgentId;
 export const CUSTOMERS = 'base_customers' as BaseId;
 export const LAUNCH_BASE = 'base_march_launch' as BaseId;
 /** The one the shared example of an argument hash uses, so the badge card has the hash of contracts/protocol/README.md. */

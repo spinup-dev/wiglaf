@@ -12,9 +12,9 @@ export const emailsIn = (text: string): string[] =>
 
 /** `digits` is how many stand after the point, because ₹1.85L says no more than that of 185,000. */
 export type Amount = { text: string; value: number; lakh: boolean; digits: number };
-/** With a sign, or with the commas of a large number: a column of a table says its sign once, at the top. */
+/** With a sign of any money, or with the commas of a large number: a column of a table says its sign once, at the top. */
 export const amountsIn = (text: string): Amount[] =>
-  all(text, /(?<![\d,.])([₹$]\s?)?(\d+(?:,\d{2,3})*(?:\.\d+)?)(\s?(?:L|लाख)(?!\p{L}))?(?!,?\d)/gu)
+  all(text, /(?<![\d,.])(\p{Sc}\s?)?(\d+(?:,\d{2,3})*(?:\.\d+)?)(\s?(?:L|लाख)(?!\p{L}))?(?!,?\d)/gu)
     .filter(([, sign, number = '']) => sign !== undefined || number.includes(','))
     .map(([whole, , number = '', lakh]) => ({
       text: whole.trim(),
@@ -24,7 +24,7 @@ export const amountsIn = (text: string): Amount[] =>
     }));
 export const inFull = ({ value, lakh }: Amount): number => (lakh ? Math.round(value * LAKH) : value);
 export const isShortFor = ({ value, lakh, digits }: Amount, whole: number): boolean =>
-  lakh && (whole / LAKH).toFixed(digits) === value.toFixed(digits);
+  lakh && Math.round((whole * 10 ** digits) / LAKH) === Math.round(value * 10 ** digits);
 
 /** '03-14', and '2027-03-14' when the year stands there too. A month with a year and no day is '2028-06'. */
 export type Day = { text: string; day: string };
