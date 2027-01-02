@@ -1,0 +1,15 @@
+{
+  "name": "@app/ui-mobile-controls",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@app/brand": "workspace:*",
+    "@app/tokens": "workspace:*",
+    "react": "catalog:phone",
+    "react-native": "catalog:phone",
+    "react-native-svg": "catalog:phone"
+  },
+  "devDependencies": {
+    "@types/react": "catalog:tools"
+  }
+}
