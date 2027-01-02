@@ -41,3 +41,33 @@ test('a small figure has no shield', () => {
   expect(layers(28)).not.toContain('shield');
   expect(layers(40)).toContain('shield');
 });
+
+test.each([33, 34])('the mouth moves aside for the shield at size %i', (size) => {
+  const face = { trade: 'web', theme: 'light', size } as const;
+  const smiling = figure({ ...face, mood: 'smile' });
+  const surprised = figure({ ...face, mood: 'oh' });
+  const shield = size === 34;
+  expect(smiling.shapes.some((s) => s.layer === 'shield')).toBe(shield);
+  expect(smiling.shapes.find((s) => s.layer === 'mouth')?.at.d).toBe(
+    shield ? 'M20 49.5q4 3.6 8 0' : 'M28 49.5q4 3.6 8 0',
+  );
+  expect(surprised.shapes.find((s) => s.layer === 'mouth')).toEqual({
+    tag: 'ellipse',
+    layer: 'mouth',
+    at: {
+      cx: shield ? 24 : 32,
+      cy: 51,
+      rx: 2.4,
+      ry: 2.8,
+      fill: surprised.shapes.find((s) => s.layer === 'eyes')?.at.fill,
+    },
+  });
+});
+
+test('each helmet uses its own clip path and gradient', () => {
+  const drawing = figure({ trade: 'web', size: 40, theme: 'dark' });
+  const svg = svgText(drawing, 'row$$1');
+  expect(svg).toContain(`<clipPath id="row$$1-clip"><path d="${drawing.clip}"/></clipPath>`);
+  expect(svg.match(/<g clip-path="url\(#row\$\$1-clip\)">/g)).toHaveLength(4);
+  expect(svg).toContain('fill="url(#row$$1-body)"');
+});

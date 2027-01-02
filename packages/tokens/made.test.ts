@@ -54,3 +54,9 @@ test('a part, a property or a number that is not there is an error', () => {
   expect(() => transition('answerComes', 'word', 'opacity')).toThrow();
   expect(() => transition('answerComes', 'other3', 'opacity')).toThrow();
 });
+
+test('the whole suffix of a numbered part determines its delay', () => {
+  const word = (part: string) => transition('answerComes', part, 'opacity').delay;
+  expect(word('word12')).toBe(word('word0') + 12 * (word('word1') - word('word0')));
+  for (const part of ['word-1', 'word2a', 'word1a2', 'word*']) expect(() => word(part)).toThrow();
+});
