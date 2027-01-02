@@ -128,6 +128,8 @@ export interface WorkspaceExport {
 
 export interface BlockHost {
   readonly bus: CommandBus;
+  /** The product this host serves, when the composition picked one. Drives which blocks show. */
+  readonly product?: ProductDefinition;
   isEnabled(ws: WorkspaceId, blockId: string): Promise<boolean>;
   setEnabled(ws: WorkspaceId, blockId: string, on: boolean): Promise<void>;
   pageFor(ws: WorkspaceId, path: string): Promise<{ blockId: string; path: string; size: 'page' | 'full' } | null>;
