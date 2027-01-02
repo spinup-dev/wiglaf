@@ -76,7 +76,7 @@ const compareRequired = (last: unknown, now: unknown, path: string, faults: stri
   for (const field of wordsOf(now)) if (!before.includes(field)) faults.push(`${path} now needs ${String(field)}`);
 };
 
-const skipKey = (key: string): boolean => key === 'required' || key === 'enum' || META.has(key);
+const skipKey = (key: string): boolean => key === 'required' || key === 'enum' || key === 'additionalProperties' || META.has(key);
 
 // Names inside these maps are data, even when they spell a schema keyword.
 const maps = new Set(['properties', 'patternProperties', '$defs', 'definitions']);
@@ -101,7 +101,16 @@ const checkRestrictions = (last: Json, now: Json, path: string, faults: string[]
   }
 };
 
+// Omission allows extras. Only clients may open a formerly closed object.
+const compareExtras = (ctx: Ctx, last: Json, now: Json, path: string): void => {
+  const before = last.additionalProperties ?? true;
+  const after = now.additionalProperties ?? true;
+  if (path.startsWith('/client/') && before === false && after === true) return;
+  if (before !== after) compare(ctx, before, after, `${path}/additionalProperties`);
+};
+
 const compareFields = (ctx: Ctx, last: Json, now: Json, path: string): void => {
+  compareExtras(ctx, last, now, path);
   checkRestrictions(last, now, path, ctx.faults);
   compareRequired(last.required, now.required, path, ctx.faults);
   if (last.enum !== undefined) compareWords(last.enum, now.enum, path, ctx.faults);
