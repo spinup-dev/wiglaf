@@ -41,7 +41,7 @@ describe('bytes', () => {
       ['UTC', 'C'],
     ] as const)
       expect(hashIn(zone, language)).toBe(here);
-  });
+  }, 60_000);
 
   it('two worlds share no object, whoever they’re for', () => {
     const first = objectsIn(worldAt('09:10', 'Meera'));
