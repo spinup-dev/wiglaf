@@ -82,7 +82,9 @@ it('finds cards and government numbers, and leaves an order number alone', async
       out.close();
     },
   });
-  expect((await Array.fromAsync(pieces.pipeThrough(stream()))).join('')).toBe('Card [card] is mine');
+  let whole = '';
+  for await (const piece of pieces.pipeThrough(stream())) whole += piece;
+  expect(whole).toBe('Card [card] is mine');
 });
 
 it('signs in again only what is there, and the same person', async () => {
@@ -96,7 +98,16 @@ it('signs in again only what is there, and the same person', async () => {
 
 it('leaves out the part of a screen that is wrong, and says which', () => {
   const screen = {
-    ...({ id: 's', catalog: 'parts@1', why: 'opened', title: 'T', queries: {}, chips: [], madeFrom: [], picks: {} } as const),
+    ...({
+      id: 's',
+      catalog: 'parts@1',
+      why: 'opened',
+      title: 'T',
+      queries: {},
+      chips: [],
+      madeFrom: [],
+      picks: {},
+    } as const),
     ...({ privacy: 'private_no_train', madeBy: 'model', madeAt: 1, kept: false } as const),
     parts: [
       { id: 'a', size: 'main' as const, body: { part: 'working' as const } },
@@ -113,7 +124,9 @@ it('tells the engine only about what is in its tables, and the same key once', a
   const steer = { type: 'steer', text: 'Faster', idempotencyKey: 'key-1' } as const;
   const { id: taskId } = sampleTask();
   expect((await store.send({ ...steer, to: { taskId } })).ok).toBe(true);
-  expect(await store.send({ ...steer, to: { taskId }, text: 'Slower' })).toMatchObject({ error: { code: 'KEY_REUSED' } });
+  expect(await store.send({ ...steer, to: { taskId }, text: 'Slower' })).toMatchObject({
+    error: { code: 'KEY_REUSED' },
+  });
   const other = { ...steer, to: { taskId: 'task-9' as TaskId }, idempotencyKey: 'key-2' };
   expect(await store.send(other)).toMatchObject({ error: { code: 'NOT_FOUND' } });
   expect((await store.tasks.list({ startedBy: sampleTask().startedBy })).rows).toHaveLength(1);

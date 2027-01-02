@@ -11,6 +11,7 @@
     "react": "catalog:web"
   },
   "devDependencies": {
+    "@testing-library/dom": "catalog:tools",
     "@testing-library/react": "catalog:tools",
     "@types/react": "catalog:tools",
     "happy-dom": "catalog:tools"

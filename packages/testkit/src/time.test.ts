@@ -1,6 +1,6 @@
 // What runs out on a clock of the test's own. Without one, nothing does.
 import { expect, it } from 'vitest';
-import type { ActorKey, Result } from '../../protocol/src/index.ts';
+import { type ActorKey, argsHash, type Result } from '../../protocol/src/index.ts';
 import { fakeBudget } from './budget.ts';
 import { fakeChannelAdapter, fakeChannelRequest } from './channels.ts';
 import { fakeClock } from './clock.ts';
@@ -84,7 +84,7 @@ it('has room for a task of its own inside the day', async () => {
   expect(codeOf(await budget.hold(use, 2.01))).toBe('ok');
 });
 
-it('refuses a message from outside that is 5 minutes old, and a yes after 7 days', async () => {
+it('refuses a message from outside that is 5 minutes old', async () => {
   const clock = fakeClock(NOW + 5 * MINUTE);
   const adapter = fakeChannelAdapter({ clock });
   const sent = (at: number) => fakeChannelRequest([], { secret: 's', chat: 'chat-1', at });
@@ -110,12 +110,11 @@ it('lets a yes do its act once, in the same bag, for 7 days', async () => {
   const { bus, actors } = fakeDoors({ clock });
   const caller = sampleCaller();
   const to: ActorKey = sampleActorKey();
-  const { hashOf } = { hashOf: (await import('../../protocol/src/index.ts')).argsHash };
   const decide = async (key: string, over: object = {}) => {
     const card = await bus.run(caller, 'mail.send', mail, key);
     if (card.kind !== 'waiting') throw new Error('The card must wait');
-    const argsHash = hashOf('mail.send', '1', mail);
-    const yes = { type: 'decide_approval', approvalId: card.approvalId, decision: 'approve', argsHash } as const;
+    const act = { approvalId: card.approvalId, argsHash: argsHash('mail.send', '1', mail) };
+    const yes = { type: 'decide_approval', decision: 'approve', ...act } as const;
     return { card, said: () => actors.send(to, caller, { ...yes, idempotencyKey: `yes-${key}`, ...over }) };
   };
   const first = await decide('one');

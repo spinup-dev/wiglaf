@@ -23,7 +23,10 @@ const SHAPES: readonly { kind: Found['kind']; shape: RegExp; isReal?: (text: str
   },
   { kind: 'key', shape: /\beyJ[\w-]{10,}\.[\w-]{10,}\.[\w-]{10,}/g },
   { kind: 'card', shape: /\b\d(?:[ -]?\d){12,18}\b/g, isReal: isLuhn },
-  { kind: 'government', shape: /\b(?:\d{4} \d{4} \d{4}|\d{3}-\d{2}-\d{4}|[A-Z]{5}\d{4}[A-Z])\b/g },
+  {
+    kind: 'government',
+    shape: /(?<![\d][ -]?|\w)(?:\d{4} \d{4} \d{4}|\d{3}-\d{2}-\d{4}|[A-Z]{5}\d{4}[A-Z])(?![ -]?\d|\w)/g,
+  },
 ];
 
 const clean: Redactor['clean'] = (text) => {
