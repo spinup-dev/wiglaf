@@ -1,0 +1,22 @@
+{
+  "name": "@app/db",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./rules": "./src/rules/index.ts"
+  },
+  "dependencies": {
+    "@app/protocol": "workspace:*",
+    "drizzle-orm": "catalog:server",
+    "pg": "catalog:server"
+  },
+  "devDependencies": {
+    "@types/pg": "catalog:tools",
+    "drizzle-kit": "catalog:tools"
+  },
+  "scripts": {
+    "postinstall": "node ./scripts/patch-drizzle-kit.mjs"
+  }
+}
